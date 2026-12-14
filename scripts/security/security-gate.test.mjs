@@ -275,3 +275,40 @@ describe('gaps found in review', () => {
     assert.throws(() => deployTarget({ DEPLOY_TARGET: 'prod' }));
   });
 });
+
+describe('S1 signatures fallback', () => {
+  const npmOut =
+    'npm error invalid json response body at https://registry.npmjs.org/-/npm/v1/attestations/tinybench@6.2.5 reason: Unexpected token';
+  test('names the package npm could not read', async () => {
+    const sig = await import('./registry-signatures.mjs');
+    assert.equal(sig.unparseableAttestation(npmOut), 'tinybench@6.2.5');
+    assert.equal(sig.unparseableAttestation('npm error something else'), null);
+  });
+  test('accepts only a live waiver of at most 30 days', async () => {
+    const { findWaiver } = await import('./registry-signatures.mjs');
+    const today = new Date('2026-12-14T00:00:00Z');
+    const w = (line) => findWaiver([line], 'tinybench@6.2.5', today);
+    assert.equal(w('tinybench@6.2.5 | 2027-01-13 | cdn').expires, '2027-01-13');
+    assert.match(w('tinybench@6.2.5 | 2026-12-01 | cdn'), /expired/);
+    assert.match(w('tinybench@6.2.5 | 2027-03-01 | cdn'), /past 30 days/);
+    assert.match(w('tinybench@6.2.5 | 2027-01-13 |'), /malformed/);
+    assert.match(findWaiver([], 'x@1', today), /no waiver/);
+  });
+  test('reads registry packages from the lockfile', async () => {
+    const { lockedPackages } = await import('./registry-signatures.mjs');
+    const lock = {
+      packages: {
+        '': { name: 'root' },
+        'node_modules/@a/b': {
+          version: '1.0.0',
+          resolved: 'https://registry.npmjs.org/@a/b/-/b-1.0.0.tgz',
+          integrity: 'sha512-x',
+        },
+        'node_modules/local': { link: true, resolved: 'packages/local' },
+      },
+    };
+    assert.deepEqual(lockedPackages(lock), [
+      { name: '@a/b', version: '1.0.0', integrity: 'sha512-x' },
+    ]);
+  });
+});

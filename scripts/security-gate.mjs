@@ -10,6 +10,7 @@ import { parseArgs } from 'node:util';
 import { findListeners, GATE_PORTS, processName } from './check-servers.mjs';
 import * as s from './security/static-checks.mjs';
 import { probe } from './security/probe.mjs';
+import * as sig from './security/registry-signatures.mjs';
 
 const { values: opt } = parseArgs({
   options: {
@@ -135,11 +136,15 @@ function s0() {
     locks.map((f) => `stale lock ${f}`),
   );
   const [major] = process.versions.node.split('.').map(Number);
-  const nodeOk =
-    [24, 26].includes(major) || (major === 22 && new Date() < new Date('2027-04-01T00:00:00Z'));
+  // Matches package.json engines (>=22.23.4 <25): Node 24, or 22 until its 2027-03-31 cut-off.
+  const nodeOk = major === 24 || (major === 22 && new Date() < new Date('2027-04-01T00:00:00Z'));
   findings(
     'S0 node',
-    nodeOk ? [] : [`Node ${process.versions.node} is not allowed (24/26, or 22 until 2027-03-31)`],
+    nodeOk
+      ? []
+      : [
+          `Node ${process.versions.node} is not allowed (24, or 22 until 2027-03-31; see package.json engines)`,
+        ],
   );
   findings(
     'S0 npm',
@@ -151,7 +156,7 @@ function s0() {
   );
 }
 
-function s1() {
+async function s1() {
   // The lockfile's hasInstallScript covers declared scripts and implicit node-gyp builds,
   // and needs no node_modules.
   const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
@@ -187,13 +192,37 @@ function s1() {
   );
   tool('S1 audit runtime', 'npm', ['audit', '--omit=dev', '--audit-level=high'], 'deps');
   tool('S1 audit all', 'npm', ['audit', '--audit-level=critical'], 'deps');
-  tool('S1 signatures', 'npm', ['audit', 'signatures'], 'deps');
+  await signatures(lock);
   tool(
     'S1 osv-scanner',
     'osv-scanner',
     ['scan', 'source', '--config', 'osv-scanner.toml', '--lockfile', 'package-lock.json'],
     'deps',
   );
+}
+
+async function signatures(lock) {
+  const r = run('npm', ['audit', 'signatures']);
+  if (r.code === 0) return record('S1 signatures', 'PASS');
+  const spec = sig.unparseableAttestation(r.out);
+  if (!spec) return record('S1 signatures', 'FAIL', r.out.split('\n').slice(-3).join(' | '));
+  // npm stopped at one unreadable registry response and verified nothing: see registry-signatures.mjs.
+  const waiver = sig.findWaiver(s.listFile(sec('signature-waivers.txt')), spec, new Date());
+  if (typeof waiver === 'string')
+    record(
+      'S1 attestations',
+      'ERROR',
+      `registry sent unparseable attestations for ${spec}; ${waiver}`,
+    );
+  else
+    record('S1 attestations', 'SKIP', `waived until ${waiver.expires}: ${spec} (${waiver.reason})`);
+  try {
+    const { checked, findings: bad } = await sig.verifyRegistrySignatures(lock);
+    findings('S1 signatures (gate fallback)', bad);
+    if (!bad.length) results.at(-1).detail = `${checked} registry signatures verified`;
+  } catch (err) {
+    record('S1 signatures (gate fallback)', 'ERROR', err.message);
+  }
 }
 
 function s2() {
@@ -259,7 +288,7 @@ async function main() {
   if (opt.stage === 'static') {
     if (want('S5')) s5('pre');
     if (want('S0')) s0();
-    if (want('S1')) s1();
+    if (want('S1')) await s1();
     if (want('S2')) s2();
     if (want('S3')) {
       const rules = JSON.parse(readFileSync(sec('grep-rules.json'), 'utf8'));

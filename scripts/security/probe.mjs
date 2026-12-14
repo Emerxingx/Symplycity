@@ -1,6 +1,33 @@
 // S6 live probes against a deployed preview, utwebqdev or production (handoff Appendix C).
-// Standard fetch only. The preview credential comes from GATE_PREVIEW_AUTH ("user:password")
+// Standard fetch and node:http(s) only. The preview credential comes from GATE_PREVIEW_AUTH ("user:password")
 // in the environment, never from the repo, and is sent only to the probed host.
+import { request as httpRequest } from 'node:http';
+import { request as httpsRequest } from 'node:https';
+
+/** One request with the path sent byte for byte (fetch would normalise //, %2e, %00). */
+function rawRequest(base, method, path, headers) {
+  return new Promise((resolve, reject) => {
+    const send = base.protocol === 'https:' ? httpsRequest : httpRequest;
+    const req = send(
+      {
+        hostname: base.hostname,
+        port: base.port || undefined,
+        path,
+        method,
+        headers,
+        timeout: 15000,
+      },
+      (res) => {
+        res.resume();
+        resolve({ status: res.statusCode, location: res.headers.location ?? null });
+      },
+    );
+    req.on('timeout', () => req.destroy(new Error(`timeout: ${method} ${path}`)));
+    req.on('error', reject);
+    req.end();
+  });
+}
+
 const SENSITIVE = [
   '/.env',
   '/.git/HEAD',
@@ -124,16 +151,10 @@ export async function probe({ url, target, auth, expected, redirectHosts }) {
   // S6.7 open redirects
   const okHosts = new Set([base.host, ...redirectHosts]);
   for (const path of REDIRECT_PROBES) {
-    const probeUrl = path.startsWith('//') ? `${base.origin}${path}` : new URL(path, base);
     const seen = {};
     for (const method of ['GET', 'HEAD', 'POST']) {
-      const r = await fetch(probeUrl, {
-        method,
-        redirect: 'manual',
-        headers,
-        signal: AbortSignal.timeout(15000),
-      });
-      const loc = r.headers.get('location');
+      const r = await rawRequest(base, method, path, headers);
+      const loc = r.location;
       seen[method] = { status: r.status, loc };
       const host = loc ? new URL(loc, base).host : null;
       check(

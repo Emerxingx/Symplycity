@@ -31,12 +31,15 @@ The source of truth is `docs/HANDOFF.md` (handoff v2). This file is the short ve
 | `npm run preview:smoke` | After a build: starts preview, checks the key routes, stops its own server, then runs `check:servers`. |
 | `npm run check:servers` | Fails if anything listens on 4321-4330 or 8888, and names the PID. Never kills; stop only what you started. |
 | `npm run check:branch` | Checks the branch name against the rule below. |
+| `npm run security:local` | Step 3 security gate, static stage (S0–S5): preconditions, supply chain, secrets, grep rules, a `DEPLOY_TARGET=preview` build and its output checks, no dev server. Needs a committed, rebased tree. Exit 0 pass, 1 fail, 2 error. |
+| `npm run security:probe -- --url <preview> --target preview` | Step 5 live probes (S6) against a deployed preview; the preview credential comes from `GATE_PREVIEW_AUTH` in the environment. |
+| `npm run test:security` | Tests for the gate (seeded violations, fake protected preview). |
 | `npm run format` | Rewrites code with Prettier (docs and Markdown are not touched). |
 
 Lint rules that bite: no `new Date()`, `Date()` or `Date.now()` in `src/` outside `src/lib/now.ts` (RC10; `scripts/` is exempt); colours in CSS only via
 custom properties (no hex, named colours or rgb()/hsl() outside `src/styles/tokens.css`), no `px` spacing (Stylelint). jsx-a11y is off until it supports ESLint 10 (ADR-0002).
 
-P-03 adds `verify`, `preview:smoke`, `check:servers`; S-02 adds `security:probe`.
+P-03 adds `verify`, `preview:smoke`, `check:servers`; S-02 adds `security:local`, `security:probe` and `test:security`.
 
 ## Node
 Node 22 (`.nvmrc`); engines `>=22.23.4 <25` (Astro 7's minimum). Node 24 by Mar 31, 2027 (P-10).
@@ -61,7 +64,8 @@ Policy gates G1–G9 (HANDOFF §8.4) arrive with P-05: consent, paid label, no h
 rates confirmed, offers confirmed, link register, contrast, noindex.
 
 ## CI (P-04)
-Every PR runs `ci` (verify + smoke), `security` (npm audit, lockfile-lint, osv-scanner, gitleaks, zizmor),
+Every PR runs `ci` (verify + smoke), `security` (npm audit, lockfile-lint, osv-scanner, gitleaks, zizmor;
+plus `build-output`, which runs `test:security` and the `security:local` gate from S-02),
 `commitlint` (PR title + commits) and `lane-label`. Actions are pinned to commit SHAs and run with a
 read-only token; downloaded binaries are checksum-verified. Known advisories live in `osv-scanner.toml`
 with a reason and an expiry date. GitHub settings that files can't set: `docs/github-settings.md`.
