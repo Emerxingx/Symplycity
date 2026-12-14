@@ -6,12 +6,19 @@ import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { policyGates } from '../../src/policy/integration';
 import { runDistGates, type Collection, type GateEnv, type Snapshot } from '../../src/policy/gates';
-import { enforce, gateContent, GateError, loadSnapshot } from '../../src/policy/run';
+import {
+  enforce,
+  gateContent,
+  envFromProcess,
+  gateContext,
+  GateError,
+  loadSnapshot,
+} from '../../src/policy/run';
 
 const ENV: GateEnv = { context: 'local', today: '2026-12-13' };
 const GATES = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9'];
 // Extra fixtures for one gate: the folder name starts with the gate (hard rule 6 claims under G5).
-const EXTRA = ['g5-struck-price', 'g5-value-claim', 'g5-reach-claim'];
+const EXTRA = ['g5-struck-price', 'g5-value-claim', 'g5-reach-claim', 'g9-noindex-missing'];
 const gateOf = (dir: string) => dir.split('-')[0]!.toUpperCase();
 
 interface Fixture {
@@ -127,7 +134,8 @@ describe('preview severity', () => {
 });
 
 describe('astro build hooks', () => {
-  const saved = { CONTEXT: process.env.CONTEXT, SYMPLY_NOW: process.env.SYMPLY_NOW };
+  const KEYS = ['CONTEXT', 'NETLIFY', 'DEPLOY_TARGET', 'SYMPLY_NOW'];
+  const saved = Object.fromEntries(KEYS.map((k) => [k, process.env[k]]));
   afterEach(() => {
     for (const [k, v] of Object.entries(saved))
       if (v === undefined) delete process.env[k];
@@ -148,7 +156,11 @@ describe('astro build hooks', () => {
         mkdirSync(dirname(join(root, 'dist', file)), { recursive: true });
         writeFileSync(join(root, 'dist', file), text);
       }
-      process.env.CONTEXT = f.env?.context ?? 'local';
+      // Off Netlify, DEPLOY_TARGET decides the deploy target (src/lib/deploy-target.ts).
+      delete process.env.CONTEXT;
+      delete process.env.NETLIFY;
+      if (f.env?.context === 'production') process.env.DEPLOY_TARGET = 'production';
+      else delete process.env.DEPLOY_TARGET;
       process.env.SYMPLY_NOW = f.env?.symplyNow ?? f.env?.today ?? '2026-12-13';
       const { hooks } = policyGates(join(root, 'content'));
       const logger = { info: () => {}, warn: () => {} };
@@ -203,5 +215,34 @@ describe('extra cases from review', () => {
   });
   it('fails loudly on an empty content directory', () => {
     expect(() => loadSnapshot('does-not-exist')).toThrow(/nothing to check/);
+  });
+});
+
+describe('one definition of production (G9 and S-02)', () => {
+  it('maps the deploy environment the same way as deployTarget()', () => {
+    expect(gateContext({ DEPLOY_TARGET: 'production' })).toBe('production');
+    expect(gateContext({ NETLIFY: 'true', CONTEXT: 'production' })).toBe('production');
+    expect(
+      gateContext({ NETLIFY: 'true', CONTEXT: 'deploy-preview', DEPLOY_TARGET: 'production' }),
+    ).toBe('deploy-preview');
+    expect(
+      gateContext({ NETLIFY: 'true', CONTEXT: 'branch-deploy', DEPLOY_TARGET: 'utwebqdev' }),
+    ).toBe('utwebqdev');
+    expect(gateContext({ CONTEXT: 'production' })).toBe('preview'); // off Netlify, CONTEXT alone is not production
+    expect(gateContext({})).toBe('preview');
+  });
+  it('fails G9 for DEPLOY_TARGET=production with SYMPLY_NOW set', () => {
+    const saved = { DEPLOY_TARGET: process.env.DEPLOY_TARGET, SYMPLY_NOW: process.env.SYMPLY_NOW };
+    try {
+      process.env.DEPLOY_TARGET = 'production';
+      process.env.SYMPLY_NOW = '2027-01-04';
+      expect(() => enforce(gateContent(loadSnapshot('src/content'), envFromProcess()))).toThrow(
+        /G9 env: SYMPLY_NOW is set in a production build/,
+      );
+    } finally {
+      for (const [k, v] of Object.entries(saved))
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+    }
   });
 });

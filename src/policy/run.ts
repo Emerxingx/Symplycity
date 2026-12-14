@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, basename, dirname, extname } from 'node:path';
 import type { z } from 'astro/zod';
 import * as schemas from '../lib/schemas';
+import { deployTarget } from '../lib/deploy-target';
 import { today } from '../lib/now';
 import {
   COLLECTIONS,
@@ -71,9 +72,21 @@ export function checkSchemas(s: Snapshot): Violation[] {
   return out;
 }
 
+/**
+ * One definition of production for G9 and the S-02 security gate: deployTarget() (CONTEXT on
+ * Netlify, DEPLOY_TARGET elsewhere). Netlify deploy previews keep their own name so G1/G2/G4/G5/G6
+ * show as banners there.
+ */
+export function gateContext(env: Record<string, string | undefined> = process.env): string {
+  const target = deployTarget(env);
+  if (target !== 'production' && env['NETLIFY'] === 'true' && env['CONTEXT'] === 'deploy-preview')
+    return 'deploy-preview';
+  return target;
+}
+
 export function envFromProcess(): GateEnv {
   return {
-    context: process.env.CONTEXT ?? 'local',
+    context: gateContext(),
     symplyNow: process.env.SYMPLY_NOW,
     today: today(),
   };

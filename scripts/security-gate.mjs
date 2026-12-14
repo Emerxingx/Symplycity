@@ -10,6 +10,7 @@ import { parseArgs } from 'node:util';
 import { findListeners, GATE_PORTS, processName } from './check-servers.mjs';
 import * as s from './security/static-checks.mjs';
 import { probe } from './security/probe.mjs';
+import { now } from '../src/lib/now.ts';
 import * as sig from './security/registry-signatures.mjs';
 
 const { values: opt } = parseArgs({
@@ -137,7 +138,7 @@ function s0() {
   );
   const [major] = process.versions.node.split('.').map(Number);
   // Matches package.json engines (>=22.23.4 <25): Node 24, or 22 until its 2027-03-31 cut-off.
-  const nodeOk = major === 24 || (major === 22 && new Date() < new Date('2027-04-01T00:00:00Z'));
+  const nodeOk = major === 24 || (major === 22 && now() < new Date('2027-04-01T00:00:00Z'));
   findings(
     'S0 node',
     nodeOk

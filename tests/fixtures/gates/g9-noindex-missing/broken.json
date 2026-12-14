@@ -1,0 +1,10 @@
+{
+  "why": "A non-production page without noindex",
+  "env": { "context": "preview" },
+  "dist": [
+    {
+      "file": "index.html",
+      "text": "<!doctype html><html lang=\"en-CA\"><head><title>SymplyCity</title></head></html>"
+    }
+  ]
+}

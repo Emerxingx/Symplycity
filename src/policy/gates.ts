@@ -273,6 +273,7 @@ function g9(env: GateEnv, report: Report) {
     report('G9', 'env', 'SYMPLY_NOW is set in a production build');
 }
 
+const NOINDEX_META = /<meta\b(?=[^>]*\brobots\b)(?=[^>]*\bnoindex\b)[^>]*>/i;
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Previews show these as banners instead of failing (HANDOFF §8.4).
@@ -321,9 +322,12 @@ export function runDistGates(
       isProd &&
       file.endsWith('.html') &&
       !noindexAllowed.includes(file) &&
-      /<meta\b(?=[^>]*\brobots\b)(?=[^>]*\bnoindex\b)[^>]*>/i.test(text)
+      NOINDEX_META.test(text)
     )
       report('G9', file, 'production page sends noindex');
+    // Outside production every full HTML page carries a robots noindex meta (the header comes with P-06).
+    if (!isProd && file.endsWith('.html') && /<html[\s>]/i.test(text) && !NOINDEX_META.test(text))
+      report('G9', file, 'non-production page without noindex');
     if (!isProd && /(^|\/)sitemap[^/]*\.xml$/.test(file))
       report('G9', file, 'sitemap outside production');
   }
