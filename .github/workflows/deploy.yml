@@ -1,0 +1,88 @@
+# deploy: build with every gate, then upload dist/ to the GoDaddy cPanel hosting over FTPS (issue #13).
+# - push to main            -> staging.symplycity.com (password, noindex)
+# - manual run, production  -> www.symplycity.com, main only, through the "production" environment
+#   (Avi is its required reviewer). Rollback: run this workflow again on an earlier commit.
+# Each FTP account is locked to one site folder; its password is an environment secret
+# (FTP_PASSWORD) that only Avi enters. Nothing deploys from a laptop.
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Where to deploy
+        type: choice
+        options: [staging, production]
+        default: staging
+permissions:
+  contents: read
+concurrency:
+  group: deploy-${{ inputs.target || 'staging' }}
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ inputs.target || 'staging' }}
+    env:
+      TARGET: ${{ inputs.target || 'staging' }}
+      FTP_HOST: p3plzcpnl507070.prod.phx3.secureserver.net
+      COMMIT_REF: ${{ github.sha }}
+    steps:
+      - name: Resolve target
+        run: |
+          case "$TARGET" in
+            staging)
+              echo "DEPLOY_TARGET=preview" >> "$GITHUB_ENV"
+              echo "CONTEXT=staging" >> "$GITHUB_ENV"
+              echo "FTP_USER=deploy@staging.symplycity.com" >> "$GITHUB_ENV" ;;
+            production)
+              if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+                echo "::error::production deploys only from main (got $GITHUB_REF)"; exit 1
+              fi
+              echo "DEPLOY_TARGET=production" >> "$GITHUB_ENV"
+              echo "CONTEXT=production" >> "$GITHUB_ENV"
+              echo "FTP_USER=deploy@symplycity.com" >> "$GITHUB_ENV" ;;
+            *) echo "::error::unknown target $TARGET"; exit 1 ;;
+          esac
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          # No dependency cache: a poisoned cache must not reach a deploy.
+      - run: npm ci --ignore-scripts
+      - run: npm run rebuild:allowed
+      - name: Build (gates G1-G9 run inside)
+        run: npm run build
+      - name: Write .htaccess
+        env:
+          AUTH_USER_FILE: ${{ vars.STAGING_AUTH_USER_FILE }}
+        run: |
+          if [ "$DEPLOY_TARGET" = production ]; then
+            node scripts/write-htaccess.mjs --target production
+          else
+            node scripts/write-htaccess.mjs --target "$DEPLOY_TARGET" --auth-user-file "$AUTH_USER_FILE"
+          fi
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Upload over FTPS (certificate verified)
+        env:
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          if [ -z "$LFTP_PASSWORD" ]; then echo "::error::FTP_PASSWORD is not set for $TARGET"; exit 1; fi
+          lftp -c "set cmd:fail-exit true; set ftp:ssl-force true; set ftp:ssl-protect-data true; \
+            set ssl:verify-certificate true; set net:max-retries 3; \
+            open -u $FTP_USER --env-password ftp://$FTP_HOST; \
+            mirror --reverse --delete --parallel=4 --no-perms \
+              --exclude-glob .well-known/ --exclude-glob cgi-bin/ dist/ ./"
+      - name: Check the upload (version.json shows this commit)
+        env:
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          lftp -c "set cmd:fail-exit true; set ftp:ssl-force true; set ftp:ssl-protect-data true; \
+            set ssl:verify-certificate true; open -u $FTP_USER --env-password ftp://$FTP_HOST; \
+            get version.json -o uploaded-version.json"
+          node -e "const v=require('./uploaded-version.json'); if (v.sha !== process.env.COMMIT_REF) { console.error('uploaded', v.sha, 'expected', process.env.COMMIT_REF); process.exit(1) } console.log('uploaded', v.sha, v.context)"

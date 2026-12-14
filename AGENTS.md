@@ -10,7 +10,7 @@ The source of truth is `docs/HANDOFF.md` (handoff v2). This file is the short ve
 ## Hard rules
 1. Never build or run git inside OneDrive. Work in a non-synced clone (e.g. `C:\dev\symplycity`).
 2. Never push to `main`, `utwebqdev` or `production`. One row = one issue = one branch = one PR (≤ about 400 changed lines).
-3. Never deploy from a machine; Netlify builds from GitHub. No Netlify tokens anywhere.
+3. Never deploy from a machine. The main site deploys from GitHub Actions to GoDaddy over FTPS (ADR-0003); FTP passwords live only in GitHub environment secrets. No Netlify tokens anywhere.
 4. Never leave a dev or preview server running; stop it and prove it (`npm run check:servers`, from P-03).
 5. No secrets, tokens, passwords or `.env` files in the repo, OneDrive, build output or chat.
 6. No placeholders, "[TO CONFIRM]", struck-through prices, "$299 value", impression numbers, or frequency/copies claims that contradict decision B1. Rate-card prices never appear on the site, even confirmed: it says "Ask us"; prices are for presentations only (Avi, 2026-12-14; G5 enforces it).
