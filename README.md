@@ -1,0 +1,15 @@
+# symplycity.com
+
+Website for SymplyCity, multi-community city magazines by EmerXing Media. First title:
+SymplyCity : Maple Meadows (Maple Ridge & Pitt Meadows, BC).
+
+- Stack: Astro 7, static output, plain CSS, TypeScript strict (see `docs/adr/`).
+- Hosting: Netlify, built from GitHub. Delivery workflow: `docs/HANDOFF.md` §7.
+- Agents and contributors: start with `AGENTS.md`.
+
+```bash
+npm ci --ignore-scripts && npm run rebuild:allowed
+npm run build
+```
+
+`bridge/maplemeadows/` (P-01) is a separate, redirect-only Netlify project and is not part of this build.
