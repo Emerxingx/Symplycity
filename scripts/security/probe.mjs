@@ -1,0 +1,156 @@
+// S6 live probes against a deployed preview, utwebqdev or production (handoff Appendix C).
+// Standard fetch only. The preview credential comes from GATE_PREVIEW_AUTH ("user:password")
+// in the environment, never from the repo, and is sent only to the probed host.
+const SENSITIVE = [
+  '/.env',
+  '/.git/HEAD',
+  '/.git/config',
+  '/package.json',
+  '/package-lock.json',
+  '/netlify.toml',
+  '/astro.config.mjs',
+  '/src/',
+  '/node_modules/',
+  '/.vscode/',
+  '/@vite/client',
+  '/__vite_ping',
+  '/server-status',
+];
+const LISTINGS = ['/_astro/', '/images/', '/uploads/'];
+const REDIRECT_PROBES = [
+  '/q/zz-test?url=https://evil.example',
+  '/q/%2F%2Fevil.example',
+  '/q/%5Cevil.example',
+  '/q/..%2f..%2fevil.example',
+  '/go/x?to=//evil.example',
+  '/go/x?to=https://evil.example',
+  '//evil.example/%2e%2e',
+  '/q/zz-test%00',
+];
+
+/**
+ * @param {{url: string, target: string, auth?: string, expected: object, redirectHosts: string[]}} o
+ * @returns {Promise<{id: string, ok: boolean, detail: string}[]>}
+ */
+export async function probe({ url, target, auth, expected, redirectHosts }) {
+  const base = new URL(url);
+  const protectedTarget = target !== 'production';
+  const headers = auth ? { authorization: `Basic ${Buffer.from(auth).toString('base64')}` } : {};
+  const get = (path, opts = {}) =>
+    fetch(new URL(path, base), {
+      redirect: 'manual',
+      headers,
+      ...opts,
+      signal: AbortSignal.timeout(15000),
+    });
+  const results = [];
+  const check = (id, ok, detail) => results.push({ id, ok, detail });
+
+  // S6.1 access control
+  const anon = await fetch(base, { redirect: 'manual', signal: AbortSignal.timeout(15000) });
+  if (protectedTarget) {
+    check('S6.1 access', anon.status === 401, `unauthenticated GET / -> ${anon.status} (want 401)`);
+    if (!auth) throw new Error('GATE_PREVIEW_AUTH is not set; cannot probe a protected site');
+  } else check('S6.1 access', anon.status === 200, `GET / -> ${anon.status} (want 200)`);
+
+  const home = await get('/');
+  check('S6.1 authed', home.status === 200, `GET / with credentials -> ${home.status}`);
+
+  // S6.2 robots
+  const robots = home.headers.get('x-robots-tag') ?? '';
+  if (protectedTarget) check('S6.2 robots', /noindex/i.test(robots), `X-Robots-Tag: "${robots}"`);
+  else
+    check(
+      'S6.2 robots',
+      !/noindex/i.test(robots),
+      `X-Robots-Tag: "${robots}" (production must not be noindex)`,
+    );
+
+  // S6.3 security headers
+  const customDomain = !/(\.netlify\.app|^localhost|^127\.0\.0\.1)$/.test(base.hostname);
+  for (const [name, rule] of Object.entries(expected.headers)) {
+    if (rule.customDomainOnly && !customDomain) continue;
+    const value = home.headers.get(name);
+    let ok = value !== null;
+    if (ok && rule.equals) ok = value.toLowerCase() === rule.equals.toLowerCase();
+    if (ok && rule.includes) ok = rule.includes.every((frag) => value.includes(frag));
+    check(`S6.3 ${name}`, ok, value === null ? 'missing' : `"${value}"`);
+  }
+
+  // S6.4 sensitive and dev paths, S6.5 directory listings
+  for (const path of SENSITIVE) {
+    const r = await get(path);
+    check(`S6.4 ${path}`, r.status === 404, `-> ${r.status} (want 404)`);
+  }
+  for (const path of LISTINGS) {
+    const r = await get(path);
+    const body = await r.text();
+    check(`S6.5 ${path}`, r.status === 404 && !/Index of/i.test(body), `-> ${r.status}`);
+  }
+
+  // S6.6 http -> https (only for https targets; certificate validity is implied by fetch succeeding)
+  if (base.protocol === 'https:') {
+    const plain = await fetch(`http://${base.host}/`, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(15000),
+    });
+    const loc = plain.headers.get('location') ?? '';
+    check(
+      'S6.6 https',
+      [301, 308].includes(plain.status) && loc.startsWith(`https://${base.host}/`),
+      `http:// -> ${plain.status} ${loc}`,
+    );
+  }
+
+  // S6.7 open redirects
+  const okHosts = new Set([base.host, ...redirectHosts]);
+  for (const path of REDIRECT_PROBES) {
+    const probeUrl = path.startsWith('//') ? `${base.origin}${path}` : new URL(path, base);
+    for (const method of ['GET', 'HEAD', 'POST']) {
+      const r = await fetch(probeUrl, {
+        method,
+        redirect: 'manual',
+        headers,
+        signal: AbortSignal.timeout(15000),
+      });
+      const loc = r.headers.get('location');
+      const host = loc ? new URL(loc, base).host : null;
+      check(
+        `S6.7 ${method} ${path}`,
+        host === null || okHosts.has(host),
+        loc ? `Location: ${loc}` : `-> ${r.status}`,
+      );
+    }
+  }
+
+  // S6.9 cookies: none on public pages, except the host's auth cookie on protected targets
+  for (const cookie of home.headers.getSetCookie()) {
+    const flagsOk =
+      /;\s*secure/i.test(cookie) &&
+      /;\s*httponly/i.test(cookie) &&
+      /;\s*samesite=(lax|strict)/i.test(cookie);
+    check(
+      'S6.9 cookie',
+      protectedTarget && flagsOk,
+      `Set-Cookie ${cookie.split('=')[0]} (flags ${flagsOk ? 'ok' : 'missing'})`,
+    );
+  }
+
+  // S6.10 information leaks
+  check(
+    'S6.10 x-powered-by',
+    !home.headers.has('x-powered-by'),
+    home.headers.get('x-powered-by') ?? 'absent',
+  );
+  const server = home.headers.get('server') ?? '';
+  check('S6.10 server', !/\d/.test(server), `Server: "${server}"`);
+  const missing = await get('/zz-no-such-page-404/');
+  const body = await missing.text();
+  check(
+    'S6.10 404 page',
+    missing.status === 404 && !/\n\s+at .+:\d+:\d+|Traceback/.test(body),
+    `-> ${missing.status}`,
+  );
+
+  return results;
+}

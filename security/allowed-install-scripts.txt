@@ -1,0 +1,2 @@
+# S1 packages allowed to have install scripts (they still never run under ignore-scripts;
+# `npm run rebuild:allowed` runs the reviewed ones). <name>  # reason

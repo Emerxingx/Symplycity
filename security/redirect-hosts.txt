@@ -1,0 +1,3 @@
+# S6 open-redirect probes: hosts a Location header may point to besides the probed host itself.
+www.symplycity.com
+calendly.com

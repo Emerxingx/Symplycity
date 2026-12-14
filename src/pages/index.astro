@@ -1,5 +1,8 @@
 ---
+import { deployTarget } from '../lib/deploy-target';
 import { site } from '../lib/site';
+
+const noindex = deployTarget() !== 'production';
 ---
 
 <!doctype html>
@@ -7,6 +10,7 @@ import { site } from '../lib/site';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <title>{`${site.title} · ${site.placeLabel}`}</title>
     <meta
       name="description"

@@ -1,0 +1,228 @@
+// S-02 acceptance: the static stage exits 1 on each of 10 seeded violations and 0 when clean;
+// the deployed stage passes on a protected preview and fails when the CSP header is removed.
+// Run: npm run test:security (node:test, no extra dependencies).
+import { execFile } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer as createHttpServer } from 'node:http';
+import { createServer as createTcpServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { after, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+
+const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const GATE = join(REPO, 'scripts', 'security-gate.mjs');
+const temps = [];
+after(() => temps.forEach((d) => rmSync(d, { recursive: true, force: true })));
+
+function gate(args, env = {}) {
+  return new Promise((done) => {
+    execFile(
+      process.execPath,
+      [GATE, ...args],
+      { env: { ...process.env, ...env } },
+      (err, stdout, stderr) => done({ code: err ? err.code : 0, out: `${stdout}${stderr}` }),
+    );
+  });
+}
+
+const page = (body, head = '<meta name="robots" content="noindex, nofollow">') =>
+  `<!doctype html><html lang="en"><head><meta charset="utf-8">${head}<title>t</title></head><body>${body}</body></html>`;
+const form = (inputs) =>
+  page(
+    `<form method="post" action="/thanks/" netlify-honeypot="bot-field"><input name="bot-field">${inputs}</form>`,
+  );
+
+/** A clean miniature project: the real security/ config plus a tiny src/ and dist/. */
+function cleanFixture() {
+  const root = mkdtempSync(join(tmpdir(), 'sc-gate-'));
+  temps.push(root);
+  cpSync(join(REPO, 'security'), join(root, 'security'), { recursive: true });
+  const files = {
+    'package.json': JSON.stringify({ scripts: { dev: 'astro dev' } }),
+    'src/pages/index.astro': '---\nconst t = "hi";\n---\n<p>{t}</p>\n',
+    'public/robots.txt': 'User-agent: *\nDisallow: /\n',
+    'dist/index.html': page('<p>hi</p><a href="https://calendly.com/emerxing">Book</a>'),
+    'dist/contact/index.html': form('<label><input type="checkbox" name="consent"> Yes</label>'),
+    'dist/_astro/index.js': 'console.log(1);\n',
+  };
+  for (const [path, text] of Object.entries(files)) write(root, path, text);
+  return root;
+}
+function write(root, path, data) {
+  mkdirSync(dirname(join(root, path)), { recursive: true });
+  writeFileSync(join(root, path), data);
+}
+
+// Minimal JPEG whose Exif IFD0 holds a GPS IFD pointer (tag 0x8825).
+const tiff = Buffer.from('49492a000800000001002588040001000000' + '1a000000' + '00000000', 'hex');
+const app1 = Buffer.concat([
+  Buffer.from([0xff, 0xe1, 0, 2 + 6 + tiff.length]),
+  Buffer.from('Exif\0\0', 'latin1'),
+  tiff,
+]);
+const gpsJpeg = Buffer.concat([Buffer.from([0xff, 0xd8]), app1, Buffer.from([0xff, 0xd9])]);
+
+const SEEDED = {
+  'source map': ['S4', (r) => write(r, 'dist/_astro/index.js.map', '{}'), /index\.js\.map/],
+  '.env in dist': [
+    'S4',
+    (r) => write(r, 'dist/.env', 'X=1'),
+    /\.env must not be in the build output/,
+  ],
+  'set:html': ['S3', (r) => write(r, 'src/pages/raw.astro', '<div set:html={x} />'), /set-html/],
+  'reCAPTCHA URL': [
+    'S3',
+    (r) =>
+      write(
+        r,
+        'src/components/F.astro',
+        '<script src="https://www.google.com/recaptcha/api.js"></script>',
+      ),
+    /recaptcha/,
+  ],
+  'missing preview noindex': [
+    'S4',
+    (r) => write(r, 'dist/about/index.html', page('<p>a</p>', '')),
+    /about\/index\.html has no <meta name="robots"/,
+  ],
+  'type=file': [
+    'S4',
+    (r) => write(r, 'dist/submit/index.html', form('<input type="file" name="photo">')),
+    /file upload/,
+  ],
+  'pre-ticked consent box': [
+    'S4',
+    (r) => write(r, 'dist/join/index.html', form('<input type="checkbox" name="consent" checked>')),
+    /pre-ticked checkbox "consent"/,
+  ],
+  'GPS EXIF': [
+    'S4',
+    (r) => write(r, 'public/images/porch.jpg', gpsJpeg),
+    /porch\.jpg has GPS EXIF/,
+  ],
+  'unlisted endpoint': [
+    'S4',
+    (r) => write(r, 'netlify/functions/hello.mjs', 'export default () => new Response("hi");'),
+    /netlify\/functions\/hello\.mjs is a server endpoint not listed/,
+  ],
+};
+
+describe('security-gate --stage static', () => {
+  test('passes on a clean fixture', async () => {
+    const r = await gate([
+      '--stage',
+      'static',
+      '--root',
+      cleanFixture(),
+      '--skip-build',
+      '--only',
+      'S3,S4',
+    ]);
+    assert.equal(r.code, 0, r.out);
+  });
+
+  test('passes S3 grep rules on the real skeleton', async () => {
+    const r = await gate(['--stage', 'static', '--root', REPO, '--only', 'S3']);
+    assert.equal(r.code, 0, r.out);
+  });
+
+  for (const [name, [group, seed, expected]] of Object.entries(SEEDED)) {
+    test(`fails on seeded violation: ${name}`, async () => {
+      const root = cleanFixture();
+      seed(root);
+      const r = await gate(['--stage', 'static', '--root', root, '--skip-build', '--only', group]);
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.out, expected);
+    });
+  }
+
+  test('fails on seeded violation: listening dev port', async () => {
+    const server = createTcpServer().listen(0, '127.0.0.1');
+    await new Promise((ok) => server.once('listening', ok));
+    try {
+      const { port } = server.address();
+      const r = await gate([
+        '--stage',
+        'static',
+        '--root',
+        cleanFixture(),
+        '--only',
+        'S5',
+        '--ports',
+        String(port),
+      ]);
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.out, new RegExp(`port ${port} pid \\d+`));
+    } finally {
+      await new Promise((ok) => server.close(ok));
+    }
+  });
+});
+
+describe('security-gate --stage deployed', () => {
+  const PASS = randomUUID(); // throwaway credential for the in-process fake preview only
+  const HEADERS = {
+    'content-security-policy':
+      "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    'x-frame-options': 'DENY',
+    'cross-origin-opener-policy': 'same-origin',
+    'permissions-policy': 'camera=(), geolocation=(), microphone=()',
+    'x-robots-tag': 'noindex, nofollow',
+  };
+  async function fakePreview(drop = []) {
+    const want = `Basic ${Buffer.from(`qa:${PASS}`).toString('base64')}`;
+    const server = createHttpServer((req, res) => {
+      const headers = Object.fromEntries(
+        Object.entries(HEADERS).filter(([k]) => !drop.includes(k)),
+      );
+      if (req.headers.authorization !== want) return res.writeHead(401, headers).end('auth');
+      res
+        .writeHead(req.url === '/' ? 200 : 404, headers)
+        .end(req.url === '/' ? 'home' : 'Not found');
+    });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    return server;
+  }
+  const probe = async (server) =>
+    gate(
+      [
+        '--stage',
+        'deployed',
+        '--target',
+        'preview',
+        '--url',
+        `http://127.0.0.1:${server.address().port}/`,
+      ],
+      {
+        GATE_PREVIEW_AUTH: `qa:${PASS}`,
+      },
+    );
+
+  test('passes on a protected preview', async () => {
+    const server = await fakePreview();
+    try {
+      const r = await probe(server);
+      assert.equal(r.code, 0, r.out);
+    } finally {
+      server.closeAllConnections();
+      await new Promise((ok) => server.close(ok));
+    }
+  });
+
+  test('fails when the CSP header is removed', async () => {
+    const server = await fakePreview(['content-security-policy']);
+    try {
+      const r = await probe(server);
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.out, /FAIL\s+S6\.3 content-security-policy\s+missing/);
+    } finally {
+      server.closeAllConnections();
+      await new Promise((ok) => server.close(ok));
+    }
+  });
+});

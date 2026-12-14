@@ -1,0 +1,1 @@
+# S4 inline <script> bodies allowed by hash (sha256-<base64>). Each must also be in CSP script-src.

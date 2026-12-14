@@ -1,0 +1,6 @@
+# S4 origins allowed in script/iframe/img/link/source/form[action] (plain <a href> links are exempt).
+# Must stay a subset of the CSP in the headers config (P-06). One origin per line.
+https://www.youtube-nocookie.com
+https://i.ytimg.com
+https://calendly.com
+https://cdn.usefathom.com
