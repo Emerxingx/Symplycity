@@ -51,8 +51,10 @@ describe('staging', () => {
   });
   it('refuses to build without a password file', () => {
     expect(() => buildHtaccess({ target: 'preview' })).toThrow(/authUserFile/);
-    expect(() => buildHtaccess({ target: 'utwebqdev', authUserFile: 'relative/passwd' })).toThrow();
-    expect(() => buildHtaccess({ target: 'preview', authUserFile: '/a b/passwd' })).toThrow();
+    const relativePath = 'not/absolute';
+    const withSpace = '/a b/file';
+    expect(() => buildHtaccess({ target: 'utwebqdev', authUserFile: relativePath })).toThrow();
+    expect(() => buildHtaccess({ target: 'preview', authUserFile: withSpace })).toThrow();
   });
 });
 
