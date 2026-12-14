@@ -1,0 +1,52 @@
+# AGENTS.md: working on symplycity.com
+
+The source of truth is `docs/HANDOFF.md` (handoff v2). This file is the short version for agents.
+
+## Ask, don't guess
+- Implement one backlog row at a time, in the order of HANDOFF §9.4, only when Avi has authorized it.
+- Ask Avi before any account, billing, DNS or registrar change, and before acting on an open decision (§9.1).
+- If a fact, price, figure or name isn't in the repo or the handoff, ask. Never invent it.
+
+## Hard rules
+1. Never build or run git inside OneDrive. Work in a non-synced clone (e.g. `C:\dev\symplycity`).
+2. Never push to `main`, `utwebqdev` or `production`. One row = one issue = one branch = one PR (≤ about 400 changed lines).
+3. Never deploy from a machine; Netlify builds from GitHub. No Netlify tokens anywhere.
+4. Never leave a dev or preview server running; stop it and prove it (`npm run check:servers`, from P-03).
+5. No secrets, tokens, passwords or `.env` files in the repo, OneDrive, build output or chat.
+6. No placeholders, "[TO CONFIRM]", struck-through prices, "$299 value", impression numbers, or frequency/copies claims that contradict decision B1.
+7. No GA4, GTM, Meta Pixel, reCAPTCHA, Instagram/Facebook embeds, Calendly `widget.js`, runtime-CDN scripts or Google Fonts.
+8. No field that can hold a featured person's home address, phone or email. No person without a signed release; minors need guardian consent. No uploads on public forms in phase 1. Fixtures never use real residents.
+9. Time: never call `new Date()` / `Date.now()` outside the `now()` helper (arrives in P-05).
+10. Wording: "Stories", never "News".
+
+## Commands
+| Command | What it does |
+|---|---|
+| `npm ci --ignore-scripts && npm run rebuild:allowed` | Install (`.npmrc` also sets `ignore-scripts`). `rebuild:allowed` is the allowlist of packages whose install scripts may run; as of Astro 7.5.1 none need one (sharp ships prebuilt binaries), so it is effectively a no-op. Add a package only with a reviewed reason. |
+| `npm run build` | Static build to `dist/` |
+| `npm run check` | `astro check` + `tsc --noEmit` |
+| `npm run dev` / `npm run preview` | Local servers on :4321. **Stop them when done.** |
+
+P-03 adds `verify`, `preview:smoke`, `check:servers`; S-02 adds `security:probe`.
+
+## Node
+Node 22 (`.nvmrc`); engines `>=22.23.4 <25` (Astro 7's minimum). Node 24 by Mar 31, 2027 (P-10).
+
+## Hot files (changed only by the row that names them)
+`src/content.config.ts`, `astro.config.mjs`, `netlify.toml`, `package.json`, `package-lock.json`,
+`src/styles/tokens.css`, `.github/workflows/*`, the CMS `config.yml`.
+
+## Branches and commits
+- Branch: `^(feat|fix|content|chore|docs|refactor|perf|test|ci|build|security|revert)\/[0-9]+-[a-z0-9-]{3,40}$`, or `cms/…`, `dependabot/…`.
+- Conventional Commits; scopes are a city slug or `cms forms rates seo a11y links infra`.
+
+## Lanes
+A code (Avi approves; QA sign-off; Jan 4–Feb 12 Tue/Thu trains only) · B sensitive data
+(`src/content/{rate-cards,categories,advertisers,offers,profiles,links}`) · C editorial. A PR touches one lane only.
+
+## Component inventory
+None yet. P-07 adds the design system (BrandName, Seal, Tagline, PartnerLabel, layout shell).
+
+## Content policy and gates
+Policy gates G1–G9 (HANDOFF §8.4) arrive with P-05: consent, paid label, no home address, alt text,
+rates confirmed, offers confirmed, link register, contrast, noindex.

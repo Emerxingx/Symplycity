@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.netlify/
+.run/
+reports/
+playwright-report/
+test-results/
+.env*
+!.env.example
+Claude outputs/
