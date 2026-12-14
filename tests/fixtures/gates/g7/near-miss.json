@@ -1,0 +1,26 @@
+{
+  "why": "A retired code that points at its replacement",
+  "add": {
+    "links": [
+      {
+        "id": "test-city",
+        "data": {
+          "city": "test-city",
+          "links": [
+            {
+              "code": "tc-letter-02",
+              "kind": "qr",
+              "placement": "Fixture",
+              "destination": { "type": "internal", "path": "/maple-meadows/" },
+              "utm": { "source": "postcard", "medium": "qr", "campaign": "mm-founders-2027" },
+              "owner": "qa",
+              "status": "retired",
+              "created_on": "2026-12-13",
+              "retired_to": "mm-letter-01"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

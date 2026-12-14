@@ -1,0 +1,10 @@
+{
+  "why": "A non-production page with noindex",
+  "env": { "context": "preview" },
+  "dist": [
+    {
+      "file": "index.html",
+      "text": "<!doctype html><html lang=\"en-CA\"><head><meta name=\"robots\" content=\"noindex, nofollow\"></head></html>"
+    }
+  ]
+}

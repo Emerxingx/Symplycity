@@ -1,0 +1,37 @@
+{
+  "city": "maple-meadows",
+  "categories": [
+    {
+      "id": "home-services",
+      "name": "Home services",
+      "definition": "Owner group only; the categories and definitions come with decision B4.",
+      "owner_group": "Home services",
+      "seats": 1,
+      "visibility": "qa"
+    },
+    {
+      "id": "health-and-family",
+      "name": "Health and family",
+      "definition": "Owner group only; the categories and definitions come with decision B4.",
+      "owner_group": "Health and family",
+      "seats": 1,
+      "visibility": "qa"
+    },
+    {
+      "id": "food-and-retail",
+      "name": "Food and retail",
+      "definition": "Owner group only; the categories and definitions come with decision B4.",
+      "owner_group": "Food and retail",
+      "seats": 1,
+      "visibility": "qa"
+    },
+    {
+      "id": "professional-services",
+      "name": "Professional services",
+      "definition": "Owner group only; the categories and definitions come with decision B4.",
+      "owner_group": "Professional services",
+      "seats": 1,
+      "visibility": "qa"
+    }
+  ]
+}

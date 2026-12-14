@@ -1,0 +1,9 @@
+{
+  "why": "A struck-through regular price beside the real one",
+  "dist": [
+    {
+      "file": "maple-meadows/advertise/index.html",
+      "text": "<p><del>$1,290</del> $820 a month</p>"
+    }
+  ]
+}

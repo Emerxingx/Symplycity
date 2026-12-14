@@ -1,0 +1,36 @@
+{
+  "id": "maple-meadows",
+  "title_name": "Maple Meadows",
+  "display_title": "SymplyCity : Maple Meadows",
+  "seo_place_label": "Maple Ridge & Pitt Meadows",
+  "status": "selling",
+  "country": "CA",
+  "region": "BC",
+  "locale": "en-CA",
+  "currency": "CAD",
+  "timezone": "America/Vancouver",
+  "colourway": {
+    "id": "01",
+    "accent": "#CF1F2E",
+    "primary": "#0E1B2E",
+    "surface": "#FFFFFF",
+    "on_accent": "#FFFFFF",
+    "focus": "#CF1F2E",
+    "pairs": [
+      { "fg": "primary", "bg": "surface", "use": "text" },
+      { "fg": "surface", "bg": "primary", "use": "text" },
+      { "fg": "accent", "bg": "surface", "use": "text" },
+      { "fg": "on_accent", "bg": "accent", "use": "text" },
+      { "fg": "accent", "bg": "primary", "use": "large-text" },
+      { "fg": "focus", "bg": "surface", "use": "focus" }
+    ]
+  },
+  "cadence": null,
+  "annual_edition_month": 1,
+  "sales": {
+    "booking_opens": "2027-01-04",
+    "booking_deadline": "2027-02-12",
+    "artwork_deadline": "2027-02-19"
+  },
+  "legacy_hosts": ["maplemeadows.emerxingmedia.com"]
+}

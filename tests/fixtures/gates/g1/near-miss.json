@@ -1,0 +1,38 @@
+{
+  "why": "A withdrawn release takes the story down (410) instead of failing",
+  "add": {
+    "profiles": [
+      {
+        "id": "test-person-a",
+        "data": {
+          "kind": "person",
+          "display_name": "Test Person A",
+          "minors_present": false,
+          "guardian_consent": { "status": "none" },
+          "release": {
+            "status": "withdrawn",
+            "scope": ["print", "web"],
+            "record_ref": "rel-test-001"
+          },
+          "public_links": []
+        }
+      }
+    ],
+    "stories": [
+      {
+        "id": "test-story",
+        "data": {
+          "kind": "feature",
+          "title": "A synthetic test story",
+          "description": "Fixture only; no real residents.",
+          "byline": "Fixture Desk",
+          "published_at": "2026-12-01",
+          "featured": ["test-person-a"],
+          "images": [],
+          "paid": { "status": "none" },
+          "status": "published"
+        }
+      }
+    ]
+  }
+}

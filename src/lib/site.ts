@@ -1,16 +1,22 @@
-// Launch-time site constants for the holding page. P-05 moves these into
-// src/content/settings (Zod-validated) and this module then reads from there.
+// Site constants for the holding page, read from the validated Settings and City content (P-05).
 // Name style is decision 14 (B5, due Mon Dec 21); default "SymplyCity".
+import settingsJson from '../content/settings/site.json';
+import cityJson from '../content/cities/maple-meadows.json';
+import { citySchema, settingsSchema } from './schemas';
+
+const settings = settingsSchema.parse(settingsJson);
+const city = citySchema.parse(cityJson);
+
 export const site = {
-  name: 'SymplyCity',
-  title: 'SymplyCity : Maple Meadows',
-  placeLabel: 'Maple Ridge & Pitt Meadows',
-  tagline: 'Your City. Your Community. Your Story.',
-  publisherLine: 'A SymplyCity publication by EmerXing Media.',
+  name: settings.series_name,
+  title: city.display_title,
+  placeLabel: city.seo_place_label,
+  tagline: settings.tagline,
+  publisherLine: settings.publisher_line,
   contact: {
-    email: 'info@emerxing.com',
-    phoneDisplay: '778-887-8465',
-    phoneHref: 'tel:+17788878465',
+    email: settings.contact.email,
+    phoneDisplay: settings.contact.phone_display,
+    phoneHref: settings.contact.phone_href,
   },
-  booking: { url: 'https://calendly.com/emerxing' },
+  booking: { url: settings.booking.calendly_url },
 } as const;

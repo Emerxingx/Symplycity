@@ -1,0 +1,21 @@
+{
+  "why": "A sponsored feature with its sponsor is allowed outside /partner/",
+  "add": {
+    "stories": [
+      {
+        "id": "test-story",
+        "data": {
+          "kind": "feature",
+          "title": "A synthetic test story",
+          "description": "Fixture only; no real residents.",
+          "byline": "Fixture Desk",
+          "published_at": "2026-12-01",
+          "featured": [],
+          "images": [],
+          "paid": { "status": "sponsored-feature", "sponsor": "test-co" },
+          "status": "published"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "why": "Naming a road without a house number is fine",
+  "add": {
+    "profiles": [
+      {
+        "id": "test-person-a",
+        "data": {
+          "kind": "person",
+          "display_name": "Test Person A",
+          "minors_present": false,
+          "guardian_consent": { "status": "none" },
+          "release": {
+            "status": "signed",
+            "signed_on": "2026-12-01",
+            "scope": ["print", "web"],
+            "record_ref": "rel-test-001"
+          },
+          "public_links": [],
+          "quote": "We love the trails off Dewdney Trunk Road."
+        }
+      }
+    ]
+  }
+}

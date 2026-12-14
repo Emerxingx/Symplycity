@@ -1,0 +1,31 @@
+{
+  "city": "maple-meadows",
+  "effective_from": "2027-01-04",
+  "status": "draft",
+  "basis": "per-month",
+  "currency": "CAD",
+  "tax_note": "+ tax",
+  "model": null,
+  "terms": [
+    { "months": 12, "tier_label": "Partner" },
+    { "months": 24, "tier_label": "Leader" },
+    { "months": 36, "tier_label": "Icon" }
+  ],
+  "prices": [
+    { "position": "full-page", "months": 12, "amount": 1290, "confirmed": false },
+    { "position": "full-page", "months": 24, "amount": 1050, "confirmed": false },
+    { "position": "full-page", "months": 36, "amount": 820, "confirmed": false },
+    { "position": "half-page", "months": 12, "amount": 645, "confirmed": false },
+    { "position": "half-page", "months": 24, "amount": 573, "confirmed": false },
+    { "position": "half-page", "months": 36, "amount": 410, "confirmed": false },
+    { "position": "third-page", "months": 12, "amount": 480, "confirmed": false },
+    { "position": "third-page", "months": 24, "amount": 420, "confirmed": false },
+    { "position": "third-page", "months": 36, "amount": 350, "confirmed": false },
+    { "position": "quarter-page", "months": 12, "amount": 351, "confirmed": false },
+    { "position": "quarter-page", "months": 24, "amount": 285, "confirmed": false },
+    { "position": "quarter-page", "months": 36, "amount": 220, "confirmed": false }
+  ],
+  "includes": [],
+  "footnotes": [],
+  "source": "Founders' Program prototype, Dec 13, 2026; unconfirmed until decision B1 (re-pricing)"
+}

@@ -1,0 +1,9 @@
+{
+  "why": "A struck-through word that is not a price",
+  "dist": [
+    {
+      "file": "maple-meadows/advertise/index.html",
+      "text": "<p><del>Quarterly</del> edition schedule updated</p>"
+    }
+  ]
+}

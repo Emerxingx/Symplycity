@@ -1,0 +1,21 @@
+{
+  "why": "A decorative image may have empty alt",
+  "add": {
+    "stories": [
+      {
+        "id": "test-story",
+        "data": {
+          "kind": "feature",
+          "title": "A synthetic test story",
+          "description": "Fixture only; no real residents.",
+          "byline": "Fixture Desk",
+          "published_at": "2026-12-01",
+          "featured": [],
+          "images": [{ "src": "/img/a.jpg", "alt": "", "decorative": true }],
+          "paid": { "status": "none" },
+          "status": "published"
+        }
+      }
+    ]
+  }
+}

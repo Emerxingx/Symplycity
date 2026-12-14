@@ -1,0 +1,21 @@
+{
+  "why": "A cover story marked as partner content",
+  "add": {
+    "stories": [
+      {
+        "id": "test-story",
+        "data": {
+          "kind": "cover",
+          "title": "A synthetic test story",
+          "description": "Fixture only; no real residents.",
+          "byline": "Fixture Desk",
+          "published_at": "2026-12-01",
+          "featured": [],
+          "images": [],
+          "paid": { "status": "partner-content", "sponsor": "test-co" },
+          "status": "published"
+        }
+      }
+    ]
+  }
+}

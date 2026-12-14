@@ -1,0 +1,11 @@
+{
+  "why": "A rate card footnote still says [TO CONFIRM]",
+  "patch": {
+    "rate-cards": [
+      {
+        "id": "maple-meadows-2027-01-04",
+        "data": { "footnotes": ["Premium positions [TO CONFIRM]"] }
+      }
+    ]
+  }
+}

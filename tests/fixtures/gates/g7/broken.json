@@ -1,0 +1,25 @@
+{
+  "why": "A second register reuses mm-letter-01 and sends to ?url=",
+  "add": {
+    "links": [
+      {
+        "id": "test-city",
+        "data": {
+          "city": "test-city",
+          "links": [
+            {
+              "code": "mm-letter-01",
+              "kind": "qr",
+              "placement": "Fixture",
+              "destination": { "type": "internal", "path": "/go/?url=https://example.com" },
+              "utm": { "source": "postcard", "medium": "qr", "campaign": "mm-founders-2027" },
+              "owner": "qa",
+              "status": "active",
+              "created_on": "2026-12-13"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

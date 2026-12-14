@@ -1,0 +1,25 @@
+{
+  "why": "An expired offer that the build left out passes",
+  "env": { "today": "2026-12-13" },
+  "add": {
+    "offers": [
+      {
+        "id": "mm2611-testco",
+        "data": {
+          "code": "MM2611-TESTCO",
+          "advertiser": "test-co",
+          "title": "Synthetic offer",
+          "terms": "Fixture only.",
+          "valid_from": "2026-11-01",
+          "valid_to": "2026-11-30",
+          "confirmed_in_writing_on": "2026-10-15",
+          "redemption_method": "Show the code",
+          "status": "published"
+        }
+      }
+    ]
+  },
+  "dist": [
+    { "file": "maple-meadows/business/test-co/index.html", "text": "<p>No offers right now.</p>" }
+  ]
+}

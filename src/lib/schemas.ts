@@ -1,0 +1,302 @@
+// Content model (HANDOFF §8.3, architect §4). Shared by src/content.config.ts and the policy gates.
+// Rule 6: Profile has no address, phone or email field, and .strict() rejects unknown keys.
+// Open decisions stay data: cadence and model are null until B1; unconfirmed prices stay `confirmed: false`.
+import { z } from 'astro/zod';
+
+const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'lowercase a-z0-9 slug');
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD');
+const isoMonth = z.string().regex(/^\d{4}-\d{2}$/, 'YYYY-MM');
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, '#RRGGBB');
+const https = z.string().url().startsWith('https://');
+
+export const settingsSchema = z
+  .object({
+    series_name: z.string(),
+    name_style: z.enum(['SymplyCity', 'SYMPLYCITY', 'SYMPLY CITY']), // decision 14 (B5)
+    tagline: z.literal('Your City. Your Community. Your Story.'),
+    partner_promise: z.string(),
+    publisher_line: z.string(),
+    contact: z
+      .object({
+        email: z.string().email(),
+        phone_display: z.string(),
+        phone_href: z.string().regex(/^tel:\+\d{11}$/),
+        mailing_address: z.string().optional(),
+      })
+      .strict(),
+    booking: z
+      .object({
+        calendly_url: https.startsWith('https://calendly.com/'),
+        event_label: z.string().optional(),
+      })
+      .strict(), // one Calendly URL only
+    social: z.record(z.string(), https).default({}),
+    legal_entity: z.string(),
+  })
+  .strict();
+
+const colourKey = z.enum(['accent', 'primary', 'surface', 'on_accent', 'focus']);
+export const colourwaySchema = z
+  .object({
+    id: z.string().regex(/^\d{2}$/),
+    accent: hex,
+    primary: hex,
+    surface: hex,
+    on_accent: hex,
+    focus: hex,
+    // How each pair is used; G8 checks the ratio the use needs.
+    pairs: z.array(
+      z
+        .object({ fg: colourKey, bg: colourKey, use: z.enum(['text', 'large-text', 'focus']) })
+        .strict(),
+    ),
+  })
+  .strict();
+
+export const citySchema = z
+  .object({
+    id: slug,
+    title_name: z.string(),
+    display_title: z.string(),
+    seo_place_label: z.string(),
+    status: z.enum(['planned', 'selling', 'live', 'paused']),
+    country: z.enum(['CA', 'US']),
+    region: z.string(),
+    locale: z.enum(['en-CA', 'en-US']),
+    currency: z.enum(['CAD', 'USD']),
+    timezone: z.string(),
+    colourway: colourwaySchema,
+    cadence: z.enum(['monthly', 'quarterly']).nullable(), // null until decision B1
+    rotation: z
+      .object({ start_month: isoMonth, sequence: z.array(slug).min(1) })
+      .strict()
+      .optional(),
+    annual_edition_month: z.number().int().min(1).max(12).optional(),
+    sales: z
+      .object({
+        booking_opens: isoDate.optional(),
+        booking_deadline: isoDate.optional(),
+        artwork_deadline: isoDate.optional(),
+        target_sold: z.number().int().positive().optional(),
+      })
+      .strict(), // no positions_total: it is derived from categories
+    youtube: z
+      .object({ channel_id: z.string(), playlists: z.array(z.string()) })
+      .strict()
+      .optional(),
+    legacy_hosts: z.array(z.string()).default([]),
+    disclaimer: z.string().optional(),
+  })
+  .strict();
+
+export const adPositionsSchema = z
+  .object({
+    positions: z.array(
+      z
+        .object({
+          id: slug,
+          name: z.string(),
+          product: z.enum(['monthly', 'annual', 'both', 'digital']),
+          size: z
+            .object({ trim: z.string(), bleed: z.string(), live: z.string() })
+            .strict()
+            .optional(),
+          premium: z.boolean(),
+          inventory_per_edition: z.number().int().positive().optional(),
+          specs_pdf: z.string().optional(),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
+export const rateCardSchema = z
+  .object({
+    city: slug,
+    effective_from: isoDate,
+    effective_to: isoDate.optional(),
+    status: z.enum(['draft', 'published', 'retired']),
+    basis: z.literal('per-month'),
+    currency: z.enum(['CAD', 'USD']),
+    tax_note: z.string(),
+    model: z.enum(['monthly-rotation', 'quarterly']).nullable(), // null until decision B1
+    terms: z.array(
+      z.object({ months: z.number().int().positive(), tier_label: z.string() }).strict(),
+    ),
+    prices: z.array(
+      z
+        .object({
+          position: slug,
+          months: z.number().int().positive(),
+          amount: z.number().nonnegative().nullable(),
+          confirmed: z.boolean(), // only confirmed prices are displayed (G5); the rest render "Ask us"
+        })
+        .strict(),
+    ),
+    includes: z.array(z.string()).default([]),
+    footnotes: z.array(z.string()).default([]),
+    calculator: z.record(z.string(), z.unknown()).optional(),
+    source: z.string().optional(), // internal: where the numbers came from; never rendered
+  })
+  .strict();
+
+export const categoriesSchema = z
+  .object({
+    city: slug,
+    categories: z.array(
+      z
+        .object({
+          id: slug,
+          name: z.string(),
+          definition: z.string(),
+          owner_group: z.string(),
+          topic: z.string().optional(),
+          seats: z.literal(1),
+          status_override: z
+            .object({ status: z.literal('hold'), until: isoDate })
+            .strict()
+            .optional(),
+          visibility: z.enum(['public', 'qa']), // qa entries never render publicly
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
+export const teamSchema = z
+  .object({
+    name: z.string(),
+    role: z.string(),
+    order: z.number().int(),
+    bio: z.string().optional(),
+  })
+  .strict();
+
+export const linkSchema = z
+  .object({
+    code: z.string(), // immutable; format checked by G7
+    kind: z.enum(['qr', 'short', 'vanity', 'go']),
+    edition: z.string().optional(),
+    placement: z.string(),
+    destination: z.discriminatedUnion('type', [
+      z.object({ type: z.literal('internal'), path: z.string() }).strict(),
+      z.object({ type: z.literal('external'), url: z.string() }).strict(),
+    ]),
+    utm: z.object({ source: z.string(), medium: z.string(), campaign: z.string() }).strict(), // content = code
+    advertiser: slug.optional(),
+    owner: z.string(),
+    status: z.enum(['active', 'retired']),
+    retired_to: z.string().optional(),
+    reassigned_by: z.string().optional(),
+    reassigned_on: isoDate.optional(),
+    created_on: isoDate,
+    printed_on: isoDate.optional(),
+  })
+  .strict();
+export const linkRegisterSchema = z.object({ city: slug, links: z.array(linkSchema) }).strict();
+
+export const releaseScope = z.enum(['print', 'web', 'social', 'video', 'search']);
+export const profileSchema = z
+  .object({
+    kind: z.enum(['person', 'family', 'business', 'organization']),
+    display_name: z.string(),
+    municipality: slug.optional(),
+    community: slug.optional(),
+    minors_present: z.boolean(),
+    guardian_consent: z
+      .object({ status: z.enum(['none', 'pending', 'signed']), on: isoDate.optional() })
+      .strict(),
+    release: z
+      .object({
+        status: z.enum(['pending', 'signed', 'withdrawn', 'expired']),
+        signed_on: isoDate.optional(),
+        scope: z.array(releaseScope),
+        record_ref: z.string().regex(/^[A-Za-z0-9_-]+$/, 'an opaque ID, never a URL'),
+      })
+      .strict(),
+    public_links: z.array(https).default([]),
+    quote: z.string().optional(),
+  })
+  .strict();
+
+export const storySchema = z
+  .object({
+    kind: z.enum(['cover', 'centre', 'feature', 'buying-guide', 'partner', 'community-news']),
+    title: z.string(),
+    seo_title: z.string().optional(),
+    description: z.string(),
+    dek: z.string().optional(),
+    byline: z.string(),
+    published_at: isoDate,
+    updated_at: isoDate.optional(),
+    municipality: slug.optional(),
+    community: slug.optional(),
+    topic: z.string().optional(),
+    featured: z.array(slug).default([]),
+    images: z
+      .array(
+        z
+          .object({
+            src: z.string(),
+            alt: z.string(),
+            decorative: z.boolean(),
+            credit: z.string().optional(),
+          })
+          .strict(),
+      )
+      .default([]),
+    paid: z
+      .object({
+        status: z.enum(['none', 'partner-content', 'sponsored-feature', 'paid-package']),
+        sponsor: slug.optional(),
+        disclosure: z.string().optional(),
+      })
+      .strict(), // the label is derived from paid.status, never free text (G2)
+    status: z.enum(['draft', 'scheduled', 'published', 'withdrawn']),
+  })
+  .strict();
+
+export const offerSchema = z
+  .object({
+    code: z.string().regex(/^[A-Z]{2,4}\d{2,4}-[A-Z0-9-]+$/),
+    advertiser: slug,
+    title: z.string(),
+    terms: z.string(),
+    valid_from: isoDate,
+    valid_to: isoDate,
+    confirmed_in_writing_on: isoDate.optional(),
+    redemption_method: z.string(),
+    status: z.enum(['draft', 'published', 'retired']),
+  })
+  .strict();
+
+// No prices or contract terms (architect §4.1 principle 1).
+export const advertiserSchema = z
+  .object({
+    display_name: z.string(),
+    category: slug,
+    tier: z.enum(['partner', 'leader', 'icon']),
+    term_months: z.number().int().positive(),
+    start_month: isoMonth,
+    end_month: isoMonth,
+    status: z.enum(['prospect', 'hold', 'signed', 'active', 'ended']),
+    agreement_ref: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]+$/)
+      .optional(),
+    founders_program: z.boolean(),
+    public_name_opt_in: z.boolean(),
+    positions: z.array(z.object({ ad_position: slug, scope: z.string() }).strict()).default([]),
+    website: https.optional(),
+  })
+  .strict();
+
+export type Settings = z.infer<typeof settingsSchema>;
+export type City = z.infer<typeof citySchema>;
+export type RateCard = z.infer<typeof rateCardSchema>;
+export type Category = z.infer<typeof categoriesSchema>['categories'][number];
+export type Link = z.infer<typeof linkSchema>;
+export type Profile = z.infer<typeof profileSchema>;
+export type Story = z.infer<typeof storySchema>;
+export type Offer = z.infer<typeof offerSchema>;
+export type Advertiser = z.infer<typeof advertiserSchema>;

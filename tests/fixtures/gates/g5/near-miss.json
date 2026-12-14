@@ -1,0 +1,6 @@
+{
+  "why": "A published card with unconfirmed prices renders Ask us",
+  "patch": {
+    "rate-cards": [{ "id": "maple-meadows-2027-01-04", "data": { "status": "published" } }]
+  }
+}
