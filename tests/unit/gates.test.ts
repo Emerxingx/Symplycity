@@ -116,6 +116,8 @@ describe('preview severity', () => {
     const preview = { context: 'deploy-preview' };
     const g5 = check({ ...fixture('g5', 'broken'), env: preview }).filter((v) => v.gate === 'G5');
     const g8 = check({ ...fixture('g8', 'broken'), env: preview }).filter((v) => v.gate === 'G8');
+    expect(g5.length).toBeGreaterThan(0);
+    expect(g8.length).toBeGreaterThan(0);
     expect(g5.every((v) => v.severity === 'warn')).toBe(true);
     expect(g8.every((v) => v.severity === 'error')).toBe(true);
   });
@@ -123,7 +125,11 @@ describe('preview severity', () => {
 
 describe('astro build hooks', () => {
   const saved = { CONTEXT: process.env.CONTEXT, SYMPLY_NOW: process.env.SYMPLY_NOW };
-  afterEach(() => Object.assign(process.env, saved));
+  afterEach(() => {
+    for (const [k, v] of Object.entries(saved))
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+  });
 
   // Writes the seed plus the fixture to disk and runs the same hooks `astro build` runs.
   it.each(GATES)('the build fails with %s on its broken fixture', (gate) => {
@@ -154,5 +160,45 @@ describe('astro build hooks', () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe('extra cases from review', () => {
+  const profile = (quote: string) => ({
+    ...fixture('g3', 'broken'),
+    add: {
+      profiles: [
+        {
+          id: 'test-person-a',
+          data: { ...(fixture('g3', 'broken').add!.profiles![0]!.data as object), quote },
+        },
+      ],
+    },
+  });
+  it('G3 catches numbered streets and postal codes', () => {
+    for (const q of ['Our place is 22345 119 Avenue.', 'Mail us at V2X 1A1.'])
+      expect(check(profile(q)).map((v) => v.gate)).toContain('G3');
+  });
+  it.each(['Lorem dolor sit', 'Call [CITY NAME] today'])('G5 catches "%s"', (note) => {
+    const errors = check({ why: note, add: { team: [{ id: 'x', data: { note } }] } });
+    expect(errors.map((v) => v.gate)).toContain('G5');
+  });
+  it('G6 matches an offer anchor exactly', () => {
+    const f = fixture('g6', 'broken');
+    const html = '<section id="offer-MM2611-TESTCO-2">another offer</section>';
+    const { snap, env } = apply(f);
+    expect(runDistGates([{ file: 'a.html', text: html }], snap, env)).toEqual([]);
+  });
+  it('G9 sees noindex with attributes in either order', () => {
+    const { snap } = apply({ why: 'dist' });
+    const html = '<meta content="noindex" name="robots">';
+    const out = runDistGates([{ file: 'index.html', text: html }], snap, {
+      ...ENV,
+      context: 'production',
+    });
+    expect(out.map((v) => v.gate)).toEqual(['G9']);
+  });
+  it('fails loudly on an empty content directory', () => {
+    expect(() => loadSnapshot('does-not-exist')).toThrow(/nothing to check/);
   });
 });

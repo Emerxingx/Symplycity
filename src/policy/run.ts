@@ -49,6 +49,9 @@ export function loadSnapshot(contentDir: string): Snapshot {
     const id = basename(full) === 'index.json' ? basename(dirname(full)) : basename(full, '.json');
     snap[collection].push({ id, file, data: JSON.parse(text) });
   }
+  // An empty snapshot would pass every gate: a wrong content path must fail loudly.
+  if (!snap.settings.length || !snap.cities.length)
+    throw new Error(`${contentDir}: no settings or cities found; the gates have nothing to check`);
   return snap;
 }
 

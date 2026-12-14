@@ -78,7 +78,7 @@ function g2(s: Snapshot, report: Report) {
 // --- G3 No home address ----------------------------------------------------------------------
 const ADDRESS_KEY = /^(address|street|postal_?code|postcode|zip|phone|email|home_\w+)$/i;
 const STREET =
-  /\b\d{1,6}\s+(?:[a-z]+\s+){1,4}(?:road|rd|street|st|avenue|ave|drive|dr|crescent|cres|way|place|pl|lane|ln|court|ct|boulevard|blvd|highway|hwy|trail|close|terrace)\b/i;
+  /\b\d{1,6}\s+(?:[a-z0-9]+\s+){1,4}(?:road|rd|street|st|avenue|ave|drive|dr|crescent|cres|way|place|pl|lane|ln|court|ct|boulevard|blvd|highway|hwy|trail|close|terrace)\b/i;
 const BC_POSTAL = /\bV\d[A-Z][ -]?\d[A-Z]\d\b/i;
 
 function walk(value: any, visit: (key: string, v: any) => void, key = '') {
@@ -120,7 +120,8 @@ const PLACEHOLDER = [
   /\bTBD\b/,
   /\bTODO\b/,
   /\bXXX\b/,
-  /lorem ipsum/i,
+  /\blorem\b/i,
+  /\[[A-Z][A-Z ]{2,}\]/, // bracketed all-caps such as [CITY NAME]
 ];
 export function findPlaceholder(text: string): string | undefined {
   for (const re of PLACEHOLDER) {
@@ -136,8 +137,8 @@ function g5(s: Snapshot, report: Report) {
   const published = s['rate-cards'].filter((c) => c.data?.status === 'published');
   for (const { file, data } of s['rate-cards']) {
     for (const key of ['lead_offer', 'from_price'])
-      if (key in data) report('G5', file, `"${key}" is derived, never typed`);
-    if (data.status !== 'published') continue;
+      if (data && key in data) report('G5', file, `"${key}" is derived, never typed`);
+    if (data?.status !== 'published') continue;
     for (const p of data.prices ?? [])
       if (p.confirmed && typeof p.amount !== 'number')
         report('G5', file, `${p.position}/${p.months}: confirmed without an amount`);
@@ -172,7 +173,8 @@ export const LINK_HOSTS = new Set(['www.youtube.com', 'youtube.com', 'youtu.be',
 
 function g7(s: Snapshot, report: Report) {
   const hosts = new Set(LINK_HOSTS);
-  for (const a of s.advertisers) if (a.data?.website) hosts.add(new URL(a.data.website).host);
+  for (const a of s.advertisers)
+    if (URL.canParse(a.data?.website)) hosts.add(new URL(a.data.website).host);
   const seen = new Map<string, string>();
   for (const { file, data } of s.links)
     for (const link of data?.links ?? []) {
@@ -206,9 +208,18 @@ function g7(s: Snapshot, report: Report) {
       if (link.status === 'retired' && !link.retired_to)
         report('G7', where, 'retired code without retired_to');
     }
+  for (const { file, data } of s.links)
+    for (const link of data?.links ?? [])
+      if (link.retired_to && !seen.has(link.retired_to))
+        report(
+          'G7',
+          `${file} ${link.code}`,
+          `retired_to "${link.retired_to}" is not a registered code`,
+        );
 }
 
 // --- G8 Contrast -------------------------------------------------------------------------------
+const HEX = /^#[0-9a-f]{6}$/i;
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
     const c = parseInt(hex.slice(i, i + 2), 16) / 255;
@@ -225,6 +236,10 @@ function g8(s: Snapshot, report: Report) {
   for (const { file, data } of s.cities) {
     const cw = data?.colourway ?? {};
     for (const p of cw.pairs ?? []) {
+      if (!HEX.test(cw[p.fg]) || !HEX.test(cw[p.bg])) {
+        report('G8', file, `pair ${p.fg} on ${p.bg} names a colour that is not #RRGGBB`);
+        continue;
+      }
       const ratio = contrast(cw[p.fg], cw[p.bg]);
       const need = NEEDS[p.use as keyof typeof NEEDS] ?? 4.5;
       if (!(ratio >= need))
@@ -280,14 +295,14 @@ export function runDistGates(
     const hit = findPlaceholder(text);
     if (hit) report('G5', file, `placeholder "${hit}" in built output`);
     for (const code of dead)
-      if (text.includes(`offer-${code}`))
+      if (new RegExp(`offer-${code}(?![A-Za-z0-9-])`).test(text))
         report('G6', file, `offer ${code} is not live but renders`);
     const isProd = env.context === 'production';
     if (
       isProd &&
       file.endsWith('.html') &&
       !noindexAllowed.includes(file) &&
-      /<meta[^>]+robots[^>]+noindex/i.test(text)
+      /<meta\b(?=[^>]*\brobots\b)(?=[^>]*\bnoindex\b)[^>]*>/i.test(text)
     )
       report('G9', file, 'production page sends noindex');
     if (!isProd && /(^|\/)sitemap[^/]*\.xml$/.test(file))

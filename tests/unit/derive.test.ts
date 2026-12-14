@@ -96,6 +96,12 @@ describe('liveOffers and now()', () => {
     ] as Offer[];
     expect(liveOffers(offers, today()).map((o) => o.code)).toEqual(['A']);
   });
+  it('keeps a date-only SYMPLY_NOW on that calendar day', () => {
+    process.env.SYMPLY_NOW = '2027-01-04';
+    expect(today()).toBe('2027-01-04');
+    expect(today('America/New_York')).toBe('2027-01-04');
+    expect(now().toISOString().slice(0, 10)).toBe('2027-01-04');
+  });
   it('rejects an invalid SYMPLY_NOW', () => {
     process.env.SYMPLY_NOW = 'not-a-date';
     expect(() => now()).toThrow(/SYMPLY_NOW/);
