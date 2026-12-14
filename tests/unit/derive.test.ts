@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   deliveryMonths,
+  displayPrice,
   leadOffer,
   linkTarget,
   liveOffers,
@@ -17,12 +18,10 @@ describe('leadOffer', () => {
   it('is null while every price is unconfirmed (the seed: "Ask us")', () => {
     expect(leadOffer({ ...card, status: 'published' })).toBeNull();
   });
-  it('is the lowest confirmed price on a published card only', () => {
-    const prices = card.prices.map((p) => ({ ...p, confirmed: p.position === 'half-page' }));
-    expect(leadOffer({ ...card, status: 'published', prices })).toBe(
-      Math.min(...prices.filter((p) => p.confirmed).map((p) => p.amount!)),
-    );
-    expect(leadOffer({ ...card, prices })).toBeNull();
+  it('stays null even when every price is confirmed on a published card (decision B1)', () => {
+    const prices = card.prices.map((p) => ({ ...p, confirmed: true }));
+    expect(leadOffer({ ...card, status: 'published', prices })).toBeNull();
+    for (const p of prices) expect(displayPrice(p)).toBeNull();
   });
 });
 

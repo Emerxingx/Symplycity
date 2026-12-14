@@ -18,7 +18,13 @@ import {
 const ENV: GateEnv = { context: 'local', today: '2026-12-13' };
 const GATES = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9'];
 // Extra fixtures for one gate: the folder name starts with the gate (hard rule 6 claims under G5).
-const EXTRA = ['g5-struck-price', 'g5-value-claim', 'g5-reach-claim', 'g9-noindex-missing'];
+const EXTRA = [
+  'g5-struck-price',
+  'g5-value-claim',
+  'g5-reach-claim',
+  'g5-rate-price',
+  'g9-noindex-missing',
+];
 const gateOf = (dir: string) => dir.split('-')[0]!.toUpperCase();
 
 interface Fixture {
@@ -113,7 +119,7 @@ describe('G5 placeholders', () => {
   it('fails a placeholder in the built output', () => {
     const { snap } = apply({ why: 'dist' });
     const out = runDistGates(
-      [{ file: 'index.html', text: '<p>from $220 [to confirm]</p>' }],
+      [{ file: 'index.html', text: '<p>from $19 [to confirm]</p>' }],
       snap,
       ENV,
     );

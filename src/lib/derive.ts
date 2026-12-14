@@ -1,14 +1,22 @@
 // Numbers sales quote are derived from one source, never typed twice (architect §4.1 principle 6).
 import type { Advertiser, Category, Link, Offer, RateCard } from './schemas';
 
-/** A price as the site may show it: the amount when confirmed, otherwise null ("Ask us", G5). */
+/**
+ * Decision B1 (Avi, 2026-12-14): the public site always says "Ask us". Rate-card prices are shown
+ * only in presentations, never on the site, even once confirmed. G5 also fails any build whose
+ * output contains a rate-card amount. Changing this needs a new decision from Avi.
+ */
+export const PRICES_ON_SITE = false;
+
+/** A price as the site may show it: always null ("Ask us") while PRICES_ON_SITE is false. */
 export function displayPrice(price: RateCard['prices'][number]): number | null {
+  if (!PRICES_ON_SITE) return null;
   return price.confirmed && price.amount !== null ? price.amount : null;
 }
 
-/** The lead "from $X" offer: the lowest confirmed price on a published card, or null. */
+/** The lead "from $X" offer: always null ("Ask us") while PRICES_ON_SITE is false. */
 export function leadOffer(card: RateCard): number | null {
-  if (card.status !== 'published') return null;
+  if (!PRICES_ON_SITE || card.status !== 'published') return null;
   const shown = card.prices.map(displayPrice).filter((a): a is number => a !== null);
   return shown.length ? Math.min(...shown) : null;
 }
