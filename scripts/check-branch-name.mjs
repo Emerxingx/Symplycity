@@ -11,6 +11,11 @@ function check(branch, where) {
     console.error(`✖ Never push to "${branch}" directly. Work on a feature branch and open a PR.`);
     return false;
   }
+  // CMS editorial branches and Dependabot branches are named by their tools.
+  if (/^cms\/.+/.test(branch) || /^dependabot\/.+/.test(branch)) {
+    console.log(`✔ ${where} ok (tool branch): ${branch}`);
+    return true;
+  }
   if (!RULE.test(branch)) {
     console.error(`✖ ${where} "${branch}" does not match ${RULE}`);
     console.error('  Example: feat/12-rate-card  (type / issue number - short-slug)');

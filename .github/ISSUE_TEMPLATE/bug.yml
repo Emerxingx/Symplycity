@@ -1,0 +1,19 @@
+name: Bug
+description: Something on the site or in the pipeline is wrong.
+title: 'fix: <what is wrong>'
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what should have happened
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: URL or file
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Never paste personal data, tokens or passwords here.
