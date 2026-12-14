@@ -5,11 +5,18 @@ import { readFileSync } from 'node:fs';
 const RULE =
   /^(feat|fix|content|chore|docs|refactor|perf|test|ci|build|security|revert)\/[0-9]+-[a-z0-9-]{3,40}$/;
 const PROTECTED = new Set(['main', 'utwebqdev', 'production']);
+const CI = process.argv.includes('--ci');
 
 function check(branch, where) {
   if (PROTECTED.has(branch)) {
     console.error(`✖ Never push to "${branch}" directly. Work on a feature branch and open a PR.`);
     return false;
+  }
+  // CMS editorial branches and Dependabot branches are named by their tools. Accepted in CI
+  // only (--ci), so nobody can dodge the naming rule locally by calling a branch cms/....
+  if (CI && (/^cms\/.+/.test(branch) || /^dependabot\/.+/.test(branch))) {
+    console.log(`✔ ${where} ok (tool branch): ${branch}`);
+    return true;
   }
   if (!RULE.test(branch)) {
     console.error(`✖ ${where} "${branch}" does not match ${RULE}`);
@@ -21,6 +28,7 @@ function check(branch, where) {
 }
 
 let ok;
+if (CI) process.argv.splice(process.argv.indexOf('--ci'), 1);
 if (process.argv[2] === '--pre-push') {
   // git feeds "<local ref> <local sha> <remote ref> <remote sha>" lines on stdin.
   // Check where each push is going, not just the current branch (git push origin HEAD:main).

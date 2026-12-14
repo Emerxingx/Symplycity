@@ -1,0 +1,19 @@
+# Known advisories accepted for now. Each entry needs a reason and an expiry date;
+# when it expires the security check fails again and the entry must be reviewed.
+
+# css-what via svgo via astro: build-time SVG optimisation of our own files only, no untrusted
+# selectors reach it. Moderate. Tracked in ADR-0001; remove when astro ships a fixed svgo.
+[[IgnoredVulns]]
+id = "GHSA-4x64-245j-54h4"
+ignoreUntil = 2027-02-15
+reason = "css-what via svgo (build-time, own SVGs only); see ADR-0001"
+
+[[IgnoredVulns]]
+id = "GHSA-2xp8-p559-r942"
+ignoreUntil = 2027-02-15
+reason = "css-what via svgo (build-time, own SVGs only); see ADR-0001"
+
+[[IgnoredVulns]]
+id = "GHSA-9j36-46c5-8qff"
+ignoreUntil = 2027-02-15
+reason = "css-what via svgo (build-time, own SVGs only); see ADR-0001"

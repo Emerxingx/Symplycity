@@ -1,0 +1,32 @@
+# Weekly, grouped, and only for versions at least 7 days old (blunts fresh malicious releases).
+# Both ecosystems are Lane A, so updates go through QA; lane-label skips Dependabot PRs.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    labels: ['lane:A', 'security-sensitive', 'dependencies']
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: build
+      include: scope
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    labels: ['lane:A', 'security-sensitive', 'dependencies']
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci

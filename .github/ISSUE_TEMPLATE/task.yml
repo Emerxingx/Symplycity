@@ -1,0 +1,30 @@
+name: Backlog task
+description: One backlog row = one issue = one branch = one PR (about 400 changed lines at most).
+title: '<row id>: <short title>'
+body:
+  - type: input
+    id: row
+    attributes:
+      label: Backlog row
+      description: For example P-05 or C-12, from docs/planning/round2/backlog.csv.
+    validations:
+      required: true
+  - type: dropdown
+    id: lane
+    attributes:
+      label: Lane
+      options: ['A: code', 'B: sensitive data', 'C: editorial content']
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Copied from the backlog row. The PR must show each one passing.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Out of scope, dependencies and hot files
+      description: Name any hot file (handoff §7.6) this task may edit.

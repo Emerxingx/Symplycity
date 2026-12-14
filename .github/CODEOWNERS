@@ -1,0 +1,14 @@
+# One pattern per line; later lines win (architect.md §7.2). GitHub enforces this only once
+# the main ruleset requires code-owner review (needs GitHub Pro, D-02).
+# Moaziz becomes a second owner of /src/content/ once his GitHub username is known.
+*                                   @Emerxingx
+/src/content/                       @Emerxingx
+/src/content/rate-cards/            @Emerxingx
+/src/content/categories/            @Emerxingx
+/src/content/advertisers/           @Emerxingx
+/src/content/offers/                @Emerxingx
+/src/content/profiles/              @Emerxingx
+/src/content/links/                 @Emerxingx
+/.github/                           @Emerxingx
+/netlify/                           @Emerxingx
+/public/admin/                      @Emerxingx

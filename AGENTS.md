@@ -59,3 +59,9 @@ None yet. P-07 adds the design system (BrandName, Seal, Tagline, PartnerLabel, l
 ## Content policy and gates
 Policy gates G1–G9 (HANDOFF §8.4) arrive with P-05: consent, paid label, no home address, alt text,
 rates confirmed, offers confirmed, link register, contrast, noindex.
+
+## CI (P-04)
+Every PR runs `ci` (verify + smoke), `security` (npm audit, lockfile-lint, osv-scanner, gitleaks, zizmor),
+`commitlint` (PR title + commits) and `lane-label`. Actions are pinned to commit SHAs and run with a
+read-only token; downloaded binaries are checksum-verified. Known advisories live in `osv-scanner.toml`
+with a reason and an expiry date. GitHub settings that files can't set: `docs/github-settings.md`.

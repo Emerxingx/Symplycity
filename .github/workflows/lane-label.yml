@@ -1,0 +1,55 @@
+# Labels each PR with its change lane (handoff §7.2) and security-sensitive where it applies.
+name: lane-label
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+concurrency:
+  group: lane-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  label:
+    # Dependabot and fork PRs get a read-only token on pull_request; Dependabot PRs are
+    # labelled from dependabot.yml instead.
+    if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request.number;
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner, repo, pull_number: pr, per_page: 100,
+            });
+            // A rename counts under both paths, so moving a lane-B file out still reads as lane B.
+            const paths = files.flatMap((f) => [f.filename, f.previous_filename].filter(Boolean));
+            const laneB = /^src\/content\/(rate-cards|categories|advertisers|offers|profiles|links)\//;
+            const laneC = /^src\/content\//;
+            const sensitive = /^(netlify\/|netlify\.toml|public\/_headers|public\/admin\/|\.github\/|package(-lock)?\.json$)/;
+            const lane = paths.some((p) => !laneC.test(p)) ? 'A'
+              : paths.some((p) => laneB.test(p)) ? 'B' : 'C';
+            const want = ['lane:' + lane];
+            if (paths.some((p) => sensitive.test(p))) want.push('security-sensitive');
+            const colours = { 'lane:A': 'd73a4a', 'lane:B': 'fbca04', 'lane:C': '0e8a16', 'security-sensitive': '5319e7' };
+            for (const name of want) {
+              try { await github.rest.issues.getLabel({ owner, repo, name }); }
+              catch {
+                try { await github.rest.issues.createLabel({ owner, repo, name, color: colours[name] }); }
+                catch (e) { if (e.status !== 422) throw e; } // created by a parallel run
+              }
+            }
+            const current = context.payload.pull_request.labels.map((l) => l.name);
+            const managed = (n) => n.startsWith('lane:') || n === 'security-sensitive';
+            for (const name of current.filter((n) => managed(n) && !want.includes(n))) {
+              try { await github.rest.issues.removeLabel({ owner, repo, issue_number: pr, name }); }
+              catch (e) { if (e.status !== 404) throw e; }
+            }
+            await github.rest.issues.addLabels({ owner, repo, issue_number: pr, labels: want });
+            core.info('Labels: ' + want.join(', '));
