@@ -7,3 +7,4 @@
 *.avif binary
 *.png binary
 *.jpg binary
+.husky/* text eol=lf

@@ -26,6 +26,15 @@ The source of truth is `docs/HANDOFF.md` (handoff v2). This file is the short ve
 | `npm run build` | Static build to `dist/` |
 | `npm run check` | `astro check` + `tsc --noEmit` |
 | `npm run dev` / `npm run preview` | Local servers on :4321. **Stop them when done.** |
+| `npm run hooks:install` | Once per clone: turns on the git hooks (pre-commit: lint-staged; commit-msg: commitlint; pre-push: branch-name check). `ignore-scripts` stops npm doing this for you. |
+| `npm run verify` | ESLint, Stylelint, Prettier check, type check, build. Must pass before every PR. |
+| `npm run preview:smoke` | After a build: starts preview, checks the key routes, stops its own server, then runs `check:servers`. |
+| `npm run check:servers` | Fails if anything listens on 4321-4330 or 8888, and names the PID. Never kills; stop only what you started. |
+| `npm run check:branch` | Checks the branch name against the rule below. |
+| `npm run format` | Rewrites code with Prettier (docs and Markdown are not touched). |
+
+Lint rules that bite: no `new Date()`, `Date()` or `Date.now()` in `src/` outside `src/lib/now.ts` (RC10; `scripts/` is exempt); colours in CSS only via
+custom properties (no hex, named colours or rgb()/hsl() outside `src/styles/tokens.css`), no `px` spacing (Stylelint). jsx-a11y is off until it supports ESLint 10 (ADR-0002).
 
 P-03 adds `verify`, `preview:smoke`, `check:servers`; S-02 adds `security:probe`.
 

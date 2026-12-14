@@ -16,7 +16,6 @@ function commitSha(): string {
 export const prerender = true;
 
 export const GET: APIRoute = () =>
-  new Response(
-    JSON.stringify({ sha: commitSha(), context: process.env['CONTEXT'] ?? 'local' }),
-    { headers: { 'Content-Type': 'application/json' } },
-  );
+  new Response(JSON.stringify({ sha: commitSha(), context: process.env['CONTEXT'] ?? 'local' }), {
+    headers: { 'Content-Type': 'application/json' },
+  });

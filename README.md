@@ -9,7 +9,9 @@ SymplyCity : Maple Meadows (Maple Ridge & Pitt Meadows, BC).
 
 ```bash
 npm ci --ignore-scripts && npm run rebuild:allowed
-npm run build
+npm run hooks:install   # once per clone
+npm run verify          # lint, styles, format, types, build
+npm run preview:smoke   # then proves no server is left running
 ```
 
 No dependency needs an install script as of Astro 7.5.1; `rebuild:allowed` is the reviewed allowlist if one ever does.
