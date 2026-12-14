@@ -13,7 +13,7 @@ The source of truth is `docs/HANDOFF.md` (handoff v2). This file is the short ve
 3. Never deploy from a machine; Netlify builds from GitHub. No Netlify tokens anywhere.
 4. Never leave a dev or preview server running; stop it and prove it (`npm run check:servers`, from P-03).
 5. No secrets, tokens, passwords or `.env` files in the repo, OneDrive, build output or chat.
-6. No placeholders, "[TO CONFIRM]", struck-through prices, "$299 value", impression numbers, or frequency/copies claims that contradict decision B1.
+6. No placeholders, "[TO CONFIRM]", struck-through prices, "$299 value", impression numbers, or frequency/copies claims that contradict decision B1. Rate-card prices never appear on the site, even confirmed: it says "Ask us"; prices are for presentations only (Avi, 2026-12-14; G5 enforces it).
 7. No GA4, GTM, Meta Pixel, reCAPTCHA, Instagram/Facebook embeds, Calendly `widget.js`, runtime-CDN scripts or Google Fonts.
 8. No field that can hold a featured person's home address, phone or email. No person without a signed release; minors need guardian consent. No uploads on public forms in phase 1. Fixtures never use real residents.
 9. Time: never call `new Date()` / `Date.now()` outside `now()` in `src/lib/now.ts`; `SYMPLY_NOW` freezes it (never in production).

@@ -138,6 +138,18 @@ export function findBannedClaim(text: string): string | undefined {
     if (m) return m[0];
   }
 }
+/** "$1,290" or "$1290" (optionally ".00") for one rate-card amount, not part of a longer number. */
+function amountPattern(amount: number): RegExp {
+  const digits = String(Math.trunc(amount)).replace(/\B(?=(\d{3})+(?!\d))/g, ',?');
+  return new RegExp(String.raw`\$\s?${digits}(?:\.\d{2})?(?![\d,])`);
+}
+/** Decision B1: rate-card prices never appear on the site; the first rate amount found, if any. */
+export function findRatePrice(text: string, amounts: number[]): string | undefined {
+  for (const a of amounts) {
+    const m = amountPattern(a).exec(text);
+    if (m) return m[0];
+  }
+}
 export function findPlaceholder(text: string): string | undefined {
   for (const re of PLACEHOLDER) {
     const m = re.exec(text);
@@ -309,11 +321,22 @@ export function runDistGates(
     ).map((o) => o.code),
   );
   const dead = s.offers.map((o) => o.data?.code).filter((c) => c && !live.has(c));
+  const rateAmounts = [
+    ...new Set(
+      s['rate-cards'].flatMap((c) =>
+        (c.data?.prices ?? [])
+          .map((p: { amount?: unknown }) => p.amount)
+          .filter((a: unknown): a is number => typeof a === 'number' && a > 0),
+      ),
+    ),
+  ];
   for (const { file, text } of dist) {
     const hit = findPlaceholder(text);
     if (hit) report('G5', file, `placeholder "${hit}" in built output`);
     const claim = findBannedClaim(text);
     if (claim) report('G5', file, `banned price or reach claim "${claim}" in built output`);
+    const rate = findRatePrice(text, rateAmounts);
+    if (rate) report('G5', file, `rate-card price "${rate}" on the site (decision B1: "Ask us")`);
     for (const code of dead)
       if (new RegExp(`offer-${escapeRegExp(String(code))}(?![A-Za-z0-9-])`).test(text))
         report('G6', file, `offer ${code} is not live but renders`);

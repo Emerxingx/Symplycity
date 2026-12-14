@@ -1,0 +1,9 @@
+{
+  "why": "Rates say \"Ask us\"; a rate amount without a dollar sign and a longer $ number are not prices",
+  "dist": [
+    {
+      "file": "maple-meadows/advertise/index.html",
+      "text": "<p>Rates: Ask us.</p><p>Suite 1290, Maple Meadows. Grant of $12,900 to the library.</p>"
+    }
+  ]
+}

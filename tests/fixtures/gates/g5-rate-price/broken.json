@@ -1,0 +1,9 @@
+{
+  "why": "A rate-card price ($1,290 full page) rendered on a public page",
+  "dist": [
+    {
+      "file": "maple-meadows/advertise/index.html",
+      "text": "<p>Full page, 12 months: $1,290</p>"
+    }
+  ]
+}
