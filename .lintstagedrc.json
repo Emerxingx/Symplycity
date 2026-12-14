@@ -1,5 +1,5 @@
 {
-  "*.{js,mjs,ts,astro}": ["eslint --max-warnings=0", "prettier --check"],
+  "*.{js,mjs,ts,astro}": ["eslint --max-warnings=0 --no-warn-ignored", "prettier --check"],
   "*.{astro,css}": ["stylelint --allow-empty-input"],
   "*.json": ["prettier --check"]
 }

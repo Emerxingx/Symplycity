@@ -19,6 +19,14 @@ if (!existsSync('dist/index.html')) {
   process.exit(1);
 }
 
+// A server already on the port would answer instead of ours and give a false pass.
+try {
+  execFileSync(process.execPath, ['scripts/check-servers.mjs'], { stdio: 'inherit' });
+} catch {
+  console.error('✖ Stop the server above before running the smoke test.');
+  process.exit(1);
+}
+
 const child = spawn(
   process.execPath,
   ['node_modules/astro/bin/astro.mjs', 'preview', '--host', '127.0.0.1', '--port', String(PORT)],
@@ -29,6 +37,18 @@ writeFileSync(PID_FILE, String(child.pid));
 let log = '';
 child.stdout.on('data', (d) => (log += d));
 child.stderr.on('data', (d) => (log += d));
+const exited = new Promise((r) => child.once('exit', r));
+child.on('error', (err) => {
+  rmSync(PID_FILE, { force: true });
+  console.error(`✖ could not start astro preview: ${err.message}`);
+  process.exit(1);
+});
+for (const sig of ['SIGINT', 'SIGTERM']) {
+  process.on(sig, () => {
+    stop();
+    process.exit(1);
+  });
+}
 
 function stop() {
   if (child.exitCode === null) {
@@ -77,7 +97,7 @@ try {
   console.error(`✖ ${err.message}`);
 } finally {
   stop();
-  await new Promise((r) => setTimeout(r, 500));
+  await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))]);
 }
 
 try {

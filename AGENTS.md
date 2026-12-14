@@ -33,8 +33,8 @@ The source of truth is `docs/HANDOFF.md` (handoff v2). This file is the short ve
 | `npm run check:branch` | Checks the branch name against the rule below. |
 | `npm run format` | Rewrites code with Prettier (docs and Markdown are not touched). |
 
-Lint rules that bite: no `new Date()` / `Date.now()` outside `src/lib/now.ts` (RC10); colours in CSS only via
-custom properties, no `px` spacing (Stylelint). jsx-a11y is off until it supports ESLint 10 (ADR-0002).
+Lint rules that bite: no `new Date()`, `Date()` or `Date.now()` in `src/` outside `src/lib/now.ts` (RC10; `scripts/` is exempt); colours in CSS only via
+custom properties (no hex, named colours or rgb()/hsl() outside `src/styles/tokens.css`), no `px` spacing (Stylelint). jsx-a11y is off until it supports ESLint 10 (ADR-0002).
 
 P-03 adds `verify`, `preview:smoke`, `check:servers`; S-02 adds `security:probe`.
 

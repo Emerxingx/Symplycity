@@ -3,7 +3,19 @@
 export default {
   extends: ['stylelint-config-standard'],
   plugins: ['stylelint-declaration-strict-value'],
-  overrides: [{ files: ['**/*.astro'], customSyntax: 'postcss-html' }],
+  overrides: [
+    { files: ['**/*.astro'], customSyntax: 'postcss-html' },
+    {
+      // The one file allowed raw colour values, once design tokens land.
+      files: ['src/styles/tokens.css'],
+      rules: {
+        'color-no-hex': null,
+        'color-named': null,
+        'function-disallowed-list': null,
+        'scale-unlimited/declaration-strict-value': null,
+      },
+    },
+  ],
   ignoreFiles: ['dist/**', 'node_modules/**', '.astro/**'],
   rules: {
     'scale-unlimited/declaration-strict-value': [
@@ -13,8 +25,22 @@ export default {
         ignoreFunctions: false,
       },
     ],
+    // Shorthands like `background: #fff` or `border: 1px solid red` slip past the rule above.
+    'color-no-hex': true,
+    'color-named': 'never',
+    'function-disallowed-list': [
+      'rgb',
+      'rgba',
+      'hsl',
+      'hsla',
+      'hwb',
+      'lab',
+      'lch',
+      'oklab',
+      'oklch',
+    ],
     'declaration-property-unit-disallowed-list': {
-      '/^(margin|padding|gap|row-gap|column-gap|inset)/': ['px'],
+      '/^(scroll-)?(margin|padding)|^(gap|row-gap|column-gap|inset)/': ['px'],
     },
   },
 };

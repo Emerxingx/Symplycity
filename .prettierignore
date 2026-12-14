@@ -4,3 +4,7 @@ node_modules/
 package-lock.json
 docs/
 *.md
+.run/
+reports/
+bridge/
+.claude/

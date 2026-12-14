@@ -6,11 +6,13 @@ import { execFileSync } from 'node:child_process';
 const PORTS = new Set([...Array.from({ length: 10 }, (_, i) => 4321 + i), 8888]);
 
 function listenersWindows() {
-  const out = execFileSync('netstat', ['-ano', '-p', 'tcp'], { encoding: 'utf8' });
+  // No -p filter: `-p tcp` hides IPv6, and `astro dev` often binds only to [::1].
+  const out = execFileSync('netstat', ['-ano'], { encoding: 'utf8' });
   const found = [];
   for (const line of out.split(/\r?\n/)) {
     const cols = line.trim().split(/\s+/);
-    if (cols.length < 5 || cols[3] !== 'LISTENING') continue;
+    // A listening TCP row has a remote address ending in :0 (locale-independent).
+    if (cols.length < 5 || cols[0] !== 'TCP' || !/:0$/.test(cols[2] ?? '')) continue;
     const port = Number(cols[1]?.split(':').pop());
     if (PORTS.has(port)) found.push({ port, pid: Number(cols[4]) });
   }
@@ -23,6 +25,10 @@ function listenersPosix() {
     out = execFileSync('lsof', ['-nP', '-iTCP', '-sTCP:LISTEN', '-Fpn'], { encoding: 'utf8' });
   } catch (err) {
     if (err.status === 1) return []; // lsof exits 1 when nothing matches
+    if (err.code === 'ENOENT') {
+      console.error('✖ lsof is not installed; cannot check for running servers.');
+      process.exit(1);
+    }
     throw err;
   }
   const found = [];
@@ -43,7 +49,7 @@ function processName(pid) {
       const csv = execFileSync('tasklist', ['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH'], {
         encoding: 'utf8',
       });
-      return csv.split(',')[0]?.replaceAll('"', '').trim() || '?';
+      return csv.startsWith('"') ? csv.split(',')[0].replaceAll('"', '').trim() : '?';
     }
     return execFileSync('ps', ['-p', String(pid), '-o', 'comm='], { encoding: 'utf8' }).trim();
   } catch {

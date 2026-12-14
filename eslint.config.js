@@ -14,8 +14,16 @@ const noDirectDate = {
       message: 'Use now() from src/lib/now.ts instead of new Date() (RC10).',
     },
     {
-      selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']",
+      selector: "MemberExpression[object.name='Date'][property.name='now']",
       message: 'Use now() from src/lib/now.ts instead of Date.now() (RC10).',
+    },
+    {
+      selector: "CallExpression[callee.name='Date']",
+      message: 'Date() returns the current time; use now() from src/lib/now.ts (RC10).',
+    },
+    {
+      selector: "MemberExpression[object.name='globalThis'][property.name='Date']",
+      message: 'Use now() from src/lib/now.ts, not globalThis.Date (RC10).',
     },
   ],
 };
