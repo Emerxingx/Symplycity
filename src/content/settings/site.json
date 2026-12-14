@@ -1,0 +1,15 @@
+{
+  "series_name": "SymplyCity",
+  "name_style": "SymplyCity",
+  "tagline": "Your City. Your Community. Your Story.",
+  "partner_promise": "Your City. Your Business. Your Story.",
+  "publisher_line": "A SymplyCity publication by EmerXing Media.",
+  "contact": {
+    "email": "info@emerxing.com",
+    "phone_display": "778-887-8465",
+    "phone_href": "tel:+17788878465"
+  },
+  "booking": { "calendly_url": "https://calendly.com/emerxing" },
+  "social": {},
+  "legal_entity": "EmerXing Media"
+}

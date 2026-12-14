@@ -16,7 +16,7 @@ The source of truth is `docs/HANDOFF.md` (handoff v2). This file is the short ve
 6. No placeholders, "[TO CONFIRM]", struck-through prices, "$299 value", impression numbers, or frequency/copies claims that contradict decision B1.
 7. No GA4, GTM, Meta Pixel, reCAPTCHA, Instagram/Facebook embeds, Calendly `widget.js`, runtime-CDN scripts or Google Fonts.
 8. No field that can hold a featured person's home address, phone or email. No person without a signed release; minors need guardian consent. No uploads on public forms in phase 1. Fixtures never use real residents.
-9. Time: never call `new Date()` / `Date.now()` outside the `now()` helper (arrives in P-05).
+9. Time: never call `new Date()` / `Date.now()` outside `now()` in `src/lib/now.ts`; `SYMPLY_NOW` freezes it (never in production).
 10. Wording: "Stories", never "News".
 
 ## Commands
@@ -25,9 +25,10 @@ The source of truth is `docs/HANDOFF.md` (handoff v2). This file is the short ve
 | `npm ci --ignore-scripts && npm run rebuild:allowed` | Install (`.npmrc` also sets `ignore-scripts`). `rebuild:allowed` is the allowlist of packages whose install scripts may run; as of Astro 7.5.1 none need one (sharp ships prebuilt binaries), so it is effectively a no-op. Add a package only with a reviewed reason. |
 | `npm run build` | Static build to `dist/` |
 | `npm run check` | `astro check` + `tsc --noEmit` |
+| `npm test` | Vitest: unit tests and the G1–G9 gate fixtures (each broken fixture must fail with its gate, each near-miss must pass). |
 | `npm run dev` / `npm run preview` | Local servers on :4321. **Stop them when done.** |
 | `npm run hooks:install` | Once per clone: turns on the git hooks (pre-commit: lint-staged; commit-msg: commitlint; pre-push: branch-name check). `ignore-scripts` stops npm doing this for you. |
-| `npm run verify` | ESLint, Stylelint, Prettier check, type check, build. Must pass before every PR. |
+| `npm run verify` | ESLint, Stylelint, Prettier check, type check, tests, build (the build runs the gates). Must pass before every PR. |
 | `npm run preview:smoke` | After a build: starts preview, checks the key routes, stops its own server, then runs `check:servers`. |
 | `npm run check:servers` | Fails if anything listens on 4321-4330 or 8888, and names the PID. Never kills; stop only what you started. |
 | `npm run check:branch` | Checks the branch name against the rule below. |
@@ -60,8 +61,11 @@ A code (Avi approves; QA sign-off; Jan 4–Feb 12 Tue/Thu trains only) · B sens
 None yet. P-07 adds the design system (BrandName, Seal, Tagline, PartnerLabel, layout shell).
 
 ## Content policy and gates
-Policy gates G1–G9 (HANDOFF §8.4) arrive with P-05: consent, paid label, no home address, alt text,
-rates confirmed, offers confirmed, link register, contrast, noindex.
+Policy gates G1–G9 (HANDOFF §8.4) live in `src/policy/` and run inside `astro build` (content before,
+`dist/` after): consent, paid label, no home address, alt text, rates confirmed and no placeholders,
+offers confirmed, link register, contrast, noindex/clock. A failure names its gate. Schemas are in
+`src/lib/schemas.ts`, derived numbers (lead offer, seats, delivery months, link UTMs) in `src/lib/derive.ts`.
+Every gate has a broken and a near-miss fixture in `tests/fixtures/gates/`; `npm test` runs them.
 
 ## CI (P-04)
 Every PR runs `ci` (verify + smoke), `security` (npm audit, lockfile-lint, osv-scanner, gitleaks, zizmor;

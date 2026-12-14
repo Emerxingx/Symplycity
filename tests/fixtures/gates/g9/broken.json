@@ -1,0 +1,4 @@
+{
+  "why": "A production build with SYMPLY_NOW set",
+  "env": { "context": "production", "symplyNow": "2027-01-04" }
+}

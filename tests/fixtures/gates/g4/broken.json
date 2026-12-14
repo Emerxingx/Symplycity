@@ -1,0 +1,21 @@
+{
+  "why": "An image whose alt text is its filename",
+  "add": {
+    "stories": [
+      {
+        "id": "test-story",
+        "data": {
+          "kind": "feature",
+          "title": "A synthetic test story",
+          "description": "Fixture only; no real residents.",
+          "byline": "Fixture Desk",
+          "published_at": "2026-12-01",
+          "featured": [],
+          "images": [{ "src": "/img/a.jpg", "alt": "IMG_4031.jpg", "decorative": false }],
+          "paid": { "status": "none" },
+          "status": "published"
+        }
+      }
+    ]
+  }
+}

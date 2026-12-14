@@ -1,0 +1,24 @@
+{
+  "why": "A profile quote gives a house number and street",
+  "add": {
+    "profiles": [
+      {
+        "id": "test-person-a",
+        "data": {
+          "kind": "person",
+          "display_name": "Test Person A",
+          "minors_present": false,
+          "guardian_consent": { "status": "none" },
+          "release": {
+            "status": "signed",
+            "signed_on": "2026-12-01",
+            "scope": ["print", "web"],
+            "record_ref": "rel-test-001"
+          },
+          "public_links": [],
+          "quote": "Come by, we live at 12345 Dewdney Trunk Road."
+        }
+      }
+    ]
+  }
+}

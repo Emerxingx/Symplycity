@@ -1,0 +1,15 @@
+{
+  "city": "maple-meadows",
+  "links": [
+    {
+      "code": "mm-letter-01",
+      "kind": "qr",
+      "placement": "Founders' Letter postcard",
+      "destination": { "type": "internal", "path": "/maple-meadows/advertise/" },
+      "utm": { "source": "postcard", "medium": "qr", "campaign": "mm-founders-2027" },
+      "owner": "growth",
+      "status": "active",
+      "created_on": "2026-12-13"
+    }
+  ]
+}

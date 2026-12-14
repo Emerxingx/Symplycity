@@ -12,11 +12,12 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check && tsc --noEmit",
+    "test": "vitest run",
     "lint": "eslint . --max-warnings=0",
     "lint:css": "stylelint \"src/**/*.{css,astro}\" --allow-empty-input",
     "format": "prettier --write \"**/*.{js,mjs,ts,astro,json}\"",
     "format:check": "prettier --check \"**/*.{js,mjs,ts,astro,json}\"",
-    "verify": "npm run lint && npm run lint:css && npm run format:check && npm run check && npm run build",
+    "verify": "npm run lint && npm run lint:css && npm run format:check && npm run check && npm run test && npm run build",
     "preview:smoke": "node scripts/preview-smoke.mjs",
     "check:servers": "node scripts/check-servers.mjs",
     "check:branch": "node scripts/check-branch-name.mjs",
@@ -49,6 +50,7 @@
     "stylelint-config-standard": "41.1.0",
     "stylelint-declaration-strict-value": "1.13.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0"
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
   }
 }

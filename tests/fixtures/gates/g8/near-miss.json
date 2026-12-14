@@ -1,0 +1,21 @@
+{
+  "why": "The same pair is allowed for large text",
+  "patch": {
+    "cities": [
+      {
+        "id": "maple-meadows",
+        "data": {
+          "colourway": {
+            "id": "01",
+            "accent": "#CF1F2E",
+            "primary": "#0E1B2E",
+            "surface": "#FFFFFF",
+            "on_accent": "#FFFFFF",
+            "focus": "#CF1F2E",
+            "pairs": [{ "fg": "accent", "bg": "primary", "use": "large-text" }]
+          }
+        }
+      }
+    ]
+  }
+}

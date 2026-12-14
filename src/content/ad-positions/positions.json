@@ -1,0 +1,8 @@
+{
+  "positions": [
+    { "id": "full-page", "name": "Full page", "product": "monthly", "premium": false },
+    { "id": "half-page", "name": "Half page", "product": "monthly", "premium": false },
+    { "id": "third-page", "name": "Third page", "product": "monthly", "premium": false },
+    { "id": "quarter-page", "name": "Quarter page", "product": "monthly", "premium": false }
+  ]
+}
