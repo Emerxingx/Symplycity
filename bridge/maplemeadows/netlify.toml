@@ -1,0 +1,7 @@
+# P-01 bridge (handoff v2 RC9): redirect-only Netlify project for the printed host
+# maplemeadows.emerxingmedia.com. Publishes one file, _redirects. No HTML, JS, functions or forms.
+# Netlify project settings: base directory = bridge/maplemeadows; no build command.
+# Retired on Dec 23 when P-08 moves the host to the main project as a domain alias.
+[build]
+  publish = "public"
+  command = ""
