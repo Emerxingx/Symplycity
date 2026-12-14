@@ -1,0 +1,8 @@
+# S4 origins allowed in script/iframe/img/link/source/form[action] (plain <a href> links are exempt).
+# Must stay a subset of the CSP in the headers config (P-06). One origin per line.
+https://www.youtube-nocookie.com
+https://i.ytimg.com
+https://calendly.com
+# Fathom: the analytics decision (backlog D-02 "a Fathom site ID exists"; architect.md; handoff §5 third parties).
+# Not loaded yet; add its beacon origin here and to the CSP when the script lands.
+https://cdn.usefathom.com

@@ -20,6 +20,9 @@
     "preview:smoke": "node scripts/preview-smoke.mjs",
     "check:servers": "node scripts/check-servers.mjs",
     "check:branch": "node scripts/check-branch-name.mjs",
+    "security:local": "node scripts/security-gate.mjs --stage static --target preview",
+    "security:probe": "node scripts/security-gate.mjs --stage deployed",
+    "test:security": "node --test \"scripts/security/*.test.mjs\"",
     "hooks:install": "husky",
     "rebuild:allowed": "npm rebuild --ignore-scripts=false sharp"
   },

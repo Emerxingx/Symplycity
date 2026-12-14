@@ -1,0 +1,73 @@
+[
+  {
+    "id": "set-html",
+    "pattern": "set:html",
+    "why": "raw HTML injection in Astro"
+  },
+  {
+    "id": "inner-html",
+    "pattern": "(inner|outer)HTML\\s*\\+?=|insertAdjacentHTML|document\\.write",
+    "why": "raw HTML injection"
+  },
+  {
+    "id": "dangerously-set",
+    "pattern": "dangerouslySetInnerHTML",
+    "why": "raw HTML injection"
+  },
+  {
+    "id": "eval",
+    "pattern": "\\beval\\(",
+    "why": "eval"
+  },
+  {
+    "id": "new-function",
+    "pattern": "new Function\\(",
+    "why": "eval by another name"
+  },
+  {
+    "id": "youtube-cookie",
+    "pattern": "youtube\\.com/embed",
+    "why": "use youtube-nocookie.com"
+  },
+  {
+    "id": "meta-pixel",
+    "pattern": "connect\\.facebook\\.net|fbq\\(",
+    "why": "no Meta Pixel (hard rule 5)"
+  },
+  {
+    "id": "gtm",
+    "pattern": "googletagmanager\\.com",
+    "why": "no GA4/GTM (hard rule 5)"
+  },
+  {
+    "id": "recaptcha",
+    "pattern": "google\\.com/recaptcha|recaptcha\\.net",
+    "why": "no reCAPTCHA (hard rule 5)"
+  },
+  {
+    "id": "runtime-cdn",
+    "pattern": "unpkg\\.com|cdn\\.jsdelivr\\.net",
+    "why": "no runtime CDN scripts"
+  },
+  {
+    "id": "plain-http",
+    "pattern": "http://(?!(localhost|127\\.0\\.0\\.1)([:/\"'\\s]|$)|www\\.w3\\.org/)",
+    "why": "HTTPS only"
+  },
+  {
+    "id": "public-secret",
+    "pattern": "PUBLIC_[A-Z_]*(SECRET|TOKEN|PASSWORD|PRIVATE)",
+    "why": "PUBLIC_ env vars ship to the browser",
+    "caseSensitive": true
+  },
+  {
+    "id": "calendly-widget",
+    "pattern": "assets\\.calendly\\.com/assets/external/widget\\.js",
+    "why": "plain iframe only (C11)"
+  },
+  {
+    "id": "google-fonts",
+    "pattern": "fonts\\.googleapis\\.com|fonts\\.gstatic\\.com",
+    "why": "no Google Fonts (hard rule 5)"
+  }
+]

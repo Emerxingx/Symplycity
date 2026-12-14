@@ -1,0 +1,1 @@
+# S3 grep-rule exceptions: <path>:<rule-id>  # reason (required). Paths are relative to the repo root.
