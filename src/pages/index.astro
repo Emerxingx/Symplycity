@@ -1,6 +1,7 @@
 ---
 import { site } from '../lib/site';
 ---
+
 <!doctype html>
 <html lang="en-CA">
   <head>
@@ -12,14 +13,53 @@ import { site } from '../lib/site';
       content={`${site.title}, the community magazine for ${site.placeLabel}. Our website opens Monday, January 4, 2027.`}
     />
     <style>
-      :root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
-      body { margin: 0; }
-      main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem; }
-      h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.25rem; }
-      a { color: inherit; text-underline-offset: 0.2em; }
-      a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-      .cta { display: inline-block; padding: 0.75rem 1.25rem; border: 2px solid currentColor; border-radius: 0.5rem; font-weight: 600; text-decoration: none; }
-      footer { max-width: 40rem; margin: 0 auto; padding: 0 1.25rem 3rem; font-size: 0.875rem; }
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      main {
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: 3rem 1.25rem;
+      }
+
+      h1 {
+        font-size: 2rem;
+        line-height: 1.2;
+        margin: 0 0 0.25rem;
+      }
+
+      a {
+        color: inherit;
+        text-underline-offset: 0.2em;
+      }
+
+      a:focus-visible {
+        outline: 3px solid currentcolor;
+        outline-offset: 3px;
+      }
+
+      .cta {
+        display: inline-block;
+        padding: 0.75rem 1.25rem;
+        border: 2px solid currentcolor;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      footer {
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: 0 1.25rem 3rem;
+        font-size: 0.875rem;
+      }
     </style>
   </head>
   <body>
@@ -27,18 +67,26 @@ import { site } from '../lib/site';
       <h1>{site.title}</h1>
       <p>{site.tagline}</p>
       <p>
-        The community magazine for {site.placeLabel}. Our website opens <strong>Monday, January 4, 2027</strong>.
+        The community magazine for {site.placeLabel}. Our website opens{' '}
+        <strong>Monday, January 4, 2027</strong>.
       </p>
 
       <h2>Local business?</h2>
-      <p><a class="cta" href={site.booking.url}>Book a Founding Partner call</a></p>
+      <p>
+        <a class="cta" href={site.booking.url}>
+          Book a Founding Partner call
+        </a>
+      </p>
 
       <h2>Know a story?</h2>
-      <p>Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.</p>
+      <p>
+        Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
+      </p>
 
       <h2>Contact</h2>
       <p>
-        Phone <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a><br />
+        Phone <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a>
+        <br />
         Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
       </p>
     </main>

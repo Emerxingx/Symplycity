@@ -1,0 +1,88 @@
+// Starts `astro preview` on the built site, checks the key routes, stops the server it
+// started (and only that one), then runs check-servers. Run `npm run build` first.
+import { spawn, execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+
+const PORT = 4321;
+const BASE = `http://127.0.0.1:${PORT}`;
+const PID_FILE = '.run/preview.pid';
+
+// Each route: expected status and, optionally, text the body must contain.
+const ROUTES = [
+  { path: '/', status: 200, contains: 'Book a Founding Partner call' },
+  { path: '/version.json', status: 200, contains: '"sha"' },
+  { path: '/this-page-does-not-exist/', status: 404 },
+];
+
+if (!existsSync('dist/index.html')) {
+  console.error('✖ dist/ is missing. Run `npm run build` first.');
+  process.exit(1);
+}
+
+const child = spawn(
+  process.execPath,
+  ['node_modules/astro/bin/astro.mjs', 'preview', '--host', '127.0.0.1', '--port', String(PORT)],
+  { stdio: ['ignore', 'pipe', 'pipe'] },
+);
+mkdirSync('.run', { recursive: true });
+writeFileSync(PID_FILE, String(child.pid));
+let log = '';
+child.stdout.on('data', (d) => (log += d));
+child.stderr.on('data', (d) => (log += d));
+
+function stop() {
+  if (child.exitCode === null) {
+    if (process.platform === 'win32') {
+      try {
+        execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+      } catch {
+        /* already gone */
+      }
+    } else {
+      child.kill('SIGTERM');
+    }
+  }
+  rmSync(PID_FILE, { force: true });
+}
+
+async function waitUntilUp(ms) {
+  const end = performance.now() + ms;
+  while (performance.now() < end) {
+    try {
+      await fetch(BASE + '/');
+      return true;
+    } catch {
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+  return false;
+}
+
+let failures = 0;
+try {
+  if (!(await waitUntilUp(30_000))) throw new Error(`preview did not start:\n${log}`);
+  for (const r of ROUTES) {
+    const res = await fetch(BASE + r.path, { redirect: 'manual' });
+    const body = await res.text();
+    const okStatus = res.status === r.status;
+    const okBody = !r.contains || body.includes(r.contains);
+    const ok = okStatus && okBody;
+    if (!ok) failures++;
+    console.log(
+      `${ok ? '✔' : '✖'} ${r.path}  ${res.status}${okBody ? '' : '  (missing expected text)'}`,
+    );
+  }
+} catch (err) {
+  failures++;
+  console.error(`✖ ${err.message}`);
+} finally {
+  stop();
+  await new Promise((r) => setTimeout(r, 500));
+}
+
+try {
+  execFileSync(process.execPath, ['scripts/check-servers.mjs'], { stdio: 'inherit' });
+} catch {
+  failures++;
+}
+process.exit(failures ? 1 : 0);
