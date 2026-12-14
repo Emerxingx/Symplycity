@@ -123,6 +123,21 @@ const PLACEHOLDER = [
   /\blorem\b/i,
   /\[[A-Z][A-Z ]{2,}\]/, // bracketed all-caps such as [CITY NAME]
 ];
+// Hard rule 6: no struck-through prices, "$NNN value" claims or impression/reach counts on a page.
+const MONEY = String.raw`\$\s?\d[\d,]*(?:\.\d{2})?`;
+const BANNED_CLAIM = [
+  new RegExp(String.raw`<(s|del|strike)\b[^>]*>[^<]{0,40}${MONEY}`, 'i'),
+  new RegExp(String.raw`line-through[^>]*>[^<]{0,40}${MONEY}`, 'i'),
+  new RegExp(String.raw`${MONEY}\s+value\b|\bvalued\s+at\s+${MONEY}`, 'i'),
+  /\d[\d,.]*\s*(?:k\b|\+)?\s*(?:monthly\s+)?(?:impressions|reach)\b/i,
+  /\b(?:impressions|reach(?:es)?\s+(?:of|over|up\s+to))\s*:?\s*\d[\d,]{2,}/i,
+];
+export function findBannedClaim(text: string): string | undefined {
+  for (const re of BANNED_CLAIM) {
+    const m = re.exec(text);
+    if (m) return m[0];
+  }
+}
 export function findPlaceholder(text: string): string | undefined {
   for (const re of PLACEHOLDER) {
     const m = re.exec(text);
@@ -258,6 +273,8 @@ function g9(env: GateEnv, report: Report) {
     report('G9', 'env', 'SYMPLY_NOW is set in a production build');
 }
 
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // Previews show these as banners instead of failing (HANDOFF §8.4).
 const SOFT_IN_PREVIEW = new Set<Gate>(['G1', 'G2', 'G4', 'G5', 'G6']);
 function collector(env: GateEnv) {
@@ -294,8 +311,10 @@ export function runDistGates(
   for (const { file, text } of dist) {
     const hit = findPlaceholder(text);
     if (hit) report('G5', file, `placeholder "${hit}" in built output`);
+    const claim = findBannedClaim(text);
+    if (claim) report('G5', file, `banned price or reach claim "${claim}" in built output`);
     for (const code of dead)
-      if (new RegExp(`offer-${code}(?![A-Za-z0-9-])`).test(text))
+      if (new RegExp(`offer-${escapeRegExp(String(code))}(?![A-Za-z0-9-])`).test(text))
         report('G6', file, `offer ${code} is not live but renders`);
     const isProd = env.context === 'production';
     if (

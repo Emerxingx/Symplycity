@@ -10,6 +10,9 @@ import { enforce, gateContent, GateError, loadSnapshot } from '../../src/policy/
 
 const ENV: GateEnv = { context: 'local', today: '2026-12-13' };
 const GATES = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9'];
+// Extra fixtures for one gate: the folder name starts with the gate (hard rule 6 claims under G5).
+const EXTRA = ['g5-struck-price', 'g5-value-claim', 'g5-reach-claim'];
+const gateOf = (dir: string) => dir.split('-')[0]!.toUpperCase();
 
 interface Fixture {
   why: string;
@@ -71,8 +74,8 @@ describe('seed content', () => {
   });
 });
 
-describe.each(GATES)('%s', (gate) => {
-  const name = gate.toUpperCase();
+describe.each([...GATES, ...EXTRA])('%s', (gate) => {
+  const name = gateOf(gate);
   it(`broken fixture fails the build with ${name}`, () => {
     const f = fixture(gate, 'broken');
     const errors = check(f).filter((v) => v.severity === 'error');
@@ -132,7 +135,7 @@ describe('astro build hooks', () => {
   });
 
   // Writes the seed plus the fixture to disk and runs the same hooks `astro build` runs.
-  it.each(GATES)('the build fails with %s on its broken fixture', (gate) => {
+  it.each([...GATES, ...EXTRA])('the build fails on the %s broken fixture', (gate) => {
     const f = fixture(gate, 'broken');
     const root = mkdtempSync(join(tmpdir(), `gates-${gate}-`));
     try {
@@ -156,7 +159,7 @@ describe('astro build hooks', () => {
           logger,
         } as never);
       };
-      expect(build).toThrow(new RegExp(`Policy gates failed[\\s\\S]*\\b${gate.toUpperCase()}\\b`));
+      expect(build).toThrow(new RegExp(`Policy gates failed[\\s\\S]*\\b${gateOf(gate)}\\b`));
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
