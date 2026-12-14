@@ -5,7 +5,7 @@ adds it as an alias on the main project, this redirect-only Netlify project answ
 **302** to the B2 Calendly event, tagged `utm_source=print&utm_medium=vanity-url&utm_campaign=mm-founders-2027`.
 
 - Only `public/_redirects` is published.
-- Destination is decision 1's default (`calendly.com/tyagi-avinash/advertiser-conversation`). If B2 renames
+- Destination is `calendly.com/emerxing` (Avi, Dec 13). If B2 renames
   the event, change the one line in `_redirects` through a PR.
 - Staging after this: Dec 23 302 → holding page (P-08); Jan 4 302 → `/maple-meadows/advertise/`;
   Feb 13 301 → `/maple-meadows/`.
