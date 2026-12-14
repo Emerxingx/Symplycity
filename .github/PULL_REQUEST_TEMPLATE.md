@@ -2,7 +2,9 @@
 Closes #<issue>. <2-4 sentences>
 
 ## Lane
-- [ ] A Code   - [ ] B Sensitive data (rates, seats, advertisers, offers, profiles, links)   - [ ] C Editorial content
+- [ ] A Code
+- [ ] B Sensitive data (rates, seats, advertisers, offers, profiles, links)
+- [ ] C Editorial content
 
 ## How to check it
 Preview: https://deploy-preview-<n>--symplycity.netlify.app/<path>
