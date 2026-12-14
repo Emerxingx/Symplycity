@@ -85,11 +85,14 @@ function s5(phase) {
             'Get-CimInstance Win32_Process -Filter "Name=\'node.exe\' or Name=\'python.exe\'" | ForEach-Object { "$($_.ProcessId) $($_.CommandLine)" }',
           ])
         : run('ps', ['-eo', 'pid=,args=']);
+    if (ps.code !== 0)
+      record('S5 processes', 'ERROR', `process listing failed: ${ps.out.slice(0, 200)}`);
     const procs = ps.out.split(/\r?\n/).filter((l) => dev.test(l) && !l.includes('security-gate'));
-    findings(
-      'S5 processes',
-      procs.map((l) => `dev server process: ${l.trim().slice(0, 160)}`),
-    );
+    if (ps.code === 0)
+      findings(
+        'S5 processes',
+        procs.map((l) => `dev server process: ${l.trim().slice(0, 160)}`),
+      );
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     findings(
       'S5 --host',
@@ -124,7 +127,9 @@ function s0() {
         : [],
     );
   }
-  const locks = s.walk(join(root, '.git')).filter((f) => f.endsWith('.lock'));
+  // --git-common-dir also works in a worktree, where .git is a file.
+  const gitDir = run('git', ['rev-parse', '--path-format=absolute', '--git-common-dir']).out;
+  const locks = gitDir ? s.walk(gitDir).filter((f) => f.endsWith('.lock')) : [];
   findings(
     'S0 git locks',
     locks.map((f) => `stale lock ${f}`),
@@ -147,22 +152,21 @@ function s0() {
 }
 
 function s1() {
-  const sel =
-    ':attr(scripts, [preinstall]), :attr(scripts, [install]), :attr(scripts, [postinstall])';
-  const q = run('npm', ['query', process.platform === 'win32' ? `"${sel}"` : sel]);
-  if (q.code !== 0) record('S1 install scripts', 'ERROR', q.out.slice(0, 200));
-  else {
-    const allowed = new Set(
-      s.listFile(sec('allowed-install-scripts.txt')).map((l) => l.split(/\s/)[0]),
-    );
-    const names = [...new Set(JSON.parse(q.out).map((p) => p.name))];
-    findings(
-      'S1 install scripts',
-      names
-        .filter((n) => !allowed.has(n))
-        .map((n) => `${n} has an install script and is not in allowed-install-scripts.txt`),
-    );
-  }
+  // The lockfile's hasInstallScript covers declared scripts and implicit node-gyp builds,
+  // and needs no node_modules.
+  const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
+  const allowed = new Set(
+    s.listFile(sec('allowed-install-scripts.txt')).map((l) => l.split(/\s/)[0]),
+  );
+  const names = Object.entries(lock.packages ?? {})
+    .filter(([, p]) => p.hasInstallScript)
+    .map(([path]) => path.replace(/^.*node_modules\//, ''));
+  findings(
+    'S1 install scripts',
+    [...new Set(names)]
+      .filter((n) => !allowed.has(n))
+      .map((n) => `${n} has an install script and is not in allowed-install-scripts.txt`),
+  );
   tool(
     'S1 lockfile-lint',
     'npx',
@@ -215,21 +219,13 @@ function s2() {
     'S2 tracked secret files',
     bad.map((f) => `${f} is tracked`),
   );
-  const ign = run('git', [
-    'check-ignore',
-    '-q',
-    '.env',
-    '.env.local',
-    'dist/x',
-    'node_modules/x',
-    '.netlify/x',
-    'reports/x',
-  ]);
+  // One path per call: with several paths check-ignore exits 0 if any one is ignored.
+  const mustIgnore = ['.env', '.env.local', 'dist/x', 'node_modules/x', '.netlify/x', 'reports/x'];
   findings(
     'S2 .gitignore',
-    ign.code === 0
-      ? []
-      : ['.gitignore must cover .env*, dist/, node_modules/, .netlify/, reports/'],
+    mustIgnore
+      .filter((p) => run('git', ['check-ignore', '-q', '--no-index', p]).code !== 0)
+      .map((p) => `.gitignore does not cover ${p}`),
   );
 }
 
@@ -291,7 +287,7 @@ async function main() {
       expected,
       redirectHosts: s.listFile(sec('redirect-hosts.txt')),
     });
-    for (const r of list) record(r.id, r.ok ? 'PASS' : 'FAIL', r.detail);
+    for (const r of list) record(r.id, r.skip ? 'SKIP' : r.ok ? 'PASS' : 'FAIL', r.detail);
   } else
     throw new Error(
       'usage: security-gate.mjs --stage static|deployed [--target preview|utwebqdev|production] [--url URL]',

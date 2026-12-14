@@ -174,16 +174,15 @@ describe('security-gate --stage deployed', () => {
     'permissions-policy': 'camera=(), geolocation=(), microphone=()',
     'x-robots-tag': 'noindex, nofollow',
   };
-  async function fakePreview(drop = []) {
+  async function fakePreview(drop = [], override = {}) {
     const want = `Basic ${Buffer.from(`qa:${PASS}`).toString('base64')}`;
+    const home = page('<script type="module" src="/_astro/app.js"></script>');
     const server = createHttpServer((req, res) => {
       const headers = Object.fromEntries(
-        Object.entries(HEADERS).filter(([k]) => !drop.includes(k)),
+        Object.entries({ ...HEADERS, ...override }).filter(([k]) => !drop.includes(k)),
       );
       if (req.headers.authorization !== want) return res.writeHead(401, headers).end('auth');
-      res
-        .writeHead(req.url === '/' ? 200 : 404, headers)
-        .end(req.url === '/' ? 'home' : 'Not found');
+      res.writeHead(req.url === '/' ? 200 : 404, headers).end(req.url === '/' ? home : 'Not found');
     });
     await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
     return server;
@@ -224,5 +223,55 @@ describe('security-gate --stage deployed', () => {
       server.closeAllConnections();
       await new Promise((ok) => server.close(ok));
     }
+  });
+
+  test('fails when the CSP allows unsafe-inline scripts', async () => {
+    const weak = `${HEADERS['content-security-policy']}; script-src 'self' 'unsafe-inline'`;
+    const server = await fakePreview([], { 'content-security-policy': weak });
+    try {
+      const r = await probe(server);
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.out, /FAIL\s+S6\.3 content-security-policy/);
+    } finally {
+      server.closeAllConnections();
+      await new Promise((ok) => server.close(ok));
+    }
+  });
+});
+
+describe('gaps found in review', () => {
+  const GAPS = {
+    'innerHTML +=': ['S3', (r) => write(r, 'src/a.ts', 'el.innerHTML += x;'), /inner-html/],
+    'GPS in XMP': [
+      'S4',
+      (r) => write(r, 'public/p.png', '\x89PNG....<exif:GPSLatitude>49</exif:GPSLatitude>'),
+      /p\.png has GPS/,
+    ],
+    'srcset origin': [
+      'S4',
+      (r) =>
+        write(r, 'dist/s/index.html', page('<img srcset="https://evil.example/a.jpg 2x" alt="">')),
+      /evil\.example/,
+    ],
+    'dotfile in dist': ['S4', (r) => write(r, 'dist/.htpasswd', 'x'), /\.htpasswd must not be/],
+  };
+  for (const [name, [group, seed, expected]] of Object.entries(GAPS)) {
+    test(`fails on ${name}`, async () => {
+      const root = cleanFixture();
+      seed(root);
+      const r = await gate(['--stage', 'static', '--root', root, '--skip-build', '--only', group]);
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.out, expected);
+    });
+  }
+
+  test('deploy target: only the Netlify production context is production', async () => {
+    const { deployTarget } = await import('../../src/lib/deploy-target.ts');
+    const n = (CONTEXT, DEPLOY_TARGET) => deployTarget({ NETLIFY: 'true', CONTEXT, DEPLOY_TARGET });
+    assert.equal(n('deploy-preview', 'production'), 'preview');
+    assert.equal(n('branch-deploy', 'utwebqdev'), 'utwebqdev');
+    assert.equal(n('production', 'utwebqdev'), 'production');
+    assert.equal(deployTarget({}), 'preview');
+    assert.throws(() => deployTarget({ DEPLOY_TARGET: 'prod' }));
   });
 });

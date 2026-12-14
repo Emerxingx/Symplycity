@@ -1,2 +1,3 @@
 # S1 packages allowed to have install scripts (they still never run under ignore-scripts;
 # `npm run rebuild:allowed` runs the reviewed ones). <name>  # reason
+fsevents  # optional macOS-only file-watching dependency of the build tools; its install script never runs (ignore-scripts)

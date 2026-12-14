@@ -5,7 +5,7 @@ import { join, relative, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 
 const TEXT = /\.(astro|[cm]?[jt]sx?|html?|css|json|md|mdx|txt|xml|svg|toml|ya?ml|webmanifest)$/i;
-const IMAGE = /\.(jpe?g|png|webp)$/i;
+const IMAGE = /\.(jpe?g|jfif|png|webp|avif|heic|heif|tiff?|gif)$/i;
 
 /** Every file under `dir` (recursive), as absolute paths. Missing dir = []. */
 export function walk(dir) {
@@ -41,13 +41,14 @@ export function grepRules(root, rules, allowlist) {
       const text = readFileSync(file, 'utf8');
       for (const rule of rules) {
         if (allowed.has(`${path}:${rule.id}`)) continue;
-        const re = new RegExp(rule.pattern);
+        const re = new RegExp(rule.pattern, rule.caseSensitive ? '' : 'i');
         text.split(/\r?\n/).forEach((line, i) => {
           if (re.test(line)) findings.push(`${path}:${i + 1} ${rule.id} (${rule.why})`);
         });
       }
       // A postMessage listener must check event.origin (C11).
-      if (/addEventListener\(\s*['"]message['"]/.test(text) && !/\.origin\b/.test(text)) {
+      const listens = /addEventListener\(\s*['"]message['"]|\bonmessage\s*=/.test(text);
+      if (listens && !/\.origin\s*(===|!==|==|!=)|(===|!==|==|!=)\s*\w+\.origin\b/.test(text)) {
         if (!allowed.has(`${path}:message-origin`)) {
           findings.push(`${path} message-origin (message listener without an origin check)`);
         }
@@ -66,8 +67,9 @@ export function outputHygiene(dist) {
     /\/@vite\/client|\/@fs\/|\/@id\/|__vite_ping|astro-dev-toolbar|localhost:\d+|127\.0\.0\.1/;
   for (const file of walk(dist)) {
     const path = rel(dist, file);
-    if (path.startsWith('.well-known/')) continue;
-    if (junk.test(path) || path.split('/').some((s) => s === '.git')) {
+    const wellKnown = path.startsWith('.well-known/');
+    const dotted = path.split('/').some((seg) => seg.startsWith('.') && seg !== '.well-known');
+    if (!wellKnown && (junk.test(path) || dotted)) {
       findings.push(`${path} must not be in the build output`);
       continue;
     }
@@ -139,12 +141,13 @@ export function forms(dist) {
       if (!/netlify-honeypot|name\s*=\s*["']?(bot-field|website_url)/i.test(form)) {
         findings.push(`${path} form has no honeypot field`);
       }
-      for (const input of form.match(/<input\b[^>]*>/gi) ?? []) {
-        const type = (attr(input, 'type') ?? 'text').toLowerCase();
-        if (type === 'file') findings.push(`${path} has a file upload (none allowed in phase 1)`);
-        if (type === 'checkbox' && hasAttr(input, 'checked')) {
-          findings.push(`${path} has a pre-ticked checkbox "${attr(input, 'name') ?? '?'}" (CASL)`);
-        }
+    }
+    // Inputs anywhere on the page (a form="id" input can sit outside its <form>).
+    for (const input of html.match(/<input\b[^>]*>/gi) ?? []) {
+      const type = (attr(input, 'type') ?? 'text').toLowerCase();
+      if (type === 'file') findings.push(`${path} has a file upload (none allowed in phase 1)`);
+      if (type === 'checkbox' && hasAttr(input, 'checked')) {
+        findings.push(`${path} has a pre-ticked checkbox "${attr(input, 'name') ?? '?'}" (CASL)`);
       }
     }
   }
@@ -160,25 +163,55 @@ export function thirdParty(dist, allowedOrigins, inlineHashes = []) {
     ['script', 'src'],
     ['iframe', 'src'],
     ['img', 'src'],
+    ['img', 'srcset'],
     ['source', 'src'],
+    ['source', 'srcset'],
+    ['video', 'src'],
+    ['video', 'poster'],
+    ['audio', 'src'],
+    ['track', 'src'],
+    ['embed', 'src'],
+    ['object', 'data'],
     ['link', 'href'],
     ['form', 'action'],
   ];
+  const checkUrl = (path, where, url) => {
+    if (/^http:\/\//i.test(url)) findings.push(`${path} ${where} loads over http: ${url}`);
+    else if (/^(https:)?\/\//i.test(url)) {
+      const origin = new URL(url, 'https://x.invalid').origin;
+      if (!allowed.has(origin))
+        findings.push(`${path} ${where} origin ${origin} is not in third-party-origins.txt`);
+    }
+  };
+  const cssUrls = (css) =>
+    [...css.matchAll(/url\(\s*['"]?([^'")\s]+)|@import\s+['"]([^'"]+)/gi)].map((m) => m[1] ?? m[2]);
+  for (const file of walk(dist).filter((f) => /\.css$/i.test(f))) {
+    for (const url of cssUrls(readFileSync(file, 'utf8'))) checkUrl(rel(dist, file), 'CSS', url);
+  }
   for (const file of htmlFiles(dist)) {
     const path = rel(dist, file);
     const html = readFileSync(file, 'utf8');
     for (const [tag, name] of pairs) {
       for (const t of html.match(new RegExp(`<${tag}\\b[^>]*>`, 'gi')) ?? []) {
-        if (tag === 'link' && !/rel\s*=\s*["']?(stylesheet|preload|modulepreload|icon)/i.test(t))
+        // <a href> and rel=canonical/alternate links are navigation, not loads.
+        if (
+          tag === 'link' &&
+          !/\b(stylesheet|preload|modulepreload|prefetch|preconnect|dns-prefetch|icon|apple-touch-icon|manifest)\b/i.test(
+            attr(t, 'rel') ?? '',
+          )
+        )
           continue;
-        const url = attr(t, name) ?? '';
-        if (/^http:\/\//i.test(url)) findings.push(`${path} <${tag}> loads over http: ${url}`);
-        else if (/^(https:)?\/\//i.test(url)) {
-          const origin = new URL(url, 'https://x.invalid').origin;
-          if (!allowed.has(origin))
-            findings.push(`${path} <${tag}> origin ${origin} is not in third-party-origins.txt`);
-        }
+        const value = attr(t, name) ?? '';
+        const urls =
+          name === 'srcset' ? value.split(',').map((c) => c.trim().split(/\s+/)[0]) : [value];
+        for (const url of urls) checkUrl(path, `<${tag} ${name}>`, url);
       }
+    }
+    for (const [, css] of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+      for (const url of cssUrls(css)) checkUrl(path, '<style>', url);
+    }
+    for (const [, css] of html.matchAll(/\sstyle\s*=\s*"([^"]*)"/gi)) {
+      for (const url of cssUrls(css)) checkUrl(path, 'style=""', url);
     }
     for (const [, open, body] of html.matchAll(/(<script\b[^>]*>)([\s\S]*?)<\/script>/gi)) {
       if (attr(open, 'src') || /application\/ld\+json/i.test(open) || !body.trim()) continue;
@@ -209,8 +242,9 @@ function tiffHasGps(buf, start) {
   return false;
 }
 
-/** True if a JPEG, PNG or WebP carries an Exif GPS block. */
+/** True if an image carries GPS data: an Exif GPS IFD (JPEG, PNG, WebP) or XMP GPS tags (any format). */
 export function imageHasGps(buf) {
+  if (/exif:GPS(Latitude|Longitude)|GPSLatitude/.test(buf.toString('latin1'))) return true;
   if (buf[0] === 0xff && buf[1] === 0xd8) {
     let o = 2;
     while (o + 4 <= buf.length && buf[o] === 0xff) {
@@ -268,11 +302,18 @@ export function endpoints(root, listed) {
       const p = rel(root, f);
       if (p.startsWith('src/pages/api/')) return true;
       return (
-        /\.(astro|[jt]s)$/.test(p) &&
+        /\.(astro|[cm]?[jt]s)$/.test(p) &&
         /export\s+const\s+prerender\s*=\s*false/.test(readFileSync(f, 'utf8'))
       );
     }),
+    ...walk(join(root, 'src')).filter((f) => /^middleware\.[cm]?[jt]s$/.test(f.split(sep).pop())),
   ].map((f) => rel(root, f));
+  for (const name of ['astro.config.mjs', 'astro.config.ts', 'astro.config.js']) {
+    const cfg = join(root, name);
+    if (existsSync(cfg) && /output\s*:\s*['"](server|hybrid)['"]/.test(readFileSync(cfg, 'utf8'))) {
+      found.push(`${name} (output: server makes every page an endpoint)`);
+    }
+  }
   return found
     .filter((p) => !known.has(p))
     .map((p) => `${p} is a server endpoint not listed in security/endpoints.txt`);

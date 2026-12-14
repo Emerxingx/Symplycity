@@ -1,5 +1,5 @@
 {
-  "comment": "S6 header checks (security.md §3.1). equals: exact, case-insensitive; includes: every listed fragment.",
+  "comment": "S6 header checks (security.md §3.1). equals: exact, case-insensitive; includes: every fragment present; forbid: no regex may match.",
   "headers": {
     "content-security-policy": {
       "includes": [
@@ -7,13 +7,32 @@
         "frame-ancestors 'none'",
         "object-src 'none'",
         "base-uri 'self'"
+      ],
+      "forbid": [
+        "'unsafe-eval'",
+        "script-src[^;]*'unsafe-inline'",
+        "(^|[\\s;])\\*([\\s;]|$)",
+        "default-src[^;]*https?:(\\s|;|$)"
       ]
     },
-    "x-content-type-options": { "equals": "nosniff" },
-    "referrer-policy": { "equals": "strict-origin-when-cross-origin" },
-    "x-frame-options": { "equals": "DENY" },
-    "cross-origin-opener-policy": { "equals": "same-origin" },
-    "permissions-policy": { "includes": ["camera=()", "geolocation=()", "microphone=()"] },
-    "strict-transport-security": { "includes": ["max-age=31536000"], "customDomainOnly": true }
+    "x-content-type-options": {
+      "equals": "nosniff"
+    },
+    "referrer-policy": {
+      "equals": "strict-origin-when-cross-origin"
+    },
+    "x-frame-options": {
+      "equals": "DENY"
+    },
+    "cross-origin-opener-policy": {
+      "equals": "same-origin"
+    },
+    "permissions-policy": {
+      "includes": ["camera=()", "geolocation=()", "microphone=()"]
+    },
+    "strict-transport-security": {
+      "includes": ["max-age=31536000"],
+      "customDomainOnly": true
+    }
   }
 }

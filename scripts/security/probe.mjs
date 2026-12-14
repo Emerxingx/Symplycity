@@ -35,7 +35,14 @@ const REDIRECT_PROBES = [
 export async function probe({ url, target, auth, expected, redirectHosts }) {
   const base = new URL(url);
   const protectedTarget = target !== 'production';
-  const headers = auth ? { authorization: `Basic ${Buffer.from(auth).toString('base64')}` } : {};
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(base.hostname);
+  if (base.protocol !== 'https:' && !local)
+    throw new Error(`refusing to probe ${base.origin}: https only`);
+  // The credential goes only to protected targets, and only to the probed origin.
+  const sendAuth = protectedTarget && auth;
+  const headers = sendAuth
+    ? { authorization: `Basic ${Buffer.from(auth).toString('base64')}` }
+    : {};
   const get = (path, opts = {}) =>
     fetch(new URL(path, base), {
       redirect: 'manual',
@@ -54,7 +61,8 @@ export async function probe({ url, target, auth, expected, redirectHosts }) {
   } else check('S6.1 access', anon.status === 200, `GET / -> ${anon.status} (want 200)`);
 
   const home = await get('/');
-  check('S6.1 authed', home.status === 200, `GET / with credentials -> ${home.status}`);
+  const homeHtml = await home.text();
+  check('S6.1 home', home.status === 200, `GET / -> ${home.status}`);
 
   // S6.2 robots
   const robots = home.headers.get('x-robots-tag') ?? '';
@@ -66,6 +74,10 @@ export async function probe({ url, target, auth, expected, redirectHosts }) {
       `X-Robots-Tag: "${robots}" (production must not be noindex)`,
     );
 
+  const meta = (homeHtml.match(/<meta\b[^>]*name\s*=\s*["']?robots[^>]*>/i) ?? [''])[0];
+  if (protectedTarget) check('S6.2 robots meta', /noindex/i.test(meta), meta || 'no robots meta');
+  else check('S6.2 robots meta', !/noindex/i.test(meta), meta || 'no robots meta');
+
   // S6.3 security headers
   const customDomain = !/(\.netlify\.app|^localhost|^127\.0\.0\.1)$/.test(base.hostname);
   for (const [name, rule] of Object.entries(expected.headers)) {
@@ -74,6 +86,7 @@ export async function probe({ url, target, auth, expected, redirectHosts }) {
     let ok = value !== null;
     if (ok && rule.equals) ok = value.toLowerCase() === rule.equals.toLowerCase();
     if (ok && rule.includes) ok = rule.includes.every((frag) => value.includes(frag));
+    if (ok && rule.forbid) ok = !rule.forbid.some((re) => new RegExp(re, 'i').test(value));
     check(`S6.3 ${name}`, ok, value === null ? 'missing' : `"${value}"`);
   }
 
@@ -81,6 +94,12 @@ export async function probe({ url, target, auth, expected, redirectHosts }) {
   for (const path of SENSITIVE) {
     const r = await get(path);
     check(`S6.4 ${path}`, r.status === 404, `-> ${r.status} (want 404)`);
+  }
+  // Source maps of the scripts the home page actually loads (up to five).
+  const scripts = [...homeHtml.matchAll(/<script\b[^>]*\ssrc\s*=\s*["']?(\/[^"'\s>]+\.m?js)/gi)];
+  for (const [, src] of scripts.slice(0, 5)) {
+    const r = await get(`${src}.map`);
+    check(`S6.4 ${src}.map`, r.status === 404, `-> ${r.status} (want 404)`);
   }
   for (const path of LISTINGS) {
     const r = await get(path);
@@ -106,6 +125,7 @@ export async function probe({ url, target, auth, expected, redirectHosts }) {
   const okHosts = new Set([base.host, ...redirectHosts]);
   for (const path of REDIRECT_PROBES) {
     const probeUrl = path.startsWith('//') ? `${base.origin}${path}` : new URL(path, base);
+    const seen = {};
     for (const method of ['GET', 'HEAD', 'POST']) {
       const r = await fetch(probeUrl, {
         method,
@@ -114,6 +134,7 @@ export async function probe({ url, target, auth, expected, redirectHosts }) {
         signal: AbortSignal.timeout(15000),
       });
       const loc = r.headers.get('location');
+      seen[method] = { status: r.status, loc };
       const host = loc ? new URL(loc, base).host : null;
       check(
         `S6.7 ${method} ${path}`,
@@ -121,6 +142,16 @@ export async function probe({ url, target, auth, expected, redirectHosts }) {
         loc ? `Location: ${loc}` : `-> ${r.status}`,
       );
     }
+    // HEAD must answer like GET; POST gets 405, or the same redirect as GET.
+    check(
+      `S6.7 HEAD=GET ${path}`,
+      seen.HEAD.status === seen.GET.status && seen.HEAD.loc === seen.GET.loc,
+      `GET ${seen.GET.status}, HEAD ${seen.HEAD.status}`,
+    );
+    const postOk =
+      [405, 404].includes(seen.POST.status) ||
+      (seen.POST.status === seen.GET.status && seen.POST.loc === seen.GET.loc);
+    check(`S6.7 POST ${path}`, postOk, `POST ${seen.POST.status}`);
   }
 
   // S6.9 cookies: none on public pages, except the host's auth cookie on protected targets
@@ -151,6 +182,10 @@ export async function probe({ url, target, auth, expected, redirectHosts }) {
     missing.status === 404 && !/\n\s+at .+:\d+:\d+|Traceback/.test(body),
     `-> ${missing.status}`,
   );
+
+  // S6.8 form abuse needs forms and test sinks on utwebqdev (F-03+); reported, not silently passed.
+  if (target === 'utwebqdev')
+    results.push({ id: 'S6.8 form abuse', skip: true, detail: 'no forms deployed yet' });
 
   return results;
 }
