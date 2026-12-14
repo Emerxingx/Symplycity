@@ -12,7 +12,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check && tsc --noEmit",
-    "rebuild:allowed": "npm rebuild esbuild sharp"
+    "rebuild:allowed": "npm rebuild --ignore-scripts=false sharp"
   },
   "dependencies": {
     "astro": "7.5.1"

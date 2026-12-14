@@ -19,7 +19,7 @@ import { site } from '../lib/site';
       a { color: inherit; text-underline-offset: 0.2em; }
       a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
       .cta { display: inline-block; padding: 0.75rem 1.25rem; border: 2px solid currentColor; border-radius: 0.5rem; font-weight: 600; text-decoration: none; }
-      footer { margin-top: 3rem; font-size: 0.875rem; }
+      footer { max-width: 40rem; margin: 0 auto; padding: 0 1.25rem 3rem; font-size: 0.875rem; }
     </style>
   </head>
   <body>
@@ -27,8 +27,7 @@ import { site } from '../lib/site';
       <h1>{site.title}</h1>
       <p>{site.tagline}</p>
       <p>
-        The community magazine for {site.placeLabel}. Our website opens
-        <strong>Monday, January 4, 2027</strong>.
+        The community magazine for {site.placeLabel}. Our website opens <strong>Monday, January 4, 2027</strong>.
       </p>
 
       <h2>Local business?</h2>
@@ -42,10 +41,9 @@ import { site } from '../lib/site';
         Phone <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a><br />
         Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
       </p>
-
-      <footer>
-        <p>{site.publisherLine}</p>
-      </footer>
     </main>
+    <footer>
+      <p>{site.publisherLine}</p>
+    </footer>
   </body>
 </html>

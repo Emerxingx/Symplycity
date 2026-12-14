@@ -12,4 +12,6 @@ npm ci --ignore-scripts && npm run rebuild:allowed
 npm run build
 ```
 
+No dependency needs an install script as of Astro 7.5.1; `rebuild:allowed` is the reviewed allowlist if one ever does.
+
 `bridge/maplemeadows/` (P-01) is a separate, redirect-only Netlify project and is not part of this build.

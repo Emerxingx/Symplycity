@@ -22,7 +22,7 @@ The source of truth is `docs/HANDOFF.md` (handoff v2). This file is the short ve
 ## Commands
 | Command | What it does |
 |---|---|
-| `npm ci --ignore-scripts && npm run rebuild:allowed` | Install (`.npmrc` also sets `ignore-scripts`); rebuild only esbuild and sharp |
+| `npm ci --ignore-scripts && npm run rebuild:allowed` | Install (`.npmrc` also sets `ignore-scripts`). `rebuild:allowed` is the allowlist of packages whose install scripts may run; as of Astro 7.5.1 none need one (sharp ships prebuilt binaries), so it is effectively a no-op. Add a package only with a reviewed reason. |
 | `npm run build` | Static build to `dist/` |
 | `npm run check` | `astro check` + `tsc --noEmit` |
 | `npm run dev` / `npm run preview` | Local servers on :4321. **Stop them when done.** |
