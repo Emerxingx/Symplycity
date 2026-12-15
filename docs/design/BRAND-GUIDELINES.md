@@ -6,7 +6,7 @@
 
 - **Official name: SymplyCity.com.** Use it exactly so in visible branding (wordmark, header, footer), page titles, OG data and the Organization schema `name`.
 - **Plain "SymplyCity":** only where grammar needs a plain noun ("a SymplyCity magazine"). The writer decides each case and records it in the copy deck.
-- **City magazine titles: "SymplyCity: {City}"**, for example "SymplyCity: Maple Meadows": a colon with no space before it, and no ".com". Each city magazine is one title under the SymplyCity family (Avi, 15 Dec 2026). The site and brand-level name stays "SymplyCity.com". Retired forms: "SymplyCity : Maple Meadows" (space before the colon) and "SymplyCity.com Maple Meadows".
+- **City magazine titles: "SymplyCity: {City}"**, for example "SymplyCity: Maple Meadows": a colon with no space before it, and no ".com". Each city magazine is one title under the SymplyCity family (Avi, 15 Dec 2026). The site and brand-level name stays "SymplyCity.com". Retired as a magazine title: "SymplyCity : Maple Meadows" (space before the colon) and "SymplyCity.com Maple Meadows". The second stays correct as the city header link name (§2).
 - **Technical identifiers don't change:** repo name, keys, paths, CMS ids, CSS class names.
 - **Centralised:** brand name, tagline and site URL come from one place (`src/config/site.ts`, as T2), never a string in a component.
 
