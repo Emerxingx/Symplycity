@@ -15,8 +15,8 @@ Owner: SMM. Status: **draft, not approved.** Review pack: `docs/social/review/fo
 ## Message rules for this campaign
 
 - **Ask us.** No rates, "from $" figures, discounts, totals or "value" claims, anywhere (caption, card, comment reply).
-- **Deliverables only as decided.** Safe now: one business per category; your category held; a labelled spotlight on
-  SymplyCity.com's social pages (HANDOFF §2, "every advertiser is promoted"). Hold until B1: how often you appear, copies,
+- **Deliverables only as decided.** Safe now: one business per category; your category held; a place in the magazine next to local
+  stories. **Held until B1 or Avi's yes (D9):** a spotlight on our social pages (HANDOFF §2 has it; the site does not promise it yet). Hold until B1: how often you appear, copies,
   zones, the Annual City Edition, video. No count of social posts until Avi commits to one.
 - **No proof we don't have.** No testimonials until a partner's quote is given with written permission (App. B item 8);
   no partner names until they opt in (`public_name_opt_in`); no seat counts ("only 5 left") unless taken from the
@@ -47,7 +47,7 @@ If the site is not public by Jan 14, Phase A continues: F5 keeps the Calendly li
 **Card:** "One business per category." · "Founding Partner places · Maple Ridge and Pitt Meadows" · red chip "Ask us".
 
 **Facebook / Instagram:**
-> SymplyCity Maple Meadows is choosing its Founding Partners: one business per category, so your category is yours.
+> SymplyCity : Maple Meadows is choosing its Founding Partners: one business per category, so your category is yours.
 >
 > If you run a business in Maple Ridge or Pitt Meadows, book a 30-minute call by video or phone. Rates? Ask us on the call.
 >
@@ -55,31 +55,31 @@ If the site is not public by Jan 14, Phase A continues: F5 keeps the Calendly li
 > #MapleRidge #PittMeadows #ShopLocal
 
 **LinkedIn:**
-> SymplyCity Maple Meadows is choosing its Founding Partners for Maple Ridge and Pitt Meadows: one business per category.
+> SymplyCity : Maple Meadows is choosing its Founding Partners for Maple Ridge and Pitt Meadows: one business per category.
 > A 30-minute call covers what's included and your rate. Book here: {link}
 
 ### F2. What a Founding Partner gets (carousel)
 
 **Cards:** 1 "What a Founding Partner gets" · 2 "Your category, held. One business per category." · 3 "A place in the
-magazine, next to your neighbours' Stories." · 4 "A labelled spotlight on our social pages. Book a call: Ask us."
+magazine, next to your neighbours' stories." · 4 "Book a 30-minute call. Rates? Ask us."
 
 **Caption:**
-> What does a SymplyCity Maple Meadows Founding Partner get?
+> What does a SymplyCity : Maple Meadows Founding Partner get?
 > · Your category held: one business per category.
-> · Your business in the magazine, next to the Stories of the people you serve.
-> · A spotlight on SymplyCity.com's social pages, clearly labelled as a paid partnership.
->
-> The rest (sizes, terms and your rate) we go through on a 30-minute call. {link}
+> · Your business in the magazine, next to the stories of the people you serve.
+> >
+> Everything else, including your rate, we go through on a 30-minute call. {link}
 
 *Hold or edit card 3 and the caption's second bullet if B1 changes the product.*
 
 ### F3. Rates? Ask us.
 
-**Card:** large serif "Rates?" · red "Ask us." · DM Sans line "Your rate and schedule, confirmed on a 30-minute call."
+**Card:** large serif "Rates?" · red "Ask us." · DM Sans line "Your rate, on a 30-minute call."
 
 **Caption:**
-> We don't post rates. Every business is different: size, term, category. Book 30 minutes, tell us what you need, and we'll
-> give you your rate and schedule on the call. No obligation.
+> We don't post rates. Book 30 minutes, tell us about your business, and we'll go through your rate on the call.
+>
+> *("No obligation." may be added only if Avi confirms it: D10.)*
 >
 > {link}
 
@@ -87,9 +87,9 @@ magazine, next to your neighbours' Stories." · 4 "A labelled spotlight on our s
 
 ### F4. Founder note (LinkedIn first; Avi's voice, Avi edits or writes it)
 
-> We started Albion Life to tell local Stories: the families, makers and volunteers who make this place home.
+> We started Albion Life to tell local stories: the families, makers and volunteers who make this place home.
 >
-> SymplyCity Maple Meadows takes that to all of Maple Ridge and Pitt Meadows, and the businesses that serve them belong in
+> SymplyCity : Maple Meadows takes that to all of Maple Ridge and Pitt Meadows, and the businesses that serve them belong in
 > it too. We're taking one business per category as Founding Partners. If that's you, let's talk: {link}
 >
 > — Avi, EmerXing Media
@@ -106,16 +106,16 @@ No claims about reader behaviour or results.*
 > What happens on a Founding Partner call?
 > 1. You tell us about your business and who you want to reach.
 > 2. We show you the magazine, the categories and how partners are featured.
-> 3. You get your rate and schedule. No pressure, no obligation.
+> 3. We go through your rate. No pressure.
 >
 > 30 minutes, by video or phone. {link}
 
 ### F6. The advertising page is live (launch only)
 
-**Card:** "Advertise in SymplyCity Maple Meadows" · "symplycity.com/maple-meadows/advertise".
+**Card:** "Advertise in SymplyCity : Maple Meadows" · "symplycity.com/maple-meadows/advertise".
 
 **Caption:**
-> Everything about advertising with SymplyCity Maple Meadows is now in one place: how it works, the categories, and how to
+> Everything about advertising with SymplyCity : Maple Meadows is now in one place: how it works, the categories, and how to
 > book your call.
 > {link}
 
@@ -126,12 +126,12 @@ No claims about reader behaviour or results.*
 **First line (required):** `#ad · Partner Spotlight`
 
 > #ad · Partner Spotlight
-> Meet {Business}, SymplyCity Maple Meadows' Founding Partner for {category}.
+> Meet {Business}, a SymplyCity : Maple Meadows Founding Partner for {category}.
 > "{One line in the owner's own words, approved by them in writing.}"
 > {What they do, one sentence, written with them.}
 > {@partner handle as collaborator} · {link via /go/ when live}
 
-**Preconditions for each spotlight:** signed agreement; `public_name_opt_in` true; the owner approved the quote, the
+**Preconditions for each spotlight:** Avi's yes to spotlights as a deliverable (D9, or B1); signed agreement; `public_name_opt_in` true; the owner approved the quote, the
 photo and the caption in writing; photo owned by the partner or SymplyCity with a release covering `social` for any
 person shown; Meta paid-partnership label on. Shows "Founding Partner · paid" on the card.
 
@@ -140,7 +140,7 @@ person shown; Meta paid-partnership label on. Shows "Founding Partner · paid" o
 **Card:** "Last call for Founding Partners" · "Places close Fri Feb 12" · "Still open: {categories}".
 
 **Caption:**
-> Founding Partner places for SymplyCity Maple Meadows close on Friday, Feb 12.
+> Founding Partner places for SymplyCity : Maple Meadows close on Friday, Feb 12.
 > Categories still open: {list from the pipeline Sheet on the day, approved with this post}.
 > One business per category. Rates? Ask us on a 30-minute call. {link}
 
@@ -152,7 +152,7 @@ person shown; Meta paid-partnership label on. Shows "Founding Partner · paid" o
 
 ### F10. Places closed
 
-> Founding Partner places for SymplyCity Maple Meadows are now closed. Thank you to every business that joined, and to
+> Founding Partner places for SymplyCity : Maple Meadows are now closed. Thank you to every business that joined, and to
 > everyone who booked a call. Missed it? Join the waitlist and we'll be in touch when places open: {waitlist link}
 
 ## Image briefs

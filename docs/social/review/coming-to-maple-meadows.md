@@ -33,7 +33,7 @@ FB / IG:
 ```
 Meet SymplyCity.com: a local magazine for Maple Ridge and Pitt Meadows, made with the people who live here.
 
-SymplyCity Maple Meadows tells the Stories of local families, neighbours, businesses and organisations, in their own words. It's published by EmerXing Media.
+SymplyCity : Maple Meadows tells the stories of local families, neighbours, businesses and organizations, in their own words. It's published by EmerXing Media.
 
 Follow along. We'll share how you can be part of it.
 
@@ -41,19 +41,19 @@ Follow along. We'll share how you can be part of it.
 ```
 LI:
 ```
-Introducing SymplyCity.com, a series of city magazines from EmerXing Media. Our first title, SymplyCity Maple Meadows, serves Maple Ridge and Pitt Meadows, BC. Every cover and centre story is a local person, family, business or organisation, in their own words. Follow the page to see it grow.
+Introducing SymplyCity.com, a series of city magazines from EmerXing Media. Our first title, SymplyCity : Maple Meadows, serves Maple Ridge and Pitt Meadows, BC. Every cover and centre story is a local person, family, business or organization, in their own words. Follow the page to see it grow.
 ```
 Alt: Black serif headline on white: Your City. Your Community. Your Story. Coming to Maple Ridge and Pitt Meadows. SymplyCity.com wordmark.
 
 ### T2 text
 ```
-Every SymplyCity Maple Meadows cover and centre story is about someone who lives or works here: a family, a person, a local business or an organisation, telling their story in their own words.
+Every SymplyCity : Maple Meadows cover and centre story is about someone who lives or works here: a family, a person, a local business or an organization, telling their story in their own words.
 
-Know someone whose story should be told? Email info@emerxing.com with their name and why. (We'll reach them through you, never cold.)
+Know someone whose story should be told? Email info@emerxing.com with their name and why. We'll contact them before anything is published, and nothing appears without their OK.
 
 #MapleRidge #PittMeadows
 ```
-Alt (cards 1–3): "Every cover is a neighbour." / "A family. A person. A business. An organisation." / "Told in their own words. Know someone? Email info@emerxing.com"
+Alt (cards 1–3): "Every cover is a neighbour." / "A family. A person. A business. An organization." / "Told in their own words. Know someone? Email info@emerxing.com"
 
 ### T3 text
 ```
@@ -64,7 +64,7 @@ Season's greetings from all of us at SymplyCity.com. Thank you to everyone who m
 ```
 Who in Maple Ridge or Pitt Meadows has a story worth telling? A coach, a volunteer, a family business, a club that keeps the community going.
 
-Email info@emerxing.com with who and why, in two or three sentences. Please don't share anyone's address or phone number; we'll contact them through you.
+Email info@emerxing.com with who and why, in two or three sentences. Please leave out home addresses, phone numbers, children's names and health details. We'll contact them before anything is published, and nothing appears without their OK.
 
 #MapleRidge #PittMeadows #MapleMeadows
 ```
@@ -72,15 +72,15 @@ IG Story: card + question sticker "Send us a name" (answers moved to email, neve
 
 ### T5 text (depends on D4)
 ```
-SymplyCity Maple Meadows grows from Albion Life. Neighbouring communities asked to be included, so the magazine now covers Maple Ridge and Pitt Meadows.
+SymplyCity : Maple Meadows is growing from Albion Life. Neighbouring communities asked to be included, so the magazine now covers Maple Ridge and Pitt Meadows.
 
-Same idea, bigger table: local Stories, told by the people in them.
+Same idea, bigger table: local stories, told by the people in them.
 ```
 
 ### T6 text
 FB:
 ```
-Local business owners: SymplyCity Maple Meadows is taking Founding Partners, one business per category.
+Local business owners: SymplyCity : Maple Meadows is taking Founding Partners, one business per category.
 
 Rates? Ask us. Book a 30-minute call by video or phone and we'll walk you through it:
 https://calendly.com/emerxing?utm_source=facebook&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=post-onepercategory-01
@@ -90,7 +90,7 @@ IG Story: card + link sticker "Book a call" →
 
 LI:
 ```
-SymplyCity Maple Meadows is opening Founding Partner places for Maple Ridge and Pitt Meadows businesses: one business per category. Rates are on the call, not online. Book 30 minutes with us:
+SymplyCity : Maple Meadows is opening Founding Partner places for Maple Ridge and Pitt Meadows businesses: one business per category. Rates are on the call, not online. Book 30 minutes with us:
 https://calendly.com/emerxing?utm_source=linkedin&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=post-onepercategory-01
 ```
 

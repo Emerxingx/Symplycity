@@ -21,13 +21,13 @@ and a destination exists. Review pack: none yet (prepared when Avi releases the 
 ## Posts (drafts)
 
 **P1. The idea**
-> SymplyCity.com is a series of city magazines from EmerXing Media: local Stories, told by the people in them, with the
-> local businesses that serve them. Our first title is SymplyCity Maple Meadows in BC. We're looking for people who want
+> SymplyCity.com is a series of city magazines from EmerXing Media: local stories, told by the people in them, with the
+> local businesses that serve them. Our first title is SymplyCity : Maple Meadows in BC. We're looking for people who want
 > to bring it to their own city. If that's you, write to info@emerxing.com.
 
 **P2. Who it suits**
 > The best city publishers know their town: its businesses, its clubs, its people. If you've sold local advertising, run a
-> community organisation or built a local network, and you'd like to publish a magazine about your city, let's talk.
+> community organization or built a local network, and you'd like to publish a magazine about your city, let's talk.
 > info@emerxing.com
 
 **P3. What we provide** (filled from the approved publisher runbook; no figures)

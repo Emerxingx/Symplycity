@@ -6,7 +6,7 @@ Where this file and the handoff disagree, the handoff wins.
 
 ## 1. What social is for
 
-1. **Stories first.** Social carries SymplyCity's local Stories, community spotlights and events to residents, so that
+1. **Stories first.** Social carries SymplyCity's local stories, community spotlights and events to residents, so that
    advertisers can see a real community around the brand ("stories before sales").
 2. **Founding Partner seats.** In the founders' window (to Fri Feb 12, 2027), social drives booked calls with local
    businesses in Maple Meadows (Maple Ridge and Pitt Meadows, BC).
@@ -20,10 +20,10 @@ Where this file and the handoff disagree, the handoff wins.
 
 | Audience | Who | What they want from us | Main platforms | Action we ask for |
 |---|---|---|---|---|
-| **Residents and readers** | Households in Maple Ridge and Pitt Meadows; later each new city | Neighbours' Stories, events, local finds, when the next edition lands | Facebook, Instagram, Nextdoor, YouTube | Follow, share, nominate a Story, join the newsletter |
+| **Residents and readers** | Households in Maple Ridge and Pitt Meadows; later each new city | Neighbours' stories, events, local finds, when the next edition lands | Facebook, Instagram, Nextdoor, YouTube | Follow, share, nominate a Story, join the newsletter |
 | **Local businesses and advertisers** | Owner-operators and managers: trades, health, food, real estate, professional services; multi-city brands in Canada and the US | Being known across the city, trust, one business per category | Facebook, Instagram, LinkedIn, Google Business Profile | Book a 30-minute Founding Partner call |
 | **Prospective city publishers** | Local, community-minded sellers and organisers in other cities | A proven model, brand and support | LinkedIn (Avi's and Moaziz's own networks first) | Start a conversation (`info@emerxing.com` until a publisher page exists) |
-| **Community organisations** | Clubs, charities, schools, libraries, rec centres | Their events and volunteers seen | Facebook groups, Instagram | Send an event, nominate their organisation |
+| **Community organizations** | Clubs, charities, schools, libraries, rec centres | Their events and volunteers seen | Facebook groups, Instagram | Send an event, nominate their organization |
 
 ## 3. Voice: D21 Broadsheet
 
@@ -32,7 +32,7 @@ The look and the voice come from the same idea: a proper local paper, set in goo
 - **Plain, warm and exact.** Short sentences, active verbs, Canadian spelling (neighbour, colour, centre).
 - **Name style (D21, Avi, Dec 15).** The official name is **"SymplyCity.com"**, spelled exactly so in page names, card
   wordmarks, headlines and sign-offs. "SymplyCity" only where grammar needs a plain noun (the writer decides), e.g.
-  "SymplyCity Maple Meadows" for the city title.
+  "SymplyCity : Maple Meadows" for the city title.
 - **Words we use:** Stories, editions, neighbours, community, Founding Partner, The Hometown Headliner, "Ask us".
 - **Words we never use:** News, breaking, exclusive, viral, "guaranteed", "best in town", impressions, reach figures,
   prices, "$X value", "limited time only" (unless a real date is stated).
@@ -92,7 +92,7 @@ Quiet weeks: Dec 24–Jan 1 (one community post only), and any week a civic emer
    source Avi confirms.
 4. "Stories", never "News".
 5. People: a signed release with `social` in its scope; minors by first name only with guardian consent; no home
-   address, school-plus-age or geotags. Businesses and organisations: permission before featuring them.
+   address, school-plus-age or geotags. Businesses and organizations: permission before featuring them.
 6. Images: owned, commissioned or licensed only; no stock photos of people (D9); AI-made or AI-altered images labelled.
 7. Paid partner content: first line `#ad · Partner Spotlight`, Meta's paid-partnership label where available.
 8. Links: tracked, allow-listed, never staging, never a page that is not live.
