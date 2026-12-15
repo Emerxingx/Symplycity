@@ -83,7 +83,8 @@
 - **Where each goes:**
   - header: the wordmark alone, plus the P13 city line;
   - footer: the inverse lockup with medallion;
-  - About, print and magazine: the full seal.
+  - About, print and magazine: the lockup with medallion.
+- **The full seal (`symplycity-seal.svg`, `-seal-ink.svg`, `-seal-white.svg`) is legacy, not for D21 use:** its lens emblems keep the old seal's navy and blue. If Avi wants the seal back, it is redrawn in D21 colours first (orchestrator, 15 Dec 2026).
 - **16 px check:** the red medallion (`mark-16`) reads clearly at 16 px on white and on #202124 browser chrome (`D21/brand/brand-sheet.png`).
 
 ## 6. Favicon
