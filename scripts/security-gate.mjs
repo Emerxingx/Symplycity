@@ -52,6 +52,7 @@ function run(cmd, args, extra = {}) {
     code: r.error ? -1 : r.status,
     out: `${r.stdout ?? ''}${r.stderr ?? ''}`.trim(),
     missing: r.error?.code === 'ENOENT',
+    error: r.error?.message,
   };
 }
 const tool = (id, cmd, args, ciJob) => {
@@ -207,7 +208,13 @@ async function signatures(lock) {
   if (r.code === 0) return record('S1 signatures', 'PASS');
   const spec = sig.unparseableAttestation(r.out);
   // npm's whole verdict: which packages, and whether a registry signature or an attestation failed.
-  if (!spec) return record('S1 signatures', 'FAIL', sig.npmSignatureSummary(r.out));
+  if (!spec) {
+    // Seen locally: npm sometimes exits non-zero with no output at all. Say so rather than print nothing.
+    const why =
+      sig.npmSignatureSummary(r.out) ||
+      `npm audit signatures exited ${r.code} with no output${r.error ? ` (${r.error})` : ''}; re-run it`;
+    return record('S1 signatures', 'FAIL', why);
+  }
   // npm stopped at one unreadable registry response and verified nothing: see registry-signatures.mjs.
   const waiver = sig.findWaiver(s.listFile(sec('signature-waivers.txt')), spec, new Date());
   if (typeof waiver === 'string')
