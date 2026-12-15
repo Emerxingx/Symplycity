@@ -23,7 +23,11 @@
       // storage blocked: use this page's UTMs only
     }
   }
-  box.querySelector('button').addEventListener('click', function () {
+  // The button ships disabled, so a tap before this script runs (slow phones) is visibly ignored
+  // rather than silently doing nothing. Enabled here, in the same step that wires the click.
+  var btn = box.querySelector('button');
+  btn.disabled = false;
+  btn.addEventListener('click', function () {
     var u = new URL(box.getAttribute('data-src'));
     keys.forEach(function (k) {
       if (typeof utm[k] === 'string') u.searchParams.set(k, utm[k]);

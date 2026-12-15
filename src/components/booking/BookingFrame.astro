@@ -19,7 +19,7 @@ frame.searchParams.set('embed_type', 'Inline');
 
 <div class="booking">
   <div id="booking-frame" class="booking-box" data-src={frame.href} data-title={title}>
-    <button type="button" class="cta">
+    <button type="button" class="cta" disabled>
       Show the calendar
     </button>
     <p class="booking-note">
@@ -50,6 +50,12 @@ frame.searchParams.set('embed_type', 'Inline');
 
   .booking-box .cta {
     cursor: pointer;
+  }
+
+  /* Disabled only until /js/book.js wires the click (QA), so a too-early tap is not lost; it keeps its
+     look so fast loads don't flash. Without JS the whole box is hidden. */
+  .booking-box .cta:disabled {
+    cursor: progress;
   }
 
   .booking-note {
