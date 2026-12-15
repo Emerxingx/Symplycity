@@ -77,7 +77,7 @@ jobs:
             set ssl:verify-certificate true; set net:max-retries 3; \
             open -u $FTP_USER --env-password ftp://$FTP_HOST; \
             mirror --reverse --delete --parallel=4 --no-perms \
-              --exclude-glob .well-known/ --exclude-glob cgi-bin/ dist/ ./"
+              --exclude-glob .well-known/ --exclude-glob cgi-bin/ --exclude-glob .ftpquota dist/ ./"
       - name: Check the upload (version.json shows this commit)
         env:
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
