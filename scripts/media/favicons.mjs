@@ -1,0 +1,129 @@
+// Favicons from the approved compact mark (M13): the seal's centre medallion, drawn as a square SVG
+// (orchestrator decision, Dec 14, 2026). Writes into public/:
+//   favicon.svg           the mark itself, after a safety check (no scripts, handlers or external refs)
+//   favicon.ico           16, 32 and 48 px PNGs in one ICO; 16 px may use a simpler mark (--small)
+//   apple-touch-icon.png  180 × 180, opaque white ground (iOS fills transparency with black), mark at 80%
+//   node scripts/media/favicons.mjs <mark.svg> [--small <mark-16.svg>] [--out public]
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import sharp from 'sharp';
+import { metadataProblems } from './prepare.mjs';
+
+export const ICO_SIZES = [16, 32, 48];
+export const TOUCH_SIZE = 180;
+
+/** Reasons an SVG is unsafe to serve as-is. Empty means it is fine. */
+export function svgProblems(text) {
+  const checks = [
+    [/<script\b/i, 'a <script> element'],
+    [/\son[a-z]+\s*=/i, 'an on* event handler'],
+    [/<foreignObject\b/i, 'a <foreignObject>'],
+    [/<image\b/i, 'an embedded <image> (raster)'],
+    [/(?:xlink:)?href\s*=\s*["'](?!#)/i, 'an external href'],
+    [/url\(\s*["']?(?!#)/i, 'an external url()'],
+    [/@import\b/i, 'a CSS @import'],
+  ];
+  const found = checks.filter(([re]) => re.test(text)).map(([, why]) => why);
+  if (!/<svg\b[^>]*\bviewBox\s*=/i.test(text)) found.push('no viewBox on <svg>');
+  return found;
+}
+
+/** Packs square PNG buffers into one .ico (PNG-compressed entries, supported by every current browser). */
+export async function icoFromPngs(pngs) {
+  const entries = await Promise.all(
+    pngs.map(async (png) => ({ png, ...(await sharp(png).metadata()) })),
+  );
+  const header = Buffer.alloc(6 + 16 * entries.length);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2); // type 1 = icon
+  header.writeUInt16LE(entries.length, 4);
+  let offset = header.length;
+  entries.forEach((e, i) => {
+    const at = 6 + 16 * i;
+    header.writeUInt8(e.width >= 256 ? 0 : e.width, at);
+    header.writeUInt8(e.height >= 256 ? 0 : e.height, at + 1);
+    header.writeUInt16LE(1, at + 4); // colour planes
+    header.writeUInt16LE(32, at + 6); // bits per pixel
+    header.writeUInt32LE(e.png.length, at + 8);
+    header.writeUInt32LE(offset, at + 12);
+    offset += e.png.length;
+  });
+  return Buffer.concat([header, ...entries.map((e) => e.png)]);
+}
+
+/** Renders an SVG to a square PNG of `size` px, rasterised at a density high enough to stay sharp. */
+async function render(svg, size, background) {
+  const { width = size } = await sharp(svg).metadata();
+  const density = Math.max(72, Math.ceil((72 * size * 2) / width));
+  let img = sharp(svg, { density }).resize(size, size, {
+    fit: 'contain',
+    background: { r: 0, g: 0, b: 0, alpha: 0 },
+  });
+  if (background) img = img.flatten({ background });
+  return img.png({ compressionLevel: 9 }).toBuffer();
+}
+
+export async function buildFavicons({ svg, small, out }) {
+  const text = readFileSync(svg, 'utf8');
+  for (const [file, body] of [
+    [svg, text],
+    ...(small ? [[small, readFileSync(small, 'utf8')]] : []),
+  ]) {
+    const bad = svgProblems(body);
+    if (bad.length) throw new Error(`${file}: ${bad.join(', ')}`);
+  }
+  const mark = Buffer.from(text);
+  const pngs = await Promise.all(
+    ICO_SIZES.map((n) => render(n === 16 && small ? readFileSync(small) : mark, n)),
+  );
+  const ico = await icoFromPngs(pngs);
+
+  const inner = Math.round(TOUCH_SIZE * 0.8);
+  const pad = Math.floor((TOUCH_SIZE - inner) / 2);
+  const touch = await sharp(await render(mark, inner))
+    .extend({
+      top: pad,
+      bottom: TOUCH_SIZE - inner - pad,
+      left: pad,
+      right: TOUCH_SIZE - inner - pad,
+      background: '#ffffff',
+    })
+    .flatten({ background: '#ffffff' })
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+  for (const png of [...pngs, touch]) {
+    const left = await metadataProblems(png);
+    if (left.length) throw new Error(`a generated icon still carries ${left.join(', ')}`);
+  }
+
+  writeFileSync(join(out, 'favicon.svg'), text.trim() + '\n');
+  writeFileSync(join(out, 'favicon.ico'), ico);
+  writeFileSync(join(out, 'apple-touch-icon.png'), touch);
+  return { svgBytes: Buffer.byteLength(text), icoBytes: ico.length, touchBytes: touch.length };
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: { small: { type: 'string' }, out: { type: 'string', default: 'public' } },
+  });
+  const [svg] = positionals;
+  if (!svg) {
+    console.error(
+      'usage: node scripts/media/favicons.mjs <mark.svg> [--small <mark-16.svg>] [--out public]',
+    );
+    process.exit(2);
+  }
+  try {
+    const r = await buildFavicons({ svg, small: values.small, out: values.out });
+    console.log(
+      `favicon.svg ${(r.svgBytes / 1024).toFixed(1)} kB, favicon.ico ${(r.icoBytes / 1024).toFixed(1)} kB, ` +
+        `apple-touch-icon.png ${(r.touchBytes / 1024).toFixed(1)} kB`,
+    );
+  } catch (err) {
+    console.error(String(err instanceof Error ? err.message : err));
+    process.exit(1);
+  }
+}
