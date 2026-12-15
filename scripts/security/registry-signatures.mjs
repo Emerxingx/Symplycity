@@ -78,6 +78,69 @@ export function s1FailureDetail(out, code, error) {
   );
 }
 
+/** The packages npm names under its invalid/missing headings, as "name@version". */
+export function flaggedPackages(out) {
+  return [
+    ...new Set(
+      out
+        .replace(ANSI, '')
+        .split(/\r?\n/)
+        .map((l) => l.trim().match(/^(\S+@[^@\s]+) \(https?:\/\/[^)]*\)$/)?.[1])
+        .filter(Boolean),
+    ),
+  ];
+}
+
+/**
+ * S1 when `npm audit signatures` fails with a verdict (or with no output). On CI npm has twice
+ * flagged one genuine package's attestation and then passed on a re-run (source-serif-4 on #46,
+ * @astrojs/check on #65; both verified by hand). Tampering doesn't come and go, so npm is run up
+ * to `tries` times in all. A later clean run passes S1 only if the gate's own verifier (fresh fetches,
+ * outside npm's cache) also passes every package npm flagged; if npm keeps
+ * failing, S1 fails. Returns { status, detail } for the gate to record.
+ */
+export async function recheckSignatures(first, { runNpm, verify, tries = 3, delayMs = 15000 }) {
+  const firstDetail = s1FailureDetail(first.out, first.code, first.error);
+  const flagged = flaggedPackages(first.out);
+  let last = first;
+  let run = 1;
+  while (run < tries) {
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+    run++;
+    last = await runNpm();
+    if (last.code === 0) break;
+  }
+  if (last.code !== 0) {
+    const lastDetail = s1FailureDetail(last.out, last.code, last.error);
+    return {
+      status: 'FAIL',
+      detail: `failed all ${tries} runs: ${lastDetail}${lastDetail === firstDetail ? '' : ` (run 1: ${firstDetail})`}`,
+    };
+  }
+  const note = `npm failed run 1 (${firstDetail}) and passed run ${run}`;
+  if (!flagged.length) return { status: 'PASS', detail: `${note}; npm named no package` };
+  let result;
+  try {
+    result = await verify(new Set(flagged));
+  } catch (err) {
+    return {
+      status: 'ERROR',
+      detail: `${note}; the gate's own check could not run: ${err.message}`,
+    };
+  }
+  if (result.findings.length || result.checked !== flagged.length)
+    return {
+      status: 'FAIL',
+      detail: `${note}, but the gate's own check of ${flagged.join(', ')} failed: ${
+        result.findings.join('; ') || `found ${result.checked} of ${flagged.length} in the lockfile`
+      }`,
+    };
+  return {
+    status: 'PASS',
+    detail: `${note}; the gate's own check verified ${flagged.join(', ')} (registry signatures and attestations)`,
+  };
+}
+
 /** The sigstore library inside the npm that ships with this node, or null. */
 export function npmSigstore(execPath = process.execPath) {
   const npmDirs = [
@@ -169,6 +232,7 @@ export async function verifyRegistrySignatures(
   {
     concurrency = 16,
     waived = null,
+    only = null,
     sigstore = npmSigstore(),
     tufCachePath = join(tmpdir(), 'symply-s1-tuf'),
   } = {},
@@ -181,7 +245,9 @@ export async function verifyRegistrySignatures(
       { ...k, pemkey: `-----BEGIN PUBLIC KEY-----\n${k.key}\n-----END PUBLIC KEY-----` },
     ]),
   );
-  const pkgs = lockedPackages(lock);
+  const pkgs = lockedPackages(lock).filter(
+    ({ name, version }) => !only || only.has(`${name}@${version}`),
+  );
   const findings = [];
   let attested = 0;
   let next = 0;

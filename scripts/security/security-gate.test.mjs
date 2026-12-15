@@ -352,6 +352,120 @@ describe('S1 signatures fallback', () => {
     assert.equal(typeof npmSigstore()?.verify, 'function');
     assert.equal(npmSigstore('/nowhere/bin/node'), null);
   });
+  test('S1 re-runs npm a bounded number of times, and a late pass needs a second opinion', async () => {
+    const { flaggedPackages, recheckSignatures } = await import('./registry-signatures.mjs');
+    const verdict = [
+      '657 packages have verified registry signatures',
+      '1 package has an invalid attestation:',
+      '@astrojs/check@0.9.12 (https://registry.npmjs.org/)',
+      'Someone might have tampered with this package since it was published on the registry!',
+    ].join('\n');
+    assert.deepEqual(flaggedPackages(verdict), ['@astrojs/check@0.9.12']);
+    const bad = { code: 1, out: verdict };
+    const good = { code: 0, out: 'audited 658 packages' };
+    const runs = (...results) => {
+      const queue = [...results];
+      return { runNpm: async () => queue.shift() ?? assert.fail('ran npm too often') };
+    };
+    const asked = [];
+    const verifies =
+      (findings = [], checked = 1) =>
+      async (only) => {
+        asked.push([...only]);
+        return { checked, attested: checked, findings };
+      };
+    const opts = { delayMs: 0, tries: 3 };
+
+    // flaky: npm passes on run 2 and the gate's own check agrees
+    let r = await recheckSignatures(bad, { ...opts, ...runs(good), verify: verifies() });
+    assert.equal(r.status, 'PASS');
+    assert.match(
+      r.detail,
+      /failed run 1 \(1 package has an invalid attestation: .*\) and passed run 2; the gate's own check verified @astrojs\/check@0.9.12/,
+    );
+    assert.deepEqual(asked.at(-1), ['@astrojs/check@0.9.12']);
+
+    // npm passes later, but the gate's own check finds a problem: FAIL
+    r = await recheckSignatures(bad, {
+      ...opts,
+      ...runs(bad, good),
+      verify: verifies(['@astrojs/check@0.9.12 publish/v0.1 attestation: does not verify (x)']),
+    });
+    assert.equal(r.status, 'FAIL');
+    assert.match(
+      r.detail,
+      /passed run 3, but the gate's own check of @astrojs\/check@0.9.12 failed: .*does not verify/,
+    );
+
+    // the flagged package isn't in the lockfile (nothing checked): FAIL, never a silent pass
+    r = await recheckSignatures(bad, { ...opts, ...runs(good), verify: verifies([], 0) });
+    assert.equal(r.status, 'FAIL');
+    assert.match(r.detail, /found 0 of 1 in the lockfile/);
+
+    // the gate's own check can't run: ERROR
+    r = await recheckSignatures(bad, {
+      ...opts,
+      ...runs(good),
+      verify: async () => {
+        throw new Error('sigstore not found');
+      },
+    });
+    assert.equal(r.status, 'ERROR');
+
+    // npm fails every run: FAIL after exactly `tries` runs, with npm's verdict
+    r = await recheckSignatures(bad, { ...opts, ...runs(bad, bad), verify: verifies() });
+    assert.equal(r.status, 'FAIL');
+    assert.match(
+      r.detail,
+      /^failed all 3 runs: 1 package has an invalid attestation: \| @astrojs\/check@0.9.12/,
+    );
+
+    // no output on run 1, clean run 2: npm verified everything itself, and named nothing to re-check
+    r = await recheckSignatures(
+      { code: 1, out: '' },
+      { ...opts, ...runs(good), verify: () => assert.fail('nothing to verify') },
+    );
+    assert.equal(r.status, 'PASS');
+    assert.match(
+      r.detail,
+      /exited 1 with no output; re-run it\) and passed run 2; npm named no package/,
+    );
+  });
+  test('the fallback can check just the packages npm flagged', async () => {
+    const { verifyRegistrySignatures } = await import('./registry-signatures.mjs');
+    const realFetch = globalThis.fetch;
+    const fetched = [];
+    globalThis.fetch = async (url) => {
+      fetched.push(String(url));
+      return new Response(JSON.stringify({ keys: [] }), { status: 200 });
+    };
+    try {
+      const lock = {
+        packages: {
+          'node_modules/a': {
+            version: '1.0.0',
+            resolved: 'https://registry.npmjs.org/a/-/a-1.0.0.tgz',
+            integrity: 'sha512-x',
+          },
+          'node_modules/b': {
+            version: '2.0.0',
+            resolved: 'https://registry.npmjs.org/b/-/b-2.0.0.tgz',
+            integrity: 'sha512-y',
+          },
+        },
+      };
+      const r = await verifyRegistrySignatures(lock, {
+        only: new Set(['b@2.0.0']),
+        sigstore: { verify: async () => {} },
+      });
+      assert.equal(r.checked, 1);
+      assert.ok(
+        fetched.some((u) => u.endsWith('/b/2.0.0')) && !fetched.some((u) => u.endsWith('/a/1.0.0')),
+      );
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
   test('S1 names an npm run that failed with no output', async () => {
     const { s1FailureDetail } = await import('./registry-signatures.mjs');
     assert.equal(s1FailureDetail('', 1), 'npm audit signatures exited 1 with no output; re-run it');

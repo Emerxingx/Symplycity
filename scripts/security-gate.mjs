@@ -207,8 +207,14 @@ async function signatures(lock) {
   const r = run('npm', ['audit', 'signatures']);
   if (r.code === 0) return record('S1 signatures', 'PASS');
   const spec = sig.unparseableAttestation(r.out);
-  // npm's whole verdict: which packages, and whether a registry signature or an attestation failed.
-  if (!spec) return record('S1 signatures', 'FAIL', sig.s1FailureDetail(r.out, r.code, r.error));
+  if (!spec) {
+    // A bounded re-run, with the gate's own check of whatever npm flagged: see recheckSignatures.
+    const { status, detail } = await sig.recheckSignatures(r, {
+      runNpm: () => run('npm', ['audit', 'signatures']),
+      verify: (only) => sig.verifyRegistrySignatures(lock, { only }),
+    });
+    return record('S1 signatures', status, detail);
+  }
   // npm stopped at one unreadable registry response and verified nothing: see registry-signatures.mjs.
   const waiver = sig.findWaiver(s.listFile(sec('signature-waivers.txt')), spec, new Date());
   if (typeof waiver === 'string')
