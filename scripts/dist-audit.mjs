@@ -10,9 +10,8 @@ import { join, relative, sep } from 'node:path';
 // Optional first argument: another build folder (the unit test points it at a fixture).
 const DIST = process.argv[2] ?? 'dist';
 const ORIGIN = 'https://www.symplycity.com';
-const KNOWN_GAPS = new Set([
-  'calendly-link', // web-dev M7 (/book/)
-]);
+// Rules whose failures are warnings while an owner closes them (none open now).
+const KNOWN_GAPS = new Set([]);
 
 const urls = JSON.parse(readFileSync(process.env.URLS_JSON ?? 'tests/fixtures/urls.json', 'utf8'));
 const allowed = readFileSync('security/third-party-origins.txt', 'utf8')
@@ -261,6 +260,7 @@ if (production) {
 const CLIENT_JS = new Map([
   ['js/lead-form.js', /^\/([a-z0-9-]+\/)?advertise\/$/],
   ['js/lead-thanks.js', /^\/([a-z0-9-]+\/)?advertise\/thanks\/$/],
+  ['js/book.js', /^\/book\/$/],
 ]);
 const js =
   files.length &&
