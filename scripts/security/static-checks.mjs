@@ -138,7 +138,10 @@ export function forms(dist) {
       const open = form.match(/<form\b[^>]*>/i)[0];
       if ((attr(open, 'method') ?? 'get').toLowerCase() !== 'post')
         findings.push(`${path} form is not method=post`);
-      if (!/netlify-honeypot|name\s*=\s*["']?(bot-field|website_url)/i.test(form)) {
+      // company_website: the lead form's honeypot, as public/api/lead.php and smoke-live L10 use it.
+      if (
+        !/netlify-honeypot|name\s*=\s*["']?(bot-field|website_url|company_website)\b/i.test(form)
+      ) {
         findings.push(`${path} form has no honeypot field`);
       }
     }
