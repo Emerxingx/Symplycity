@@ -8,8 +8,8 @@ export interface NavItem {
   label: string;
 }
 
-/** "Book a call" target. M7 adds /book/ and points this there (no page links to Calendly directly). */
-export const BOOK_HREF = site.booking.url;
+/** "Book a call" target: /book/ is the only booking address; no other page links to Calendly (D13). */
+export const BOOK_HREF = '/book/';
 
 export const NOMINATE_HREF = `${PAGES.city.path}#nominate`;
 

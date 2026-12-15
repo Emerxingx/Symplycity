@@ -52,6 +52,12 @@ export const PAGES = {
     description:
       'The October and November 2026 editions of Albion Life, the Maple Ridge community magazine EmerXing Media published before SymplyCity.',
   },
+  book: {
+    path: '/book/',
+    title: `Book a Founding Partner Call | ${site.brandName}`,
+    description:
+      'Book a Founding Partner call with SymplyCity: check that your category is open, plan where your business fits, and go through rates and key dates.',
+  },
   contact: {
     path: '/contact/',
     title: `Contact ${site.name} | Book a Call or Share a Story`,
