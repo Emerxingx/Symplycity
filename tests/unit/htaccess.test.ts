@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildHtaccess, CSP, SECURITY_HEADERS } from '../../src/lib/htaccess';
+import { buildHtaccess, COMPRESSIBLE_TYPES, CSP, SECURITY_HEADERS } from '../../src/lib/htaccess';
 import expected from '../../security/expected-headers.json';
 
 const AUTH = '/home/u/.htpasswds/public_html/staging.symplycity.com/passwd';
@@ -55,6 +55,66 @@ describe('staging', () => {
     const withSpace = '/a b/file';
     expect(() => buildHtaccess({ target: 'utwebqdev', authUserFile: relativePath })).toThrow();
     expect(() => buildHtaccess({ target: 'preview', authUserFile: withSpace })).toThrow();
+  });
+});
+
+describe('caching and compression', () => {
+  const targets = { staging, production };
+
+  for (const [name, text] of Object.entries(targets)) {
+    it(`${name}: fingerprinted /_astro/ files are immutable for a year`, () => {
+      expect(text).toContain(
+        `<If "%{REQUEST_URI} =~ m#^/_astro/#">\n    Header set Cache-Control "public, max-age=31536000, immutable"\n  </If>`,
+      );
+    });
+
+    it(`${name}: everything else (HTML, version.json, robots.txt, sitemap.xml) revalidates`, () => {
+      expect(text).toContain(`  <Else>\n    Header set Cache-Control "no-cache"\n  </Else>`);
+      // Successful responses only: a 404 under /_astro/ must never be cached as immutable.
+      expect(text).not.toMatch(/Header always set Cache-Control/);
+    });
+
+    it(`${name}: compresses text with brotli then gzip, never fonts or images`, () => {
+      const brotli = text.indexOf('BROTLI_COMPRESS');
+      const deflate = text.indexOf('AddOutputFilterByType DEFLATE');
+      expect(brotli).toBeGreaterThan(-1);
+      expect(deflate).toBeGreaterThan(brotli);
+      for (const type of ['text/html', 'text/css', 'text/javascript', 'application/json'])
+        expect(COMPRESSIBLE_TYPES).toContain(type);
+      expect(COMPRESSIBLE_TYPES.join(' ')).not.toMatch(/font|woff|image\/(png|jpe?g|webp|avif)/);
+    });
+
+    it(`${name}: every cache and compression directive sits inside <IfModule>`, () => {
+      let depth = 0;
+      for (const line of text.split('\n')) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('<IfModule')) depth++;
+        else if (trimmed === '</IfModule>') depth--;
+        else if (/^(Header set Cache-Control|AddOutputFilterByType)/.test(trimmed))
+          expect(depth, trimmed).toBeGreaterThan(0);
+        expect(depth).toBeGreaterThanOrEqual(0);
+      }
+      expect(depth).toBe(0);
+    });
+  }
+});
+
+describe('security settings are unchanged by the cache rules', () => {
+  for (const [name, text] of Object.entries({ staging, production })) {
+    it(`${name}: every security header, the CSP and X-Powered-By removal are sent`, () => {
+      for (const [k, v] of Object.entries(SECURITY_HEADERS))
+        expect(text).toContain(`  Header always set ${k} "${v}"`);
+      expect(text).toContain(`Header always set Content-Security-Policy "${CSP}"`);
+      expect(text).toContain('Header always unset X-Powered-By');
+      expect(text).toContain('Options -Indexes -MultiViews');
+    });
+  }
+
+  it('staging keeps its password block and noindex', () => {
+    expect(staging).toContain('AuthType Basic');
+    expect(staging).toContain(`AuthUserFile "${AUTH}"`);
+    expect(staging).toContain('  Require valid-user');
+    expect(staging).toContain('Header always set X-Robots-Tag "noindex, nofollow"');
   });
 });
 
