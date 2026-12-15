@@ -1,0 +1,152 @@
+// M15: scripts/smoke-live.mjs passes on a healthy fake production site and fails, naming the check,
+// on each seeded fault. Run: npm run test:security (node:test, no network).
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { loadUrlList, smokeLive } from '../smoke-live.mjs';
+
+const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const expected = JSON.parse(readFileSync(join(REPO, 'security/expected-headers.json'), 'utf8'));
+const WWW = 'https://www.symplycity.com';
+const SHA = 'a'.repeat(40);
+
+const HEADERS = {
+  'content-security-policy':
+    "default-src 'self'; script-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'x-frame-options': 'DENY',
+  'cross-origin-opener-policy': 'same-origin',
+  'permissions-policy': 'camera=(), geolocation=(), microphone=(), payment=(), usb=()',
+  'strict-transport-security': 'max-age=31536000',
+};
+const page = (path, extra = '') =>
+  `<!doctype html><html><head><link rel="canonical" href="${WWW}${path}">${extra}</head><body></body></html>`;
+
+/** A healthy production site; each test breaks one thing. */
+function site() {
+  const pages = {
+    '/version.json': { body: JSON.stringify({ sha: SHA, context: 'production' }) },
+    '/': { body: page('/') },
+    '/about/': { body: page('/about/') },
+    '/contact/': { body: page('/contact/') },
+    '/links/': { body: page('/links/', '<meta name="robots" content="noindex, follow">') },
+    '/robots.txt': {
+      body: `User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nDisallow: /q/\n\nSitemap: ${WWW}/sitemap.xml\n`,
+    },
+    '/sitemap.xml': {
+      body: `<urlset><url><loc>${WWW}/</loc></url><url><loc>${WWW}/about/</loc></url><url><loc>${WWW}/contact/</loc></url></urlset>`,
+    },
+  };
+  const redirects = {};
+  for (const from of [
+    'http://www.symplycity.com/',
+    'http://symplycity.com/',
+    'https://symplycity.com/',
+  ])
+    redirects[from] = `${WWW}/`;
+  redirects['https://symplycity.com/about/?ref=smoke'] = `${WWW}/about/?ref=smoke`;
+  redirects['http://www.symplycity.com/contact/'] = `${WWW}/contact/`;
+  const certs = {
+    'www.symplycity.com': { days: 80, names: ['symplycity.com', 'www.symplycity.com'] },
+    'symplycity.com': { days: 80, names: ['symplycity.com', 'www.symplycity.com'] },
+  };
+  return { pages, redirects, certs, headers: { ...HEADERS }, notFound: page('/404/') };
+}
+
+async function run(s, opts = {}) {
+  const fetchImpl = async (url) => {
+    if (s.redirects[url] !== undefined)
+      return new Response(null, { status: 301, headers: { location: s.redirects[url] } });
+    const u = new URL(url);
+    const p = u.origin === WWW ? s.pages[u.pathname + u.search] : undefined;
+    if (!p)
+      return new Response(s.notFound, { status: 404, headers: { 'content-type': 'text/html' } });
+    return new Response(p.body, {
+      status: p.status ?? 200,
+      headers: { ...s.headers, ...p.headers },
+    });
+  };
+  const certImpl = async (host) => {
+    if (!s.certs[host]) throw new Error(`${host}: unable to verify the first certificate`);
+    return s.certs[host];
+  };
+  const results = await smokeLive({
+    origin: WWW,
+    sha: SHA,
+    expected,
+    fetchImpl,
+    certImpl,
+    ...opts,
+  });
+  return results.filter((r) => !r.ok).map((r) => r.id);
+}
+
+describe('smoke-live', () => {
+  test('passes on a healthy site', async () => {
+    assert.deepEqual(await run(site()), []);
+  });
+  test('urls.json entries are checked, non-indexable pages need noindex', async () => {
+    const urls = loadUrlList(
+      JSON.stringify({
+        urls: ['/contact/', { path: '/links/', indexable: false }, { path: '/gone/', status: 404 }],
+      }),
+    );
+    assert.deepEqual(await run(site(), { urls }), []);
+    const s = site();
+    s.pages['/links/'].body = page('/links/');
+    assert.deepEqual(await run(s, { urls }), ['L7 /links/ noindex']);
+  });
+  const faults = {
+    'wrong sha': [
+      (s) => (s.pages['/version.json'].body = '{"sha":"b","context":"production"}'),
+      'L1 sha',
+    ],
+    'staging build': [
+      (s) => (s.pages['/version.json'].body = `{"sha":"${SHA}","context":"staging"}`),
+      'L1 context',
+    ],
+    'missing CSP': [
+      (s) => delete s.headers['content-security-policy'],
+      'L3 content-security-policy',
+    ],
+    'hsts preload': [
+      (s) => (s.headers['strict-transport-security'] += '; preload'),
+      'L3 hsts no preload',
+    ],
+    'staging noindex header': [
+      (s) => (s.headers['x-robots-tag'] = 'noindex, nofollow'),
+      'L3 x-robots-tag absent',
+    ],
+    'apex not redirected': [
+      (s) => delete s.redirects['https://symplycity.com/'],
+      'L4 https://symplycity.com/',
+    ],
+    'staging robots': [
+      (s) => (s.pages['/robots.txt'].body = 'User-agent: *\nDisallow: /\n'),
+      'L5 robots sitemap line',
+    ],
+    'no sitemap': [(s) => delete s.pages['/sitemap.xml'], 'L6 sitemap.xml'],
+    'wrong canonical': [(s) => (s.pages['/about/'].body = page('/')), 'L7 /about/ canonical'],
+    "apache's 404": [
+      (s) =>
+        (s.notFound =
+          '<html><h1>Not Found</h1><p>The requested URL was not found on this server.</p>'),
+      'L8 404 page',
+    ],
+    'expiring cert': [(s) => (s.certs['symplycity.com'].days = 3), 'L9 cert symplycity.com expiry'],
+    'no apex cert': [(s) => delete s.certs['symplycity.com'], 'L9 cert symplycity.com'],
+  };
+  for (const [name, [breakIt, id]] of Object.entries(faults)) {
+    test(`fails on ${name}`, async () => {
+      const s = site();
+      breakIt(s);
+      assert.ok((await run(s)).includes(id), `expected ${id}`);
+    });
+  }
+  test('refuses a plain-http origin', async () => {
+    await assert.rejects(smokeLive({ origin: 'http://www.symplycity.com', expected }), /https/);
+  });
+});

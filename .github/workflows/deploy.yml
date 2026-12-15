@@ -1,7 +1,8 @@
 # deploy: build with every gate, then upload dist/ to the GoDaddy cPanel hosting over FTPS (issue #13).
 # - push to main            -> staging.symplycity.com (password, noindex)
 # - manual run, production  -> www.symplycity.com, main only, through the "production" environment
-#   (Avi is its required reviewer). Rollback: run this workflow again on an earlier commit.
+#   (Avi is its required reviewer), then a live smoke check (scripts/smoke-live.mjs).
+# Rollback: run it on main with target production and rollback_sha = an earlier commit of main.
 # Each FTP account is locked to one site folder; its password is an environment secret
 # (FTP_PASSWORD) that only Avi enters. Nothing deploys from a laptop.
 name: deploy
@@ -15,6 +16,10 @@ on:
         type: choice
         options: [staging, production]
         default: staging
+      rollback_sha:
+        description: Production rollback only - full SHA of an earlier main commit to deploy (blank = main HEAD)
+        type: string
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -28,7 +33,7 @@ jobs:
     env:
       TARGET: ${{ inputs.target || 'staging' }}
       FTP_HOST: p3plzcpnl507070.prod.phx3.secureserver.net
-      COMMIT_REF: ${{ github.sha }}
+      ROLLBACK_SHA: ${{ inputs.rollback_sha }}
     steps:
       - name: Resolve target
         run: |
@@ -46,9 +51,25 @@ jobs:
               echo "FTP_USER=deploy@symplycity.com" >> "$GITHUB_ENV" ;;
             *) echo "::error::unknown target $TARGET"; exit 1 ;;
           esac
+          if [ -n "$ROLLBACK_SHA" ]; then
+            if [ "$TARGET" != production ] || ! [[ "$ROLLBACK_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::rollback_sha must be a full 40-character SHA and target production"; exit 1
+            fi
+          fi
+          # The commit being deployed: /version.json must show it after the upload.
+          echo "COMMIT_REF=${ROLLBACK_SHA:-$GITHUB_SHA}" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Check out the rollback commit (must already be on main)
+        if: env.ROLLBACK_SHA != ''
+        run: |
+          # Keep main's smoke check: an older commit may not have it.
+          git show "$GITHUB_SHA:scripts/smoke-live.mjs" > "$RUNNER_TEMP/smoke-live.mjs"
+          git merge-base --is-ancestor "$ROLLBACK_SHA" "$GITHUB_SHA" \
+            || { echo "::error::$ROLLBACK_SHA is not an earlier commit of main"; exit 1; }
+          git checkout --detach "$ROLLBACK_SHA"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
@@ -86,3 +107,9 @@ jobs:
             set ssl:verify-certificate true; open -u $FTP_USER --env-password ftp://$FTP_HOST; \
             get version.json -o uploaded-version.json"
           node -e "const v=require('./uploaded-version.json'); if (v.sha !== process.env.COMMIT_REF) { console.error('uploaded', v.sha, 'expected', process.env.COMMIT_REF); process.exit(1) } console.log('uploaded', v.sha, v.context)"
+      - name: Live smoke check (production)
+        if: env.TARGET == 'production'
+        run: |
+          smoke=scripts/smoke-live.mjs
+          if [ -n "$ROLLBACK_SHA" ]; then smoke="$RUNNER_TEMP/smoke-live.mjs"; fi
+          node "$smoke" --origin https://www.symplycity.com --sha "$COMMIT_REF"
