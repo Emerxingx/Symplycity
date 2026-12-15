@@ -1,0 +1,183 @@
+---
+// Footer (ux-spec 01 §3.3, 03 G3/G4; copy-deck "G3 Footer CTA pair"). The CTA pair is hidden on the
+// booking page. Links to pages that don't exist yet (standards, privacy, publisher) are added by the
+// rows that build them, so nothing here 404s.
+import { site } from '../../lib/site';
+import { now } from '../../lib/now';
+import { BOOK_HREF, FOOTER_COLUMNS, NOMINATE_HREF } from '../../lib/nav';
+
+interface Props {
+  path: string;
+}
+const { path } = Astro.props;
+const onCityPage = path.startsWith('/maple-meadows/');
+const showCtaPair = !path.startsWith('/book/');
+const year = now().getUTCFullYear();
+// Tagline lockup: each "Y" of "Your" takes the colourway accent (brand book); the text stays plain.
+const taglineParts = site.tagline.split(/(Y)/);
+---
+
+<footer class="site-footer">
+  {showCtaPair && (
+    <div class="cta-pair">
+      <section class="cta-card" aria-labelledby="cta-story">
+        <h2 id="cta-story">Know a story?</h2>
+        <p>Tell us about a neighbour, family, business or group worth featuring.</p>
+        <a class="cta" href={NOMINATE_HREF}>
+          Nominate a story
+        </a>
+      </section>
+      <section class="cta-card" aria-labelledby="cta-business">
+        <h2 id="cta-business">Local business?</h2>
+        <p>Be known across Maple Ridge and Pitt Meadows, one business per category.</p>
+        <a class="cta" href={BOOK_HREF}>
+          Book a call
+        </a>
+      </section>
+    </div>
+  )}
+
+  <div class="inverse">
+    <div class="columns">
+      <div class="brand">
+        <p class="tagline">
+          {taglineParts.map((part) => (part === 'Y' ? <span class="y">Y</span> : part))}
+        </p>
+        <p>{site.publisherLine}</p>
+      </div>
+      {FOOTER_COLUMNS.map((col) => (
+        <nav aria-label={col.heading}>
+          <h2>{col.heading}</h2>
+          <ul>
+            {col.items.map((item) => (
+              <li>
+                <a href={item.href}>{item.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li>
+            <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a>
+          </li>
+          <li>
+            <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      {onCityPage && (
+        <p>
+          {site.title} is an independent publication by EmerXing Media. It is not published by, or
+          affiliated with, the City of Maple Ridge or the City of Pitt Meadows.
+        </p>
+      )}
+      <p>© {year} EmerXing Media</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .cta-pair {
+    display: grid;
+    gap: var(--gutter);
+    max-width: var(--container);
+    margin-inline: auto;
+    padding: var(--section-y) var(--page-margin);
+  }
+
+  .cta-card {
+    padding: var(--space-6);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-alt);
+  }
+
+  .cta-card h2 {
+    margin-top: 0;
+  }
+
+  /* Navy band: gold focus ring with a navy gap (ux-spec 04 §2.2), white link underlines. */
+  .inverse {
+    --color-focus: var(--color-focus-inverse);
+    --color-bg: var(--color-bg-inverse);
+
+    background: var(--color-bg-inverse);
+    color: var(--color-text-inverse);
+    font-size: var(--text-small);
+  }
+
+  .columns,
+  .legal {
+    display: grid;
+    gap: var(--space-6);
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--page-margin);
+  }
+
+  .columns {
+    padding-block: var(--space-7) var(--space-6);
+  }
+
+  .legal {
+    gap: var(--space-2);
+    padding-block: var(--space-5) var(--space-6);
+    border-top: 1px solid var(--color-text-inverse-muted);
+    color: var(--color-text-inverse-muted);
+  }
+
+  .inverse h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-kicker);
+    letter-spacing: var(--tracking-kicker);
+    text-transform: uppercase;
+  }
+
+  .inverse ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .inverse li + li {
+    margin-top: 0;
+  }
+
+  .inverse a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+    color: var(--color-text-inverse);
+    text-decoration-color: currentcolor;
+  }
+
+  .tagline {
+    font-family: var(--font-heading);
+    font-size: var(--text-body);
+    font-weight: 500;
+    letter-spacing: 0.015em;
+  }
+
+  /* Gold on navy is 10.3:1 (ux-spec 04 §2.3); in dark mode the focus token is the same warm yellow. */
+  .y {
+    color: var(--color-focus-inverse);
+  }
+
+  .legal p {
+    margin: 0;
+  }
+
+  @media (width >= 48em) {
+    .cta-pair {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .columns {
+      grid-template-columns: 2fr repeat(4, 1fr);
+    }
+  }
+</style>

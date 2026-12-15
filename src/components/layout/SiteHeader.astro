@@ -1,0 +1,220 @@
+---
+// Header (ux-spec 01 §3.1–3.2, 04 §6.1). No JS: below 1024 px the menu is a native <details>
+// disclosure. The logo is placed artwork from the brand pack (never retyped); until Avi supplies
+// the SVGs (D8) a placeholder box at lockup size stands in, with the accessible name.
+import { site } from '../../lib/site';
+import { PAGES } from '../../lib/seo';
+import { BOOK_HREF, isCurrent, PRIMARY_NAV } from '../../lib/nav';
+
+interface Props {
+  path: string;
+}
+const { path } = Astro.props;
+const homeName = `${site.title}, home`;
+---
+
+<header class="site-header">
+  <div class="bar">
+    <a class="logo" href="/" aria-label={homeName}>
+      <span class="logo-placeholder" aria-hidden="true"></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="Main">
+      <ul>
+        {PRIMARY_NAV.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <a class="cta book-top" href={BOOK_HREF}>
+      Book a call
+    </a>
+
+    <details class="menu">
+      <summary>
+        <span>Menu</span>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+          <path
+            d="M4 7h16M4 12h16M4 17h16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          ></path>
+        </svg>
+      </summary>
+      <nav class="menu-panel" aria-label="Menu">
+        <a class="cta" href={BOOK_HREF}>
+          Book a call
+        </a>
+        <ul>
+          {PRIMARY_NAV.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <ul class="menu-contact">
+          <li>
+            <a href={PAGES.contact.path}>Contact</a>
+          </li>
+          <li>
+            <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a>
+          </li>
+          <li>
+            <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+          </li>
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: relative;
+    border-bottom: 1px solid var(--color-rule);
+    background: var(--color-bg);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    max-width: var(--container);
+    min-height: 4.5rem;
+    margin-inline: auto;
+    padding-inline: var(--page-margin);
+  }
+
+  .logo {
+    display: inline-flex;
+    flex: none;
+    margin-inline-end: auto;
+  }
+
+  /* Placeholder at the brand book's minimum header lockup size (200 px wide). */
+  .logo-placeholder {
+    display: block;
+    width: 12.5rem;
+    height: 3rem;
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li {
+    margin-top: 0;
+  }
+
+  a:not(.cta, .logo) {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .nav-desktop,
+  .book-top {
+    display: none;
+  }
+
+  .nav-desktop ul {
+    display: flex;
+    gap: var(--space-5);
+    font-family: var(--font-heading);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
+  .nav-desktop a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+  }
+
+  .menu summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: var(--target-min);
+    min-height: var(--target-min);
+    padding-inline: var(--space-3);
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius-md);
+    font-family: var(--font-heading);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .menu-panel {
+    position: absolute;
+    inset: 100% 0 auto;
+    z-index: 50;
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--page-margin) var(--space-6);
+    border-bottom: 1px solid var(--color-rule);
+    background: var(--color-surface-raised);
+    box-shadow: var(--shadow-card);
+  }
+
+  .menu-panel ul a {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+    font-family: var(--font-heading);
+    font-weight: 600;
+  }
+
+  .menu-contact {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .menu-panel .menu-contact a {
+    font-family: var(--font-body);
+    font-weight: 400;
+  }
+
+  .nav-desktop a:hover,
+  .menu-panel ul a:hover,
+  a[aria-current='page'] {
+    text-decoration: underline 2px var(--color-brand);
+    text-underline-offset: 0.35em;
+  }
+
+  @media (width >= 30em) {
+    .book-top {
+      display: inline-flex;
+    }
+
+    .menu-panel > .cta {
+      display: none;
+    }
+  }
+
+  @media (width >= 64em) {
+    .nav-desktop {
+      display: block;
+    }
+
+    .menu {
+      display: none;
+    }
+  }
+</style>

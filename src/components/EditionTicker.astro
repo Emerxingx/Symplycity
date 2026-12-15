@@ -1,41 +1,82 @@
 ---
-// Running banner for the latest published edition. CSS only: no script, so it fits the CSP
-// (script-src 'self') with nothing inline. WCAG 2.2.2: a visible pause control, it stops and shows
-// the full text on hover or keyboard focus, and it does not move under prefers-reduced-motion. The
-// text is ordinary DOM text, so screen readers get all of it without the animation.
+// Running banner for the latest published edition (ux-spec 03 G1, 04 §6.1, 06 §3, D10). CSS only:
+// no script, so it fits the CSP. WCAG 2.2.2: while the text moves, a "Pause scrolling" control is
+// shown (the whole 44 px label is the target; the checkbox is visually hidden but focusable). The
+// text stops and wraps on hover or keyboard focus. It never moves under reduced motion or at
+// ≥ 1024 px (where it fits), and there the control is removed (display: none), since nothing moves.
+// The text is ordinary DOM text, so screen readers read it once.
 import { latestEdition } from '../lib/past-editions';
 import { PAGES } from '../lib/seo';
 ---
 
 <aside class="ticker" aria-label="Latest edition">
+  <span class="kicker" aria-hidden="true">
+    New edition
+  </span>
   <input type="checkbox" id="ticker-pause" class="ticker-pause" />
   <label for="ticker-pause">Pause scrolling</label>
   <div class="ticker-window">
     <p class="ticker-track">
-      <a href={PAGES.albionLife.path}>
-        Now reading: {latestEdition.name}. See the magazines we have already published.
-      </a>
+      <a href={PAGES.albionLife.path}>Now reading: {latestEdition.name}. See our past magazines.</a>
     </p>
   </div>
 </aside>
 
 <style>
   .ticker {
+    --color-focus: var(--color-focus-inverse);
+    --color-bg: var(--color-bg-inverse);
+
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.5rem 1.25rem;
-    border-bottom: 1px solid currentcolor;
-    font-size: 0.9375rem;
+    gap: var(--space-3);
+    min-height: var(--target-min);
+    padding-inline: var(--page-margin);
+    background: var(--color-bg-inverse);
+    color: var(--color-text-inverse);
+    font-size: var(--text-small);
   }
 
-  .ticker label {
+  /* White on brand red is 5.4:1 (red text on navy would only pass for large text). */
+  .kicker {
     flex: none;
-    white-space: nowrap;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--color-action);
+    color: var(--color-on-action);
+    font-family: var(--font-heading);
+    font-size: var(--text-kicker);
+    font-weight: 700;
+    letter-spacing: var(--tracking-kicker);
+    text-transform: uppercase;
   }
 
   .ticker-pause {
-    margin: 0;
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .ticker label {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-height: var(--target-min);
+    padding-inline: var(--space-2);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    white-space: nowrap;
+  }
+
+  .ticker-pause:focus-visible + label {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .ticker-pause:checked + label::after {
+    content: ' (paused)';
   }
 
   .ticker-window {
@@ -49,7 +90,12 @@ import { PAGES } from '../lib/seo';
     margin: 0;
     padding-inline-start: 100%;
     white-space: nowrap;
-    animation: ticker-scroll 25s linear infinite;
+    animation: ticker-scroll 20s linear infinite;
+  }
+
+  .ticker-track a {
+    color: var(--color-text-inverse);
+    text-decoration-color: currentcolor;
   }
 
   .ticker-window:hover .ticker-track {
@@ -57,12 +103,7 @@ import { PAGES } from '../lib/seo';
   }
 
   /* Paused, or the link has keyboard focus: stop and show the whole text in place. */
-  .ticker-window:focus-within .ticker-track {
-    padding-inline-start: 0;
-    white-space: normal;
-    animation: none;
-  }
-
+  .ticker-window:focus-within .ticker-track,
   .ticker-pause:checked ~ .ticker-window .ticker-track {
     padding-inline-start: 0;
     white-space: normal;
@@ -72,6 +113,20 @@ import { PAGES } from '../lib/seo';
   @keyframes ticker-scroll {
     to {
       transform: translateX(-100%);
+    }
+  }
+
+  /* Static where it fits, and whenever motion is reduced: no animation, so no pause control. */
+  @media (width >= 64em) {
+    .ticker-track {
+      padding-inline-start: 0;
+      white-space: normal;
+      animation: none;
+    }
+
+    .ticker-pause,
+    .ticker label {
+      display: none;
     }
   }
 

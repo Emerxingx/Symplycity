@@ -1,13 +1,16 @@
 ---
 // Page shell for the launch pages: head SEO (title, description, canonical, OG, JSON-LD, the
-// non-production noindex guard), header nav and footer. Styles come from src/styles (M2); the
-// shell (header, nav, footer, skip link) is rebuilt in M3.
+// non-production noindex guard) and the shell (ux-spec 03 G0–G4): skip link, running banner,
+// header, <main id="main">, footer. Styles come from src/styles (tokens + base).
 import '../styles/base.css';
 import montserratUrl from '../assets/fonts/montserrat-latin-500-700.woff2?url';
 import EditionTicker from '../components/EditionTicker.astro';
+import SiteFooter from '../components/layout/SiteFooter.astro';
+import SiteHeader from '../components/layout/SiteHeader.astro';
+import SkipLink from '../components/layout/SkipLink.astro';
 import { deployTarget } from '../lib/deploy-target';
 import { site } from '../lib/site';
-import { canonical, jsonLd, PAGES, type PageSeo } from '../lib/seo';
+import { canonical, jsonLd, type PageSeo } from '../lib/seo';
 
 interface Props {
   page: PageSeo;
@@ -19,14 +22,6 @@ interface Props {
 const { page, graph, noindex: alwaysNoindex = false } = Astro.props;
 const noindex = alwaysNoindex || deployTarget() !== 'production';
 const url = canonical(page.path);
-const nav = [
-  { href: PAGES.home.path, label: 'Home' },
-  { href: PAGES.city.path, label: 'Maple Ridge & Pitt Meadows' },
-  { href: PAGES.advertise.path, label: 'Advertise' },
-  { href: PAGES.albionLife.path, label: 'Albion Life' },
-  { href: PAGES.about.path, label: 'About' },
-  { href: PAGES.contact.path, label: 'Contact' },
-];
 ---
 
 <!doctype html>
@@ -48,76 +43,24 @@ const nav = [
     <script type="application/ld+json" set:html={jsonLd(graph)} />
     <link rel="preload" href={montserratUrl} as="font" type="font/woff2" crossorigin />
     <style>
-      header,
-      main,
-      footer {
-        max-width: var(--container);
-        margin-inline: auto;
-        padding-inline: var(--page-margin);
-      }
-
-      header nav ul {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-2) var(--space-4);
-        margin: 0;
-        padding: var(--space-5) 0 0;
-        list-style: none;
-        font-family: var(--font-heading);
-        font-weight: 600;
-      }
-
-      header nav li + li {
-        margin-top: 0;
-      }
-
-      header nav a {
-        display: inline-flex;
-        align-items: center;
-        min-height: var(--target-min);
-        color: var(--color-text);
-        text-decoration: none;
-      }
-
-      header nav a:hover,
-      header nav a[aria-current='page'] {
-        text-decoration: underline 2px var(--color-brand);
-        text-underline-offset: 0.35em;
-      }
-
       main {
         max-width: calc(var(--measure) + 2 * var(--page-margin));
-        padding-block: var(--space-6) var(--space-7);
+        margin-inline: auto;
+        padding: var(--space-6) var(--page-margin) var(--space-7);
       }
 
-      footer {
-        padding-block: var(--space-6);
-        border-top: 1px solid var(--color-rule);
-        color: var(--color-text-muted);
-        font-size: var(--text-small);
+      main:focus {
+        outline: none;
       }
     </style>
   </head>
   <body>
+    <SkipLink />
     <EditionTicker />
-    <header>
-      <nav aria-label="Main">
-        <ul>
-          {nav.map((item) => (
-            <li>
-              <a href={item.href} aria-current={item.href === page.path ? 'page' : undefined}>
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </header>
-    <main>
+    <SiteHeader path={page.path} />
+    <main id="main" tabindex="-1">
       <slot />
     </main>
-    <footer>
-      <p>{site.publisherLine}</p>
-    </footer>
+    <SiteFooter path={page.path} />
   </body>
 </html>
