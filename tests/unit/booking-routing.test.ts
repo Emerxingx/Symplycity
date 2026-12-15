@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import cityJson from '../../src/content/cities/maple-meadows.json';
 import { bookingPath, cities, cityContact, cityForPath } from '../../src/lib/cities';
-import { BOOK_HREF, headerBookHref } from '../../src/lib/nav';
+import { BOOK_HREF, headerBookHref, headerCity } from '../../src/lib/nav';
 import { citySchema } from '../../src/lib/schemas';
 import { cityBookPage, DESCRIPTION_MAX, PAGES, TITLE_MAX } from '../../src/lib/seo';
 import { targetHref } from '../../src/lib/targets';
@@ -22,6 +22,39 @@ const fixture = [withCalendar];
 const cityBook = '/maple-meadows/book/';
 const blockCta = (path: string, list = fixture) =>
   targetHref({ kind: 'book' }, [], cityForPath(path, list));
+
+describe('two cities (architect, ux-spec 07): the header follows the page city', () => {
+  const cityB = citySchema.parse({
+    ...withCalendar,
+    id: 'city-b',
+    title_name: 'City B',
+    display_title: 'SymplyCity: City B',
+    publisher: { ...withCalendar.publisher, booking_url: 'https://calendly.com/city-b/intro' },
+  });
+  const two = [withCalendar, cityB];
+
+  it('/city-b/ pages book with city-b and the city line names it', () => {
+    for (const path of ['/city-b/', '/city-b/advertise/', '/city-b/advertise/thanks/']) {
+      expect(headerBookHref(path, two), path).toBe('/city-b/book/');
+      expect(headerCity(path, two), path).toBe('City B');
+      expect(blockCta(path, two), path).toBe('/city-b/book/');
+    }
+  });
+
+  it('the launch city keeps its own pages, Home and the Albion Life archive', () => {
+    for (const path of ['/maple-meadows/', '/maple-meadows/advertise/', '/', '/albion-life/']) {
+      expect(headerBookHref(path, two), path).toBe(cityBook);
+      expect(headerCity(path, two), path).toBe('Maple Meadows');
+    }
+  });
+
+  it('site pages keep /book/ and no city line', () => {
+    for (const path of ['/advertise/', '/about/', '/contact/', '/book/']) {
+      expect(headerBookHref(path, two), path).toBe(BOOK_HREF);
+      expect(headerCity(path, two), path).toBeUndefined();
+    }
+  });
+});
 
 describe('Book a call with a publisher calendar (D22)', () => {
   it('the header and menu use the city booking page in city context only', () => {
