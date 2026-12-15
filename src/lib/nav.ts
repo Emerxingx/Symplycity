@@ -52,6 +52,8 @@ export const FOOTER_COLUMNS: { heading: string; items: NavItem[] }[] = [
  * The city named in the header lockup (ux-spec 04 §11.1, P13): on city pages, the Albion Life
  * archive, and Home while only one city is live. National pages show the series name alone.
  */
+// TODO(second city): headerCity and headerBookHref assume the one launch city (site.cityPath). When a
+// second city launches, resolve the city from the path (cityForPath), or /city-b/ books with this one.
 export function headerCity(pagePath: string): string | undefined {
   const cityContext =
     pagePath === '/' ||
