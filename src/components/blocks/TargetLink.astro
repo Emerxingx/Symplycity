@@ -2,6 +2,7 @@
 // A link to a block target (src/lib/targets.ts). Outside links get rel="noopener" and say so to
 // screen readers; they open in the same tab (no surprise new windows).
 import { getCollection } from 'astro:content';
+import { cityForPath } from '../../lib/cities';
 import { isExternal, targetHref, type Target } from '../../lib/targets';
 
 interface Props {
@@ -10,7 +11,8 @@ interface Props {
 }
 const { target, class: className } = Astro.props;
 const links = (await getCollection('links')).flatMap((register) => register.data.links);
-const href = targetHref(target, links);
+// The page's own city, so a Book a call block on a city page reaches that city's booking page (D22).
+const href = targetHref(target, links, cityForPath(Astro.url.pathname));
 const external = isExternal(href);
 ---
 

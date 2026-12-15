@@ -6,13 +6,14 @@ import { site } from '../../lib/site';
 import { PAGES } from '../../lib/seo';
 import Icon from '../Icon.astro';
 import Wordmark from '../Wordmark.astro';
-import { BOOK_HREF, headerCity, isCurrent, PRIMARY_NAV } from '../../lib/nav';
+import { headerBookHref, headerCity, isCurrent, PRIMARY_NAV } from '../../lib/nav';
 
 interface Props {
   path: string;
 }
 const { path } = Astro.props;
 const city = headerCity(path);
+const bookHref = headerBookHref(path);
 ---
 
 <header class="site-header">
@@ -33,7 +34,7 @@ const city = headerCity(path);
       </ul>
     </nav>
 
-    <a class="cta book-top" href={BOOK_HREF}>
+    <a class="cta book-top" href={bookHref}>
       Book a call
     </a>
 
@@ -44,7 +45,7 @@ const city = headerCity(path);
         <span class="menu-label">Menu</span>
       </summary>
       <nav class="menu-panel" aria-label="Menu">
-        <a class="cta" href={BOOK_HREF}>
+        <a class="cta" href={bookHref}>
           Book a call
         </a>
         <ul>
