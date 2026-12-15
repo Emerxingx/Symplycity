@@ -1,0 +1,24 @@
+---
+// rates-ask-us: rates are "Ask us." only (decision B1, gate G5); never reads rate cards. Optional
+// one-line text from the CMS (G5 still fails any price in it) and the Book a call button.
+import type { BlockOf } from '../../lib/blocks';
+import { BOOK_HREF } from '../../lib/nav';
+
+interface Props {
+  block: BlockOf<'rates-ask-us'>;
+}
+const { heading, text } = Astro.props.block;
+---
+
+<section class="block">
+  <div class="block-inner measure">
+    <h2>{heading ?? 'Rates'}</h2>
+    <p class="ask-us">Ask us.</p>
+    {text && <p>{text}</p>}
+    <p>
+      <a class="cta" href={BOOK_HREF}>
+        Book a call
+      </a>
+    </p>
+  </div>
+</section>

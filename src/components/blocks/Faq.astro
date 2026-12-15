@@ -1,0 +1,24 @@
+---
+// faq: questions as <details>, answers in block Markdown. Plain visible text with no FAQPage markup
+// (decision D2). One open at a time (name="faq"). Only approved answers go in (C-03).
+import type { BlockOf } from '../../lib/blocks';
+import Markdown from './Markdown.astro';
+
+interface Props {
+  block: BlockOf<'faq'>;
+  where: string;
+}
+const { block, where } = Astro.props;
+---
+
+<section class="block faq">
+  <div class="block-inner measure">
+    <h2>{block.heading ?? 'Questions'}</h2>
+    {block.items.map((item, i) => (
+      <details name="faq">
+        <summary>{item.q}</summary>
+        <Markdown source={item.a} where={`${where}, item ${i + 1}`} class="prose" />
+      </details>
+    ))}
+  </div>
+</section>
