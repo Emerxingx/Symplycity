@@ -149,16 +149,9 @@ const sealAlt = `${site.name}: ${site.tagline}`;
     color: var(--color-text-inverse-muted);
   }
 
-  /* Dark mode: navy equals the alternate band colour, so the band gets a hairline edge (P10). */
-  @media (prefers-color-scheme: dark) {
-    .inverse {
-      border-top: 1px solid var(--color-rule);
-    }
-  }
-
   .inverse h2 {
     margin: 0 0 var(--space-3);
-    color: var(--color-accent-inverse);
+    color: var(--color-text-inverse-muted);
     font-size: var(--text-kicker);
     letter-spacing: var(--tracking-kicker);
     text-transform: uppercase;
@@ -185,8 +178,8 @@ const sealAlt = `${site.name}: ${site.tagline}`;
   /* The seal has its own white disc, so it reads on navy (128 px, ux-spec 04 §11.1). */
   .seal {
     display: block;
-    width: var(--space-10);
-    height: var(--space-10);
+    width: calc(var(--space-8) * 2);
+    height: calc(var(--space-8) * 2);
     margin-bottom: var(--space-4);
   }
 

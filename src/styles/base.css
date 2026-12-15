@@ -1,43 +1,52 @@
 /*
- * Base styles (M2): self-hosted fonts, reset, element defaults, focus, skip link, utilities.
+ * Base styles (M2, re-themed for D21): self-hosted fonts, reset, element defaults, focus, skip link, utilities.
  * Semantic tokens only (src/styles/tokens.css). Imported once, by src/layouts/Base.astro.
  */
 @import url('./tokens.css');
 
-/* --- Fonts (ux-spec D5). Latin subsets, OFL (src/assets/fonts/OFL-*.txt). Vite fingerprints the
-   files into /_astro/, which .htaccess caches for a year. Fallbacks are Arial scaled to each font's
-   metrics so the swap moves nothing (CLS ≈ 0). */
+/* --- Fonts (D21 §3). Latin subsets of the variable fonts, OFL (src/assets/fonts/OFL-*.txt), from
+   pinned npm packages @fontsource-variable/source-serif-4 5.3.2 and @fontsource-variable/dm-sans 5.3.1.
+   Vite fingerprints the files into /_astro/. Fallbacks are local fonts scaled to each font's
+   metrics (fontTools, docs/design/TYPOGRAPHY-GUIDELINES.md §6) so the swap moves nothing. */
 @font-face {
-  font-family: Montserrat;
+  font-family: 'Source Serif 4';
   font-style: normal;
-  font-weight: 500 700;
+  font-weight: 200 900;
   font-display: swap;
-  src: url('../assets/fonts/montserrat-latin-500-700.woff2') format('woff2');
+  src: url('../assets/fonts/source-serif-4-latin-wght-normal.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: Inter;
-  font-style: normal;
-  font-weight: 400 600;
+  font-family: 'Source Serif 4';
+  font-style: italic;
+  font-weight: 200 900;
   font-display: swap;
-  src: url('../assets/fonts/inter-latin-400-600.woff2') format('woff2');
+  src: url('../assets/fonts/source-serif-4-latin-wght-italic.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'Montserrat Fallback';
-  src: local('Arial');
-  size-adjust: 113.4%;
-  ascent-override: 85.4%;
-  descent-override: 22.1%;
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url('../assets/fonts/dm-sans-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Source Serif Fallback';
+  src: local('Georgia');
+  size-adjust: 106.9%;
+  ascent-override: 96.9%;
+  descent-override: 31.3%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: 'Inter Fallback';
+  font-family: 'DM Sans Fallback';
   src: local('Arial');
-  size-adjust: 107.1%;
-  ascent-override: 90.4%;
-  descent-override: 22.5%;
+  size-adjust: 104.5%;
+  ascent-override: 95%;
+  descent-override: 29.7%;
   line-gap-override: 0%;
 }
 
@@ -49,7 +58,7 @@
 }
 
 html {
-  color-scheme: light dark;
+  color-scheme: light;
   text-size-adjust: 100%;
 }
 
@@ -86,8 +95,10 @@ h2,
 h3,
 h4 {
   margin: 0 0 var(--space-4);
+  color: var(--color-heading);
   font-family: var(--font-heading);
   font-weight: 700;
+  letter-spacing: var(--tracking-heading);
   text-wrap: balance;
 }
 
@@ -109,17 +120,25 @@ h3 {
   line-height: var(--leading-h3);
 }
 
+h4 {
+  margin-top: var(--space-5);
+  font-size: var(--text-h4);
+  font-weight: 600;
+  line-height: var(--leading-h3);
+}
+
+/* No italic in headlines: the italic file loads only for pull quotes and <em> in story bodies
+   (font budget, TYPOGRAPHY-GUIDELINES §1). */
 h1 em,
 h2 em {
   font-style: normal;
-  color: var(--color-brand);
 }
 
 p,
 ul,
 ol,
 dl {
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--paragraph-space);
   text-wrap: pretty;
 }
 
@@ -142,6 +161,46 @@ dd {
 
 small {
   font-size: var(--text-small);
+}
+
+/* Interface text is DM Sans (D21 §3): controls, navigation, labels, meta, captions, footer. */
+button,
+input,
+select,
+textarea,
+label,
+legend,
+nav,
+small,
+figcaption,
+time,
+.cta,
+.skip-link,
+.ui {
+  font-family: var(--font-ui);
+}
+
+input,
+select,
+textarea {
+  font-size: var(--text-input);
+}
+
+figcaption,
+time,
+.meta {
+  color: var(--color-meta);
+  font-size: var(--text-meta);
+  line-height: var(--leading-ui);
+}
+
+.kicker {
+  font-family: var(--font-ui);
+  font-size: var(--text-kicker);
+  font-weight: 700;
+  letter-spacing: var(--tracking-kicker);
+  line-height: var(--leading-ui);
+  text-transform: uppercase;
 }
 
 strong {
@@ -191,12 +250,13 @@ hr {
 a {
   color: var(--color-link);
   text-decoration-line: underline;
-  text-decoration-color: var(--color-brand);
+  text-decoration-color: currentcolor;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
 
 a:hover {
+  color: var(--color-link-hover);
   text-decoration-thickness: 2px;
 }
 
@@ -208,6 +268,7 @@ a:hover {
 
 /* --- Layout helpers used by the current pages (M3 replaces the shell) --------------------------- */
 .lede {
+  font-family: var(--font-serif);
   font-size: var(--text-lead);
   line-height: var(--leading-lead);
   max-width: 60ch;
@@ -222,7 +283,7 @@ a:hover {
   border-radius: var(--radius-md);
   background: var(--color-action);
   color: var(--color-on-action);
-  font-family: var(--font-heading);
+  font-family: var(--font-ui);
   font-size: var(--text-button);
   font-weight: 600;
   line-height: 1;
