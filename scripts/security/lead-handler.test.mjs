@@ -7,8 +7,10 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { createServer } from 'node:net';
@@ -87,6 +89,22 @@ describe('write-lead-routes', () => {
   });
 });
 
+describe('lead.php test seams', () => {
+  test('SYMPLY_* settings are read only under the php -S test server', () => {
+    const src = readFileSync(join(REPO, 'public', 'api', 'lead.php'), 'utf8');
+    const reads = src.match(/getenv\([^)]*\)/g) ?? [];
+    // HOME (the home dir fallback), the SYMPLY_LEAD_TEST gate and the gated getenv($name).
+    assert.deepEqual(
+      reads.sort(),
+      ['getenv($name)', "getenv('HOME')", "getenv('SYMPLY_LEAD_TEST')"].sort(),
+    );
+    assert.match(
+      src,
+      /if \(PHP_SAPI !== 'cli-server' \|\| !getenv\('SYMPLY_LEAD_TEST'\)\) \{\n\s+return '';/,
+    );
+  });
+});
+
 const hasPhp = spawnSync('php', ['-v']).status === 0;
 const skip = !hasPhp && !process.env.CI ? 'php not installed (CI runs these)' : false;
 
@@ -104,12 +122,13 @@ const freePort = () =>
   });
 
 /** Starts the handler under `php -S` in its own temp tree; returns helpers. */
-async function startHandler(table, rateLimit = 5) {
+async function startHandler(table, rateLimit = 5, { salt = 'test-salt-0123456789' } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'lead-'));
   const web = join(root, 'web');
   const priv = join(root, 'private');
   mkdirSync(join(web, 'api'), { recursive: true });
   mkdirSync(priv);
+  if (salt) writeFileSync(join(priv, 'config.php'), `<?php return ['salt' => '${salt}'];\n`);
   for (const f of ['lead.php', '_lead_lib.php'])
     copyFileSync(join(REPO, 'public', 'api', f), join(web, 'api', f));
   writeFileSync(join(web, 'api', '_routes.php'), routesPhp(table));
@@ -315,6 +334,45 @@ describe('lead.php retention', { skip }, () => {
       await h.post(lead());
       assert.equal(existsSync(oldFile), false);
       assert.equal(existsSync(keptFile), true);
+    } finally {
+      h.stop();
+    }
+  });
+});
+
+describe('lead.php salt and rate-limit storage', { skip }, () => {
+  test('without a salt it fails closed: a bare 500, nothing stored, mailed or hashed', async () => {
+    for (const salt of ['', 'short']) {
+      const h = await startHandler(table('production'), 5, { salt });
+      try {
+        const r = await h.post(lead());
+        assert.equal(r.status, 500, `salt=${JSON.stringify(salt)}`);
+        assert.equal((await r.text()).trim(), 'Server error');
+        // The honeypot (smoke-live L10) fails closed too, so a missing salt shows at deploy.
+        assert.equal((await h.post(lead({ company_website: 'x' }))).status, 500);
+        assert.equal(h.mails().length, 0);
+        assert.equal(h.leads().length, 0);
+        assert.equal(existsSync(join(h.priv, 'ratelimit')), false);
+      } finally {
+        h.stop();
+      }
+    }
+  });
+  test('rate-limit files untouched for over an hour are deleted on the next lead', async () => {
+    const h = await startHandler(table('production'));
+    try {
+      const rl = join(h.priv, 'ratelimit');
+      mkdirSync(rl, { recursive: true });
+      const stale = join(rl, `${'a'.repeat(64)}.json`);
+      const fresh = join(rl, `${'b'.repeat(64)}.json`);
+      writeFileSync(stale, '{}');
+      writeFileSync(fresh, '{}');
+      const old = (Date.now() - 2 * 3600 * 1000) / 1000;
+      utimesSync(stale, old, old);
+      await h.post(lead());
+      assert.equal(existsSync(stale), false);
+      assert.equal(existsSync(fresh), true);
+      assert.equal(readdirSync(rl).length, 2); // fresh + this lead's own file
     } finally {
       h.stop();
     }
