@@ -1,0 +1,65 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/site';
+import { ALBION_LIFE, monthLabel } from '../../lib/past-editions';
+import { ALBION_LIFE_ID, albionLifePeriodical, organization, PAGES, webPage } from '../../lib/seo';
+
+const page = PAGES.albionLife;
+const graph = [
+  organization(),
+  albionLifePeriodical(),
+  webPage(page, 'CollectionPage', ALBION_LIFE_ID),
+];
+---
+
+<Base page={page} graph={graph}>
+  <h1>Albion Life: the magazines we have already published</h1>
+  <p class="lede">
+    Before {site.title}, EmerXing Media published {ALBION_LIFE.name}, a community magazine for
+    {ALBION_LIFE.area}.
+  </p>
+  <p>
+    {site.title} grows out of it. These are the editions in print so far, so you can see the kind of
+    magazine your business would be part of.
+  </p>
+
+  {ALBION_LIFE.editions.map((edition) => (
+    <section id={edition.month} aria-labelledby={`h-${edition.month}`}>
+      <h2 id={`h-${edition.month}`}>{edition.name}</h2>
+      <p>
+        <strong>Published:</strong> {monthLabel(edition.month)}
+      </p>
+      <p>{edition.summary}</p>
+      <h3>Inside this edition</h3>
+      <ul>
+        {edition.topics.map((topic) => (
+          <li>{topic}</li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <h2>What these editions show</h2>
+  <ul>
+    <li>
+      Every issue is built around local people: a cover story about a family or a community group,
+      told in their own words.
+    </li>
+    <li>Local history, practical guides and a calendar of what's on sit beside the stories.</li>
+    <li>Sponsored pages are labelled as sponsored content, so readers always know what is paid.</li>
+    <li>
+      Families are nominated by readers, and we reach out to them before anything is published.
+    </li>
+  </ul>
+
+  <h2>Be part of {site.title}</h2>
+  <p>
+    The Founding Partner program for Maple Ridge &amp; Pitt Meadows is open to one business per
+    category. <a href={PAGES.advertise.path}>How advertising works</a>.
+  </p>
+  <p>
+    <a class="cta" href={site.booking.url}>
+      Book a Founding Partner call
+    </a>
+  </p>
+</Base>

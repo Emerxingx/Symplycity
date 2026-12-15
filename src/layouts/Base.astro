@@ -1,6 +1,7 @@
 ---
 // Page shell for the launch pages: head SEO (title, description, canonical, OG, JSON-LD, the
 // non-production noindex guard), header nav and footer. P-07 replaces the styling.
+import EditionTicker from '../components/EditionTicker.astro';
 import { deployTarget } from '../lib/deploy-target';
 import { site } from '../lib/site';
 import { canonical, jsonLd, PAGES, type PageSeo } from '../lib/seo';
@@ -17,6 +18,7 @@ const nav = [
   { href: PAGES.home.path, label: 'Home' },
   { href: PAGES.city.path, label: 'Maple Ridge & Pitt Meadows' },
   { href: PAGES.advertise.path, label: 'Advertise' },
+  { href: PAGES.albionLife.path, label: 'Albion Life' },
   { href: PAGES.about.path, label: 'About' },
   { href: PAGES.contact.path, label: 'Contact' },
 ];
@@ -111,6 +113,7 @@ const nav = [
     </style>
   </head>
   <body>
+    <EditionTicker />
     <header>
       <nav aria-label="Main">
         <ul>

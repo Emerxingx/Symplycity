@@ -1,0 +1,90 @@
+---
+// Running banner for the latest published edition. CSS only: no script, so it fits the CSP
+// (script-src 'self') with nothing inline. WCAG 2.2.2: a visible pause control, it stops and shows
+// the full text on hover or keyboard focus, and it does not move under prefers-reduced-motion. The
+// text is ordinary DOM text, so screen readers get all of it without the animation.
+import { latestEdition } from '../lib/past-editions';
+import { PAGES } from '../lib/seo';
+---
+
+<aside class="ticker" aria-label="Latest edition">
+  <input type="checkbox" id="ticker-pause" class="ticker-pause" />
+  <label for="ticker-pause">Pause scrolling</label>
+  <div class="ticker-window">
+    <p class="ticker-track">
+      <a href={PAGES.albionLife.path}>
+        Now reading: {latestEdition.name}. See the magazines we have already published.
+      </a>
+    </p>
+  </div>
+</aside>
+
+<style>
+  .ticker {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1.25rem;
+    border-bottom: 1px solid currentcolor;
+    font-size: 0.9375rem;
+  }
+
+  .ticker label {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .ticker-pause {
+    margin: 0;
+  }
+
+  .ticker-window {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .ticker-track {
+    display: inline-block;
+    margin: 0;
+    padding-inline-start: 100%;
+    white-space: nowrap;
+    animation: ticker-scroll 25s linear infinite;
+  }
+
+  .ticker-window:hover .ticker-track {
+    animation-play-state: paused;
+  }
+
+  /* Paused, or the link has keyboard focus: stop and show the whole text in place. */
+  .ticker-window:focus-within .ticker-track {
+    padding-inline-start: 0;
+    white-space: normal;
+    animation: none;
+  }
+
+  .ticker-pause:checked ~ .ticker-window .ticker-track {
+    padding-inline-start: 0;
+    white-space: normal;
+    animation: none;
+  }
+
+  @keyframes ticker-scroll {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track {
+      padding-inline-start: 0;
+      white-space: normal;
+      animation: none;
+    }
+
+    .ticker-pause,
+    .ticker label {
+      display: none;
+    }
+  }
+</style>
