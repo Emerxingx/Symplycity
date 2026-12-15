@@ -61,7 +61,7 @@ If the site is not public by Jan 14, Phase A continues: F5 keeps the Calendly li
 ### F2. What a Founding Partner gets (carousel)
 
 **Cards:** 1 "What a Founding Partner gets" · 2 "Your category, held. One business per category." · 3 "A place in the
-magazine, next to your neighbours' stories." · 4 "A spotlight on our social pages, labelled as a paid partnership. Book Your Spot." with the footer line "Your City. Your Community. Your Story."
+magazine, next to your neighbours' stories." · 4 "A spotlight on our social pages, labelled as a paid partnership." · red chip "Book Your Spot" with the footer line "Your City. Your Community. Your Story."
 
 **Caption:**
 > What does a SymplyCity.com Maple Meadows Founding Partner get?
