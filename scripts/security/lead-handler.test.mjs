@@ -198,8 +198,8 @@ async function startHandler(table, rateLimit = 5, { salt = 'test-salt-0123456789
           .filter(Boolean)
           .map((l) => JSON.parse(l))
       : [];
-  const leads = () => {
-    const dir = join(priv, 'leads');
+  const leads = (sub = '') => {
+    const dir = join(priv, sub, 'leads');
     if (!existsSync(dir)) return [];
     const month = new Date().toISOString().slice(0, 7);
     const f = join(dir, `${month}.jsonl`);
@@ -404,6 +404,41 @@ describe('lead.php salt and rate-limit storage', { skip }, () => {
       assert.equal(existsSync(stale), false);
       assert.equal(existsSync(fresh), true);
       assert.equal(readdirSync(rl).length, 2); // fresh + this lead's own file
+    } finally {
+      h.stop();
+    }
+  });
+});
+
+describe('lead.php staging separation', { skip }, () => {
+  test('staging leads and rate-limit files go to staging/, production ones never do', async () => {
+    const stg = await startHandler(table('preview'));
+    try {
+      // A request cannot pick the folder: an extra field is refused before anything is written.
+      assert.equal((await stg.post({ ...lead(), staging: '0' })).status, 400);
+      await stg.post(lead());
+      assert.equal(stg.leads('staging').length, 1);
+      assert.equal(stg.leads().length, 0);
+      assert.equal(readdirSync(join(stg.priv, 'staging', 'ratelimit')).length, 1);
+      assert.equal(existsSync(join(stg.priv, 'ratelimit')), false);
+    } finally {
+      stg.stop();
+    }
+    const prod = await startHandler(table('production'));
+    try {
+      await prod.post(lead());
+      assert.equal(prod.leads().length, 1);
+      assert.equal(existsSync(join(prod.priv, 'staging')), false);
+    } finally {
+      prod.stop();
+    }
+  });
+  test('the staging folder is created only for a lead that passed validation', async () => {
+    const h = await startHandler(table('preview'));
+    try {
+      await h.post(lead({ company_website: 'x' })); // honeypot
+      await h.post(lead({ name: '' })); // invalid
+      assert.equal(existsSync(join(h.priv, 'staging')), false);
     } finally {
       h.stop();
     }

@@ -3,6 +3,7 @@
 // Store first, then mail the city's publisher through the cPanel server's own mail, then 303.
 // Server-only settings live in ~/symplycity-private/config.php (never in git); without them it answers 500:
 //   <?php return ['salt' => '<40+ random characters>'];
+// Leads and rate-limit files: ~/symplycity-private/{leads,ratelimit}/, or .../staging/{leads,ratelimit}/ off production.
 declare(strict_types=1);
 define('SYMPLY_LEAD', true);
 require __DIR__ . '/_lead_lib.php';
@@ -128,6 +129,12 @@ if ($dir === null || strlen($salt) < 16) {
 $routes = require __DIR__ . '/_routes.php';
 $now = time();
 
+// Staging and production may share one cPanel account and so one private dir. The build bakes the
+// target into _routes.php (`staging` is true for every target but production); no request value can
+// change it. Staging leads and rate-limit files live apart, in staging/; config.php (the salt) is shared.
+$staging = (bool) ($routes['staging'] ?? true);
+$data = $staging ? "$dir/staging" : $dir;
+
 // 2. Unknown fields, then the honeypot (the only silent drop).
 if (lead_unknown_fields($_POST)) {
     lead_exit(400, 'Unexpected field');
@@ -146,19 +153,19 @@ $route = lead_route($clean, $routes);
 $tags = lead_tags($clean, $route, $now);
 
 // 4. Rate limit and duplicates: answered like a success, nothing sent.
-if (lead_throttled($dir, $salt, $clean['email'], $clean['message'], $now)) {
+@mkdir($data, 0700); // only once a lead has passed validation
+if (lead_throttled($data, $salt, $clean['email'], $clean['message'], $now)) {
     lead_redirect(lead_thanks_path($route));
 }
 
 // 5. Store first (one JSON line per lead, mode 0600, kept LEAD_KEEP_MONTHS), then mail.
-$staging = (bool) ($routes['staging'] ?? true);
-@mkdir("$dir/leads", 0700);
-$file = "$dir/leads/" . gmdate('Y-m', $now) . '.jsonl';
+@mkdir("$data/leads", 0700);
+$file = "$data/leads/" . gmdate('Y-m', $now) . '.jsonl';
 $line = json_encode(lead_record($clean, $route, $tags, $now), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 $stored = file_put_contents($file, $line . "\n", FILE_APPEND | LOCK_EX) !== false;
 @chmod($file, 0600);
-foreach (lead_expired_files(scandir("$dir/leads") ?: [], $now) as $old) {
-    @unlink("$dir/leads/$old");
+foreach (lead_expired_files(scandir("$data/leads") ?: [], $now) as $old) {
+    @unlink("$data/leads/$old");
 }
 if (!$stored) {
     error_log('symplycity lead: not stored (leads file not writable)');
