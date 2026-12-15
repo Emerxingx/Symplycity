@@ -14,6 +14,7 @@ const ROUTES = [
   { path: '/maple-meadows/', status: 200, contains: '<h1>Maple Ridge &amp; Pitt Meadows</h1>' },
   { path: '/maple-meadows/advertise/', status: 200, contains: 'Ask us' },
   { path: '/about/', status: 200, contains: 'application/ld+json' },
+  { path: '/albion-life/', status: 200, contains: 'PublicationIssue' },
   { path: '/contact/', status: 200, contains: 'rel="canonical"' },
   { path: '/robots.txt', status: 200, contains: 'Disallow: /' },
   { path: '/this-page-does-not-exist/', status: 404 },

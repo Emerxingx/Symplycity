@@ -2,6 +2,7 @@
 // robots.txt, the sitemap and JSON-LD. One registry, so the sitemap, the pages and the length
 // tests all read the same titles. Brand ("SymplyCity") is a variable until decision B5.
 import type { DeployTarget } from './deploy-target';
+import { ALBION_LIFE, type PastEdition } from './past-editions';
 import { site } from './site';
 
 export const ORIGIN = 'https://www.symplycity.com';
@@ -38,6 +39,12 @@ export const PAGES = {
     title: `About ${site.name}, a Community Magazine by EmerXing Media`,
     description:
       'SymplyCity is a series of city magazines by EmerXing Media, starting with Maple Ridge & Pitt Meadows. Meet the team and see how we tell local stories.',
+  },
+  albionLife: {
+    path: '/albion-life/',
+    title: `Albion Life Magazine, Maple Ridge: Back Issues | ${site.name}`,
+    description:
+      'The October and November 2026 editions of Albion Life, the Maple Ridge community magazine EmerXing Media published before SymplyCity.',
   },
   contact: {
     path: '/contact/',
@@ -140,6 +147,29 @@ export function periodical() {
     inLanguage: 'en-CA',
     publisher: { '@id': ORG_ID },
     spatialCoverage: places,
+  };
+}
+
+export const ALBION_LIFE_ID = `${ORIGIN}/albion-life/#periodical`;
+
+/** Albion Life as a Periodical with one PublicationIssue per printed edition. */
+export function albionLifePeriodical(editions: readonly PastEdition[] = ALBION_LIFE.editions) {
+  return {
+    '@type': 'Periodical',
+    '@id': ALBION_LIFE_ID,
+    name: ALBION_LIFE.name,
+    url: canonical(PAGES.albionLife.path),
+    inLanguage: 'en-CA',
+    publisher: { '@type': 'Organization', name: ALBION_LIFE.publisher },
+    spatialCoverage: { '@type': 'Place', name: 'Albion and Kanaka Creek, Maple Ridge, BC' },
+    hasPart: editions.map((e) => ({
+      '@type': 'PublicationIssue',
+      '@id': `${canonical(PAGES.albionLife.path)}#${e.month}`,
+      name: e.name,
+      datePublished: e.month,
+      description: e.summary,
+      isPartOf: { '@id': ALBION_LIFE_ID },
+    })),
   };
 }
 
