@@ -40,3 +40,33 @@ clone of the repo. No token is needed, because nothing talks to GitHub from the 
 
 ## Timing
 Banners and offers switch on and off by date only when the site is next built (a publish or a deploy).
+
+## Adding a city publisher (owner)
+Agents never do the GitHub, account or settings steps below: they are Avi's.
+
+**Before the first publisher or editor (once).** Nobody is in `.github/cms-scope.json` today; add no one
+until all three hold:
+1. `cms-scope` is a required status check in the main ruleset (ADR-0004 §11 step 4). Until then it only reports.
+2. The main ruleset requires code-owner review, so CODEOWNERS (Avi) actually gates merges. This needs GitHub
+   Pro on this private repo (D-02, a cost).
+3. Commit identity can't be borrowed. `cms-scope` trusts each commit's author and committer login, which a plain
+   `git push` can set to anyone's email; CMS commits are signed by GitHub for the signed-in user and are safe.
+   Either require verified commits, or limit CMS users to `cms/*` branches with a ruleset (may also need Pro).
+
+**Per publisher.** The city exists first (`npm run new-city -- --id … --name … --place … --country …
+--region … --timezone … --prefixes …`, one reviewed PR).
+1. Avi collects the publisher's GitHub username, confirms they use two-factor sign-in, and records the
+   agreement and training outside the repo. No home address, personal phone or personal email ever goes in.
+2. One reviewed PR adds the login under `"publishers": { "<city-id>": ["<login>"] }` in `.github/cms-scope.json`,
+   and the city's `publisher` block: `display_name`, a business `lead_email`, and a calendly.com `booking_url`, so
+   advertiser leads reach them.
+3. After that PR merges, Avi invites the login to the repo with **Write**. Inviting before the scope entry
+   exists would leave their first pushes unchecked.
+4. The publisher signs in with their own fine-grained, repo-only, expiring token (see "Later: sign in").
+5. Their first change is one draft page in their city's group. Check that the PR's `cms-scope` check names them
+   and their city and passes; Avi reviews and publishes.
+
+**Offboarding.** Avi removes the collaborator and asks them to revoke their token (it expires within 90 days
+anyway). One reviewed PR removes the login from `cms-scope.json`: their open `cms/*` PRs then fail the check
+(an unknown login fails any PR a publisher or editor took part in), so close or redo them. Point the city's
+`publisher` block at the new publisher, or remove it so leads go to HQ (decision D20).
