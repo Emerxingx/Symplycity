@@ -1,0 +1,5 @@
+/* Loaded only from <noscript> on /book/ and /<city>/book/ (D24): without JS the "Show the calendar"
+   box would be a dead button, so it is hidden and the fallback line above it is the way to book. */
+#booking-frame {
+  display: none;
+}

@@ -1,6 +1,6 @@
 // /book/ and /<city>/book/ (M7, D24): shows "Show the calendar" and, on click, inserts the Calendly
 // iframe, so nothing loads from Calendly before the visitor asks. The URL keeps the visit's first-touch
-// UTMs (sessionStorage), so a booking keeps its source. Without JS the box stays hidden.
+// UTMs (sessionStorage), so a booking keeps its source. Without JS a <noscript> stylesheet hides the box.
 (function () {
   var box = document.getElementById('booking-frame');
   if (!box) return;
@@ -23,7 +23,6 @@
       // storage blocked: use this page's UTMs only
     }
   }
-  box.hidden = false;
   box.querySelector('button').addEventListener('click', function () {
     var u = new URL(box.getAttribute('data-src'));
     keys.forEach(function (k) {

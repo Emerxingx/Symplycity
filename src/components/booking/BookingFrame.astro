@@ -1,10 +1,11 @@
 ---
 // The Calendly booking frame for /book/ and /<city>/book/ (D13, D22, C11, D24). No iframe in the HTML:
 // Calendly's frame loads Stripe, reCAPTCHA, Google sign-in and device fingerprinting, so it loads only
-// when the visitor clicks "Show the calendar" (D24, as the YouTube embeds do). /js/book.js unhides the
-// box, adds the session's first-touch UTMs and inserts the plain iframe (never widget.js). Without JS the
-// box stays hidden and the page's fallback line above it (email or phone, the calendar in a new tab) is
-// the way to book.
+// when the visitor clicks "Show the calendar" (D24, as the YouTube embeds do). On click, /js/book.js
+// adds the session's first-touch UTMs and inserts the plain iframe (never widget.js). The box is in the
+// layout from the first paint, so it shifts nothing when the deferred script runs late (QA). Without JS
+// a <noscript> stylesheet hides it, and the page's fallback line above it (email or phone, the calendar
+// in a new tab) is the way to book.
 interface Props {
   /** An https://calendly.com/ page (settings, or the city publisher's booking_url). */
   url: string;
@@ -17,7 +18,7 @@ frame.searchParams.set('embed_type', 'Inline');
 ---
 
 <div class="booking">
-  <div id="booking-frame" class="booking-box" data-src={frame.href} data-title={title} hidden>
+  <div id="booking-frame" class="booking-box" data-src={frame.href} data-title={title}>
     <button type="button" class="cta">
       Show the calendar
     </button>
@@ -26,10 +27,13 @@ frame.searchParams.set('embed_type', 'Inline');
     </p>
   </div>
 </div>
+<noscript>
+  <link rel="stylesheet" href="/css/booking-noscript.css" />
+</noscript>
 <script is:inline src="/js/book.js" defer></script>
 
 <style>
-  .booking-box:not([hidden]) {
+  .booking-box {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
