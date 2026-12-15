@@ -309,19 +309,27 @@ function gPages(s: Snapshot, report: Report) {
 const FREE_MAIL =
   /@(?:gmail|googlemail|yahoo|ymail|hotmail|outlook|live|msn|icloud|me|mac|aol|proton(?:mail)?|gmx|shaw|telus)\./i;
 function gCities(s: Snapshot, report: Report) {
-  const owner = new Map<string, string>(); // postal prefix → city that serves it
+  // Every postal code has at most one home city. A city's prefix may not equal another city's
+  // prefix or sit inside it (98101 inside 981), so the routing table never has to choose: there is
+  // no longest-prefix-wins rule to get wrong. One city's own prefixes are checked by its schema.
+  const claimed: { code: string; id: string }[] = [];
   for (const { id, file, data } of s.cities) {
     for (const p of data?.service_area?.postal_prefixes ?? []) {
       const code = String(p).toUpperCase();
-      const other = owner.get(code);
-      if (other && other !== id)
+      const clash = claimed.find(
+        (c) => c.id !== id && (code.startsWith(c.code) || c.code.startsWith(code)),
+      );
+      if (clash)
         report(
           'SCHEMA',
           file,
-          `postal prefix ${code} is already served by ${other}: a lead would have two homes`,
+          clash.code === code
+            ? `postal prefix ${code} is already served by ${clash.id}: a lead would have two homes`
+            : `postal prefix ${code} overlaps ${clash.code}, served by ${clash.id}: a lead would have two homes`,
         );
-      owner.set(code, id);
     }
+    for (const p of data?.service_area?.postal_prefixes ?? [])
+      claimed.push({ code: String(p).toUpperCase(), id });
     const pub = data?.publisher;
     if (!pub) continue;
     let url: URL | undefined;

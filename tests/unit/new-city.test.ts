@@ -52,7 +52,7 @@ describe('new-city scaffold', () => {
       country: 'US',
       region: 'WA',
       timezone: 'America/Los_Angeles',
-      prefixes: '98101,981',
+      prefixes: '98101,98102',
       'publisher-name': 'Test Publisher Media',
       'lead-email': 'ads@test-publisher.example',
       'booking-url': 'https://calendly.com/test-publisher/intro',

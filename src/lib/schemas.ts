@@ -148,7 +148,15 @@ export const citySchema = z
     if ((c.locale === 'en-CA') !== ca || (c.currency === 'CAD') !== ca)
       issue(['country'], 'locale and currency must match the country');
     const first = CA_REGIONS[c.region] ?? '';
-    for (const [i, p] of (c.service_area?.postal_prefixes ?? []).entries()) {
+    const prefixes = c.service_area?.postal_prefixes ?? [];
+    for (const [i, p] of prefixes.entries()) {
+      // One city lists a code once, and not inside one of its own wider prefixes (981 covers 98101).
+      const wider = prefixes.findIndex((q, j) => j !== i && p.startsWith(q) && (q !== p || j < i));
+      if (wider >= 0)
+        issue(
+          ['service_area', 'postal_prefixes', i],
+          `"${p}" is already covered by "${prefixes[wider]}" in this city`,
+        );
       if (ca && !(CA_PREFIX.test(p) && first.includes(p[0]!)))
         issue(
           ['service_area', 'postal_prefixes', i],
