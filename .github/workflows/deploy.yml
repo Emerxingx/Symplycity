@@ -1,5 +1,8 @@
 # deploy: build with every gate, then upload dist/ to the GoDaddy cPanel hosting over FTPS (issue #13).
 # - push to main            -> staging.symplycity.com (password, noindex)
+# - daily at 08:10 UTC      -> staging only (just after midnight Pacific): build-time dates such as an
+#   advertise page's "Book by" deadline take effect without a commit. A scheduled run can never
+#   deploy production: its target is fixed to staging below and checked again in "Resolve target".
 # - manual run, production  -> www.symplycity.com, main only, through the "production" environment
 #   (Avi is its required reviewer), then a live smoke check (scripts/smoke-live.mjs).
 # Rollback: run it on main with target production and rollback_sha = an earlier commit of main.
@@ -9,6 +12,8 @@ name: deploy
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '10 8 * * *'
   workflow_dispatch:
     inputs:
       target:
@@ -23,20 +28,24 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: deploy-${{ inputs.target || 'staging' }}
+  # Only a manual run may name a target; push and schedule are always staging.
+  group: deploy-${{ github.event_name == 'workflow_dispatch' && inputs.target || 'staging' }}
   cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment: ${{ inputs.target || 'staging' }}
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'staging' }}
     env:
-      TARGET: ${{ inputs.target || 'staging' }}
+      TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'staging' }}
       FTP_HOST: p3plzcpnl507070.prod.phx3.secureserver.net
-      ROLLBACK_SHA: ${{ inputs.rollback_sha }}
+      ROLLBACK_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.rollback_sha || '' }}
     steps:
       - name: Resolve target
         run: |
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && [ "$TARGET" != staging ]; then
+            echo "::error::$GITHUB_EVENT_NAME runs deploy staging only (got $TARGET)"; exit 1
+          fi
           case "$TARGET" in
             staging)
               echo "DEPLOY_TARGET=preview" >> "$GITHUB_ENV"
