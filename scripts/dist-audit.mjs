@@ -131,9 +131,12 @@ for (const [path, file] of built) {
   }
   for (const f of html.matchAll(/<iframe\b[^>]*>/gi)) {
     if (!attr(f[0], 'title')) report('iframe', path, 'iframe without title');
-    if (/calendly\.com/i.test(attr(f[0], 'src') ?? '') && !bookingPages.has(path))
-      report('calendly-link', path, 'frames Calendly; only /book/ and /<city>/book/ may (D22)');
+    // D24: Calendly's frame loads trackers, so it is inserted on the visitor's click, never built in.
+    if (/calendly\.com/i.test(attr(f[0], 'src') ?? ''))
+      report('calendly-frame', path, 'frames Calendly in the HTML; load it on click (D24)');
   }
+  if (/<[a-z]+\b[^>]*\bdata-src="[^"]*calendly\.com/i.test(html) && !bookingPages.has(path))
+    report('calendly-link', path, 'Calendly booking frame; only /book/ and /<city>/book/ (D22)');
 
   // SEO.
   const title = decode(html.match(/<title>([^<]*)<\/title>/i)?.[1] ?? '');

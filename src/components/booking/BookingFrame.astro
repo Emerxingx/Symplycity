@@ -1,7 +1,10 @@
 ---
-// The Calendly booking frame for /book/ and /<city>/book/ (D13, D22, C11): a plain iframe, never
-// widget.js, with embed_domain and embed_type. /js/book.js adds the session's first-touch UTMs to its
-// URL; without JS the iframe loads as is. The page puts its fallback line above it.
+// The Calendly booking frame for /book/ and /<city>/book/ (D13, D22, C11, D24). No iframe in the HTML:
+// Calendly's frame loads Stripe, reCAPTCHA, Google sign-in and device fingerprinting, so it loads only
+// when the visitor clicks "Show the calendar" (D24, as the YouTube embeds do). /js/book.js unhides the
+// box, adds the session's first-touch UTMs and inserts the plain iframe (never widget.js). Without JS the
+// box stays hidden and the page's fallback line above it (email or phone, the calendar in a new tab) is
+// the way to book.
 interface Props {
   /** An https://calendly.com/ page (settings, or the city publisher's booking_url). */
   url: string;
@@ -13,11 +16,47 @@ frame.searchParams.set('embed_domain', new URL(Astro.site ?? 'https://www.symply
 frame.searchParams.set('embed_type', 'Inline');
 ---
 
-<iframe id="booking-frame" class="booking-frame" src={frame.href} title={title}></iframe>
+<div class="booking">
+  <div id="booking-frame" class="booking-box" data-src={frame.href} data-title={title} hidden>
+    <button type="button" class="cta">
+      Show the calendar
+    </button>
+    <p class="booking-note">
+      The calendar is run by Calendly, which loads its own scripts when you open it.
+    </p>
+  </div>
+</div>
 <script is:inline src="/js/book.js" defer></script>
 
 <style>
-  .booking-frame {
+  .booking-box:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: center;
+
+    /* Short before the click, so the button isn't half a screen down an empty frame on a phone
+       (architect). The iframe then takes 700 px; that resize follows the click, so it isn't CLS. */
+    min-height: 16rem;
+    padding: var(--space-5);
+    border: var(--rule-width) solid var(--color-rule);
+    text-align: center;
+  }
+
+  .booking-box .cta {
+    cursor: pointer;
+  }
+
+  .booking-note {
+    margin: 0;
+    font-family: var(--font-ui);
+  }
+</style>
+
+<style is:global>
+  /* Inserted by /js/book.js, so it has no scoped attribute. */
+  .booking-iframe {
     display: block;
     width: 100%;
     min-height: 700px;
