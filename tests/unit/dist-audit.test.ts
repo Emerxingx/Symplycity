@@ -140,12 +140,13 @@ describe('dist audit', () => {
     writeFileSync(join(cities, 'plannedton.json'), city('planned', 'https://calendly.com/p/intro'));
     const env = { CITIES_DIR: cities };
     const frame = '<iframe src="https://calendly.com/t/intro" title="Book a call"></iframe>';
+    const box = '<div id="booking-frame" data-src="https://calendly.com/t/intro" hidden></div>';
     const link = '<a href="https://calendly.com/t/intro">calendar</a>';
 
-    it('lets /<city>/book/ frame and link Calendly, and counts it as listed', () => {
+    it('lets /<city>/book/ hold the click-to-load box and link Calendly, and counts it as listed', () => {
       const files = {
         'index.html': page('/'),
-        'testville/book/index.html': page('/testville/book/', { body: frame + link }),
+        'testville/book/index.html': page('/testville/book/', { body: box + link }),
         ...notFound,
       };
       const r = audit('city-book', files, ['/'], env);
@@ -153,9 +154,20 @@ describe('dist audit', () => {
       expect(r.code).toBe(0);
     });
 
-    it('fails a Calendly frame or link anywhere else', () => {
+    it('fails a Calendly iframe in the HTML even on a booking page: it loads on click (D24)', () => {
+      const files = {
+        'index.html': page('/'),
+        'testville/book/index.html': page('/testville/book/', { body: frame }),
+        ...notFound,
+      };
+      const r = audit('calendly-built-frame', files, ['/'], env);
+      expect(r.out).toContain('[calendly-frame]');
+      expect(r.code).toBe(1);
+    });
+
+    it('fails a Calendly box or link anywhere else', () => {
       for (const [name, body] of [
-        ['frame', frame],
+        ['box', box],
         ['link', link],
       ] as const) {
         const files = { 'index.html': page('/', { body }), ...notFound };
@@ -168,7 +180,7 @@ describe('dist audit', () => {
     it('gives a planned city no booking page', () => {
       const files = {
         'index.html': page('/'),
-        'plannedton/book/index.html': page('/plannedton/book/', { body: frame }),
+        'plannedton/book/index.html': page('/plannedton/book/', { body: box }),
         ...notFound,
       };
       const r = audit('planned-book', files, ['/'], env);
