@@ -1,1 +1,3 @@
 file,kind,source,creator,licence,licence_ref,people,release_refs,release_scope,minors,ai_generated,status,added,notes
+src/assets/brand/symplycity-mark.svg,graphic,owned,EmerXing Media,owned,Avi brand pack 2026-12-14 (seal centre medallion),n,,,n,n,active,2026-12-14,Header lockup mark; vector from the visual designer's build-marks.py
+src/assets/brand/symplycity-seal.svg,graphic,owned,EmerXing Media,owned,Avi brand pack 2026-12-14 (seal),n,,,n,n,active,2026-12-14,Footer seal; vector rebuild of Avi's seal (build-seal.py)

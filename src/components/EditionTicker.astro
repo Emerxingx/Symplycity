@@ -1,47 +1,104 @@
 ---
-// Running banner for the latest published edition. CSS only: no script, so it fits the CSP
-// (script-src 'self') with nothing inline. WCAG 2.2.2: a visible pause control, it stops and shows
-// the full text on hover or keyboard focus, and it does not move under prefers-reduced-motion. The
-// text is ordinary DOM text, so screen readers get all of it without the animation.
+// Running banner for the latest published edition (ux-spec 03 G1, 06 §3, D10; layout from the
+// approved visual/ mockups). CSS only: no script, so it fits the CSP.
+// Below 768 px: two 44 px rows (kicker + Pause, then the full-width message) split by a hairline.
+// 768–1023 px: one row (kicker · message · Pause). ≥ 1024 px and under reduced motion: static, and
+// the Pause control is removed (display: none), since nothing moves (WCAG 2.2.2 applies to motion).
+// The whole label is the 44 px target; the checkbox is visually hidden but focusable, and the focus
+// ring is drawn on the label. Hover or keyboard focus on the link stops the text and wraps it.
+// The text is ordinary DOM text, so screen readers read it once.
+import Icon from './Icon.astro';
 import { latestEdition } from '../lib/past-editions';
 import { PAGES } from '../lib/seo';
 ---
 
 <aside class="ticker" aria-label="Latest edition">
+  <span class="ticker-kicker" aria-hidden="true">
+    New edition
+  </span>
   <input type="checkbox" id="ticker-pause" class="ticker-pause" />
-  <label for="ticker-pause">Pause scrolling</label>
+  <label for="ticker-pause" class="ticker-label">
+    <Icon name="pause" />
+    <Icon name="play" />
+    Pause scrolling
+  </label>
   <div class="ticker-window">
     <p class="ticker-track">
-      <a href={PAGES.albionLife.path}>
-        Now reading: {latestEdition.name}. See the magazines we have already published.
-      </a>
+      <a href={PAGES.albionLife.path}>Now reading: {latestEdition.name}. See our past magazines.</a>
     </p>
   </div>
 </aside>
 
 <style>
   .ticker {
-    display: flex;
+    --color-focus: var(--color-focus-inverse);
+    --color-bg: var(--color-bg-inverse);
+
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      'kicker pause'
+      'window window';
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.5rem 1.25rem;
-    border-bottom: 1px solid currentcolor;
-    font-size: 0.9375rem;
+    column-gap: var(--space-3);
+    padding-inline: var(--page-margin);
+    background: var(--color-bg-inverse);
+    color: var(--color-text-inverse);
+    font-size: var(--text-small);
   }
 
-  .ticker label {
-    flex: none;
+  /* White on brand red is 5.4:1 (red text on navy would only pass for large text). */
+  .ticker-kicker {
+    grid-area: kicker;
+    justify-self: start;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--color-action);
+    color: var(--color-on-action);
+    font-family: var(--font-heading);
+    font-size: var(--text-kicker);
+    font-weight: 700;
+    letter-spacing: var(--tracking-kicker);
+    line-height: var(--leading-h1);
+    text-transform: uppercase;
     white-space: nowrap;
   }
 
   .ticker-pause {
-    margin: 0;
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .ticker-label {
+    display: inline-flex;
+    grid-area: pause;
+    align-items: center;
+    justify-self: end;
+    gap: var(--space-2);
+    min-height: var(--target-min);
+    padding-inline: var(--space-2);
+    cursor: pointer;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .ticker-pause:focus-visible + .ticker-label {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--focus-width));
+    box-shadow: none;
   }
 
   .ticker-window {
-    flex: 1;
+    display: flex;
+    grid-area: window;
+    align-items: center;
     min-width: 0;
+    min-height: var(--target-min);
     overflow: hidden;
+    border-top: 1px solid var(--color-rule);
   }
 
   .ticker-track {
@@ -49,20 +106,17 @@ import { PAGES } from '../lib/seo';
     margin: 0;
     padding-inline-start: 100%;
     white-space: nowrap;
-    animation: ticker-scroll 25s linear infinite;
+    animation: ticker-scroll 20s linear infinite;
   }
 
-  .ticker-window:hover .ticker-track {
-    animation-play-state: paused;
+  .ticker-track a {
+    color: var(--color-text-inverse);
+    text-decoration-color: currentcolor;
   }
 
-  /* Paused, or the link has keyboard focus: stop and show the whole text in place. */
-  .ticker-window:focus-within .ticker-track {
-    padding-inline-start: 0;
-    white-space: normal;
-    animation: none;
-  }
-
+  /* Stopped: paused by the control, hovered or focused. The full text shows in place, wrapped. */
+  .ticker-window:hover .ticker-track,
+  .ticker-window:focus-within .ticker-track,
   .ticker-pause:checked ~ .ticker-window .ticker-track {
     padding-inline-start: 0;
     white-space: normal;
@@ -75,16 +129,54 @@ import { PAGES } from '../lib/seo';
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  @media (width >= 48em) {
+    .ticker {
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: 'kicker window pause';
+    }
+
+    .ticker-window {
+      border-top: 0;
+    }
+  }
+
+  @media (width >= 64em) {
+    .ticker {
+      grid-template-columns: auto 1fr;
+      grid-template-areas: 'kicker window';
+    }
+
+    .ticker-pause,
+    .ticker-label {
+      display: none;
+    }
+
     .ticker-track {
       padding-inline-start: 0;
       white-space: normal;
       animation: none;
     }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticker {
+      grid-template-columns: auto 1fr;
+      grid-template-areas: 'kicker window';
+    }
 
     .ticker-pause,
-    .ticker label {
+    .ticker-label {
       display: none;
+    }
+
+    .ticker-window {
+      border-top: 0;
+    }
+
+    .ticker-track {
+      padding-inline-start: 0;
+      white-space: normal;
+      animation: none;
     }
   }
 </style>

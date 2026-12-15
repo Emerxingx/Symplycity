@@ -124,10 +124,6 @@ test('running banner stops on link focus', async ({ page }) => {
 });
 
 test('running banner pause target is at least 44 px (spec 06 §3)', async ({ page }) => {
-  test.fail(
-    true,
-    'known gap: label/checkbox target < 44 px; web-dev M3 moves the banner into Base',
-  );
   await page.setViewportSize(PHONE);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await visit(page, '/');
@@ -137,7 +133,6 @@ test('running banner pause target is at least 44 px (spec 06 §3)', async ({ pag
 });
 
 test('running banner text slot is readable on a phone (architect, M3 review)', async ({ page }) => {
-  test.fail(true, 'known gap: 175 px at 360 on main; web-dev M3 wraps the bar below 48em');
   await page.setViewportSize(PHONE);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await visit(page, '/');
