@@ -27,7 +27,9 @@
     "test:security": "node --test \"scripts/security/*.test.mjs\"",
     "hooks:install": "husky",
     "rebuild:allowed": "npm rebuild --ignore-scripts=false sharp",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:cms": "node scripts/build-cms.mjs",
+    "cms:local": "node scripts/build-cms.mjs && node scripts/serve-cms.mjs"
   },
   "dependencies": {
     "astro": "7.5.1"
