@@ -29,7 +29,7 @@ Images land in the shared notes folder under `social/mm-founders/`.
 ### F1 text
 FB:
 ```
-SymplyCity.com Maple Meadows is choosing its Founding Partners: one business per category, so your category is yours.
+SymplyCity: Maple Meadows is choosing its Founding Partners: one business per category, so your category is yours.
 
 If you run a business in Maple Ridge or Pitt Meadows: Book Your Spot and schedule a 30-minute meeting with your local publisher. Rates? Ask us.
 
@@ -42,7 +42,7 @@ IG feed: same text with "Link in bio." in place of the URL. IG Story link sticke
 
 LI:
 ```
-SymplyCity.com Maple Meadows is choosing its Founding Partners for Maple Ridge and Pitt Meadows: one business per category. Book Your Spot: schedule a 30-minute meeting with your local publisher, to go through what's included and your rate:
+SymplyCity: Maple Meadows is choosing its Founding Partners for Maple Ridge and Pitt Meadows: one business per category. Book Your Spot: schedule a 30-minute meeting with your local publisher, to go through what's included and your rate:
 https://calendly.com/emerxing?utm_source=linkedin&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=post-onepercategory-02
 ```
 Alt: Black serif headline on white: One business per category. Founding Partner places, Maple Ridge and Pitt Meadows. Red "Ask us" label. SymplyCity.com wordmark.
@@ -50,7 +50,7 @@ Alt: Black serif headline on white: One business per category. Founding Partner 
 ### F2 text
 FB / LI:
 ```
-What does a SymplyCity.com Maple Meadows Founding Partner get?
+What does a SymplyCity: Maple Meadows Founding Partner get?
 · Your category held: one business per category.
 · Your business in the magazine, next to the stories of the people you serve.
 · A spotlight on our social pages, labelled as a paid partnership.
