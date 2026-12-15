@@ -1,12 +1,11 @@
 ---
-// Header (ux-spec 01 §3.1–3.2, 04 §6.1 and §11.1 P11/P13). No JS: below 1024 px the menu is a native
-// <details> disclosure. The lockup is the seal's centre medallion (brand pack, never redrawn) beside
-// the series name, plus the city name in city context. One link, named from its visible text
-// plus hidden " : " and ", home" ("SymplyCity : Maple Meadows, home"), so name and label match (2.5.3).
+// Header (ux-spec 01 §3.1–3.2, 04 §6.1; D21 BRAND-GUIDELINES §3, P13). No JS: below 1024 px the menu is
+// a native <details> disclosure. The home link is the SymplyCity.com wordmark, plus the city line in
+// city context (Wordmark.astro names the link).
 import { site } from '../../lib/site';
 import { PAGES } from '../../lib/seo';
 import Icon from '../Icon.astro';
-import mark from '../../assets/brand/symplycity-mark.svg';
+import Wordmark from '../Wordmark.astro';
 import { BOOK_HREF, headerCity, isCurrent, PRIMARY_NAV } from '../../lib/nav';
 
 interface Props {
@@ -18,15 +17,9 @@ const city = headerCity(path);
 
 <header class="site-header">
   <div class="bar">
-    <a class="logo" href="/">
-      <img src={mark.src} width="48" height="48" alt="" />
-      <span class="lockup-text">
-        <span class="lockup-name">{site.name}</span>
-        {city && <span class="visually-hidden"> : </span>}
-        {city && <span class="lockup-city">{city}</span>}
-        <span class="visually-hidden">, home</span>
-      </span>
-    </a>
+    <div class="logo">
+      <Wordmark href="/" city={city} />
+    </div>
 
     <nav class="nav-desktop" aria-label="Main">
       <ul>
@@ -97,38 +90,8 @@ const city = headerCity(path);
   }
 
   .logo {
-    display: inline-flex;
     flex: none;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: var(--target-min);
     margin-inline-end: auto;
-    color: var(--color-text);
-    text-decoration: none;
-  }
-
-  /* P11: medallion 48 px on phones, 56 px from 1024 px. */
-  .logo img {
-    flex: none;
-    width: var(--space-7);
-    height: var(--space-7);
-  }
-
-  .lockup-text {
-    display: flex;
-    flex-direction: column;
-    font-family: var(--font-heading);
-    line-height: var(--leading-h1);
-  }
-
-  .lockup-name {
-    font-size: var(--text-h3);
-    font-weight: 700;
-  }
-
-  .lockup-city {
-    font-size: var(--text-small);
-    font-weight: 500;
   }
 
   ul {
@@ -141,7 +104,7 @@ const city = headerCity(path);
     margin-top: 0;
   }
 
-  a:not(.cta, .logo) {
+  a:not(.cta) {
     color: var(--color-text);
     text-decoration: none;
   }
@@ -180,7 +143,7 @@ const city = headerCity(path);
     list-style: none;
   }
 
-  /* Below 360 px the 200 px logo leaves room only for a 44 px icon button; "Menu" stays its name. */
+  /* Below 360 px the wordmark leaves room only for a 44 px icon button; "Menu" stays its name. */
   @media (width < 22.5em) {
     .menu summary {
       justify-content: center;
@@ -249,11 +212,6 @@ const city = headerCity(path);
   }
 
   @media (width >= 64em) {
-    .logo img {
-      width: calc(var(--space-7) + var(--space-2));
-      height: calc(var(--space-7) + var(--space-2));
-    }
-
     .nav-desktop {
       display: block;
     }

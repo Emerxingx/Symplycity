@@ -15,7 +15,11 @@ function salesDate(key: 'booking_opens' | 'booking_deadline' | 'artwork_deadline
 }
 
 export const site = {
-  name: settings.series_name,
+  /** Prose and attributive uses ("a SymplyCity publication"). */
+  name: settings.brand_noun,
+  /** The brand itself (D21): titles, OG, schema, wordmark, footer ©. */
+  brandName: settings.brand_name,
+  brandNoun: settings.brand_noun,
   title: city.display_title,
   /** The city's own name ("Maple Meadows") and its hub path, for city-context headers (P13). */
   cityName: city.title_name,
