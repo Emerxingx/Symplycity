@@ -51,33 +51,33 @@ exact post, and some need a permission first (column "Gate").
 | E8 | After reprint/fix | Brain Freeze crossword | Print fix (see below) |
 | P1–P7 | Weekly from Jan 8 | Partner spotlights, one advertiser each, `#ad · Partner Spotlight` first line | Signed partner, `public_name_opt_in`, written OK of post and photo |
 
-## Copy (drafts)
+## Copy (drafts; writer-reviewed Dec 15; E2 facts to spot-check)
 
-**E1. What's happening**
-> Winter break in Maple Ridge and Pitt Meadows, from the December edition of SymplyCity: Maple Meadows:
-> · A Very Merry Rec-mas: festive skating, swimming and fitness at Maple Ridge recreation facilities, Dec 16–31.
-> · Ridge Meadows Flames vs. Burnaby Steelers: Fri Dec 18, 7:30 p.m. puck drop, Cam Neely Arena at Planet Ice.
-> · Winter Wonderland Holiday Skate: Sun Dec 20, 6–8 p.m., Planet Ice. Register early; bring your own helmet.
-> · Kids Winter Unlimited Fun Pass: Dec 18–Jan 3, Maple Ridge Leisure Centre.
-> Details at MapleRidge.ca. #MapleRidge #PittMeadows
+**E1. What's happening** (writer-reviewed Dec 15)
+> Winter break around Maple Ridge, from the December edition of SymplyCity: Maple Meadows:
+> · A Very Merry Rec-mas: festive skating, swimming and fitness at Maple Ridge recreation facilities, Dec. 16–31.
+> · Ridge Meadows Flames vs. Burnaby Steelers: Friday, Dec. 18, 7:30 p.m. puck drop, Cam Neely Arena at Planet Ice.
+> · Winter Wonderland Holiday Skate: Sunday, Dec. 20, 6–8 p.m., Planet Ice. Register early, and bring your own helmet.
+> · Kids Winter Unlimited Fun Pass: Dec. 18–Jan. 3, Maple Ridge Leisure Centre.
+> City programs and registration: MapleRidge.ca. Times can change, so check with each organizer before you go. #MapleRidge #MapleMeadows
 
 *Card: typographic "What's happening this winter break" with the four event names. No prices on our card (the pass
 prices are the City's; leave them on MapleRidge.ca).*
 
-**E0. The December edition**
-> The December edition of SymplyCity: Maple Meadows is here. On the cover: the Smile Makers of Maple Ridge
-> Orthodontics, and a story four decades in the making. Inside: local history from the Pitt to the Stave, Albion and
-> Kanaka then and now, what's on over winter break, and a crossword around Albion.
+**E0. The December edition** (gate: is the cover a paid feature? If so, first line "#ad · Partner Spotlight"; naming the business needs Avi's OK)
+> The December edition of SymplyCity: Maple Meadows is here. On the cover, a story four decades in the making. Inside:
+> local history from the Pitt to the Stave, Albion and Kanaka then and now, and what's on over winter break.
 
 **E2. Between the Pitt and the Stave**
-> Every map of Maple Ridge begins on one man's farm. John McIver, a barrel maker at Fort Langley, took up land on the
+> The name Maple Ridge began on one man's farm. John McIver, a barrel maker at Fort Langley, took up land on the
 > north bank in 1859 and called it Maple Ridge, after the row of maples along the ridge above the river. From our
 > December edition: the towns that grew up on the same water, between the Pitt and the Stave.
 
 **E3. Albion & Kanaka, then and now**
 > Albion was called East Haney until 1907, when a new post office needed its own name. Kanaka Creek is named for
 > Hawaiian Hudson's Bay Company workers who settled there after 1857. More of what stood here first, and what stands
-> there now, in the December edition. Got an old photo of Albion or Kanaka Creek? Send it to info@emerxing.com.
+> there now, in the December edition. Have an old photo of Albion or Kanaka Creek that's yours to share? Send it to
+> info@emerxing.com.
 
 *Card: "Albion & Kanaka, then and now" / "Albion was called East Haney until 1907." Text only, no photo.*
 
@@ -86,7 +86,7 @@ prices are the City's; leave them on MapleRidge.ca).*
 > Email info@emerxing.com: who, and why. Please leave out home addresses, phone numbers, children's names and health
 > details. We'll contact them before anything is published, and nothing appears without their OK.
 
-**E5. Shop it cold, drive it dark**
+**E5. Shop it cold, drive it dark** (label as partner if the page is advertiser-written)
 > Buying a vehicle this winter? Ask the seller not to start it before you arrive, and book the test drive after dark.
 > A cold start and a dark road tell you what a sunny July afternoon hides. More tips in the December edition.
 
@@ -98,21 +98,21 @@ page's "Check for recalls" box, first batch.)*
 > In January your home's exterior does the talking. Lift the moss from the path, light the way with warm-white bulbs,
 > and make sure your house number is easy to read from the street. More in Home & Garden, December edition.
 
-**E7. Cover story quote** (needs Dr. Jiang's OK)
-> "Families here have trusted this practice for generations. The practice belongs to its community." Dr. Jiang, Maple
-> Ridge Orthodontics, in the December cover story of SymplyCity: Maple Meadows.
+**E7. Cover story quote** (needs Dr. Jiang's OK; paid-feature check as E0)
+> "The practice belongs to its community." Dr. Jiang, Maple Ridge Orthodontics, in the December cover story of
+> SymplyCity: Maple Meadows.
 
 **E9. The Stars This Month**
-> What do the stars say about your holidays? Capricorn, your birthday season starts Dec. 22. Cancer, the year's
-> brightest full moon rises in your sign on Dec. 23. All 12 signs, and a word on 2027 for each, in the December edition
+> What do the stars say about your holidays? Capricorn, your birthday season starts Dec. 22. Cancer, the full moon
+> rises in your sign on Dec. 23. All 12 signs, and a word on 2027 for each, in the December edition
 > of SymplyCity: Maple Meadows. Which sign are you?
 
 *Card: carousel, a cover slide and 12 sign slides with the edition's own text, D21 type. No astrology claims of our own.
 Gate: Avi confirms the horoscope text is EmerXing's own writing (not syndicated); until then only the cover slide.*
 
-**E10. Crab benny** (needs Greg Murray's OK)
+**E10. Crab benny** (needs Greg Murray's OK; naming Bruce's needs Avi's OK; label it if Local Flavour is sponsored)
 > Greg Murray of Bruce's Country Market says good seafood is best served simply, with garlic, butter and a little salt.
-> His favourite holiday tradition is crab eggs Benedict: dungeness crab warmed a little, a toasted English muffin, a
+> His favourite holiday tradition is crab eggs Benedict: Dungeness crab warmed a little, a toasted English muffin, a
 > poached egg, avocado and hollandaise. From Local Flavour in the December edition.
 
 ## Image briefs
