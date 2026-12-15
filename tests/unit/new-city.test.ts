@@ -36,7 +36,12 @@ describe('new-city scaffold', () => {
       'src/content/pages/testville/advertise.json',
     ]);
     const city = citySchema.parse(files['src/content/cities/testville.json']);
-    expect(city).toMatchObject({ status: 'planned', locale: 'en-CA', currency: 'CAD' });
+    expect(city).toMatchObject({
+      status: 'planned',
+      locale: 'en-CA',
+      currency: 'CAD',
+      display_title: 'SymplyCity: Testville', // the city magazine's title (copy-deck v4.3)
+    });
     expect(city.service_area?.postal_prefixes).toEqual(['V1M', 'V2Y']);
     expect(city.publisher).toBeUndefined(); // leads go to HQ until a publisher is named
     for (const p of ['index', 'advertise'])
