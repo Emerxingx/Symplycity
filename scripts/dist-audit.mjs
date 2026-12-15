@@ -73,10 +73,15 @@ if (!existsSync(join(DIST, 'index.html'))) {
 const files = htmlFiles(DIST);
 const built = new Map(files.map((f) => [toPath(f), f]));
 const listed = new Set(urls.pages.map((p) => p.path));
+// Pages that are noindex in every build (thanks pages): no canonical or og:url, never in the sitemap.
+const noindexOnly = new Set(urls.noindex ?? []);
 
-for (const p of listed) if (!built.has(p)) report('urls', p, 'listed in urls.json but not built');
+for (const p of [...listed, ...noindexOnly]) {
+  if (!built.has(p)) report('urls', p, 'listed in urls.json but not built');
+}
 for (const p of built.keys()) {
-  if (p !== '/404.html' && !listed.has(p)) report('urls', p, 'built but missing from urls.json');
+  if (p !== '/404.html' && !listed.has(p) && !noindexOnly.has(p))
+    report('urls', p, 'built but missing from urls.json');
 }
 
 for (const [path, file] of built) {
@@ -123,14 +128,16 @@ for (const [path, file] of built) {
   else if (d.length > 155) report('description', path, `description ${d.length} > 155`);
   const canon = html.match(/<link\b[^>]*rel="canonical"[^>]*>/i)?.[0];
   const expected = new URL(path, ORIGIN).toString();
-  if (!canon || attr(canon, 'href') !== expected) {
+  if (noindexOnly.has(path)) {
+    if (canon) report('canonical', path, 'a noindex page has no canonical');
+  } else if (!canon || attr(canon, 'href') !== expected) {
     report('canonical', path, `canonical should be ${expected}`);
   }
   for (const [k, v] of [
     ['property', 'og:title'],
     ['property', 'og:description'],
     ['property', 'og:type'],
-    ['property', 'og:url'],
+    ...(noindexOnly.has(path) ? [] : [['property', 'og:url']]),
     ['property', 'og:locale'],
     ['name', 'twitter:card'],
   ]) {
@@ -140,6 +147,7 @@ for (const [path, file] of built) {
   const noindex = !!robots && /noindex/.test(attr(robots, 'content') ?? '');
   if (production && row?.indexable && noindex) report('robots', path, 'noindex in production');
   if (!production && !noindex) report('robots', path, 'non-production page without noindex');
+  if (noindexOnly.has(path) && !noindex) report('robots', path, 'must be noindex in every build');
 
   const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
   if (ld.length !== 1) report('json-ld', path, `${ld.length} JSON-LD blocks (want 1)`);
@@ -236,13 +244,38 @@ if (production) {
       if (row.indexable && !locs.includes(loc)) report('sitemap', loc, 'indexable, not in sitemap');
       if (!row.indexable && locs.includes(loc)) report('sitemap', loc, 'noindex page in sitemap');
     }
+    for (const p of noindexOnly) {
+      const loc = new URL(p, ORIGIN).toString();
+      if (locs.includes(loc)) report('sitemap', loc, 'noindex page in sitemap');
+    }
   }
 } else if (existsSync(join(DIST, 'sitemap.xml'))) {
   report('sitemap', '/sitemap.xml', 'sitemap outside production');
 }
+// Phase 1 ships no client JS, except the lead form's progressive enhancement (D7 rev., D20): these
+// same-origin files, each at most 2 kB, loaded only by the advertise pages.
+const CLIENT_JS = new Map([
+  ['js/lead-form.js', /^\/([a-z0-9-]+\/)?advertise\/$/],
+  ['js/lead-thanks.js', /^\/([a-z0-9-]+\/)?advertise\/thanks\/$/],
+]);
 const js =
-  files.length && readdirSync(DIST, { recursive: true }).filter((f) => String(f).endsWith('.js'));
-if (js.length) report('js', 'dist', `client JS shipped: ${js.join(', ')} (phase 1 is zero JS)`);
+  files.length &&
+  readdirSync(DIST, { recursive: true })
+    .map((f) => String(f).split(sep).join('/'))
+    .filter((f) => f.endsWith('.js'));
+const extra = js ? js.filter((f) => !CLIENT_JS.has(f)) : [];
+if (extra.length)
+  report('js', 'dist', `client JS shipped: ${extra.join(', ')} (phase 1 is zero JS)`);
+for (const f of js || []) {
+  const size = statSync(join(DIST, f)).size;
+  if (CLIENT_JS.has(f) && size > 2048) report('js', f, `${size} bytes (the D7 cap is 2 kB)`);
+}
+for (const [path, file] of built) {
+  for (const s of readFileSync(file, 'utf8').matchAll(/<script\b[^>]*\ssrc="\/([^"]+)"/gi)) {
+    const allowed = CLIENT_JS.get(s[1]);
+    if (allowed && !allowed.test(path)) report('js', path, `${s[1]} outside the advertise pages`);
+  }
+}
 const maps = readdirSync(DIST, { recursive: true }).filter((f) => String(f).endsWith('.map'));
 if (maps.length) report('hygiene', 'dist', `source maps: ${maps.join(', ')}`);
 

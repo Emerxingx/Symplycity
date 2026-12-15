@@ -1,0 +1,37 @@
+---
+// /advertise/thanks/: where the lead handler sends leads routed to HQ (a city with no publisher yet,
+// city "Other", or a postal code outside every city). noindex everywhere, outside the sitemap
+// (copy-deck v3.4). True for every lead HQ receives; no timing promise.
+import Base from '../../../layouts/Base.astro';
+import { BOOK_HREF } from '../../../lib/nav';
+import { NOINDEX_PAGES, PAGES } from '../../../lib/seo';
+import { site } from '../../../lib/site';
+
+const page = NOINDEX_PAGES.advertiseThanks;
+---
+
+<Base page={page} graph={[]} noindex>
+  <p class="kicker">Advertise</p>
+  <h1>Thanks. We've got your details.</h1>
+  <p class="lede">
+    Your details went to the {site.name} team at EmerXing Media, and we'll reply by email or phone.
+  </p>
+  <p>Want to talk sooner? Book a call, or find the {site.name} magazine for your city.</p>
+  <div class="cta-row">
+    <a class="cta" href={BOOK_HREF}>
+      Book a call
+    </a>
+    <a class="cta secondary" href={`${PAGES.advertiseNational.path}#find`}>
+      Find your magazine
+    </a>
+  </div>
+  <script is:inline src="/js/lead-thanks.js"></script>
+</Base>
+
+<style>
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+</style>

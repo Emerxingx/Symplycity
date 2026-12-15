@@ -1,0 +1,338 @@
+---
+// lead-form (ux-spec 03 P4a; contract: lead-form-handler.md §3, D20). Posts to the same-origin
+// handler, which validates again, routes the lead and 303s to a thanks page, or back here with
+// ?errors=<codes>#lead-form. HTML does the first validation; public/js/lead-form.js (the page's only
+// JS, a plain same-origin file) shows the handler's error codes, fills t and utm_* and refills values. Copy: copy-deck v3 §D.
+import { advertisingCities } from '../../lib/cities';
+import { site } from '../../lib/site';
+
+interface Props {
+  /** The city slug to preselect (city pages). */
+  city?: string;
+  /** This page's path, for the handler's error redirect. */
+  returnPath: string;
+  /** One line under the heading (national page). */
+  intro?: string;
+}
+const { city, returnPath, intro } = Astro.props;
+
+/** The wording version recorded with each consent (copy-deck v3 §D, Dec 14). */
+const CONSENT_V = '2026-12-14';
+const POSTAL =
+  '[ABCEGHJ-NPRSTVXYabceghj-nprstvxy][0-9][ABCEGHJ-NPRSTV-Zabceghj-nprstv-z] ?[0-9][ABCEGHJ-NPRSTV-Zabceghj-nprstv-z][0-9]|[0-9]{5}(-[0-9]{4})?';
+
+const fields = [
+  {
+    id: 'name',
+    label: 'Your full name',
+    type: 'text',
+    auto: 'name',
+    max: 100,
+    error: 'Please enter your name.',
+  },
+  {
+    id: 'business',
+    label: 'Business name',
+    type: 'text',
+    auto: 'organization',
+    max: 150,
+    error: 'Please enter your business name.',
+  },
+  {
+    id: 'email',
+    label: 'Email',
+    type: 'email',
+    auto: 'email',
+    max: 254,
+    error: 'Please enter an email address like name@example.com.',
+  },
+  {
+    id: 'phone',
+    label: 'Phone',
+    type: 'tel',
+    auto: 'tel',
+    max: 20,
+    error: 'Please enter a phone number we can call.',
+    hint: 'So your local team can call you back.',
+  },
+  {
+    id: 'postal',
+    label: 'Postal/ZIP code',
+    type: 'text',
+    auto: 'postal-code',
+    max: 10,
+    error: 'Please enter a Canadian postal code (A1A 1A1) or a US ZIP code (12345 or 12345-6789).',
+    hint: 'Canadian postal code (A1A 1A1) or US ZIP code (12345).',
+    pattern: POSTAL,
+  },
+] as const;
+---
+
+<form class="lead-form" id="lead-form" action="/api/lead.php" method="post" data-lead-form>
+  <h2>Tell us about your business</h2>
+  {intro && <p>{intro}</p>}
+
+  <div class="error-summary" id="lead-errors" tabindex="-1" hidden>
+    <h3>Please check these and send again.</h3>
+    <ul></ul>
+  </div>
+  <p class="send-error" id="send-error" hidden>
+    Sorry, that didn't send. Please try again, or email{' '}
+    <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
+  </p>
+
+  <div class="form-grid">
+    {fields.map((f) => (
+      <div class="field">
+        <label for={f.id}>{f.label}</label>
+        {'hint' in f && (
+          <p class="hint" id={`${f.id}-hint`}>
+            {f.hint}
+          </p>
+        )}
+        <p class="field-error" id={`${f.id}-error`} hidden>
+          {f.error}
+        </p>
+        <input
+          id={f.id}
+          name={f.id}
+          type={f.type}
+          autocomplete={f.auto}
+          maxlength={f.max}
+          required
+          inputmode={f.id === 'postal' ? 'text' : undefined}
+          pattern={'pattern' in f ? f.pattern : undefined}
+          aria-describedby={['hint' in f ? `${f.id}-hint` : '', `${f.id}-error`].join(' ').trim()}
+        />
+      </div>
+    ))}
+    <div class="field">
+      <label for="city">City</label>
+      <p class="field-error" id="city-error" hidden>
+        Please choose your city, or "Other" if it isn't listed.
+      </p>
+      <select id="city" name="city" required aria-describedby="city-error">
+        <option value="" selected={!city}>
+          Choose your city
+        </option>
+        {advertisingCities.map((c) => (
+          <option value={c.id} selected={c.id === city}>
+            {c.title_name}, {c.region}
+          </option>
+        ))}
+        <option value="other">Other, not listed</option>
+      </select>
+    </div>
+    <div class="field field-wide">
+      <label for="message">Message (optional)</label>
+      <p class="hint" id="message-hint">
+        What would you like to know?
+      </p>
+      <p class="field-error" id="message-error" hidden>
+        Please keep your message to 2,000 characters or fewer.
+      </p>
+      <textarea
+        id="message"
+        name="message"
+        rows="4"
+        maxlength="2000"
+        aria-describedby="message-hint message-error"
+      ></textarea>
+    </div>
+  </div>
+
+  <div class="trap" aria-hidden="true">
+    <label for="company_website">Leave this empty</label>
+    <input
+      id="company_website"
+      name="company_website"
+      type="text"
+      tabindex="-1"
+      autocomplete="off"
+    />
+  </div>
+  <input type="hidden" name="consent_v" value={CONSENT_V} />
+  <input type="hidden" name="return" value={returnPath} />
+  <input type="hidden" name="t" value="" />
+  {['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].map((n) => (
+    <input type="hidden" name={n} value="" />
+  ))}
+
+  <p class="notice">
+    We use these details only to reply to your enquiry. We share them with the {site.name} publisher
+    for the city you choose, so they can contact you.
+  </p>
+  <div class="consent">
+    <input
+      type="checkbox"
+      id="consent"
+      name="consent"
+      value="yes"
+      aria-describedby="consent-note"
+    />
+    <label for="consent">
+      Yes, {site.name} (EmerXing Media) and the {site.name} publisher for my city may contact me by
+      email or phone about advertising.
+    </label>
+  </div>
+  <p class="hint" id="consent-note">
+    You can unsubscribe or withdraw your consent at any time: use the unsubscribe link in any email,
+    or write to <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
+  </p>
+  <button class="cta" type="submit">
+    Get started
+  </button>
+</form>
+
+<script is:inline src="/js/lead-form.js" defer></script>
+
+<style>
+  /* A raised card that keeps the page's own colours even on a #111 hero (P12): it re-sets what
+     .tone-inverse remaps, so focus, links, muted text and the red primary read as on white. */
+  .lead-form {
+    --color-bg: var(--color-surface-raised);
+    --color-heading: var(--black);
+    --color-text: var(--charcoal-800);
+    --color-text-muted: var(--grey-650);
+    --color-link: var(--red-700);
+    --color-link-hover: var(--red-900);
+    --color-focus: var(--red-700);
+    --color-brand: var(--red-700);
+
+    /* Rows pair up by the card's own width, not the viewport's: in a hero column the card is only
+       280-380 px wide between 768 and 1024 px. */
+    container-type: inline-size;
+    padding: var(--space-5);
+    border: var(--rule-width) solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .lead-form h2 {
+    margin-top: 0;
+    color: var(--color-heading);
+  }
+
+  .form-grid {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .field {
+    display: grid;
+    gap: var(--space-1);
+    align-content: start;
+  }
+
+  .field label,
+  .consent label {
+    font-family: var(--font-ui);
+    font-weight: 600;
+  }
+
+  .hint,
+  .notice {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+  }
+
+  .notice {
+    margin-top: var(--space-5);
+  }
+
+  .field-error,
+  .send-error {
+    margin: 0;
+    color: var(--color-error);
+    font-family: var(--font-ui);
+    font-weight: 600;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    min-height: var(--target-min);
+    padding: var(--space-2) var(--space-3);
+    border: var(--rule-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    font-size: var(--text-input);
+  }
+
+  [aria-invalid='true'] {
+    border-color: var(--color-error);
+    border-width: 2px;
+  }
+
+  .consent {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    margin-block: var(--space-4) var(--space-2);
+  }
+
+  .consent input {
+    flex: none;
+    width: var(--space-5);
+    min-height: var(--space-5);
+    margin: 0;
+  }
+
+  .consent label {
+    font-weight: 400;
+  }
+
+  .error-summary {
+    margin-bottom: var(--space-4);
+    padding: var(--space-4);
+    border: 2px solid var(--color-error);
+    border-radius: var(--radius-md);
+  }
+
+  .error-summary h3 {
+    margin-top: 0;
+    font-size: var(--text-card-compact);
+  }
+
+  .error-summary a {
+    color: var(--color-error);
+  }
+
+  .trap {
+    position: absolute;
+    left: -100vw;
+  }
+
+  .lead-form .cta {
+    margin-top: var(--space-4);
+  }
+
+  .lead-form .cta:not(.secondary) {
+    background: var(--color-action);
+    color: var(--color-on-action);
+  }
+
+  .lead-form .cta:not(.secondary):hover {
+    background: var(--color-action-hover);
+  }
+
+  .lead-form a:not(.cta) {
+    color: var(--color-link);
+  }
+
+  @container (width >= 28rem) {
+    .form-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .field-wide {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

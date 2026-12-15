@@ -45,6 +45,7 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,
   { languageOptions: { globals: { ...globals.node } } },
+  { files: ['public/js/**/*.js'], languageOptions: { globals: { ...globals.browser } } },
   { files: ['src/**/*.{ts,astro,js,mjs}'], rules: noDirectDate },
   { files: ['src/lib/now.ts'], rules: { 'no-restricted-syntax': 'off' } },
 );

@@ -65,6 +65,7 @@ describe('new-city scaffold', () => {
   it('refuses bad input before writing anything', () => {
     expect(() => scaffold({ ...args, id: 'Test Ville' })).toThrow(/slug/);
     expect(() => scaffold({ ...args, id: 'site' })).toThrow(/reserved/);
+    expect(() => scaffold({ ...args, id: 'advertise' })).toThrow(/reserved/);
     expect(() => scaffold({ ...args, country: 'MX' })).toThrow(/CA or US/);
     expect(() => scaffold({ ...args, timezone: 'Mars/Base' })).toThrow(/time zone/);
     expect(() => scaffold({ ...args, prefixes: '' })).toThrow(/missing/);

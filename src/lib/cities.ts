@@ -1,0 +1,59 @@
+// The cities advertisers can choose (D20): every city entry, validated, with the ones that take
+// advertising (status selling or live) grouped by country and region for the locator's no-JS list.
+// New cities appear here, in the lead form and on the thanks routes without code changes.
+import { citySchema, type City } from './schemas';
+import settingsJson from '../content/settings/site.json';
+import { settingsSchema } from './schemas';
+
+const files = import.meta.glob<{ default: unknown }>('../content/cities/*.json', { eager: true });
+const settings = settingsSchema.parse(settingsJson);
+
+export const cities: City[] = Object.values(files)
+  .map((f) => citySchema.parse(f.default))
+  .sort((a, b) => a.title_name.localeCompare(b.title_name));
+
+/** Cities that take advertising now. */
+export const advertisingCities = cities.filter(
+  (c) => c.status === 'selling' || c.status === 'live',
+);
+
+const COUNTRY = { CA: 'Canada', US: 'United States' } as const;
+const REGION: Record<string, string> = {
+  AB: 'Alberta',
+  BC: 'British Columbia',
+  MB: 'Manitoba',
+  NB: 'New Brunswick',
+  NL: 'Newfoundland and Labrador',
+  NS: 'Nova Scotia',
+  NT: 'Northwest Territories',
+  NU: 'Nunavut',
+  ON: 'Ontario',
+  PE: 'Prince Edward Island',
+  QC: 'Quebec',
+  SK: 'Saskatchewan',
+  YT: 'Yukon',
+};
+
+/** Country → region → cities, in the order the locator lists them. US regions show their code. */
+export function citiesByRegion(list: City[] = advertisingCities) {
+  const out: { country: string; regions: { region: string; cities: City[] }[] }[] = [];
+  for (const code of ['CA', 'US'] as const) {
+    const mine = list.filter((c) => c.country === code);
+    if (!mine.length) continue;
+    const regions = [...new Set(mine.map((c) => c.region))].sort().map((r) => ({
+      region: REGION[r] ?? r,
+      cities: mine.filter((c) => c.region === r),
+    }));
+    out.push({ country: COUNTRY[code], regions });
+  }
+  return out;
+}
+
+/** Who answers a city's leads: its publisher, else HQ (EmerXing Media, the Settings contact). */
+export function cityContact(city: City) {
+  return {
+    name: city.publisher?.display_name ?? settings.legal_entity,
+    email: city.publisher?.lead_email ?? settings.contact.email,
+    bookingUrl: city.publisher?.booking_url ?? settings.booking.calendly_url,
+  };
+}

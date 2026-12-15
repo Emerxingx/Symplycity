@@ -29,6 +29,12 @@ export const PAGES = {
     description:
       'SymplyCity : Maple Meadows tells the stories of Maple Ridge & Pitt Meadows, BC. Meet local people and businesses, or nominate a story.',
   },
+  advertiseNational: {
+    path: '/advertise/',
+    title: `Advertise in Your Local Community Magazine | ${site.brandName}`,
+    description:
+      "Advertise in SymplyCity, the free community magazine built around local stories. Find your city's magazine or tell us your postal/ZIP code. Rates: ask us.",
+  },
   advertise: {
     path: '/maple-meadows/advertise/',
     title: `Advertise in Maple Ridge & Pitt Meadows | ${site.brandName}`,
@@ -52,6 +58,15 @@ export const PAGES = {
     title: `Contact ${site.brandName} | Book a Call or Share a Story`,
     description:
       'Call or email SymplyCity : Maple Meadows, book a call about the Founding Partner program, or tell us about a local story worth sharing.',
+  },
+} as const satisfies Record<string, PageSeo>;
+
+/** Pages that are never indexed and stay out of the sitemap (copy-deck v3.1, v4 titles). */
+export const NOINDEX_PAGES = {
+  advertiseThanks: {
+    path: '/advertise/thanks/',
+    title: `Thanks for Your Enquiry | ${site.brandName}`,
+    description: 'Your enquiry about advertising in SymplyCity reached our team.',
   },
 } as const satisfies Record<string, PageSeo>;
 
