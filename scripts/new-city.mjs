@@ -71,7 +71,7 @@ export function scaffold(opts, root = '.') {
   const city = {
     id,
     title_name: name,
-    display_title: `SymplyCity : ${name}`,
+    display_title: `SymplyCity: ${name}`, // the city magazine's title (copy-deck v4.3)
     seo_place_label: place,
     status: 'planned',
     country,
