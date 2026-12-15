@@ -41,7 +41,7 @@ playlists, as HANDOFF §6.2 decides for YouTube). The page name is "SymplyCity.c
 
 | Platform | Why for us | Status | Priority | Notes |
 |---|---|---|---|---|
-| Facebook Page | Residents 30+, local business owners, community groups | **Exists (Dec 15):** `https://www.facebook.com/profile.php?id=61597431488907`, Page "Symply City", category Magazine, 0 followers. Fixes needed, see below. | **P0** |
+| Facebook Page | Residents 30+, local business owners, community groups | **Exists:** `https://www.facebook.com/symplycitymedia/` (id 61597431488907), "SymplyCity.com" (rename in review), category Magazine. | **P0** |
 | Instagram (business) | Residents, local makers, story visuals, Story link stickers | Not found | **P0** | Linked to the Facebook Page in Meta Business Suite. Collaborator posts for partner spotlights. |
 | LinkedIn company page | Advertisers (owners, managers) and prospective city publishers | Not found | **P0** | Avi's and Moaziz's personal profiles share the page posts (their choice). |
 | Google Business Profile | Local search, map pack | Not found | **P1** | Prerequisites (App. L): registered name and a **non-mailbox address**. Service areas Maple Ridge, Pitt Meadows. Avi only. |
@@ -50,6 +50,19 @@ playlists, as HANDOFF §6.2 decides for YouTube). The page name is "SymplyCity.c
 | Threads | Comes with Instagram at no extra work | Not found | P2 | Cross-post text posts only. Needs a `threads` UTM source. |
 | TikTok | Reuses YouTube shorts | Not found | P3 | Only once shorts exist (after Jan 15). Needs a `tiktok` UTM source. |
 | X | Low local reach for this audience | Not found | P3 (reserve handle only) | Reserve the handle to prevent squatting; do not run it. |
+
+### Facebook Page changes made Dec 15 (Avi signed in himself; SMM edited as the Page)
+
+| Field | Before | After |
+|---|---|---|
+| Website (About → Links) | `http://www.smplycity.com/` (typo) | **removed**; add `https://symplycity.com/` at launch |
+| Username | none | **`symplycitymedia`** → `https://www.facebook.com/symplycitymedia/` (`symplycity` was taken) |
+| Page name | "Symply City" | **"SymplyCity.com"**, submitted for Meta review (up to 3 days); locked for 60 days after |
+| Phone | (778) 582-2896 | unchanged (Avi's choice) |
+
+Not changed, for Avi to decide: the cover photo and profile seal are the old gold/navy "SYMPLY CITY" artwork (D21 retires
+navy and gold), and the bio heading still reads "SYMPLY CITY". Handle family is now `symplycitymedia`: use it on
+Instagram, LinkedIn and YouTube too.
 
 ### SymplyCity Facebook Page (checked logged out, Dec 15)
 
@@ -81,7 +94,7 @@ Use the same details everywhere so the brand reads as one:
 | Field | Value |
 |---|---|
 | Name | **SymplyCity.com** |
-| Username / handle | `symplycity`; if taken, `symplycitymedia` (same on both) |
+| Username / handle | **`symplycitymedia`** (matches the Facebook Page; `symplycity` is taken on Facebook and YouTube) |
 | Category | Instagram: Professional account → Business → "Magazine". LinkedIn page: Company, industry "Book and Periodical Publishing" (or "Media Production"), size 2–10 |
 | Tagline / headline | Your City. Your Community. Your Story. |
 | Bio (Instagram, ≤150 chars) | `City magazines of local stories, by neighbours. First title: SymplyCity: Maple Meadows (Maple Ridge & Pitt Meadows, BC).` |
