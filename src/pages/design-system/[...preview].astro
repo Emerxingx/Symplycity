@@ -71,6 +71,15 @@ const blocks = [
     text: 'A notice banner with a link: it adds the brand-red edge.',
     target: { kind: 'internal', path: '/contact/' },
   },
+  { type: 'rates-ask-us', text: 'We go through rates with you on your call.' },
+  { type: 'key-dates' },
+  {
+    type: 'faq',
+    items: [
+      { q: 'A question?', a: 'An answer in block Markdown, with a [site link](/about/).' },
+      { q: 'Another question?', a: 'Only one answer is open at a time.' },
+    ],
+  },
   {
     type: 'cta-band',
     heading: 'A closing band on light',
@@ -99,7 +108,11 @@ const blocks = [
 ---
 
 <Base page={page} graph={[]} noindex wide>
-  <BlockRenderer blocks={blocks} file="src/pages/design-system/[...preview].astro" />
+  <BlockRenderer
+    blocks={blocks}
+    file="src/pages/design-system/[...preview].astro"
+    city="maple-meadows"
+  />
 
   <section class="block" id="cards" aria-labelledby="controls-light">
     <div class="block-inner measure">
