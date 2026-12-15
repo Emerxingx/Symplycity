@@ -107,7 +107,11 @@ const publisherSchema = z
   .object({
     display_name: z.string().trim().min(2).max(80),
     lead_email: z.string().trim().toLowerCase().email().max(120),
-    booking_url: https,
+    // Framed on /<city>/book/ (D22): the CSP frames Calendly only, so only a Calendly page, no query.
+    booking_url: https.refine((u) => {
+      const url = new URL(u);
+      return url.host === 'calendly.com' && url.pathname.length > 1 && !url.search && !url.hash;
+    }, 'a https://calendly.com/ booking page, without a query'),
   })
   .strict();
 
