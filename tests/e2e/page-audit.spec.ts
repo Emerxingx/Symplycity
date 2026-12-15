@@ -7,8 +7,9 @@ import { expected } from './expected';
 import { allowedOrigins, urls, visit } from './support';
 
 const pagesBySeo = expected.pages;
-// Pages that link straight to Calendly today (dist-audit known gap calendly-link, web-dev M7).
-const CALENDLY_GAP = new Set(['/', '/maple-meadows/advertise/', '/albion-life/', '/contact/']);
+// Every page links straight to Calendly today: the shell's Book a call (header, menu, footer) uses
+// the booking URL until /book/ lands (dist-audit known gap calendly-link, web-dev M7).
+const calendlyGap = (path: string) => path !== '/book/';
 const ORIGIN = expected.origin;
 const canonical = (path: string) => expected.canonical[path]!;
 
@@ -145,7 +146,6 @@ for (const row of urls.pages) {
     });
 
     test('skip link to main#main', async ({ page }) => {
-      test.fail(true, 'known gap, web-dev site-shell PR (qa-plan §10.2)');
       await visit(page, row.path);
       await page.keyboard.press('Tab');
       const focused = page.locator(':focus');
@@ -156,7 +156,7 @@ for (const row of urls.pages) {
 
     test('no calendly.com link outside /book/ (Appendix H)', async ({ page }) => {
       test.fail(
-        CALENDLY_GAP.has(row.path),
+        calendlyGap(row.path),
         'known gap: Book a call links to Calendly directly until /book/ lands (qa-plan §10.3)',
       );
       await visit(page, row.path);
