@@ -1,4 +1,4 @@
-// Albion Life, the magazine EmerXing Media published before SymplyCity : Maple Meadows. Summaries
+// Albion Life, the magazine EmerXing Media published before SymplyCity: Maple Meadows. Summaries
 // and topics are written from the printed editions; no figures, quotes, advertisers or living
 // people are named (releases and permissions are pending, handoff Appendix B #9). When the
 // Edition collection arrives (R2), this moves to content.
