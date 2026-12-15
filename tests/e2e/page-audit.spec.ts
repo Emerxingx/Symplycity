@@ -7,9 +7,6 @@ import { expected } from './expected';
 import { allowedOrigins, urls, visit } from './support';
 
 const pagesBySeo = expected.pages;
-// Every page links straight to Calendly today: the shell's Book a call (header, menu, footer) uses
-// the booking URL until /book/ lands (dist-audit known gap calendly-link, web-dev M7).
-const calendlyGap = (path: string) => path !== '/book/';
 const ORIGIN = expected.origin;
 const canonical = (path: string) => expected.canonical[path]!;
 
@@ -155,10 +152,6 @@ for (const row of urls.pages) {
     });
 
     test('no calendly.com link outside /book/ (Appendix H)', async ({ page }) => {
-      test.fail(
-        calendlyGap(row.path),
-        'known gap: Book a call links to Calendly directly until /book/ lands (qa-plan §10.3)',
-      );
       await visit(page, row.path);
       if (row.path === '/book/') return;
       await expect(page.locator('a[href*="calendly.com"]')).toHaveCount(0);
@@ -167,7 +160,6 @@ for (const row of urls.pages) {
 }
 
 test('book a call is one click away on every page', async ({ page }) => {
-  test.fail(true, 'known gap: no /book/ page yet; Book a call missing from global nav');
   for (const row of urls.pages) {
     await visit(page, row.path);
     await expect(page.locator('a[href="/book/"]').first(), row.path).toBeVisible();
