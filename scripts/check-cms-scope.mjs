@@ -21,7 +21,8 @@ export const OWNER_ONLY = ['cities', 'links', 'rate-cards', 'settings', 'team', 
 
 /**
  * Why `file` is out of scope for `role`, or undefined if allowed.
- * `bannerCity(file)` returns the `city` of a banner file as it is on the PR head (undefined = all pages).
+ * `bannerCity(file, side)` returns the `city` of a banner file on the PR `head` or its `base`:
+ * undefined = a banner on every page, null = the file doesn't exist on that side.
  */
 export function violation(
   file,
@@ -54,8 +55,17 @@ export function violation(
     return parts[3] === city && parts.length > 4 ? undefined : `not in ${collection}/${city}/`;
   if (CITY_FILES.includes(collection))
     return parts[3] === `${city}.json` ? undefined : `not ${collection}/${city}.json`;
-  if (collection === 'banners')
-    return bannerCity(file) === city ? undefined : `a banner must have "city": "${city}"`;
+  if (collection === 'banners') {
+    // Both sides count: a publisher may not take over another city's banner, or a site-wide one, by
+    // setting its city to their own, and may delete only their own city's banners.
+    const before = bannerCity(file, 'base');
+    const after = bannerCity(file, 'head');
+    if (before !== null && before !== city)
+      return `the banner belongs to ${before ? `"${before}"` : 'every page'}, not "${city}"`;
+    if (after !== null && after !== city) return `a banner must have "city": "${city}"`;
+    if (before === null && after === null) return 'no such banner';
+    return undefined;
+  }
   return `${collection} is not editable by publishers`;
 }
 
@@ -102,7 +112,18 @@ function main() {
   })
     .split('\n')
     .filter(Boolean);
-  const bannerCity = (f) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).city : undefined);
+  const bannerCity = (f, side) => {
+    if (side === 'head') return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).city : null;
+    try {
+      const text = execFileSync('git', ['show', `${base}:${f}`], {
+        encoding: 'utf8',
+        stdio: 'pipe',
+      });
+      return JSON.parse(text).city;
+    } catch {
+      return null; // new on this PR
+    }
+  };
   // undefined when the file is new or deleted: only the owner adds or removes a city.
   const changedKeys = (f) => {
     if (!existsSync(f)) return undefined;

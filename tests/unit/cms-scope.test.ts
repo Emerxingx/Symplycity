@@ -7,8 +7,18 @@ const config = {
   editors: ['test-editor'],
   publishers: { 'maple-meadows': ['test-mm-publisher'], langley: ['test-langley-publisher'] },
 };
+// A banner that is new on the PR (null on base) with `banner` as its city on head.
 const run = (login: string, files: string[], banner?: string) =>
-  check(config, login, files, () => banner).problems as string[];
+  check(config, login, files, (_f: string, side: string) => (side === 'base' ? null : banner))
+    .problems as string[];
+/** A banner edit: its city before (base) and after (head); null = the file doesn't exist there. */
+const bannerEdit = (before: string | null | undefined, after: string | null | undefined) =>
+  check(
+    config,
+    'test-langley-publisher',
+    ['src/content/banners/b.json'],
+    (_f: string, side: string) => (side === 'base' ? before : after),
+  ).problems as string[];
 
 describe('cms-scope', () => {
   it("lets a publisher change only their own city's lead contact and service area", () => {
@@ -85,6 +95,15 @@ describe('cms-scope', () => {
   it('treats only src/assets/media/<city>/ as CMS media', () => {
     expect(run('test-editor', ['src/assets/stories/x/01-lead.jpg'])).toHaveLength(1);
     expect(run('test-editor', ['src/assets/media/x.jpg'])).toHaveLength(1);
+  });
+  it("never lets a publisher take over another city's banner or a site-wide one (QA)", () => {
+    expect(bannerEdit('langley', 'langley')).toEqual([]); // edit their own
+    expect(bannerEdit('langley', null)).toEqual([]); // delete their own
+    expect(bannerEdit('maple-meadows', 'langley')).toHaveLength(1); // retarget another city's
+    expect(bannerEdit(undefined, 'langley')).toHaveLength(1); // retarget a site-wide banner
+    expect(bannerEdit('maple-meadows', null)).toHaveLength(1); // delete another city's
+    expect(bannerEdit(undefined, null)).toHaveLength(1); // delete a site-wide banner
+    expect(bannerEdit('langley', undefined)).toHaveLength(1); // make their own site-wide
   });
   it("allows a publisher's banner only for their own city", () => {
     expect(run('test-langley-publisher', ['src/content/banners/b.json'], 'langley')).toEqual([]);
