@@ -1,0 +1,76 @@
+// Shared helpers for the E2E layer (HANDOFF §8.8 L3/L4).
+import type { Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { SECURITY_HEADERS } from '../../src/lib/htaccess';
+
+export interface PageRow {
+  path: string;
+  seo: string;
+  template: 'home' | 'story' | 'advertise' | 'book';
+  indexable: boolean;
+}
+
+export const urls = JSON.parse(readFileSync('tests/fixtures/urls.json', 'utf8')) as {
+  pages: PageRow[];
+  machine: { path: string; status: number }[];
+  notFound: string[];
+};
+
+/** Origins a page may contact (S4 allowlist, security/third-party-origins.txt). */
+export const allowedOrigins = readFileSync('security/third-party-origins.txt', 'utf8')
+  .split(/\r?\n/)
+  .map((l) => l.trim())
+  .filter((l) => l && !l.startsWith('#'));
+
+/**
+ * astro preview sends no security headers (GoDaddy's .htaccess does). Put the production CSP and
+ * friends on every HTML response so a violation shows up here the same way it would live.
+ * upgrade-insecure-requests is dropped: the preview is plain http on 127.0.0.1.
+ */
+const csp = SECURITY_HEADERS['Content-Security-Policy']!.split('; ')
+  .filter((d) => d !== 'upgrade-insecure-requests')
+  .join('; ');
+
+export interface Visit {
+  consoleErrors: string[];
+  cspViolations: string[];
+  thirdParty: string[];
+}
+
+export async function visit(page: Page, path: string): Promise<Visit & { status: number }> {
+  const v: Visit = { consoleErrors: [], cspViolations: [], thirdParty: [] };
+  page.on('console', (m) => {
+    if (m.type() === 'error') v.consoleErrors.push(m.text());
+  });
+  page.on('pageerror', (e) => v.consoleErrors.push(e.message));
+  page.on('request', (r) => {
+    const origin = new URL(r.url()).origin;
+    if (!origin.startsWith('http://127.0.0.1') && !r.url().startsWith('data:')) {
+      v.thirdParty.push(r.url());
+    }
+  });
+  await page.addInitScript(() => {
+    (window as unknown as { __csp: string[] }).__csp = [];
+    document.addEventListener('securitypolicyviolation', (e) =>
+      (window as unknown as { __csp: string[] }).__csp.push(
+        `${e.violatedDirective} ${e.blockedURI}`,
+      ),
+    );
+  });
+  await page.route('**/*', async (route) => {
+    const res = await route.fetch();
+    const type = res.headers()['content-type'] ?? '';
+    if (!type.includes('text/html')) return route.fulfill({ response: res });
+    const headers = { ...res.headers() };
+    for (const [k, val] of Object.entries(SECURITY_HEADERS)) {
+      if (k !== 'Strict-Transport-Security') headers[k.toLowerCase()] = val;
+    }
+    headers['content-security-policy'] = csp;
+    return route.fulfill({ response: res, headers });
+  });
+  const res = await page.goto(path, { waitUntil: 'load' });
+  v.cspViolations = await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp);
+  return { ...v, status: res?.status() ?? 0 };
+}
+
+export const VIEWPORTS = [320, 360, 768, 1024, 1440] as const;

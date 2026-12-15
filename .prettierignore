@@ -8,3 +8,5 @@ docs/
 reports/
 bridge/
 .claude/
+playwright-report/
+test-results/
