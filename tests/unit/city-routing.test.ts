@@ -1,12 +1,48 @@
 // Decision D20: advertisers anywhere SymplyCity runs (Canada and the US); leads go to the city's publisher.
 import { describe, expect, it } from 'vitest';
 import cityJson from '../../src/content/cities/maple-meadows.json';
+import { bookingCities, bookingPath, cityContact } from '../../src/lib/cities';
 import { citySchema } from '../../src/lib/schemas';
 import { gateContent, loadSnapshot } from '../../src/policy/run';
 
 const base = citySchema.parse(cityJson);
 const ok = (patch: object) => citySchema.safeParse({ ...base, ...patch }).success;
 const us = { country: 'US', region: 'WA', locale: 'en-US', currency: 'USD' };
+
+describe('city booking pages (D22)', () => {
+  const pub = {
+    display_name: 'Test Publisher Media',
+    lead_email: 'ads@test-publisher.example',
+    booking_url: 'https://calendly.com/test-publisher/intro',
+  };
+  const selling = { ...base, status: 'selling' as const };
+  it('accepts a Calendly booking page only, without a query', () => {
+    expect(ok({ publisher: pub })).toBe(true);
+    for (const booking_url of [
+      'https://bookings.evil.example/test-publisher',
+      'https://calendly.com.evil.example/x',
+      'https://calendly.com/',
+      'https://calendly.com/test?utm_source=x',
+      'http://calendly.com/test',
+    ])
+      expect(ok({ publisher: { ...pub, booking_url } }), booking_url).toBe(false);
+  });
+  it('gives a selling city with a publisher calendar its own /<city>/book/', () => {
+    const city = citySchema.parse({ ...selling, publisher: pub });
+    expect(bookingCities([city]).map((c) => c.id)).toEqual(['maple-meadows']);
+    expect(bookingPath(city)).toBe('/maple-meadows/book/');
+    expect(cityContact(city).bookingUrl).toBe('/maple-meadows/book/');
+  });
+  it('sends every other city to /book/, never to Calendly directly', () => {
+    const noCalendar = citySchema.parse(selling);
+    const planned = citySchema.parse({ ...base, status: 'planned', publisher: pub });
+    for (const city of [noCalendar, planned]) {
+      expect(bookingCities([city])).toEqual([]);
+      expect(bookingPath(city)).toBe('/book/');
+      expect(cityContact(city).bookingUrl).toBe('/book/');
+    }
+  });
+});
 
 describe('city routing fields', () => {
   it('serves Maple Ridge and Pitt Meadows postal prefixes', () => {

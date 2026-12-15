@@ -24,7 +24,12 @@ ${opts.head ?? ''}</head><body><a href="#main">Skip to content</a><header><nav a
 const root = mkdtempSync(join(tmpdir(), 'dist-audit-'));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
-function audit(name: string, files: Record<string, string>, paths: string[]) {
+function audit(
+  name: string,
+  files: Record<string, string>,
+  paths: string[],
+  env: Record<string, string> = {},
+) {
   const dist = join(root, name);
   for (const [rel, html] of Object.entries(files)) {
     mkdirSync(join(dist, rel, '..'), { recursive: true });
@@ -36,7 +41,7 @@ function audit(name: string, files: Record<string, string>, paths: string[]) {
     JSON.stringify({ pages: paths.map((path) => ({ path, indexable: true })), machine: [] }),
   );
   const r = spawnSync(process.execPath, ['scripts/dist-audit.mjs', dist], {
-    env: { ...process.env, URLS_JSON: urls },
+    env: { ...process.env, URLS_JSON: urls, ...env },
     encoding: 'utf8',
   });
   return { code: r.status, out: r.stdout + r.stderr };
@@ -124,6 +129,53 @@ describe('dist audit', () => {
     const r = audit('unlisted', files, ['/']);
     expect(r.out).toContain('built but missing from urls.json');
     expect(r.code).toBe(1);
+  });
+
+  describe('Calendly only on booking pages (D13, D22)', () => {
+    const cities = join(root, 'cities');
+    mkdirSync(cities, { recursive: true });
+    const city = (status: string, booking_url?: string) =>
+      JSON.stringify({ status, publisher: booking_url ? { booking_url } : undefined });
+    writeFileSync(join(cities, 'testville.json'), city('selling', 'https://calendly.com/t/intro'));
+    writeFileSync(join(cities, 'plannedton.json'), city('planned', 'https://calendly.com/p/intro'));
+    const env = { CITIES_DIR: cities };
+    const frame = '<iframe src="https://calendly.com/t/intro" title="Book a call"></iframe>';
+    const link = '<a href="https://calendly.com/t/intro">calendar</a>';
+
+    it('lets /<city>/book/ frame and link Calendly, and counts it as listed', () => {
+      const files = {
+        'index.html': page('/'),
+        'testville/book/index.html': page('/testville/book/', { body: frame + link }),
+        ...notFound,
+      };
+      const r = audit('city-book', files, ['/'], env);
+      expect(r.out).toContain('0 errors');
+      expect(r.code).toBe(0);
+    });
+
+    it('fails a Calendly frame or link anywhere else', () => {
+      for (const [name, body] of [
+        ['frame', frame],
+        ['link', link],
+      ] as const) {
+        const files = { 'index.html': page('/', { body }), ...notFound };
+        const r = audit(`calendly-${name}`, files, ['/'], env);
+        expect(r.out).toContain('[calendly-link]');
+        expect(r.code).toBe(1);
+      }
+    });
+
+    it('gives a planned city no booking page', () => {
+      const files = {
+        'index.html': page('/'),
+        'plannedton/book/index.html': page('/plannedton/book/', { body: frame }),
+        ...notFound,
+      };
+      const r = audit('planned-book', files, ['/'], env);
+      expect(r.out).toContain('built but missing from urls.json');
+      expect(r.out).toContain('[calendly-link]');
+      expect(r.code).toBe(1);
+    });
   });
 
   it('fails a non-production page without noindex', () => {
