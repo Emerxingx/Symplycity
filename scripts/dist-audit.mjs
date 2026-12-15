@@ -13,7 +13,6 @@ const ORIGIN = 'https://www.symplycity.com';
 const KNOWN_GAPS = new Set([
   'skip-link', // web-dev M3 (site shell)
   'calendly-link', // web-dev M7 (/book/)
-  '404-page', // web-dev M1
 ]);
 
 const urls = JSON.parse(readFileSync(process.env.URLS_JSON ?? 'tests/fixtures/urls.json', 'utf8'));
