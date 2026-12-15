@@ -59,8 +59,8 @@ magazines". Before any post, Avi (as admin) should fix:
 
 1. **Website reads `smplycity.com`: a typo** (missing "y"). It sends visitors to a domain we don't own. Remove it until
    the site is public, then set `https://symplycity.com/`.
-2. **Phone `(778) 582-2896`** differs from the site's contact number (`site.json`: 778-887-8465). Use one number, or
-   confirm this one is the publisher's line.
+2. **Phone `(778) 582-2896`:** kept as the Page's number (the user, Dec 15). It differs from the site's contact number
+   (778-887-8465) by choice.
 3. **Page name "Symply City"** (two words) and the intro heading "SYMPLY CITY": D21 makes the brand "SymplyCity.com"
    (or "SymplyCity"). Rename to "SymplyCity.com" (Meta may review a rename).
 4. **No username yet:** claim `@symplycity` (or `@symplycitymedia`) so the link is `facebook.com/symplycity`.
