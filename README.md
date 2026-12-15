@@ -4,7 +4,7 @@ Website for SymplyCity, multi-community city magazines by EmerXing Media. First 
 SymplyCity : Maple Meadows (Maple Ridge & Pitt Meadows, BC).
 
 - Stack: Astro 7, static output, plain CSS, TypeScript strict (see `docs/adr/`).
-- Hosting: Netlify, built from GitHub. Delivery workflow: `docs/HANDOFF.md` §7.
+- Hosting: GoDaddy Deluxe (cPanel), deployed from GitHub Actions over FTPS (`docs/adr/0003-godaddy-hosting.md`). Delivery workflow: `docs/HANDOFF.md` §7.
 - Agents and contributors: start with `AGENTS.md`.
 
 ```bash
