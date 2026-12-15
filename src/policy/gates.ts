@@ -2,6 +2,7 @@
 // fails with its gate's name, not just a schema error. Each gate has a broken fixture in tests/fixtures/gates.
 import { liveOffers } from '../lib/derive';
 import { findFreeLink } from '../lib/blocks';
+import noindexAllowedJson from './noindex-allowed.json';
 
 export type Gate = 'G1' | 'G2' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8' | 'G9' | 'SCHEMA';
 export interface Violation {
@@ -416,12 +417,17 @@ export function runContentGates(s: Snapshot, env: GateEnv): Violation[] {
   return out;
 }
 
+/** Pages allowed to stay noindex in production: the list S4 noindex reads too. */
+const NOINDEX_PATTERNS = noindexAllowedJson.patterns.map((p) => new RegExp(p));
+export const noindexAllowedInProduction = (file: string, files = noindexAllowedJson.files) =>
+  files.includes(file) || NOINDEX_PATTERNS.some((re) => re.test(file));
+
 /** Gates on the built site: placeholders (G5), expired offers (G6), noindex and sitemaps (G9). */
 export function runDistGates(
   dist: { file: string; text: string }[],
   s: Snapshot,
   env: GateEnv,
-  noindexAllowed: string[] = ['404.html', 'links/index.html', 'search/index.html'],
+  noindexAllowed: string[] = noindexAllowedJson.files,
 ): Violation[] {
   const { out, report } = collector(env);
   const live = new Set(
@@ -446,7 +452,7 @@ export function runDistGates(
     if (
       isProd &&
       file.endsWith('.html') &&
-      !noindexAllowed.includes(file) &&
+      !noindexAllowedInProduction(file, noindexAllowed) &&
       NOINDEX_META.test(text)
     )
       report('G9', file, 'production page sends noindex');
