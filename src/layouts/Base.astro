@@ -1,6 +1,9 @@
 ---
 // Page shell for the launch pages: head SEO (title, description, canonical, OG, JSON-LD, the
-// non-production noindex guard), header nav and footer. P-07 replaces the styling.
+// non-production noindex guard), header nav and footer. Styles come from src/styles (M2); the
+// shell (header, nav, footer, skip link) is rebuilt in M3.
+import '../styles/base.css';
+import montserratUrl from '../assets/fonts/montserrat-latin-500-700.woff2?url';
 import EditionTicker from '../components/EditionTicker.astro';
 import { deployTarget } from '../lib/deploy-target';
 import { site } from '../lib/site';
@@ -43,74 +46,55 @@ const nav = [
     {!alwaysNoindex && <meta property="og:url" content={url} />}
     <meta name="twitter:card" content="summary" />
     <script type="application/ld+json" set:html={jsonLd(graph)} />
-    <style is:global>
-      :root {
-        color-scheme: light dark;
-        font-family: system-ui, sans-serif;
-        line-height: 1.5;
-      }
-
-      body {
-        margin: 0;
-      }
-
+    <link rel="preload" href={montserratUrl} as="font" type="font/woff2" crossorigin />
+    <style>
       header,
       main,
       footer {
-        max-width: 40rem;
-        margin: 0 auto;
-        padding: 0 1.25rem;
+        max-width: var(--container);
+        margin-inline: auto;
+        padding-inline: var(--page-margin);
       }
 
       header nav ul {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem 1rem;
+        gap: var(--space-2) var(--space-4);
         margin: 0;
-        padding: 1.5rem 0 0;
+        padding: var(--space-5) 0 0;
         list-style: none;
-      }
-
-      main {
-        padding-block: 2rem 3rem;
-      }
-
-      h1 {
-        font-size: 2rem;
-        line-height: 1.2;
-        margin: 0 0 0.5rem;
-      }
-
-      h2 {
-        margin-top: 2rem;
-      }
-
-      a {
-        color: inherit;
-        text-underline-offset: 0.2em;
-      }
-
-      a:focus-visible {
-        outline: 3px solid currentcolor;
-        outline-offset: 3px;
-      }
-
-      .lede {
-        font-size: 1.125rem;
-      }
-
-      .cta {
-        display: inline-block;
-        padding: 0.75rem 1.25rem;
-        border: 2px solid currentcolor;
-        border-radius: 0.5rem;
+        font-family: var(--font-heading);
         font-weight: 600;
+      }
+
+      header nav li + li {
+        margin-top: 0;
+      }
+
+      header nav a {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--target-min);
+        color: var(--color-text);
         text-decoration: none;
       }
 
+      header nav a:hover,
+      header nav a[aria-current='page'] {
+        text-decoration: underline 2px var(--color-brand);
+        text-underline-offset: 0.35em;
+      }
+
+      main {
+        max-width: calc(var(--measure) + 2 * var(--page-margin));
+        padding-block: var(--space-6) var(--space-7);
+      }
+
       footer {
-        padding-bottom: 3rem;
-        font-size: 0.875rem;
+        padding-block: var(--space-6);
+        border-top: 1px solid var(--color-rule);
+        color: var(--color-text-muted);
+        font-size: var(--text-small);
       }
     </style>
   </head>

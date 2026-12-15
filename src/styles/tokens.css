@@ -1,0 +1,177 @@
+/*
+ * Design tokens (P-07 / merge slot M2; ux-spec 04 §2–4). The only file allowed raw colour values
+ * (stylelint.config.js). Components use the semantic tokens (--color-*, --text-*, --space-*), never
+ * the primitives. tests/unit/tokens.test.ts checks every contrast pair in ux-spec 04 §2.3.
+ *
+ * Breakpoints (min-width, mobile first; custom media is not native yet, so they are written out):
+ *   md 48em (768 px) · lg 64em (1024 px) · xl 90em (1440 px). Designed at 360 px; must not break at 320.
+ */
+
+:root {
+  /* --- Primitives (04 §2.1) ------------------------------------------------------------------ */
+  --red-600: #cf1f2e;
+  --red-800: #9e1622;
+  --navy-900: #0e1b2e;
+  --gold-400: #f2c14e;
+  --mm-red-700: #b3261e;
+  --ink-900: #16181d;
+  --ink-600: #5a5f68;
+  --line-400: #767b84;
+  --line-200: #dedad3;
+  --paper-50: #f7f4ef;
+  --white: #fff;
+  --success-700: #1e6b4a;
+  --error-700: #b3261e;
+  --inverse-muted: #c3c9d4;
+  --paid-50: #e8edf5;
+
+  /* Dark mode primitives (proposed; the brand book has none, ux-spec Q11) */
+  --night-950: #0b1220;
+  --night-900: #15203a;
+  --night-raised: #1c2944;
+  --night-text: #f1eee8;
+  --night-muted: #aeb4bf;
+  --night-red: #ff6b72;
+  --night-link: #ff8f95;
+  --night-line: #7a8292;
+  --night-rule: #2a3550;
+  --night-focus: #ffc857;
+  --night-success: #6fcb9f;
+  --night-error: #ff8a80;
+
+  /* --- Semantic colours, light (04 §2.2) ----------------------------------------------------- */
+  --color-bg: var(--white);
+  --color-bg-alt: var(--paper-50);
+  --color-surface-raised: var(--white);
+  --color-bg-inverse: var(--navy-900);
+  --color-text: var(--ink-900);
+  --color-text-muted: var(--ink-600);
+  --color-text-inverse: var(--white);
+  --color-text-inverse-muted: var(--inverse-muted);
+  --color-brand: var(--red-600);
+  --color-link: var(--red-800);
+  --color-action: var(--red-600);
+  --color-action-hover: var(--red-800);
+  --color-on-action: var(--white);
+  --color-border: var(--line-400);
+  --color-rule: var(--line-200);
+  --color-focus: var(--red-600);
+  --color-focus-inverse: var(--gold-400);
+  --color-paid-bg: var(--paid-50);
+  --color-paid-text: var(--navy-900);
+  --color-success: var(--success-700);
+  --color-error: var(--error-700);
+
+  /* Per-city accent. The shell (M3) sets it from City.colourway, whose pairs G8 checks. */
+  --city-accent: var(--color-brand);
+
+  /* --- Typography (04 §3) -------------------------------------------------------------------- */
+  --font-heading: 'Montserrat', 'Montserrat Fallback', system-ui, sans-serif;
+  --font-body: 'Inter', 'Inter Fallback', system-ui, sans-serif;
+  --font-serif: ui-serif, georgia, 'Times New Roman', serif;
+  --text-display: clamp(2.25rem, 1.6rem + 2.9vw, 4rem);
+  --text-h1: clamp(2rem, 1.55rem + 2vw, 3rem);
+  --text-h2: clamp(1.5rem, 1.3rem + 0.9vw, 2.125rem);
+  --text-h3: clamp(1.1875rem, 1.12rem + 0.3vw, 1.375rem);
+  --text-dek: clamp(1.1875rem, 1.1rem + 0.4vw, 1.5rem);
+  --text-lead: 1.1875rem;
+  --text-body: 1.0625rem;
+  --text-story: 1.125rem;
+  --text-small: 0.9375rem;
+  --text-kicker: 0.8125rem;
+  --text-button: 1rem;
+  --leading-display: 1.05;
+  --leading-h1: 1.1;
+  --leading-h2: 1.2;
+  --leading-h3: 1.3;
+  --leading-dek: 1.4;
+  --leading-body: 1.6;
+  --leading-story: 1.65;
+  --leading-lead: 1.55;
+  --tracking-kicker: 0.12em;
+  --tracking-display: -0.01em;
+  --measure: 68ch;
+
+  /* --- Spacing (4 px base, rem) and layout (04 §4) ------------------------------------------ */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --section-y: clamp(var(--space-7), 6vw, var(--space-9));
+  --gutter: 1rem;
+  --page-margin: 1.25rem;
+  --container: 76rem;
+  --container-wide: 90rem;
+  --target-min: 2.75rem; /* 44 px: every control (stricter than WCAG 2.5.8) */
+
+  /* --- Shape, depth, motion ------------------------------------------------------------------ */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --shadow-card: 0 1px 2px rgb(22 24 29 / 8%), 0 4px 16px rgb(22 24 29 / 8%);
+  --focus-width: 3px;
+  --focus-offset: 2px;
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --ease: ease-out;
+}
+
+@media (width >= 48em) {
+  :root {
+    --gutter: 1.5rem;
+    --page-margin: 2rem;
+  }
+}
+
+@media (width >= 64em) {
+  :root {
+    --page-margin: 2.5rem;
+  }
+}
+
+@media (width >= 90em) {
+  :root {
+    --gutter: 2rem;
+  }
+}
+
+/* Dark mode follows the system setting only (no toggle, no JS; 04 §10). */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: var(--night-950);
+    --color-bg-alt: var(--night-900);
+    --color-surface-raised: var(--night-raised);
+    --color-bg-inverse: var(--night-900);
+    --color-text: var(--night-text);
+    --color-text-muted: var(--night-muted);
+    --color-text-inverse: var(--night-text);
+    --color-text-inverse-muted: var(--night-muted);
+    --color-brand: var(--night-red);
+    --color-link: var(--night-link);
+    --color-action: var(--night-red);
+    --color-action-hover: var(--night-link);
+    --color-on-action: var(--night-950);
+    --color-border: var(--night-line);
+    --color-rule: var(--night-rule);
+    --color-focus: var(--night-focus);
+    --color-focus-inverse: var(--night-focus);
+    --color-paid-bg: var(--night-900);
+    --color-paid-text: var(--night-text);
+    --color-success: var(--night-success);
+    --color-error: var(--night-error);
+    --shadow-card: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0s;
+    --dur-base: 0s;
+  }
+}
