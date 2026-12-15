@@ -32,8 +32,13 @@ The look and the voice come from the same idea: a proper local paper, set in goo
 - **Plain, warm and exact.** Short sentences, active verbs, Canadian spelling (neighbour, colour, centre).
 - **Name style (D21, Avi, Dec 15).** The official name is **"SymplyCity.com"**, spelled exactly so in page names, card
   wordmarks, headlines and sign-offs. "SymplyCity" only where grammar needs a plain noun (the writer decides). City title:
-  **"SymplyCity: Maple Meadows"** (the user, in the SMM session chat, Dec 15; supersedes the orchestrator's earlier
-  "SymplyCity: Maple Meadows" ruling for social, pending the orchestrator aligning the site).
+  **"SymplyCity: Maple Meadows"** (the user, in the SMM session chat, Dec 15, confirmed twice; replaces the
+  orchestrator's earlier "SymplyCity.com Maple Meadows" ruling for social, pending the orchestrator aligning the site).
+- **Brand architecture.** "SymplyCity" is the series: a family of city magazines. Each city is one title in it, named
+  **"SymplyCity: {City}"**. Maple Meadows (Maple Ridge and Pitt Meadows) is the first title, not the brand itself. Posts
+  never imply SymplyCity is only Maple Meadows: city posts name their title; brand-level posts (publisher recruitment,
+  multi-city advertisers) say "SymplyCity.com" and "city magazines". Pages and handles stay brand-level (one per
+  platform), with each city as a content series and hashtag.
 - **Words we use:** Stories, editions, neighbours, community, Founding Partner, The Hometown Headliner, "Ask us".
 - **Words we never use:** News, breaking, exclusive, viral, "guaranteed", "best in town", impressions, reach figures,
   prices, "$X value", "limited time only" (unless a real date is stated).

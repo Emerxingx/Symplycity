@@ -8,7 +8,7 @@ folder under `social/mm-coming/` (outside the repo).
 
 | # | Decision | SMM recommendation | Avi's decision |
 |---|---|---|---|
-| D1 | Create Facebook Page, Instagram business account and LinkedIn page (or reuse/rename existing Albion Life or EmerXing pages) | New "SymplyCity.com" pages in one Meta Business portfolio owned by Avi; rename an existing page only if it already has a local audience | **Dec 15:** Avi shared his personal profile (id 61594799106757). A "SymplyCity.com" Page created from it is still needed. |
+| D1 | Create Facebook Page, Instagram business account and LinkedIn page (or reuse/rename existing Albion Life or EmerXing pages) | New "SymplyCity.com" pages in one Meta Business portfolio owned by Avi; rename an existing page only if it already has a local audience | **Dec 15:** Avi shared his personal profile (id 61594799106757). Page now exists: `profile.php?id=61597431488907` ("Symply City", Magazine). Fix website typo `smplycity.com`, phone, name and username first (accounts.md). |
 | D2 | Handle | `symplycity` where free, else `symplycitymedia`; same on every platform | |
 | D3 | Who presses "Schedule" | Avi, or a person he names, in Meta Business Suite and LinkedIn (free) | |
 | D4 | Albion Life wording in T5 | "grows from Albion Life; neighbouring communities asked to be included" | |
