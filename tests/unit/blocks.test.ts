@@ -15,9 +15,44 @@ const page = (blocks: object[], extra: object = {}) => ({
 const ok = (v: unknown) => pageSchema.safeParse(v).success;
 
 describe('page blocks', () => {
-  it('has the 23 agreed block types', () => {
-    expect(BLOCK_TYPES).toHaveLength(23);
-    expect(new Set(BLOCK_TYPES).size).toBe(23);
+  it('has the 13 R1 block types (UX spec 08)', () => {
+    expect(BLOCK_TYPES).toHaveLength(13);
+    expect(new Set(BLOCK_TYPES).size).toBe(13);
+  });
+  it('keeps variants to closed two-value enums', () => {
+    const b = (v: object) => blockSchema.safeParse(v).success;
+    expect(
+      b({
+        type: 'cta-band',
+        heading: 'H',
+        text: 'T',
+        cta: { label: 'Go', target: { kind: 'book' } },
+        tone: 'inverse',
+      }),
+    ).toBe(true);
+    expect(
+      b({
+        type: 'cta-band',
+        heading: 'H',
+        text: 'T',
+        cta: { label: 'Go', target: { kind: 'book' } },
+        tone: 'accent',
+      }),
+    ).toBe(false);
+    expect(b({ ...hero, tone: 'inverse' })).toBe(true);
+    expect(b({ type: 'edition-showcase', layout: 'strip' })).toBe(true);
+  });
+  it('holds card copy to the word budgets', () => {
+    const grid = (title: string) => ({
+      type: 'card-grid',
+      style: 'numbered',
+      cards: [
+        { title, text: 'We talk about your goals.' },
+        { title: 'Pick a seat', text: 'One business per category.' },
+      ],
+    });
+    expect(blockSchema.safeParse(grid('Book a call')).success).toBe(true);
+    expect(blockSchema.safeParse(grid('one two three four five six seven')).success).toBe(false);
   });
   it('needs exactly one hero, first', () => {
     expect(ok(page([hero]))).toBe(true);
@@ -57,16 +92,16 @@ describe('page blocks', () => {
     expect(rt('<script>alert(1)</script>')).toBe(false);
     expect(rt('Hi <img src=x onerror=alert(1)>')).toBe(false);
   });
-  it('takes images only from repo media', () => {
-    const img = (src: string) =>
-      blockSchema.safeParse({ type: 'image', image: { src, alt: 'A local market stall' } }).success;
-    expect(img('/media/maple-meadows/market.jpg')).toBe(true);
-    expect(img('https://cdn.example.com/a.jpg')).toBe(false);
-  });
-  it('needs a transcript or verified captions on a video', () => {
-    const v = { type: 'video', video_id: 'abcdefghijk', title: 'A local maker' };
-    expect(ok(page([hero, v]))).toBe(false);
-    expect(ok(page([hero, { ...v, captions_verified: true }]))).toBe(true);
+  it('takes images only from src/assets, with real alt text', () => {
+    const img = (image: object) => blockSchema.safeParse({ type: 'image', image }).success;
+    const alt = 'A local market stall';
+    expect(img({ src: 'media/maple-meadows/market.jpg', alt, focus: 'top' })).toBe(true);
+    expect(img({ src: 'media/maple-meadows/rule.svg', alt: '', decorative: true })).toBe(true);
+    expect(img({ src: 'media/maple-meadows/market.jpg', alt: '' })).toBe(false);
+    expect(img({ src: 'https://cdn.example.com/a.jpg', alt })).toBe(false);
+    expect(img({ src: '/media/maple-meadows/market.jpg', alt })).toBe(false);
+    expect(img({ src: 'media/../../secrets/x.jpg', alt })).toBe(false);
+    expect(img({ src: 'media/maple-meadows/market.gif', alt })).toBe(false);
   });
 });
 
@@ -89,5 +124,14 @@ describe('page folders', () => {
     snap.pages = [{ id: 'x', file: 'pages/langley/x.json', data: page([hero]) }];
     const out = gateContent(snap, { context: 'local', today: '2026-12-14' });
     expect(out.some((v) => v.gate === 'SCHEMA' && v.message.includes('folder'))).toBe(true);
+  });
+  it('warns when a non-decorative image has no credit', () => {
+    const snap = loadSnapshot('src/content');
+    const image = { src: 'media/maple-meadows/market.jpg', alt: 'A local market stall' };
+    snap.pages = [
+      { id: 'x', file: 'pages/maple-meadows/x.json', data: page([{ ...hero, image }]) },
+    ];
+    const out = gateContent(snap, { context: 'local', today: '2026-12-14' });
+    expect(out.find((v) => v.message.includes('no credit'))?.severity).toBe('warn');
   });
 });
