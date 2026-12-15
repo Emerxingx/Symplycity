@@ -84,6 +84,14 @@ describe('caching and compression', () => {
       expect(COMPRESSIBLE_TYPES.join(' ')).not.toMatch(/font|woff|image\/(png|jpe?g|webp|avif)/);
     });
 
+    it(`${name}: serves the built 404 page for every 404`, () => {
+      expect(text).toContain('ErrorDocument 404 /404.html');
+    });
+
+    it(`${name}: switches off inherited Passenger apps (static site)`, () => {
+      expect(text).toContain('<IfModule mod_passenger.c>\n  PassengerEnabled off\n</IfModule>');
+    });
+
     it(`${name}: every cache and compression directive sits inside <IfModule>`, () => {
       let depth = 0;
       for (const line of text.split('\n')) {

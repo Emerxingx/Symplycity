@@ -311,7 +311,7 @@ export function runDistGates(
   dist: { file: string; text: string }[],
   s: Snapshot,
   env: GateEnv,
-  noindexAllowed: string[] = ['links/index.html', 'search/index.html'],
+  noindexAllowed: string[] = ['404.html', 'links/index.html', 'search/index.html'],
 ): Violation[] {
   const { out, report } = collector(env);
   const live = new Set(

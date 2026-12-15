@@ -103,6 +103,13 @@ export function buildHtaccess({ target, authUserFile }: HtaccessOptions): string
     'Options -Indexes -MultiViews',
     'ServerSignature Off',
     'DirectoryIndex index.html',
+    // Astro builds src/pages/404.astro to /404.html; every 404 (including R=404 below) shows it.
+    'ErrorDocument 404 /404.html',
+    // The cPanel account also runs Passenger apps; its directives inherit into this folder and
+    // made production answer 500. This is a static site: switch it off here.
+    '<IfModule mod_passenger.c>',
+    '  PassengerEnabled off',
+    '</IfModule>',
     '',
     '<IfModule mod_headers.c>',
     ...Object.entries(SECURITY_HEADERS).map(([k, v]) => `  Header always set ${k} "${v}"`),

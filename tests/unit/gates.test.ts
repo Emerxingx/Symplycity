@@ -219,6 +219,15 @@ describe('extra cases from review', () => {
     });
     expect(out.map((v) => v.gate)).toEqual(['G9']);
   });
+  it('G9 lets the production 404 page send noindex', () => {
+    const { snap } = apply({ why: 'dist' });
+    const html = '<html lang="en-CA"><meta name="robots" content="noindex, nofollow"></html>';
+    const out = runDistGates([{ file: '404.html', text: html }], snap, {
+      ...ENV,
+      context: 'production',
+    });
+    expect(out).toEqual([]);
+  });
   it('fails loudly on an empty content directory', () => {
     expect(() => loadSnapshot('does-not-exist')).toThrow(/nothing to check/);
   });

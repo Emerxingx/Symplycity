@@ -1,0 +1,33 @@
+---
+// Real 404 (ux-spec 03 P11, copy-deck "404"). Astro builds it to /404.html; .htaccess serves it for
+// every 404 (ErrorDocument). Never indexed, so it has no canonical and is not in PAGES or the sitemap.
+import Base from '../layouts/Base.astro';
+import { site } from '../lib/site';
+import { organization, PAGES, type PageSeo } from '../lib/seo';
+
+const page: PageSeo = {
+  path: '/404.html',
+  title: `Page not found | ${site.name}`,
+  description: 'The page may have moved, or the link may be mistyped.',
+};
+const links = [
+  { href: PAGES.home.path, label: 'Home' },
+  { href: PAGES.albionLife.path, label: 'Latest edition' },
+  // Until /maple-meadows/nominate/ exists (M8), nominations go through the contact page.
+  { href: PAGES.contact.path, label: 'Nominate a story' },
+];
+---
+
+<Base page={page} graph={[organization()]} noindex>
+  <h1>We couldn't find that page</h1>
+  <p class="lede">
+    The page may have moved, or the link may be mistyped. Try one of these instead.
+  </p>
+  <ul>
+    {links.map((l) => (
+      <li>
+        <a href={l.href}>{l.label}</a>
+      </li>
+    ))}
+  </ul>
+</Base>
