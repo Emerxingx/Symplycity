@@ -1,0 +1,292 @@
+// D20 lead handler: the route table generator, and the real public/api/lead.php run under PHP's
+// built-in server with a mail spool instead of mail(). Run: npm run test:security.
+// Without a `php` binary the PHP cases skip locally; in CI (CI=true) they fail instead.
+import { spawn, spawnSync } from 'node:child_process';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { after, before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { leadRoutes, routesPhp } from '../write-lead-routes.mjs';
+
+const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const CITY = {
+  id: 'maple-meadows',
+  title_name: 'Maple Meadows',
+  status: 'selling',
+  country: 'CA',
+  lead_email: 'publisher@example.com',
+  publisher_display_name: 'EmerXing Media',
+  booking_url: 'https://calendly.com/emerxing',
+  postal_prefixes: ['V2X', 'v2w', 'V3Y'],
+};
+
+describe('write-lead-routes', () => {
+  test('routes selling and live cities with a lead email; marks staging off production', () => {
+    const planned = { ...CITY, id: 'later', status: 'planned' };
+    const noEmail = { ...CITY, id: 'quiet', lead_email: undefined };
+    const t = leadRoutes([CITY, planned, noEmail], 'production');
+    assert.equal(t.staging, false);
+    assert.deepEqual(Object.keys(t.cities), ['maple-meadows']);
+    assert.deepEqual(t.cities['maple-meadows'].prefixes, ['V2X', 'V2W', 'V3Y']);
+    assert.equal(leadRoutes([CITY], 'preview').staging, true);
+  });
+  test('rejects a bad email, prefix or booking URL', () => {
+    assert.throws(
+      () => leadRoutes([{ ...CITY, lead_email: 'a@b' }], 'production'),
+      /not an address/,
+    );
+    assert.throws(
+      () => leadRoutes([{ ...CITY, postal_prefixes: ['V2'] }], 'production'),
+      /prefixes/,
+    );
+    assert.throws(
+      () => leadRoutes([{ ...CITY, booking_url: 'http://x.example' }], 'production'),
+      /https/,
+    );
+  });
+  test('the PHP file guards direct requests and embeds the table as a nowdoc', () => {
+    const php = routesPhp(leadRoutes([CITY], 'production'));
+    assert.match(php, /defined\('SYMPLY_LEAD'\)/);
+    assert.match(php, /<<<'JSON'\n\{.*\}\nJSON, true/s);
+  });
+});
+
+const hasPhp = spawnSync('php', ['-v']).status === 0;
+const skip = !hasPhp && !process.env.CI ? 'php not installed (CI runs these)' : false;
+
+const freePort = () =>
+  new Promise((ok) => {
+    const s = createServer().listen(0, '127.0.0.1', () => {
+      const { port } = s.address();
+      s.close(() => ok(port));
+    });
+  });
+
+/** Starts the handler under `php -S` in its own temp tree; returns helpers. */
+async function startHandler(table) {
+  const root = mkdtempSync(join(tmpdir(), 'lead-'));
+  const web = join(root, 'web');
+  const priv = join(root, 'private');
+  mkdirSync(join(web, 'api'), { recursive: true });
+  mkdirSync(priv);
+  for (const f of ['lead.php', '_lead_lib.php'])
+    copyFileSync(join(REPO, 'public', 'api', f), join(web, 'api', f));
+  writeFileSync(join(web, 'api', '_routes.php'), routesPhp(table));
+  const spool = join(root, 'mail.jsonl');
+  const port = await freePort();
+  const child = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', web], {
+    env: {
+      ...process.env,
+      SYMPLY_LEAD_TEST: '1',
+      SYMPLY_PRIVATE_DIR: priv,
+      SYMPLY_MAIL_SPOOL: spool,
+    },
+    stdio: 'ignore',
+  });
+  const base = `http://127.0.0.1:${port}`;
+  for (let i = 0; i < 50; i++) {
+    try {
+      await fetch(`${base}/api/lead.php`);
+      break;
+    } catch {
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  }
+  const post = (fields, headers = {}) =>
+    fetch(`${base}/api/lead.php`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: { origin: base, 'content-type': 'application/x-www-form-urlencoded', ...headers },
+      body: new URLSearchParams(fields).toString(),
+    });
+  const mails = () =>
+    existsSync(spool)
+      ? readFileSync(spool, 'utf8')
+          .trim()
+          .split('\n')
+          .filter(Boolean)
+          .map((l) => JSON.parse(l))
+      : [];
+  const leads = () => {
+    const dir = join(priv, 'leads');
+    if (!existsSync(dir)) return [];
+    const month = new Date().toISOString().slice(0, 7);
+    const f = join(dir, `${month}.jsonl`);
+    return existsSync(f)
+      ? readFileSync(f, 'utf8')
+          .trim()
+          .split('\n')
+          .map((l) => JSON.parse(l))
+      : [];
+  };
+  const stop = () => {
+    child.kill();
+    rmSync(root, { recursive: true, force: true });
+  };
+  return { base, priv, post, mails, leads, stop };
+}
+
+let n = 0;
+const lead = (extra = {}) => ({
+  name: 'QA Test',
+  business: 'QA TEST Co',
+  email: 'qa@example.com',
+  phone: '604 555 0100',
+  postal: 'v2x 1a1',
+  city: 'maple-meadows',
+  message: `test ${++n}`,
+  consent_v: 'c1',
+  t: String(Date.now() - 30000),
+  ...extra,
+});
+
+describe('lead.php', { skip }, () => {
+  let h;
+  before(async () => (h = await startHandler(leadRoutes([CITY], 'production'))));
+  after(() => h?.stop());
+
+  test('GET is 405; cross-origin is 403; unknown field is 400; big body is 413', async () => {
+    assert.equal((await fetch(`${h.base}/api/lead.php`)).status, 405);
+    assert.equal((await h.post(lead(), { origin: 'https://evil.example' })).status, 403);
+    assert.equal((await h.post({ ...lead(), to: 'x@evil.example' })).status, 400);
+    assert.equal((await h.post({ ...lead(), message: 'x'.repeat(20000) })).status, 413);
+    assert.equal(h.mails().length, 0);
+  });
+  test('the honeypot is dropped silently', async () => {
+    const r = await h.post(lead({ company_website: 'http://spam.example' }));
+    assert.equal(r.status, 303);
+    assert.equal(r.headers.get('location'), '/advertise/thanks/');
+    assert.equal(h.mails().length, 0);
+    assert.equal(h.leads().length, 0);
+  });
+  test('every failing field comes back at once, as codes only', async () => {
+    const r = await h.post(lead({ name: '', email: 'nope', postal: 'DX1 1A1', phone: 'call me' }));
+    assert.equal(r.status, 303);
+    assert.equal(
+      r.headers.get('location'),
+      '/maple-meadows/advertise/?errors=name,email-format,phone-format,postal-format#lead-form',
+    );
+  });
+  test('a valid lead is stored, then mailed to the city publisher with HQ in Cc', async () => {
+    const r = await h.post(lead({ consent: 'yes', utm_source: 'postcard' }));
+    assert.equal(r.headers.get('location'), '/maple-meadows/advertise/thanks/');
+    const m = h.mails().at(-1);
+    assert.equal(m.to, 'publisher@example.com');
+    assert.equal(m.headers.Cc, 'info@emerxing.com');
+    assert.equal(m.headers.From, 'SymplyCity leads <leads@symplycity.com>');
+    assert.equal(m.headers['Reply-To'], 'qa@example.com');
+    assert.match(m.body, /Postal: {4}V2X 1A1/);
+    assert.match(m.body, /Marketing consent: yes \(text c1\)/);
+    assert.match(m.body, /source=postcard/);
+    const rec = h.leads().at(-1);
+    assert.equal(rec.routed, 'maple-meadows');
+    assert.equal(rec.consent, 'yes');
+    for (const k of ['t', 'company_website', 'ip', 'user_agent']) assert.ok(!(k in rec), k);
+  });
+  test('"other" routes by postal prefix; no match goes to HQ as a new market', async () => {
+    let r = await h.post(lead({ city: 'other', postal: 'V3Y 2B2' }));
+    assert.equal(r.headers.get('location'), '/maple-meadows/advertise/thanks/');
+    r = await h.post(lead({ city: 'other', postal: '98101' }));
+    assert.equal(r.headers.get('location'), '/advertise/thanks/');
+    const m = h.mails().at(-1);
+    assert.equal(m.to, 'info@emerxing.com');
+    assert.match(m.subject, /new market/);
+    assert.deepEqual(h.leads().at(-1).tags, ['new-market']);
+  });
+  test('header injection is neutralised; fast and no-JS submissions are tagged, not dropped', async () => {
+    await h.post(lead({ business: 'Evil\r\nBcc: victim@example.com', t: String(Date.now()) }));
+    let m = h.mails().at(-1);
+    assert.doesNotMatch(m.subject, /[\r\n]/);
+    assert.ok(!('Bcc' in m.headers));
+    assert.match(m.body, /Tags: fast/);
+    await h.post(lead({ t: '' }));
+    m = h.mails().at(-1);
+    assert.match(m.body, /Tags: nojs/);
+  });
+  test('more than 3 links is dropped silently, like the honeypot', async () => {
+    const before = h.mails().length;
+    const links = 'see http://a.example http://b.example www.c.example https://d.example';
+    const r = await h.post(lead({ message: links }));
+    assert.equal(r.headers.get('location'), '/advertise/thanks/');
+    assert.equal(h.mails().length, before);
+  });
+  test('an error goes back to the page in `return`, only when it is an advertise page', async () => {
+    const bad = { name: '', city: 'maple-meadows' };
+    let r = await h.post(lead({ ...bad, return: '/advertise/' }));
+    assert.equal(r.headers.get('location'), '/advertise/?errors=name#lead-form');
+    for (const evil of [
+      '//evil.example/',
+      'https://evil.example/',
+      '/nowhere/advertise/',
+      '/advertise/x',
+    ]) {
+      r = await h.post(lead({ ...bad, return: evil }));
+      assert.equal(
+        r.headers.get('location'),
+        '/maple-meadows/advertise/?errors=name#lead-form',
+        evil,
+      );
+    }
+  });
+  test('the library and route table are not reachable directly', async () => {
+    for (const f of ['_lead_lib.php', '_routes.php'])
+      assert.equal((await fetch(`${h.base}/api/${f}`)).status, 404, f);
+  });
+});
+
+describe('lead.php retention', { skip }, () => {
+  test('lead files older than 12 months are purged on the next lead', async () => {
+    const h = await startHandler(leadRoutes([CITY], 'production'));
+    try {
+      const dir = join(h.priv, 'leads');
+      mkdirSync(dir, { recursive: true });
+      const old = new Date();
+      old.setUTCMonth(old.getUTCMonth() - 13);
+      const oldFile = join(dir, `${old.toISOString().slice(0, 7)}.jsonl`);
+      const recent = new Date();
+      recent.setUTCMonth(recent.getUTCMonth() - 6);
+      const keptFile = join(dir, `${recent.toISOString().slice(0, 7)}.jsonl`);
+      writeFileSync(oldFile, '{}\n');
+      writeFileSync(keptFile, '{}\n');
+      await h.post(lead());
+      assert.equal(existsSync(oldFile), false);
+      assert.equal(existsSync(keptFile), true);
+    } finally {
+      h.stop();
+    }
+  });
+});
+
+describe('lead.php limits', { skip }, () => {
+  let h;
+  before(async () => (h = await startHandler(leadRoutes([CITY], 'preview'))));
+  after(() => h?.stop());
+
+  test('staging mails only HQ, marked [STAGING]', async () => {
+    await h.post(lead());
+    const m = h.mails().at(-1);
+    assert.equal(m.to, 'info@emerxing.com');
+    assert.match(m.subject, /^\[STAGING\]/);
+    assert.ok(!('Cc' in m.headers));
+  });
+  test('a duplicate within 10 minutes and the 6th lead in an hour send nothing', async () => {
+    const same = lead();
+    await h.post(same);
+    await h.post(same);
+    for (let i = 0; i < 4; i++) await h.post(lead());
+    const r = await h.post(lead());
+    assert.equal(r.status, 303);
+    assert.equal(h.mails().length, 5); // 1 + 1 (dupe dropped) + 3 (the 4th is over the limit) = 5
+  });
+});
