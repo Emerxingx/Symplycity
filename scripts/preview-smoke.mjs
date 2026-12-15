@@ -17,7 +17,7 @@ const ROUTES = [
   { path: '/albion-life/', status: 200, contains: 'PublicationIssue' },
   { path: '/contact/', status: 200, contains: 'rel="canonical"' },
   { path: '/robots.txt', status: 200, contains: 'Disallow: /' },
-  { path: '/this-page-does-not-exist/', status: 404 },
+  { path: '/this-page-does-not-exist/', status: 404, contains: "We couldn't find that page" },
 ];
 
 if (!existsSync('dist/index.html')) {

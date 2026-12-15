@@ -32,6 +32,55 @@ export const SECURITY_HEADERS: Record<string, string> = {
   'Strict-Transport-Security': 'max-age=31536000',
 };
 
+// Caching. Astro fingerprints everything under /_astro/ (the file name changes with its content),
+// so those files can be cached for a year. Everything else (HTML, version.json, robots.txt,
+// sitemap.xml, public/ files) is revalidated on every use (`no-cache` + Apache's ETag), so a
+// deploy shows up at once. `Header set` (not `always`) applies to successful responses only, so a
+// 404 under /_astro/ is never cached as immutable.
+export const ASSET_PREFIX = '/_astro/';
+export const CACHE_IMMUTABLE = 'public, max-age=31536000, immutable';
+export const CACHE_REVALIDATE = 'no-cache';
+
+// Text types to compress. Fonts (woff2) and images are already compressed and left alone.
+export const COMPRESSIBLE_TYPES = [
+  'text/html',
+  'text/css',
+  'text/plain',
+  'text/xml',
+  'text/javascript',
+  'application/javascript',
+  'application/json',
+  'application/ld+json',
+  'application/manifest+json',
+  'application/xml',
+  'image/svg+xml',
+];
+
+/** Cache and compression rules. Each module is optional on shared hosting: if it is missing,
+ *  its block is skipped instead of failing the whole .htaccess with a 500. */
+export function performanceRules(): string[] {
+  const types = COMPRESSIBLE_TYPES.join(' ');
+  return [
+    '<IfModule mod_headers.c>',
+    `  <If "%{REQUEST_URI} =~ m#^${ASSET_PREFIX}#">`,
+    `    Header set Cache-Control "${CACHE_IMMUTABLE}"`,
+    '  </If>',
+    '  <Else>',
+    `    Header set Cache-Control "${CACHE_REVALIDATE}"`,
+    '  </Else>',
+    '</IfModule>',
+    '<IfModule mod_filter.c>',
+    // Brotli first; mod_deflate skips a response that already has a Content-Encoding.
+    '  <IfModule mod_brotli.c>',
+    `    AddOutputFilterByType BROTLI_COMPRESS ${types}`,
+    '  </IfModule>',
+    '  <IfModule mod_deflate.c>',
+    `    AddOutputFilterByType DEFLATE ${types}`,
+    '  </IfModule>',
+    '</IfModule>',
+  ];
+}
+
 export interface HtaccessOptions {
   target: DeployTarget;
   /** Absolute path of the cPanel Directory Privacy password file; required off production. */
@@ -54,12 +103,21 @@ export function buildHtaccess({ target, authUserFile }: HtaccessOptions): string
     'Options -Indexes -MultiViews',
     'ServerSignature Off',
     'DirectoryIndex index.html',
+    // Astro builds src/pages/404.astro to /404.html; every 404 (including R=404 below) shows it.
+    'ErrorDocument 404 /404.html',
+    // The cPanel account also runs Passenger apps; its directives inherit into this folder and
+    // made production answer 500. This is a static site: switch it off here.
+    '<IfModule mod_passenger.c>',
+    '  PassengerEnabled off',
+    '</IfModule>',
     '',
     '<IfModule mod_headers.c>',
     ...Object.entries(SECURITY_HEADERS).map(([k, v]) => `  Header always set ${k} "${v}"`),
     '  Header always unset X-Powered-By',
     ...(production ? [] : ['  Header always set X-Robots-Tag "noindex, nofollow"']),
     '</IfModule>',
+    '',
+    ...performanceRules(),
     '',
     'RewriteEngine On',
     // Certificate renewal (AutoSSL) must reach .well-known over plain http.

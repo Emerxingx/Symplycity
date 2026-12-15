@@ -9,10 +9,12 @@ import { canonical, jsonLd, PAGES, type PageSeo } from '../lib/seo';
 interface Props {
   page: PageSeo;
   graph: object[];
+  /** Pages that are never indexed, even in production (the 404): noindex, no canonical, no og:url. */
+  noindex?: boolean;
 }
 
-const { page, graph } = Astro.props;
-const noindex = deployTarget() !== 'production';
+const { page, graph, noindex: alwaysNoindex = false } = Astro.props;
+const noindex = alwaysNoindex || deployTarget() !== 'production';
 const url = canonical(page.path);
 const nav = [
   { href: PAGES.home.path, label: 'Home' },
@@ -32,13 +34,13 @@ const nav = [
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <title>{page.title}</title>
     <meta name="description" content={page.description} />
-    <link rel="canonical" href={url} />
+    {!alwaysNoindex && <link rel="canonical" href={url} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:locale" content="en_CA" />
     <meta property="og:title" content={page.title} />
     <meta property="og:description" content={page.description} />
-    <meta property="og:url" content={url} />
+    {!alwaysNoindex && <meta property="og:url" content={url} />}
     <meta name="twitter:card" content="summary" />
     <script type="application/ld+json" set:html={jsonLd(graph)} />
     <style is:global>
