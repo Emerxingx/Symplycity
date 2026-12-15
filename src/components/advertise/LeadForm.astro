@@ -187,7 +187,18 @@ const fields = [
 <script is:inline src="/js/lead-form.js" defer></script>
 
 <style>
+  /* A raised card that keeps the page's own colours even on a #111 hero (P12): it re-sets what
+     .tone-inverse remaps, so focus, links, muted text and the red primary read as on white. */
   .lead-form {
+    --color-bg: var(--color-surface-raised);
+    --color-heading: var(--black);
+    --color-text: var(--charcoal-800);
+    --color-text-muted: var(--grey-650);
+    --color-link: var(--red-700);
+    --color-link-hover: var(--red-900);
+    --color-focus: var(--red-700);
+    --color-brand: var(--red-700);
+
     padding: var(--space-5);
     border: var(--rule-width) solid var(--color-rule);
     border-radius: var(--radius-lg);
@@ -247,7 +258,8 @@ const fields = [
     border-radius: var(--radius-md);
     background: var(--color-bg);
     color: var(--color-text);
-    font: inherit;
+    font-family: var(--font-ui);
+    font-size: var(--text-input);
   }
 
   [aria-invalid='true'] {
@@ -296,6 +308,19 @@ const fields = [
 
   .lead-form .cta {
     margin-top: var(--space-4);
+  }
+
+  .lead-form .cta:not(.secondary) {
+    background: var(--color-action);
+    color: var(--color-on-action);
+  }
+
+  .lead-form .cta:not(.secondary):hover {
+    background: var(--color-action-hover);
+  }
+
+  .lead-form a:not(.cta) {
+    color: var(--color-link);
   }
 
   @media (width >= 40em) {
