@@ -31,3 +31,8 @@ jobs:
       - run: npm run rebuild:allowed
       - run: npm run verify
       - run: npm run preview:smoke
+      # L3 page audit + L4 axe (HANDOFF §8.8, Q-01) on the build verify just made. Playwright's own
+      # Chromium from its CDN, version pinned by the locked @playwright/test; no secrets involved.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: npm run check:servers
