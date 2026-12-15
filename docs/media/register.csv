@@ -1,1 +1,4 @@
 file,kind,source,creator,licence,licence_ref,people,release_refs,release_scope,minors,ai_generated,status,added,notes
+public/apple-touch-icon.png,icon,made,EmerXing Media,EmerXing Media owned,brand/symplycity-mark.svg,n,,,n,n,active,2026-12-14,Seal centre medallion (orchestrator decision Dec 14); 180 px on white; scripts/media/favicons.mjs
+public/favicon.ico,icon,made,EmerXing Media,EmerXing Media owned,brand/symplycity-mark-16.svg + brand/symplycity-mark-32.svg,n,,,n,n,active,2026-12-14,Seal centre medallion; 16 px from mark-16; 32 and 48 px from mark-32; scripts/media/favicons.mjs
+public/favicon.svg,icon,made,EmerXing Media,EmerXing Media owned,brand/symplycity-mark-16.svg,n,,,n,n,active,2026-12-14,Seal centre Y on its white disc; the designer's mark-16 unchanged (architect: browsers draw the SVG at 16 px)

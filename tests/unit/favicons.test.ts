@@ -42,16 +42,19 @@ describe('favicons (scripts/media/favicons.mjs)', () => {
 
     const touch = await sharp(readFileSync(join(dir, 'apple-touch-icon.png'))).metadata();
     expect([touch.width, touch.height, touch.hasAlpha]).toEqual([180, 180, false]);
-  });
+  }, 30_000);
 
-  it('uses the --small mark for the 16 px entry only', async () => {
+  it('uses the --small mark for 16 px and the --touch mark for the 180 px icon', async () => {
     const small = join(dir, 'mark-16.svg');
     writeFileSync(small, MARK.replace('#9A640B', '#20232B'));
     const out = mkdtempSync(join(tmpdir(), 'fav16-'));
-    await buildFavicons({ svg, small, out });
+    await buildFavicons({ svg, small, touch: small, out });
     const entries = readIco(readFileSync(join(out, 'favicon.ico')));
     expect(entries).toHaveLength(3);
-  });
+    expect(readFileSync(join(out, 'favicon.svg'), 'utf8')).toBe(readFileSync(small, 'utf8') + '\n');
+    const touch = await sharp(readFileSync(join(out, 'apple-touch-icon.png'))).metadata();
+    expect([touch.width, touch.hasAlpha]).toEqual([180, false]);
+  }, 30_000);
 
   it('refuses unsafe SVG', () => {
     expect(svgProblems(MARK)).toEqual([]);

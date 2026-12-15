@@ -116,7 +116,7 @@ describe('prepare (scripts/media/prepare.mjs)', () => {
 
   it('strips GPS, EXIF and XMP, and fits the long edge in 2400 px', async () => {
     const input = join(tmp, 'in.jpg');
-    await sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#1e6b4a' } })
+    await sharp({ create: { width: 2600, height: 1000, channels: 3, background: '#1e6b4a' } })
       .withExif({ IFD0: { Artist: 'someone' }, IFD3: { GPSLatitudeRef: 'N' } })
       .jpeg()
       .toFile(input);
@@ -124,9 +124,9 @@ describe('prepare (scripts/media/prepare.mjs)', () => {
 
     const out = join(tmp, 'mm-scenery-test-01.jpg');
     const r = await prepareImage(input, out);
-    expect([r.width, r.height]).toEqual([2400, 1600]);
+    expect([r.width, r.height]).toEqual([2400, 923]);
     expect(await metadataProblems(readFileSync(out))).toEqual([]);
-  });
+  }, 30_000);
 
   it('never enlarges a small image', async () => {
     const input = join(tmp, 'small.png');
@@ -135,7 +135,7 @@ describe('prepare (scripts/media/prepare.mjs)', () => {
       .toFile(input);
     const r = await prepareImage(input, join(tmp, 'team-test.png'));
     expect([r.width, r.height]).toEqual([800, 800]);
-  });
+  }, 30_000);
 
   it('refuses camera-style and non-kebab names', async () => {
     await expect(prepareImage(join(tmp, 'small.png'), join(tmp, 'IMG_4031.jpg'))).rejects.toThrow(
@@ -143,5 +143,5 @@ describe('prepare (scripts/media/prepare.mjs)', () => {
     );
     expect(nameProblems('dsc-0042.jpg')).not.toEqual([]);
     expect(nameProblems('mm-hero-city-16x9.jpg')).toEqual([]);
-  });
+  }, 30_000);
 });

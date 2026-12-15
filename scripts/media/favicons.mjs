@@ -1,9 +1,12 @@
 // Favicons from the approved compact mark (M13): the seal's centre medallion, drawn as a square SVG
 // (orchestrator decision, Dec 14, 2026). Writes into public/:
-//   favicon.svg           the mark itself, after a safety check (no scripts, handlers or external refs)
+//   favicon.svg           the 16 px mark (--small) if given, else the main mark, after a safety check (no
+//                         scripts, handlers or external refs). Browsers draw the SVG at 16 px in the tab and
+//                         skip the .ico, so the SVG must be the 16 px design (architect, Dec 14)
 //   favicon.ico           16, 32 and 48 px PNGs in one ICO; 16 px may use a simpler mark (--small)
-//   apple-touch-icon.png  180 × 180, opaque white ground (iOS fills transparency with black), mark at 80%
-//   node scripts/media/favicons.mjs <mark.svg> [--small <mark-16.svg>] [--out public]
+//   apple-touch-icon.png  180 × 180, opaque white ground (iOS fills transparency with black), mark at 80%;
+//                         drawn from the large mark (--touch) when given, since it has the full ring detail
+//   node scripts/media/favicons.mjs <mark-32.svg> [--small <mark-16.svg>] [--touch <mark.svg>] [--out public]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -65,11 +68,15 @@ async function render(svg, size, background) {
   return img.png({ compressionLevel: 9 }).toBuffer();
 }
 
-export async function buildFavicons({ svg, small, out }) {
+/**
+ * Writes favicon.svg, favicon.ico and apple-touch-icon.png into `out`.
+ * @param {{ svg: string, small?: string, touch?: string, out: string }} opts
+ */
+export async function buildFavicons({ svg, small, touch: touchSvg, out }) {
   const text = readFileSync(svg, 'utf8');
   for (const [file, body] of [
     [svg, text],
-    ...(small ? [[small, readFileSync(small, 'utf8')]] : []),
+    ...[small, touchSvg].filter(Boolean).map((f) => [f, readFileSync(f, 'utf8')]),
   ]) {
     const bad = svgProblems(body);
     if (bad.length) throw new Error(`${file}: ${bad.join(', ')}`);
@@ -82,7 +89,7 @@ export async function buildFavicons({ svg, small, out }) {
 
   const inner = Math.round(TOUCH_SIZE * 0.8);
   const pad = Math.floor((TOUCH_SIZE - inner) / 2);
-  const touch = await sharp(await render(mark, inner))
+  const touch = await sharp(await render(touchSvg ? readFileSync(touchSvg) : mark, inner))
     .extend({
       top: pad,
       bottom: TOUCH_SIZE - inner - pad,
@@ -98,26 +105,36 @@ export async function buildFavicons({ svg, small, out }) {
     if (left.length) throw new Error(`a generated icon still carries ${left.join(', ')}`);
   }
 
-  writeFileSync(join(out, 'favicon.svg'), text.trim() + '\n');
+  const iconSvg = small ? readFileSync(small, 'utf8') : text;
+  writeFileSync(join(out, 'favicon.svg'), iconSvg.trim() + '\n');
   writeFileSync(join(out, 'favicon.ico'), ico);
   writeFileSync(join(out, 'apple-touch-icon.png'), touch);
-  return { svgBytes: Buffer.byteLength(text), icoBytes: ico.length, touchBytes: touch.length };
+  return { svgBytes: Buffer.byteLength(iconSvg), icoBytes: ico.length, touchBytes: touch.length };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { small: { type: 'string' }, out: { type: 'string', default: 'public' } },
+    options: {
+      small: { type: 'string' },
+      touch: { type: 'string' },
+      out: { type: 'string', default: 'public' },
+    },
   });
   const [svg] = positionals;
   if (!svg) {
     console.error(
-      'usage: node scripts/media/favicons.mjs <mark.svg> [--small <mark-16.svg>] [--out public]',
+      'usage: node scripts/media/favicons.mjs <mark-32.svg> [--small <mark-16.svg>] [--touch <mark.svg>] [--out public]',
     );
     process.exit(2);
   }
   try {
-    const r = await buildFavicons({ svg, small: values.small, out: values.out });
+    const r = await buildFavicons({
+      svg,
+      small: values.small,
+      touch: values.touch,
+      out: values.out,
+    });
     console.log(
       `favicon.svg ${(r.svgBytes / 1024).toFixed(1)} kB, favicon.ico ${(r.icoBytes / 1024).toFixed(1)} kB, ` +
         `apple-touch-icon.png ${(r.touchBytes / 1024).toFixed(1)} kB`,
