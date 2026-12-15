@@ -7,11 +7,24 @@
 //     [--publisher-name "…" --lead-email ads@… --booking-url https://calendly.com/…] [--colourway-from maple-meadows]
 //
 // It never writes a personal address or phone, and it invents no copy beyond the place name.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** Place names: letters (any script), spaces and & ' . - only, so no markup reaches a page. */
+const PLACE = /^\p{L}[\p{L}\p{M} &'.-]*$/u;
+const BRAND = 'SymplyCity.com'; // D21: the official name, exactly so, in page titles
+
+/** Shortens text to at most `max` characters at a word boundary, ending in … when cut. */
+export function fit(text, max) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,.&:;-]+$/, '')}…`;
+}
+/** A page title: the lead, then " | SymplyCity.com", in 60 characters; only the lead is shortened. */
+export const seoTitle = (lead) => `${fit(lead, 60 - ` | ${BRAND}`.length)} | ${BRAND}`;
 
 /** Reads --flag value pairs. */
 export function parseArgs(argv) {
@@ -36,6 +49,9 @@ export function scaffold(opts, root = '.') {
   const { id, name, place } = opts;
   if (!SLUG.test(id)) throw new Error(`--id "${id}" must be a lowercase slug like langley`);
   if (id === 'site') throw new Error('"site" is reserved for site-wide pages');
+  for (const k of ['name', 'place'])
+    if (!PLACE.test(opts[k]))
+      throw new Error(`--${k} "${opts[k]}" may hold only letters, spaces and & ' . -`);
   const country = opts.country.toUpperCase();
   if (country !== 'CA' && country !== 'US') throw new Error('--country is CA or US');
   if (!Intl.supportedValuesOf('timeZone').includes(opts.timezone))
@@ -44,6 +60,9 @@ export function scaffold(opts, root = '.') {
   if (existsSync(join(root, cityFile))) throw new Error(`${cityFile} already exists`);
 
   const from = opts['colourway-from'] ?? 'maple-meadows';
+  if (!SLUG.test(from)) throw new Error(`--colourway-from "${from}" must be a city id`);
+  if (!existsSync(join(root, `src/content/cities/${from}.json`)))
+    throw new Error(`--colourway-from: no city "${from}"`);
   const template = JSON.parse(readFileSync(join(root, `src/content/cities/${from}.json`), 'utf8'));
   const pub = ['publisher-name', 'lead-email', 'booking-url'].filter((k) => opts[k]);
   if (pub.length && pub.length < 3)
@@ -79,11 +98,11 @@ export function scaffold(opts, root = '.') {
     }),
   };
 
-  const page = (title, seoTitle, description, blocks) => ({
+  const page = (title, lead, description, blocks) => ({
     title,
     city: id,
     status: 'draft',
-    seo: { title: seoTitle.slice(0, 60), description: description.slice(0, 155) },
+    seo: { title: seoTitle(lead), description: fit(description, 155) },
     blocks,
   });
   const brand = `SymplyCity ${name}`;
@@ -91,7 +110,7 @@ export function scaffold(opts, root = '.') {
     [cityFile]: city,
     [`src/content/pages/${id}/index.json`]: page(
       `${name}: home`,
-      brand,
+      name,
       `Local stories from ${place}, in print and online.`,
       [
         { type: 'hero', heading: brand },
@@ -100,7 +119,7 @@ export function scaffold(opts, root = '.') {
     ),
     [`src/content/pages/${id}/advertise.json`]: page(
       `${name}: advertise`,
-      `Advertise in ${brand}`,
+      `Advertise in ${name}`,
       `Reach readers in ${place} with ${brand}. Rates: ask us.`,
       [
         { type: 'hero', heading: `Advertise in ${brand}`, tone: 'inverse' },
@@ -109,6 +128,32 @@ export function scaffold(opts, root = '.') {
       ],
     ),
   };
+}
+
+/**
+ * Every problem with the scaffold at once, before anything is written: the city and page schemas, and
+ * postal prefixes that equal, contain or sit inside another city's. `schemas` is src/lib/schemas.ts.
+ */
+export function validate(files, schemas, root = '.') {
+  const problems = [];
+  for (const [path, data] of Object.entries(files)) {
+    const schema = path.startsWith('src/content/cities/') ? schemas.citySchema : schemas.pageSchema;
+    const r = schema.safeParse(data);
+    if (!r.success)
+      for (const i of r.error.issues)
+        problems.push(`${path}: ${i.path.join('.') || '(file)'}: ${i.message}`);
+  }
+  const [cityPath, city] = Object.entries(files).find(([p]) => p.startsWith('src/content/cities/'));
+  const dir = join(root, 'src/content/cities');
+  for (const f of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+    if (`src/content/cities/${f}` === cityPath) continue;
+    const other = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+    for (const mine of city.service_area?.postal_prefixes ?? [])
+      for (const theirs of other.service_area?.postal_prefixes ?? [])
+        if (mine.startsWith(theirs.toUpperCase()) || theirs.toUpperCase().startsWith(mine))
+          problems.push(`postal prefix ${mine} overlaps ${theirs}, served by ${other.id}`);
+  }
+  return problems;
 }
 
 export function write(files, root = '.') {
@@ -121,9 +166,14 @@ export function write(files, root = '.') {
   }
 }
 
-function main() {
+async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const files = scaffold(opts);
+  // The schemas are TypeScript with extensionless imports, which plain Node can't load.
+  const { runnerImport } = await import('vite');
+  const { module: schemas } = await runnerImport('/src/lib/schemas.ts', { logLevel: 'silent' });
+  const problems = validate(files, schemas);
+  if (problems.length) throw new Error(`nothing was written:\n  ${problems.join('\n  ')}`);
   write(files);
   for (const path of Object.keys(files)) console.log(`created ${path}`);
   console.log(`
@@ -135,10 +185,8 @@ Next steps (each in its own reviewed PR):
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try {
-    main();
-  } catch (err) {
+  main().catch((err) => {
     console.error(`✖ new-city: ${err.message}`);
     process.exit(1);
-  }
+  });
 }

@@ -3,7 +3,8 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { parseArgs, scaffold, write } from '../../scripts/new-city.mjs';
+import { fit, parseArgs, scaffold, seoTitle, validate, write } from '../../scripts/new-city.mjs';
+import * as schemas from '../../src/lib/schemas';
 import { citySchema, pageSchema } from '../../src/lib/schemas';
 import { gateContent, loadSnapshot } from '../../src/policy/run';
 
@@ -80,6 +81,37 @@ describe('new-city scaffold', () => {
     write({ 'src/content/pages/testville/index.json': {} }, dir);
     expect(() => write(files, dir)).toThrow(/nothing was written/);
     expect(existsSync(join(dir, 'src/content/cities/testville.json'))).toBe(false);
+  });
+  it('refuses markup in names and a template outside the cities folder (QA)', () => {
+    const dir = repo();
+    expect(() => scaffold({ ...args, name: '<script>x</script>' }, dir)).toThrow(/--name/);
+    expect(() => scaffold({ ...args, place: 'Testville"><img>' }, dir)).toThrow(/--place/);
+    expect(() => scaffold({ ...args, name: "Saint-Jean d'Iberville" }, dir)).not.toThrow();
+    expect(() => scaffold({ ...args, name: 'Montréal' }, dir)).not.toThrow();
+    expect(() => scaffold({ ...args, 'colourway-from': '../../package' }, dir)).toThrow(/city id/);
+    expect(() => scaffold({ ...args, 'colourway-from': 'nowhere' }, dir)).toThrow(/no city/);
+  });
+  it('titles pages "… | SymplyCity.com" in 60 characters, cut at a word (QA, D21)', () => {
+    expect(seoTitle('Testville')).toBe('Testville | SymplyCity.com');
+    const long = seoTitle('Advertise in Langley City and Surrounding Township Communities');
+    expect(long.length).toBeLessThanOrEqual(60);
+    expect(long).toBe('Advertise in Langley City and Surrounding… | SymplyCity.com');
+    expect(fit('one two three', 9)).toBe('one two…');
+    expect(fit('short', 9)).toBe('short');
+    const files = scaffold(args, repo());
+    expect(files['src/content/pages/testville/index.json'].seo.title).toBe(
+      'Testville | SymplyCity.com',
+    );
+  });
+  it('lists every schema problem and prefix clash before writing (QA)', () => {
+    const dir = repo();
+    expect(validate(scaffold(args, dir), schemas, dir)).toEqual([]);
+    const clash = scaffold({ ...args, prefixes: 'V2W,V1M' }, dir); // V2W is Maple Meadows'
+    expect(validate(clash, schemas, dir)).toEqual([
+      'postal prefix V2W overlaps V2W, served by maple-meadows',
+    ]);
+    const bad = scaffold({ ...args, prefixes: 'M5V' }, dir); // an Ontario prefix in BC
+    expect(validate(bad, schemas, dir).join('\n')).toMatch(/cities\/testville\.json: service_area/);
   });
   it('parses --flag value pairs', () => {
     expect(parseArgs(['--id', 'x', '--name', 'X'])).toEqual({ id: 'x', name: 'X' });
