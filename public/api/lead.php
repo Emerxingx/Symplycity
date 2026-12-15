@@ -139,7 +139,7 @@ if (!$stored) {
     error_log('symplycity lead: not stored (private dir missing or not writable)');
 }
 
-[$to, $subject, $body, $headers] = lead_mail($clean, $route, $stored ? $tags : [...$tags, 'not-stored'], $staging);
+[$to, $subject, $body, $headers] = lead_mail($clean, $route, $stored ? $tags : [...$tags, 'not-stored'], $staging, lead_hq($routes));
 $spool = getenv('SYMPLY_MAIL_SPOOL');
 if ($spool) {
     $sent = file_put_contents($spool, json_encode(compact('to', 'subject', 'body', 'headers')) . "\n", FILE_APPEND) !== false;

@@ -25,38 +25,63 @@ const CITY = {
   title_name: 'Maple Meadows',
   status: 'selling',
   country: 'CA',
-  lead_email: 'publisher@example.com',
-  publisher_display_name: 'EmerXing Media',
-  booking_url: 'https://calendly.com/emerxing',
-  postal_prefixes: ['V2X', 'v2w', 'V3Y'],
+  service_area: { postal_prefixes: ['V2X', 'v2w', 'V3Y'] },
+  publisher: {
+    display_name: 'EmerXing Media',
+    lead_email: 'publisher@example.com',
+    booking_url: 'https://calendly.com/emerxing',
+  },
 };
+const US = {
+  id: 'seattle-north',
+  status: 'live',
+  country: 'US',
+  service_area: { postal_prefixes: ['981'] },
+  publisher: {
+    display_name: 'North',
+    lead_email: 'north@example.com',
+    booking_url: 'https://calendly.com/n',
+  },
+};
+const US5 = {
+  ...US,
+  id: 'seattle-core',
+  service_area: { postal_prefixes: ['98101'] },
+  publisher: { ...US.publisher, lead_email: 'core@example.com' },
+};
+const SETTINGS = {
+  contact: { email: 'info@emerxing.com' },
+  booking: { calendly_url: 'https://calendly.com/emerxing' },
+};
+const table = (target) => leadRoutes([CITY, US, US5], target, SETTINGS);
 
 describe('write-lead-routes', () => {
   test('routes selling and live cities with a lead email; marks staging off production', () => {
-    const planned = { ...CITY, id: 'later', status: 'planned' };
-    const noEmail = { ...CITY, id: 'quiet', lead_email: undefined };
-    const t = leadRoutes([CITY, planned, noEmail], 'production');
+    const planned = { ...CITY, id: 'later', status: 'planned', service_area: {} };
+    const noPublisher = { ...CITY, id: 'quiet', publisher: undefined, service_area: {} };
+    const t = leadRoutes([CITY, planned, noPublisher], 'production', SETTINGS);
     assert.equal(t.staging, false);
+    assert.equal(t.hq.email, 'info@emerxing.com');
     assert.deepEqual(Object.keys(t.cities), ['maple-meadows']);
     assert.deepEqual(t.cities['maple-meadows'].prefixes, ['V2X', 'V2W', 'V3Y']);
-    assert.equal(leadRoutes([CITY], 'preview').staging, true);
+    assert.equal(leadRoutes([CITY], 'preview', SETTINGS).staging, true);
   });
-  test('rejects a bad email, prefix or booking URL', () => {
+  test('rejects a bad email, prefix, booking URL or a prefix in two cities', () => {
+    const pub = CITY.publisher;
+    const bad = (c) => () => leadRoutes([c], 'production', SETTINGS);
+    assert.throws(bad({ ...CITY, publisher: { ...pub, lead_email: 'a@b' } }), /not an address/);
+    assert.throws(bad({ ...CITY, service_area: { postal_prefixes: ['V2'] } }), /prefixes/);
     assert.throws(
-      () => leadRoutes([{ ...CITY, lead_email: 'a@b' }], 'production'),
-      /not an address/,
-    );
-    assert.throws(
-      () => leadRoutes([{ ...CITY, postal_prefixes: ['V2'] }], 'production'),
-      /prefixes/,
-    );
-    assert.throws(
-      () => leadRoutes([{ ...CITY, booking_url: 'http://x.example' }], 'production'),
+      bad({ ...CITY, publisher: { ...pub, booking_url: 'http://x.example' } }),
       /https/,
+    );
+    assert.throws(
+      () => leadRoutes([CITY, { ...CITY, id: 'twin' }], 'production', SETTINGS),
+      /in both/,
     );
   });
   test('the PHP file guards direct requests and embeds the table as a nowdoc', () => {
-    const php = routesPhp(leadRoutes([CITY], 'production'));
+    const php = routesPhp(table('production'));
     assert.match(php, /defined\('SYMPLY_LEAD'\)/);
     assert.match(php, /<<<'JSON'\n\{.*\}\nJSON, true/s);
   });
@@ -153,7 +178,7 @@ const lead = (extra = {}) => ({
 
 describe('lead.php', { skip }, () => {
   let h;
-  before(async () => (h = await startHandler(leadRoutes([CITY], 'production'))));
+  before(async () => (h = await startHandler(table('production'))));
   after(() => h?.stop());
 
   test('GET is 405; cross-origin is 403; unknown field is 400; big body is 413', async () => {
@@ -204,6 +229,12 @@ describe('lead.php', { skip }, () => {
     assert.match(m.subject, /new market/);
     assert.deepEqual(h.leads().at(-1).tags, ['new-market']);
   });
+  test('US ZIPs: a 5-digit prefix wins over its 3-digit prefix', async () => {
+    await h.post(lead({ city: 'other', postal: '98101-1234' }));
+    assert.equal(h.mails().at(-1).to, 'core@example.com');
+    await h.post(lead({ city: 'other', postal: '98115' }));
+    assert.equal(h.mails().at(-1).to, 'north@example.com');
+  });
   test('header injection is neutralised; fast and no-JS submissions are tagged, not dropped', async () => {
     await h.post(lead({ business: 'Evil\r\nBcc: victim@example.com', t: String(Date.now()) }));
     let m = h.mails().at(-1);
@@ -247,7 +278,7 @@ describe('lead.php', { skip }, () => {
 
 describe('lead.php retention', { skip }, () => {
   test('lead files older than 12 months are purged on the next lead', async () => {
-    const h = await startHandler(leadRoutes([CITY], 'production'));
+    const h = await startHandler(table('production'));
     try {
       const dir = join(h.priv, 'leads');
       mkdirSync(dir, { recursive: true });
@@ -270,7 +301,7 @@ describe('lead.php retention', { skip }, () => {
 
 describe('lead.php limits', { skip }, () => {
   let h;
-  before(async () => (h = await startHandler(leadRoutes([CITY], 'preview'))));
+  before(async () => (h = await startHandler(table('preview'))));
   after(() => h?.stop());
 
   test('staging mails only HQ, marked [STAGING]', async () => {

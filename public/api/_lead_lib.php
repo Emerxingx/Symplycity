@@ -101,7 +101,17 @@ function lead_validate(array $post, array $routes): array
     return [$clean, array_values(array_unique($errors))];
 }
 
-/** The route for a valid lead: the chosen city, else a postal/ZIP prefix match, else HQ. */
+/** HQ: settings contact email from the route table, else the built-in address. */
+function lead_hq(array $routes): string
+{
+    $email = (string) ($routes['hq']['email'] ?? '');
+    return filter_var($email, FILTER_VALIDATE_EMAIL) !== false ? $email : LEAD_HQ_EMAIL;
+}
+
+/**
+ * The route for a valid lead: the chosen city, else the longest postal prefix match (a 5-digit ZIP
+ * before its 3-digit prefix; a CA FSA is 3 characters), else HQ.
+ */
 function lead_route(array $clean, array $routes): array
 {
     $cities = $routes['cities'] ?? [];
@@ -109,18 +119,20 @@ function lead_route(array $clean, array $routes): array
     if ($slug === 'other' || !isset($cities[$slug])) {
         $slug = null;
         $p = str_replace(' ', '', $clean['postal']);
+        $best = 0;
         foreach ($cities as $s => $c) {
             foreach ($c['prefixes'] ?? [] as $prefix) {
                 $prefix = strtoupper(str_replace(' ', '', (string) $prefix));
-                if ($prefix !== '' && str_starts_with($p, $prefix)) {
+                if ($prefix !== '' && strlen($prefix) > $best && str_starts_with($p, $prefix)) {
                     $slug = $s;
-                    break 2;
+                    $best = strlen($prefix);
                 }
             }
         }
     }
     if ($slug === null) {
-        return ['slug' => null, 'email' => LEAD_HQ_EMAIL, 'name' => 'SymplyCity HQ', 'booking_url' => ''];
+        $hq = $routes['hq'] ?? [];
+        return ['slug' => null, 'email' => lead_hq($routes), 'name' => 'SymplyCity HQ', 'booking_url' => (string) ($hq['booking_url'] ?? '')];
     }
     $c = $cities[$slug];
     return ['slug' => $slug, 'email' => $c['email'], 'name' => $c['name'], 'booking_url' => $c['booking_url'] ?? ''];
@@ -185,9 +197,9 @@ function lead_expired_files(array $names, int $now): array
 }
 
 /** The notification email: [to, subject, body, headers]. Recipients come only from the route table. */
-function lead_mail(array $clean, array $route, array $tags, bool $staging): array
+function lead_mail(array $clean, array $route, array $tags, bool $staging, string $hq = LEAD_HQ_EMAIL): array
 {
-    $to = $staging ? LEAD_HQ_EMAIL : $route['email'];
+    $to = $staging ? $hq : $route['email'];
     $where = $route['slug'] === null ? 'new market' : $route['name'];
     $subject = ($staging ? '[STAGING] ' : '') . ($route['slug'] === null ? '[new market] ' : '')
         . 'New advertiser enquiry: ' . lead_header_value($clean['business']) . " ($where)";
@@ -226,8 +238,8 @@ function lead_mail(array $clean, array $route, array $tags, bool $staging): arra
         'Content-Type' => 'text/plain; charset=UTF-8',
         'Content-Transfer-Encoding' => '8bit',
     ];
-    if (!$staging && $route['email'] !== LEAD_HQ_EMAIL) {
-        $headers['Cc'] = LEAD_HQ_EMAIL;
+    if (!$staging && $route['email'] !== $hq) {
+        $headers['Cc'] = $hq;
     }
     return [$to, mb_encode_mimeheader($subject, 'UTF-8'), implode("\r\n", $lines) . "\r\n", $headers];
 }

@@ -9,33 +9,49 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
-const PREFIX = /^([A-Z]\d[A-Z]|\d{3,5})$/;
+const PREFIX = /^([A-Z]\d[A-Z]|\d{3}|\d{5})$/;
 
-/** The route table from the city entries (field names per the CMS city schema, D20). */
-export function leadRoutes(cities, target) {
+/**
+ * The route table from the city entries (CMS citySchema, D20): a city routes to its publisher when its
+ * status is selling or live and it has a `publisher` block; HQ comes from settings/site.json.
+ */
+export function leadRoutes(cities, target, settings = {}) {
   const routes = {};
+  const owner = new Map();
   for (const c of cities) {
-    const email = c.lead_email ?? c.publisher_lead_email;
-    if (!['selling', 'live'].includes(c.status) || !email) continue;
-    if (!EMAIL.test(email)) throw new Error(`${c.id}: lead email "${email}" is not an address`);
-    const prefixes = (c.postal_prefixes ?? []).map((p) =>
+    const pub = c.publisher;
+    if (!['selling', 'live'].includes(c.status) || !pub) continue;
+    if (!EMAIL.test(pub.lead_email ?? ''))
+      throw new Error(`${c.id}: publisher.lead_email "${pub.lead_email}" is not an address`);
+    if (!String(pub.booking_url ?? '').startsWith('https://'))
+      throw new Error(`${c.id}: publisher.booking_url must be https`);
+    const prefixes = (c.service_area?.postal_prefixes ?? []).map((p) =>
       String(p).replace(/\s+/g, '').toUpperCase(),
     );
     const bad = prefixes.filter((p) => !PREFIX.test(p));
     if (bad.length)
       throw new Error(`${c.id}: postal prefixes ${bad.join(', ')} are not FSAs or ZIPs`);
-    const booking = c.booking_url ?? '';
-    if (booking && !booking.startsWith('https://'))
-      throw new Error(`${c.id}: booking_url must be https`);
+    for (const p of prefixes) {
+      if (owner.has(p))
+        throw new Error(`postal prefix ${p} is in both ${owner.get(p)} and ${c.id}`);
+      owner.set(p, c.id);
+    }
     routes[c.id] = {
-      email,
-      name: c.publisher_display_name ?? c.title_name ?? c.id,
+      email: pub.lead_email,
+      name: pub.display_name ?? c.title_name ?? c.id,
       country: c.country,
-      booking_url: booking,
+      booking_url: pub.booking_url,
       prefixes,
     };
   }
-  return { staging: target !== 'production', cities: routes };
+  const hqEmail = settings.contact?.email ?? 'info@emerxing.com';
+  if (!EMAIL.test(hqEmail))
+    throw new Error(`settings contact.email "${hqEmail}" is not an address`);
+  return {
+    staging: target !== 'production',
+    hq: { email: hqEmail, booking_url: settings.booking?.calendly_url ?? '' },
+    cities: routes,
+  };
 }
 
 /** PHP source that returns the table; a direct request gets a 404. */
@@ -57,6 +73,7 @@ function main() {
       target: { type: 'string' },
       dist: { type: 'string', default: 'dist' },
       cities: { type: 'string', default: 'src/content/cities' },
+      settings: { type: 'string', default: 'src/content/settings/site.json' },
     },
   });
   if (!['production', 'preview', 'utwebqdev'].includes(opt.target ?? '')) {
@@ -70,7 +87,8 @@ function main() {
   const cities = readdirSync(opt.cities)
     .filter((f) => f.endsWith('.json'))
     .map((f) => JSON.parse(readFileSync(join(opt.cities, f), 'utf8')));
-  const table = leadRoutes(cities, opt.target);
+  const settings = JSON.parse(readFileSync(opt.settings, 'utf8'));
+  const table = leadRoutes(cities, opt.target, settings);
   writeFileSync(join(opt.dist, 'api', '_routes.php'), routesPhp(table));
   const n = Object.keys(table.cities).length;
   console.log(`wrote ${opt.dist}/api/_routes.php for ${opt.target}: ${n} routed cities`);
