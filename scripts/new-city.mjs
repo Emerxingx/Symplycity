@@ -48,7 +48,9 @@ export function scaffold(opts, root = '.') {
   if (missing.length) throw new Error(`missing --${missing.join(', --')}`);
   const { id, name, place } = opts;
   if (!SLUG.test(id)) throw new Error(`--id "${id}" must be a lowercase slug like langley`);
-  if (id === 'site') throw new Error('"site" is reserved for site-wide pages');
+  // Top-level paths the site already uses: a city there would replace or shadow a coded page.
+  const reserved = ['site', 'advertise', 'about', 'albion-life', 'api', 'book', 'contact'];
+  if (reserved.includes(id)) throw new Error(`"${id}" is reserved for site-wide pages`);
   for (const k of ['name', 'place'])
     if (!PLACE.test(opts[k]))
       throw new Error(`--${k} "${opts[k]}" may hold only letters, spaces and & ' . -`);

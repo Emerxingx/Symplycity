@@ -1,0 +1,113 @@
+---
+// city-locator (ux-spec 03 P4a §2, copy-deck v3 §C/v3.1): every city that takes advertising, as plain
+// links grouped by country and region. This list is the no-JS state and the default; search by
+// city or postal/ZIP code is an enhancement that comes later. No match: tell us via the lead form.
+import { citiesByRegion } from '../../lib/cities';
+import { site } from '../../lib/site';
+
+const groups = citiesByRegion();
+---
+
+<section class="block city-locator" id="find" aria-labelledby="find-heading">
+  <div class="block-inner">
+    <h2 id="find-heading">Find your {site.name} magazine</h2>
+    <h3 class="list-heading">Cities with a {site.name} magazine</h3>
+    {groups.map((g) => (
+      <div class="country">
+        <h4>{g.country}</h4>
+        {g.regions.map((r) => (
+          <div class="region">
+            <h5>{r.region}</h5>
+            <ul class="city-list" role="list">
+              {r.cities.map((c) => (
+                <li>
+                  <a href={`/${c.id}/advertise/`}>
+                    <span class="city-name">{c.display_title}</span>
+                    <span class="city-areas">{c.seo_place_label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    ))}
+    <p class="foot">
+      <strong>Not in your city yet?</strong> <a href="#lead-form">Tell us</a> where your business
+      is: it helps us decide where {site.name} launches next.
+    </p>
+  </div>
+</section>
+
+<style>
+  .list-heading,
+  .country h4,
+  .region h5 {
+    font-family: var(--font-ui);
+  }
+
+  .list-heading {
+    margin-top: var(--space-5);
+    font-size: var(--text-card-compact);
+  }
+
+  .country h4 {
+    margin-block: var(--space-4) var(--space-2);
+    font-size: var(--text-subnav);
+    letter-spacing: var(--tracking-kicker);
+    text-transform: uppercase;
+  }
+
+  .region h5 {
+    margin-block: 0 var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-subnav);
+    font-weight: 600;
+  }
+
+  .city-list {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .city-list a {
+    display: grid;
+    gap: var(--space-1);
+    min-height: var(--target-min);
+    padding: var(--space-4);
+    border: var(--rule-width) solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    color: var(--color-heading);
+    text-decoration: none;
+  }
+
+  .city-list a:hover {
+    border-color: var(--color-heading);
+  }
+
+  .city-name {
+    font-size: var(--text-card);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: var(--rule-width);
+    text-underline-offset: 0.2em;
+  }
+
+  .city-areas {
+    color: var(--color-text-muted);
+    font-family: var(--font-ui);
+  }
+
+  .foot {
+    margin-top: var(--space-5);
+  }
+
+  @media (width >= 40em) {
+    .city-list {
+      grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    }
+  }
+</style>

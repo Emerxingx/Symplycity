@@ -1,0 +1,28 @@
+---
+// /advertise/thanks/: where the lead handler sends leads routed to HQ (city "Other", or a postal code
+// outside every city). noindex everywhere and outside the sitemap (copy-deck v3.1). No timing promise.
+import Base from '../../../layouts/Base.astro';
+import { BOOK_HREF } from '../../../lib/nav';
+import { NOINDEX_PAGES } from '../../../lib/seo';
+import { site } from '../../../lib/site';
+
+const page = NOINDEX_PAGES.advertiseThanks;
+---
+
+<Base page={page} graph={[]} noindex>
+  <p class="kicker">Advertise</p>
+  <h1>Thanks. We've got your details.</h1>
+  <p class="lede">
+    Your details went to the {site.name} team at EmerXing Media. {site.name} isn't in your city yet,
+    and your message helps us decide where it goes next.
+  </p>
+  <p>
+    <a class="cta" href={BOOK_HREF}>
+      Book a call
+    </a>
+  </p>
+  <h2>Prefer email?</h2>
+  <p>
+    Write to us at <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
+  </p>
+</Base>
