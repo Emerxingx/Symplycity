@@ -83,5 +83,7 @@ describe('brand name (D21)', () => {
     for (const page of Object.values(PAGES)) expect(page.title).toContain('SymplyCity.com');
     expect(organization().name).toBe('SymplyCity.com');
     expect(website().name).toBe('SymplyCity.com');
+    expect(organization().alternateName).toBe('SymplyCity');
+    expect(website().alternateName).toBe('SymplyCity');
   });
 });
