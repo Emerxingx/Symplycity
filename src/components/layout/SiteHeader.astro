@@ -115,18 +115,20 @@ const bookHref = headerBookHref(path);
     display: none;
   }
 
+  /* D21 nav (DC-12): DM Sans 500, 16 px, black. */
   .nav-desktop ul {
     display: flex;
     gap: var(--space-5);
     font-family: var(--font-ui);
-    font-size: var(--text-small);
-    font-weight: 600;
+    font-size: var(--text-nav);
+    font-weight: 500;
   }
 
   .nav-desktop a {
     display: inline-flex;
     align-items: center;
     min-height: var(--target-min);
+    color: var(--color-nav);
   }
 
   .menu summary {
@@ -181,8 +183,10 @@ const bookHref = headerBookHref(path);
     display: flex;
     align-items: center;
     min-height: 3rem;
+    color: var(--color-nav);
     font-family: var(--font-ui);
-    font-weight: 600;
+    font-size: var(--text-nav);
+    font-weight: 500;
   }
 
   .menu-contact {
@@ -200,6 +204,13 @@ const bookHref = headerBookHref(path);
   a[aria-current='page'] {
     text-decoration: underline 2px var(--color-brand);
     text-underline-offset: 0.35em;
+  }
+
+  /* The current page (DC-13, architect): red text plus the 2 px underline, so colour is not the
+     only cue, with aria-current="page". */
+  .nav-desktop a[aria-current='page'],
+  .menu-panel ul a[aria-current='page'] {
+    color: var(--color-nav-active);
   }
 
   @media (width >= 30em) {

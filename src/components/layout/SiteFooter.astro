@@ -127,14 +127,16 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
     margin-top: 0;
   }
 
-  /* Navy band: gold focus ring with a navy gap (ux-spec 04 §2.2), white link underlines. */
+  /* #111 band (D21): white focus ring with a #111 gap, white link underlines, all DM Sans (DC-14). */
   .inverse {
     --color-focus: var(--color-focus-inverse);
     --color-bg: var(--color-bg-inverse);
 
     background: var(--color-bg-inverse);
     color: var(--color-text-inverse);
-    font-size: var(--text-small);
+    font-family: var(--font-ui);
+    font-size: var(--text-footer-link);
+    line-height: 1.35;
   }
 
   .columns,
@@ -157,12 +159,15 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
     color: var(--color-text-inverse-muted);
   }
 
+  /* Footer headings (TYPOGRAPHY-GUIDELINES): DM Sans 700, 16/17/18, no tracking. */
   .inverse h2 {
     margin: 0 0 var(--space-3);
-    color: var(--color-text-inverse-muted);
-    font-size: var(--text-kicker);
-    letter-spacing: var(--tracking-kicker);
-    text-transform: uppercase;
+    color: var(--color-text-inverse);
+    font-family: var(--font-ui);
+    font-size: var(--text-footer-head);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0;
   }
 
   .inverse ul {
@@ -175,11 +180,14 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
     margin-top: 0;
   }
 
+  /* Footer links: DM Sans 400, 14/15/15. */
   .inverse a {
     display: inline-flex;
     align-items: center;
     min-height: var(--target-min);
     color: var(--color-text-inverse);
+    font-size: var(--text-footer-link);
+    font-weight: 400;
     text-decoration-color: currentcolor;
   }
 
