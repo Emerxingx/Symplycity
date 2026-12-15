@@ -1,126 +1,148 @@
 /*
- * Design tokens (P-07 / merge slot M2; ux-spec 04 §2–4). The only file allowed raw colour values
- * (stylelint.config.js). Components use the semantic tokens (--color-*, --text-*, --space-*), never
- * the primitives. tests/unit/tokens.test.ts checks every contrast pair in ux-spec 04 §2.3.
+ * Design tokens, D21 (Broadsheet-inspired editorial system; supersedes ux-spec 04 §2–3, D3/D4, D18,
+ * and the Montserrat/Inter choice of M2 #36). The only file allowed raw colour values
+ * (stylelint.config.js). Components use the semantic tokens, never the primitives.
  *
- * Breakpoints (min-width, mobile first; custom media is not native yet, so they are written out):
- *   md 48em (768 px) · lg 64em (1024 px) · xl 90em (1440 px). Designed at 360 px; must not break at 320.
+ * Token NAMES are stable from M2: every existing --color-*, --text-*, --space-* name keeps its role,
+ * so components re-theme by inheritance. New names are marked "new (D21)".
+ * Contrast for every pair: docs/design/COLOUR-PALETTE.md (tests/unit/tokens.test.ts checks them).
+ *
+ * Breakpoints (min-width, mobile first): md 48em (768 px) · lg 64em (1024 px) · xl 90em (1440 px).
+ * Type sizes are exact at 360 / 768 / 1280 px: one clamp below md and a second from md up.
  */
 
 :root {
-  /* --- Primitives (04 §2.1) ------------------------------------------------------------------ */
-  --red-600: #cf1f2e;
-  --red-800: #9e1622;
-  --navy-900: #0e1b2e;
-  --gold-400: #f2c14e;
-  --mm-red-700: #b3261e;
-  --ink-900: #16181d;
-  --ink-600: #5a5f68;
-  --line-400: #767b84;
-  --line-200: #dedad3;
-  --paper-50: #f7f4ef;
+  color-scheme: light; /* D21a: no dark mode (see DESIGN-SYSTEM.md §7) */
+
+  /* --- Primitives (Avi's palette, D21 §1) ---------------------------------------------------- */
+  --black: #000;
+  --charcoal-800: #333;
+  --red-700: #bc0000;
+  --red-900: #900000;
   --white: #fff;
-  --success-700: #1e6b4a;
-  --error-700: #b3261e;
-  --inverse-muted: #c3c9d4;
-  --paid-50: #e8edf5;
+  --grey-650: #595959;
+  --grey-550: #6f6f6f;
+  --silver-400: #a7a8ab; /* never text on white (2.38:1); muted text on #111 only (7.94:1) */
+  --grey-100: #f5f5f5;
+  --grey-50: #fafafa;
+  --grey-200: #e2e2e2;
+  --black-900: #111;
+  --success-700: #1e6b4a; /* functional, not in the brand palette: form success only */
 
-  /* Dark mode primitives (proposed; the brand book has none, ux-spec Q11) */
-  --night-950: #0b1220;
-  --night-900: #15203a;
-  --night-raised: #1c2944;
-  --night-text: #f1eee8;
-  --night-muted: #aeb4bf;
-  --night-red: #ff6b72;
-  --night-link: #ff8f95;
-  --night-line: #7a8292;
-  --night-rule: #2a3550;
-  --night-focus: #ffc857;
-  --night-success: #6fcb9f;
-  --night-error: #ff8a80;
-
-  /* --- Semantic colours, light (04 §2.2) ----------------------------------------------------- */
+  /* --- Semantic colours ---------------------------------------------------------------------- */
   --color-bg: var(--white);
-  --color-bg-alt: var(--paper-50);
+  --color-bg-alt: var(--grey-100);
   --color-surface-raised: var(--white);
-  --color-bg-inverse: var(--navy-900);
-  --color-text: var(--ink-900);
-  --color-text-muted: var(--ink-600);
+  --color-bg-inverse: var(--black-900);
+  --color-heading: var(--black); /* new (D21) */
+  --color-text: var(--charcoal-800);
+  --color-text-muted: var(--grey-650);
+  --color-meta: var(--grey-550); /* new (D21): dates, captions, bylines */
   --color-text-inverse: var(--white);
-  --color-text-inverse-muted: var(--inverse-muted);
-  --color-brand: var(--red-600);
-  --color-link: var(--red-800);
-  --color-action: var(--red-600);
-  --color-action-hover: var(--red-800);
+  --color-text-inverse-muted: var(--silver-400);
+  --color-brand: var(--red-700);
+  --color-link: var(--red-700);
+  --color-link-hover: var(--red-900); /* new (D21) */
+  --color-nav: var(--black); /* new (D21) */
+  --color-nav-active: var(--red-700); /* new (D21) */
+  --color-action: var(--red-700);
+  --color-action-hover: var(--red-900);
   --color-on-action: var(--white);
-  --color-border: var(--line-400);
-  --color-rule: var(--line-200);
-  --color-focus: var(--red-600);
-  --color-focus-inverse: var(--gold-400);
-
-  /* Gold-role text on navy (kickers, footer headings, the Y's) and the hover fill for outlined buttons
-     on navy (ux-spec 04 §11, P7). */
-  --color-accent-inverse: var(--gold-400);
-  --color-inverse-hover: var(--night-900);
-  --color-paid-bg: var(--paid-50);
-  --color-paid-text: var(--navy-900);
+  --color-action-inverse: var(--white); /* new (D21): primary button on #111 */
+  --color-action-inverse-hover: var(--grey-200); /* new (D21) */
+  --color-on-action-inverse: var(--black-900); /* new (D21): 18.88:1 on white, 14.58:1 on #E2E2E2 */
+  --color-secondary-bg: var(--white); /* new (D21): secondary button */
+  --color-secondary-border: var(--black); /* new (D21) */
+  --color-border: var(--grey-550); /* form controls: 5.02:1, meets 1.4.11 */
+  --color-rule: var(--grey-200); /* dividers only, never a control edge */
+  --color-decor: var(--silver-400); /* new (D21): decoration only */
+  --color-focus: var(--red-700);
+  --color-focus-inverse: var(--white);
+  --color-paid-bg: var(--grey-100);
+  --color-paid-text: var(--black);
   --color-success: var(--success-700);
-  --color-error: var(--error-700);
+  --color-error: var(--red-900);
 
-  /* Per-city accent. The shell (M3) sets it from City.colourway, whose pairs G8 checks. */
+  /* Per-city accent. D21: every city uses the brand red; City.colourway no longer changes UI. */
   --city-accent: var(--color-brand);
 
-  /* --- Typography (04 §3) -------------------------------------------------------------------- */
-  --font-heading: 'Montserrat', 'Montserrat Fallback', system-ui, sans-serif;
-  --font-body: 'Inter', 'Inter Fallback', system-ui, sans-serif;
-  --font-serif: ui-serif, georgia, 'Times New Roman', serif;
-  --text-display: clamp(2.25rem, 1.6rem + 2.9vw, 4rem);
-  --text-h1: clamp(2rem, 1.55rem + 2vw, 3rem);
-  --text-h2: clamp(1.5rem, 1.3rem + 0.9vw, 2.125rem);
-  --text-h3: clamp(1.1875rem, 1.12rem + 0.3vw, 1.375rem);
-  --text-dek: clamp(1.1875rem, 1.1rem + 0.4vw, 1.5rem);
-  --text-lead: 1.1875rem;
-  --text-body: 1.0625rem;
-  --text-story: 1.125rem;
-  --text-small: 0.9375rem;
-  --text-kicker: 0.8125rem;
-  --text-button: 1rem;
-  --leading-display: 1.05;
-  --leading-h1: 1.1;
-  --leading-h2: 1.2;
-  --leading-h3: 1.3;
-  --leading-dek: 1.4;
-  --leading-body: 1.6;
-  --leading-story: 1.65;
-  --leading-lead: 1.55;
-  --tracking-kicker: 0.12em;
-  --tracking-display: -0.01em;
-  --measure: 68ch;
+  /* --- Typography (D21 §3) ------------------------------------------------------------------- */
+  --font-heading: 'Source Serif 4', 'Source Serif Fallback', georgia, serif;
+  --font-body: 'Source Serif 4', 'Source Serif Fallback', georgia, serif;
+  --font-serif: var(--font-body);
+  --font-ui: 'DM Sans', 'DM Sans Fallback', system-ui, sans-serif; /* new (D21) */
 
-  /* --- Spacing (4 px base, rem) and layout (04 §4) ------------------------------------------ */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
-  --space-9: 6rem;
-  --space-10: 8rem;
-  --section-y: clamp(var(--space-7), 6vw, var(--space-9));
+  /* Mobile (360) → tablet (768). Desktop values are set in the md block below. */
+  --text-display: clamp(2.375rem, 1.0625rem + 5.8333vw, 3.25rem); /* hero 38/52/64 */
+  --text-cover: clamp(2.125rem, 0.9465rem + 5.2381vw, 2.875rem); /* new: 34/46/56 */
+  --text-h1: clamp(2rem, 1.4375rem + 2.5vw, 2.375rem); /* article H1 32/38/42 */
+  --text-h2: clamp(1.75rem, 1.375rem + 1.6667vw, 2rem); /* 28/32/36 */
+  --text-h3: clamp(1.4375rem, 1.1563rem + 1.25vw, 1.625rem); /* 23/26/28 */
+  --text-h4: clamp(1.25rem, 1.1563rem + 0.4167vw, 1.3125rem); /* new: 20/21/22 */
+  --text-card-featured: clamp(1.375rem, 1.0938rem + 1.25vw, 1.5625rem); /* new: 22/25/28 */
+  --text-card: clamp(1.25rem, 1.1563rem + 0.4167vw, 1.3125rem); /* new: 20/21/22 */
+  --text-card-compact: clamp(1.125rem, 1.0313rem + 0.4167vw, 1.1875rem); /* new: 18/19/20 */
+  --text-dek: clamp(1.25rem, 1.0625rem + 0.8333vw, 1.375rem); /* intro 20/22/23 */
+  --text-lead: var(--text-dek);
+  --text-story: clamp(1.125rem, 1.0313rem + 0.4167vw, 1.1875rem); /* article body 18/19/20 */
+  --text-body: clamp(1rem, 0.9063rem + 0.4167vw, 1.0625rem); /* general body 16/17/18 */
+  --text-listing-title: clamp(1.25rem, 1.0625rem + 0.8333vw, 1.375rem); /* new: 20/22/24 */
+  --text-listing-info: 1rem; /* new: 16/16/17 */
+  --text-footer-head: clamp(1rem, 0.9063rem + 0.4167vw, 1.0625rem); /* new: 16/17/18 */
+  --text-footer-link: clamp(0.875rem, 0.7813rem + 0.4167vw, 0.9375rem); /* new: 14/15/15 */
+  --text-author: clamp(0.875rem, 0.7813rem + 0.4167vw, 0.9375rem); /* new: 14/15/15 */
+  --text-small: var(--text-author); /* M2 name: small UI text */
+  --text-kicker: clamp(0.8125rem, 0.7188rem + 0.4167vw, 0.875rem); /* labels 13/14/14 */
+  --text-meta: 0.875rem; /* new: date and caption 14 */
+  --text-nav: 1rem; /* new: 16 */
+  --text-subnav: 0.9375rem; /* new: 15 */
+  --text-button: 1rem; /* 16 */
+  --text-input: 1rem; /* new: 16, also stops iOS zoom */
+  --leading-display: 1.1;
+  --leading-h1: 1.15;
+  --leading-h2: 1.2;
+  --leading-h3: 1.2;
+  --leading-card: 1.2; /* new (D21) */
+  --leading-dek: 1.45;
+  --leading-lead: 1.45;
+  --leading-body: 1.6;
+  --leading-story: 1.6;
+  --leading-ui: 1.35; /* new (D21): nav, labels, meta */
+  --tracking-display: -0.02em;
+  --tracking-heading: -0.01em; /* new (D21) */
+  --tracking-kicker: 0.06em;
+  --paragraph-space: 1.2em; /* new (D21) */
+  --measure: 68ch;
+  --measure-article: 46.25rem; /* new (D21): 740 px article column */
+
+  /* --- Spacing (Avi's scale: 4 8 12 16 20 24 32 40 48 64 80 96) and layout ----------------- */
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem; /* 8 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem; /* 16 */
+  --space-5: 1.5rem; /* 24 */
+  --space-6: 2rem; /* 32 */
+  --space-7: 3rem; /* 48 */
+  --space-8: 4rem; /* 64 */
+  --space-9: 6rem; /* 96 */
+  --space-10: 8rem; /* 128: off-scale, deprecated (D21); remove its uses, then the token */
+  --space-4h: 1.25rem; /* new: 20 */
+  --space-6h: 2.5rem; /* new: 40 */
+  --space-8h: 5rem; /* new: 80 */
+  --section-y: clamp(2.5rem, 1.6176rem + 3.9216vw, 3.5rem); /* 40 mobile → 56 tablet; md block */
   --gutter: 1rem;
-  --page-margin: 1.25rem;
-  --container: 76rem;
-  --container-wide: 90rem;
-  --target-min: 2.75rem; /* 44 px: every control (stricter than WCAG 2.5.8) */
+  --page-margin: 1rem;
+  --container: 87.5rem; /* 1400 px max width */
+  --container-wide: 87.5rem;
+  --target-min: 2.75rem; /* 44 px: every control */
 
   /* --- Shape, depth, motion ------------------------------------------------------------------ */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 1rem;
-  --shadow-card: 0 1px 2px rgb(22 24 29 / 8%), 0 4px 16px rgb(22 24 29 / 8%);
-  --focus-width: 3px;
+  --radius-sm: 0.125rem; /* 2: inputs, tags */
+  --radius-md: 0.25rem; /* 4: buttons */
+  --radius-lg: 0.25rem; /* 4: cards (was 16) */
+  --shadow-card: none; /* D21: no shadows; cards are ruled */
+  --rule-width: 1px; /* new (D21) */
+  --focus-width: 2px; /* D21a: 2 px ring, 2 px white offset */
   --focus-offset: 2px;
   --dur-fast: 120ms;
   --dur-base: 200ms;
@@ -129,50 +151,41 @@
 
 @media (width >= 48em) {
   :root {
-    --gutter: 1.5rem;
-    --page-margin: 2rem;
+    /* Tablet (768) → desktop (1280) */
+    --text-display: clamp(3.25rem, 2.125rem + 2.3438vw, 4rem);
+    --text-cover: clamp(2.875rem, 1.9375rem + 1.9531vw, 3.5rem);
+    --text-h1: clamp(2.375rem, 2rem + 0.7813vw, 2.625rem);
+    --text-h2: clamp(2rem, 1.625rem + 0.7813vw, 2.25rem);
+    --text-h3: clamp(1.625rem, 1.4375rem + 0.3906vw, 1.75rem);
+    --text-h4: clamp(1.3125rem, 1.2188rem + 0.1953vw, 1.375rem);
+    --text-card-featured: clamp(1.5625rem, 1.2813rem + 0.5859vw, 1.75rem);
+    --text-card: clamp(1.3125rem, 1.2188rem + 0.1953vw, 1.375rem);
+    --text-card-compact: clamp(1.1875rem, 1.0938rem + 0.1953vw, 1.25rem);
+    --text-dek: clamp(1.375rem, 1.2813rem + 0.1953vw, 1.4375rem);
+    --text-story: clamp(1.1875rem, 1.0938rem + 0.1953vw, 1.25rem);
+    --text-body: clamp(1.0625rem, 0.9688rem + 0.1953vw, 1.125rem);
+    --text-listing-title: clamp(1.375rem, 1.1875rem + 0.3906vw, 1.5rem);
+    --text-listing-info: clamp(1rem, 0.9063rem + 0.1953vw, 1.0625rem);
+    --text-footer-head: clamp(1.0625rem, 0.9688rem + 0.1953vw, 1.125rem);
+    --text-footer-link: 0.9375rem;
+    --text-author: 0.9375rem;
+    --text-kicker: 0.875rem;
+    --section-y: clamp(3.5rem, 1.25rem + 4.6875vw, 5rem); /* 56 → 80 */
+    --gutter: 1.25rem;
+    --page-margin: 1.5rem;
   }
 }
 
 @media (width >= 64em) {
   :root {
-    --page-margin: 2.5rem;
+    --gutter: 1.5rem;
+    --page-margin: 2rem;
   }
 }
 
 @media (width >= 90em) {
   :root {
     --gutter: 2rem;
-  }
-}
-
-/* Dark mode follows the system setting only (no toggle, no JS; 04 §10). */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: var(--night-950);
-    --color-bg-alt: var(--night-900);
-    --color-surface-raised: var(--night-raised);
-    --color-bg-inverse: var(--night-900);
-    --color-text: var(--night-text);
-    --color-text-muted: var(--night-muted);
-    --color-text-inverse: var(--night-text);
-    --color-text-inverse-muted: var(--night-muted);
-    --color-brand: var(--night-red);
-    --color-link: var(--night-link);
-    --color-action: var(--night-red);
-    --color-action-hover: var(--night-link);
-    --color-on-action: var(--night-950);
-    --color-border: var(--night-line);
-    --color-rule: var(--night-rule);
-    --color-focus: var(--night-focus);
-    --color-focus-inverse: var(--night-focus);
-    --color-accent-inverse: var(--night-focus);
-    --color-inverse-hover: var(--night-raised);
-    --color-paid-bg: var(--night-900);
-    --color-paid-text: var(--night-text);
-    --color-success: var(--night-success);
-    --color-error: var(--night-error);
-    --shadow-card: none;
   }
 }
 

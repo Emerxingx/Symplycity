@@ -3,7 +3,8 @@
 // non-production noindex guard) and the shell (ux-spec 03 G0–G4): skip link, running banner,
 // header, <main id="main">, footer. Styles come from src/styles (tokens + base).
 import '../styles/base.css';
-import montserratUrl from '../assets/fonts/montserrat-latin-500-700.woff2?url';
+import serifUrl from '../assets/fonts/source-serif-4-latin-wght-normal.woff2?url';
+import sansUrl from '../assets/fonts/dm-sans-latin-wght-normal.woff2?url';
 import EditionTicker from '../components/EditionTicker.astro';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import SiteHeader from '../components/layout/SiteHeader.astro';
@@ -41,7 +42,8 @@ const url = canonical(page.path);
     {!alwaysNoindex && <meta property="og:url" content={url} />}
     <meta name="twitter:card" content="summary" />
     <script type="application/ld+json" set:html={jsonLd(graph)} />
-    <link rel="preload" href={montserratUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
     <style>
       main {
         max-width: calc(var(--measure) + 2 * var(--page-margin));
