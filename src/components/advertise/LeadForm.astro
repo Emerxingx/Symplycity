@@ -199,6 +199,9 @@ const fields = [
     --color-focus: var(--red-700);
     --color-brand: var(--red-700);
 
+    /* Rows pair up by the card's own width, not the viewport's: in a hero column the card is only
+       280-380 px wide between 768 and 1024 px. */
+    container-type: inline-size;
     padding: var(--space-5);
     border: var(--rule-width) solid var(--color-rule);
     border-radius: var(--radius-lg);
@@ -323,7 +326,7 @@ const fields = [
     color: var(--color-link);
   }
 
-  @media (width >= 40em) {
+  @container (width >= 28rem) {
     .form-grid {
       grid-template-columns: 1fr 1fr;
     }
