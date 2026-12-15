@@ -36,7 +36,7 @@
 **Clear space:** the height of the "S" on every side.
 
 **Accessible name:**
-- as a link, the `<a>` carries `aria-label="SymplyCity.com, home"`, or `"SymplyCity.com Maple Meadows, home"` on city pages, and the `<img>` is `alt=""`;
+- as a link, the `<a>` carries `aria-label="SymplyCity.com, home"`, or `"SymplyCity : Maple Meadows, home"` on city pages, and the `<img>` is `alt=""`;
 - standing alone, the `<img>` has `alt="SymplyCity.com"`.
 
 **Never:**
