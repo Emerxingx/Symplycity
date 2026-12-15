@@ -4,6 +4,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { CMS_CSP } from './build-cms.mjs';
 
 const ROOT = 'dist-cms';
@@ -19,11 +20,27 @@ const TYPES = {
   '.woff2': 'font/woff2',
 };
 
-createServer(async (req, res) => {
-  const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
-  const file = normalize(join(ROOT, path.endsWith('/') ? `${path}index.html` : path));
-  if (!file.startsWith(ROOT + sep) || file.split(sep).some((p) => p.startsWith('.'))) {
-    res.writeHead(404).end();
+/**
+ * The file a request URL may read, or the status to answer instead: 400 for a URL that doesn't decode
+ * (`/%E0%A4%A`), 404 for anything outside dist-cms/ or any dot-file or dot-folder.
+ */
+export function resolve(url, root = ROOT) {
+  let path;
+  try {
+    path = decodeURIComponent(new URL(url ?? '/', 'http://x').pathname);
+  } catch {
+    return { status: 400 };
+  }
+  const file = normalize(join(root, path.endsWith('/') ? `${path}index.html` : path));
+  if (!file.startsWith(root + sep) || file.split(sep).some((p) => p.startsWith('.')))
+    return { status: 404 };
+  return { file };
+}
+
+const serve = async (req, res) => {
+  const { file, status } = resolve(req.url);
+  if (!file) {
+    res.writeHead(status).end();
     return;
   }
   try {
@@ -37,6 +54,9 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end();
   }
-}).listen(PORT, '127.0.0.1', () =>
-  console.log(`CMS (local repository mode): http://127.0.0.1:${PORT}/  Ctrl+C to stop.`),
-);
+};
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  createServer(serve).listen(PORT, '127.0.0.1', () =>
+    console.log(`CMS (local repository mode): http://127.0.0.1:${PORT}/  Ctrl+C to stop.`),
+  );
