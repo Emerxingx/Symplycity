@@ -65,6 +65,7 @@ const canonicalOf = (html) => {
  * @param {number} [o.minCertDays]
  * @param {typeof fetch} [o.fetchImpl]
  * @param {typeof certInfo} [o.certImpl]
+ * @param {boolean} [o.leadHandler] check /api/lead.php (L10; --no-lead skips it)
  * @returns {Promise<{id: string, ok: boolean, detail: string}[]>}
  */
 export async function smokeLive({
@@ -76,6 +77,7 @@ export async function smokeLive({
   minCertDays = 14,
   fetchImpl = fetch,
   certImpl = certInfo,
+  leadHandler = true,
 }) {
   const base = new URL(origin);
   if (base.protocol !== 'https:') throw new Error(`--origin must be https (got ${origin})`);
@@ -221,6 +223,38 @@ export async function smokeLive({
     APACHE_DEFAULT_404.test(nfHtml) ? "Apache's default page" : 'site 404 page',
   );
 
+  // L10 the lead handler (D20): POST only, and a honeypot submission is dropped with a 303 to thanks
+  if (leadHandler) {
+    const lg = await get(at('/api/lead.php'));
+    check('L10 lead GET', lg.status === 405, `GET /api/lead.php -> ${lg.status} (want 405)`);
+    const body = new URLSearchParams({
+      name: 'Smoke check',
+      business: 'Smoke check',
+      email: 'smoke@example.com',
+      phone: '000 000 0000',
+      postal: 'V2X 1A1',
+      city: 'other',
+      company_website: 'smoke-live honeypot: dropped, never mailed',
+    }).toString();
+    const lp = await fetchImpl(at('/api/lead.php'), {
+      method: 'POST',
+      redirect: 'manual',
+      headers: {
+        origin: base.origin,
+        'content-type': 'application/x-www-form-urlencoded',
+        'user-agent': 'symplycity-smoke-live',
+      },
+      body,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    const loc = lp.headers.get('location');
+    check(
+      'L10 lead honeypot',
+      lp.status === 303 && loc === '/advertise/thanks/',
+      `POST honeypot -> ${lp.status} ${loc ?? ''}`,
+    );
+  }
+
   // L9 certificates for both names
   for (const host of [www, apexHost]) {
     try {
@@ -242,6 +276,7 @@ async function main() {
       sha: { type: 'string' },
       urls: { type: 'string', default: 'tests/fixtures/urls.json' },
       'min-cert-days': { type: 'string', default: '14' },
+      'no-lead': { type: 'boolean', default: false },
     },
   });
   const expected = JSON.parse(readFileSync('security/expected-headers.json', 'utf8'));
@@ -255,6 +290,7 @@ async function main() {
     urls,
     expected,
     minCertDays: Number(opt['min-cert-days']),
+    leadHandler: !opt['no-lead'],
   });
   for (const r of results) console.log(`${r.ok ? '✔' : '✖'} ${r.id}: ${r.detail}`);
   const failed = results.filter((r) => !r.ok);

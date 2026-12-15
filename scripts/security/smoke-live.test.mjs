@@ -53,11 +53,16 @@ function site() {
     'www.symplycity.com': { days: 80, names: ['symplycity.com', 'www.symplycity.com'] },
     'symplycity.com': { days: 80, names: ['symplycity.com', 'www.symplycity.com'] },
   };
-  return { pages, redirects, certs, headers: { ...HEADERS }, notFound: page('/404/') };
+  const lead = (init) =>
+    init.method === 'POST' && /company_website=/.test(init.body) && init.headers.origin === WWW
+      ? new Response(null, { status: 303, headers: { location: '/advertise/thanks/' } })
+      : new Response('Method not allowed', { status: init.method === 'POST' ? 403 : 405 });
+  return { pages, redirects, certs, headers: { ...HEADERS }, notFound: page('/404/'), lead };
 }
 
 async function run(s, opts = {}) {
-  const fetchImpl = async (url) => {
+  const fetchImpl = async (url, init = {}) => {
+    if (url === `${WWW}/api/lead.php` && s.lead) return s.lead(init);
     if (s.redirects[url] !== undefined)
       return new Response(null, { status: 301, headers: { location: s.redirects[url] } });
     const u = new URL(url);
@@ -100,6 +105,16 @@ describe('smoke-live', () => {
     assert.deepEqual(await run(s, { urls }), ['L7 /links/ noindex']);
   });
   const faults = {
+    'no lead handler': [(s) => delete s.lead, 'L10 lead GET'],
+    'lead handler mails the honeypot': [
+      (s) =>
+        (s.lead = () =>
+          new Response(null, {
+            status: 303,
+            headers: { location: '/maple-meadows/advertise/thanks/' },
+          })),
+      'L10 lead honeypot',
+    ],
     'wrong sha': [
       (s) => (s.pages['/version.json'].body = '{"sha":"b","context":"production"}'),
       'L1 sha',

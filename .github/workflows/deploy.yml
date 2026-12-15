@@ -87,6 +87,8 @@ jobs:
           else
             node scripts/write-htaccess.mjs --target "$DEPLOY_TARGET" --auth-user-file "$AUTH_USER_FILE"
           fi
+      - name: Write the lead handler route table (D20)
+        run: node scripts/write-lead-routes.mjs --target "$DEPLOY_TARGET"
       - name: Install lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
       - name: Upload over FTPS (certificate verified)
