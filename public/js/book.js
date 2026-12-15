@@ -1,8 +1,9 @@
-// /book/ only (M7): adds the visit's first-touch UTMs to the Calendly iframe, so a booking keeps its
-// source. The first set seen this session wins (sessionStorage). Without JS the iframe loads as is.
+// /book/ and /<city>/book/ (M7, D24): shows "Show the calendar" and, on click, inserts the Calendly
+// iframe, so nothing loads from Calendly before the visitor asks. The URL keeps the visit's first-touch
+// UTMs (sessionStorage), so a booking keeps its source. Without JS the box stays hidden.
 (function () {
-  var f = document.getElementById('booking-frame');
-  if (!f) return;
+  var box = document.getElementById('booking-frame');
+  if (!box) return;
   var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
   var q = new URLSearchParams(location.search);
   var utm = {};
@@ -22,9 +23,17 @@
       // storage blocked: use this page's UTMs only
     }
   }
-  var u = new URL(f.src);
-  keys.forEach(function (k) {
-    if (typeof utm[k] === 'string') u.searchParams.set(k, utm[k]);
+  box.hidden = false;
+  box.querySelector('button').addEventListener('click', function () {
+    var u = new URL(box.getAttribute('data-src'));
+    keys.forEach(function (k) {
+      if (typeof utm[k] === 'string') u.searchParams.set(k, utm[k]);
+    });
+    var f = document.createElement('iframe');
+    f.className = 'booking-iframe';
+    f.src = u.href;
+    f.title = box.getAttribute('data-title');
+    box.replaceWith(f);
+    f.focus();
   });
-  if (u.href !== f.src) f.src = u.href;
 })();
