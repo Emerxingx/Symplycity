@@ -1,0 +1,204 @@
+{
+  "label": "before",
+  "captured": "2026-12-15T08:52:33.409Z",
+  "base": "fa923d2",
+  "shots": [
+    {
+      "browser": "chromium",
+      "page": "/",
+      "width": 360,
+      "status": 200,
+      "file": "docs/design/screenshots/before/home_360.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/",
+      "width": 768,
+      "status": 200,
+      "file": "docs/design/screenshots/before/home_768.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/",
+      "width": 1280,
+      "status": 200,
+      "file": "docs/design/screenshots/before/home_1280.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/",
+      "width": 1920,
+      "status": 200,
+      "file": "docs/design/screenshots/before/home_1920.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/maple-meadows/",
+      "width": 360,
+      "status": 200,
+      "file": "docs/design/screenshots/before/maple-meadows_360.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/maple-meadows/",
+      "width": 768,
+      "status": 200,
+      "file": "docs/design/screenshots/before/maple-meadows_768.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/maple-meadows/",
+      "width": 1280,
+      "status": 200,
+      "file": "docs/design/screenshots/before/maple-meadows_1280.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/maple-meadows/",
+      "width": 1920,
+      "status": 200,
+      "file": "docs/design/screenshots/before/maple-meadows_1920.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/maple-meadows/advertise/",
+      "width": 360,
+      "status": 200,
+      "file": "docs/design/screenshots/before/maple-meadows--advertise_360.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/maple-meadows/advertise/",
+      "width": 768,
+      "status": 200,
+      "file": "docs/design/screenshots/before/maple-meadows--advertise_768.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/maple-meadows/advertise/",
+      "width": 1280,
+      "status": 200,
+      "file": "docs/design/screenshots/before/maple-meadows--advertise_1280.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/maple-meadows/advertise/",
+      "width": 1920,
+      "status": 200,
+      "file": "docs/design/screenshots/before/maple-meadows--advertise_1920.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/albion-life/",
+      "width": 360,
+      "status": 200,
+      "file": "docs/design/screenshots/before/albion-life_360.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/albion-life/",
+      "width": 768,
+      "status": 200,
+      "file": "docs/design/screenshots/before/albion-life_768.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/albion-life/",
+      "width": 1280,
+      "status": 200,
+      "file": "docs/design/screenshots/before/albion-life_1280.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/albion-life/",
+      "width": 1920,
+      "status": 200,
+      "file": "docs/design/screenshots/before/albion-life_1920.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/about/",
+      "width": 360,
+      "status": 200,
+      "file": "docs/design/screenshots/before/about_360.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/about/",
+      "width": 768,
+      "status": 200,
+      "file": "docs/design/screenshots/before/about_768.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/about/",
+      "width": 1280,
+      "status": 200,
+      "file": "docs/design/screenshots/before/about_1280.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/about/",
+      "width": 1920,
+      "status": 200,
+      "file": "docs/design/screenshots/before/about_1920.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/contact/",
+      "width": 360,
+      "status": 200,
+      "file": "docs/design/screenshots/before/contact_360.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/contact/",
+      "width": 768,
+      "status": 200,
+      "file": "docs/design/screenshots/before/contact_768.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/contact/",
+      "width": 1280,
+      "status": 200,
+      "file": "docs/design/screenshots/before/contact_1280.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/contact/",
+      "width": 1920,
+      "status": 200,
+      "file": "docs/design/screenshots/before/contact_1920.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/this-page-does-not-exist/",
+      "width": 360,
+      "status": 404,
+      "file": "docs/design/screenshots/before/404_360.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/this-page-does-not-exist/",
+      "width": 768,
+      "status": 404,
+      "file": "docs/design/screenshots/before/404_768.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/this-page-does-not-exist/",
+      "width": 1280,
+      "status": 404,
+      "file": "docs/design/screenshots/before/404_1280.jpg"
+    },
+    {
+      "browser": "chromium",
+      "page": "/this-page-does-not-exist/",
+      "width": 1920,
+      "status": 404,
+      "file": "docs/design/screenshots/before/404_1920.jpg"
+    }
+  ],
+  "blocked": []
+}
