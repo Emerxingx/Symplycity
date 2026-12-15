@@ -99,7 +99,7 @@ describe('new-city scaffold', () => {
     expect(fit('one two three', 9)).toBe('one two…');
     expect(fit('short', 9)).toBe('short');
     const files = scaffold(args, repo());
-    expect(files['src/content/pages/testville/index.json'].seo.title).toBe(
+    expect(pageSchema.parse(files['src/content/pages/testville/index.json']).seo?.title).toBe(
       'Testville | SymplyCity.com',
     );
   });
