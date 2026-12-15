@@ -268,25 +268,8 @@ function g7(s: Snapshot, report: Report) {
         );
 }
 
-// --- CMS pages and banners: references and folders (ADR-0004 §7) -----------------------------
-// Blocks hold references, so the source entry's gate applies: people (G1), sponsors (G2), link codes (G7).
-type Ref = { gate: Gate; collection: Collection; id: string; what: string };
-function blockRefs(block: any): Ref[] {
-  const ref = (gate: Gate, collection: Collection, id: unknown, what: string) =>
-    typeof id === 'string' ? [{ gate, collection, id, what }] : [];
-  switch (block?.type) {
-    case 'people-spotlight':
-      return (block.profiles ?? []).flatMap((p: unknown) => ref('G1', 'profiles', p, 'profile'));
-    case 'quote':
-      return ref('G1', 'profiles', block.profile, 'profile');
-    case 'partner-content':
-      return ref('G2', 'advertisers', block.sponsor, 'sponsor');
-    case 'story-feature':
-      return ref('G1', 'stories', block.story, 'story');
-    default:
-      return [];
-  }
-}
+// --- CMS pages and banners: folders, link codes, image credits (ADR-0004 §7) ------------------
+// R1 blocks hold no person or sponsor references; R2 adds those checks with the blocks that need them.
 function targets(value: any): any[] {
   const out: any[] = [];
   walk(value, (_k, v) => {
@@ -295,14 +278,7 @@ function targets(value: any): any[] {
   return out;
 }
 function gPages(s: Snapshot, report: Report) {
-  const ids = (c: Collection) => new Set(s[c].map((e) => e.id));
   const codes = new Set(s.links.flatMap((l) => (l.data?.links ?? []).map((x: any) => x.code)));
-  const signed = new Set(
-    s.profiles
-      .filter((p) => p.data?.release?.status === 'signed' && p.data.release.scope?.includes('web'))
-      .filter((p) => !p.data.minors_present || p.data.guardian_consent?.status === 'signed')
-      .map((p) => p.id),
-  );
   for (const { file, data } of [...s.pages, ...s.banners]) {
     const folder = file.split('/')[1];
     if (file.startsWith('pages/') && data?.city !== folder)
@@ -310,18 +286,10 @@ function gPages(s: Snapshot, report: Report) {
     for (const t of targets(data))
       if (t.kind === 'link' && !codes.has(t.code))
         report('G7', file, `link code "${t.code}" is not in the register`);
-    if (data?.status !== 'published') continue;
-    for (const block of data.blocks ?? [])
-      for (const r of blockRefs(block)) {
-        if (!ids(r.collection).has(r.id))
-          report(r.gate, file, `${block.type}: ${r.what} "${r.id}" does not exist`);
-        else if (r.collection === 'profiles' && !signed.has(r.id))
-          report(
-            'G1',
-            file,
-            `${block.type}: "${r.id}" has no signed web release (or guardian consent)`,
-          );
-      }
+    walk(data, (_k, v) => {
+      if (v && typeof v === 'object' && typeof v.src === 'string' && !v.decorative && !v.credit)
+        report('G4', file, `image "${v.src}" has no credit`, 'warn');
+    });
   }
 }
 
