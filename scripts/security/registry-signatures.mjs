@@ -69,6 +69,15 @@ export function npmSignatureSummary(out) {
   return picked.join(' | ');
 }
 
+/** S1's FAIL detail when npm's check fails for a reason other than the waived "OK" response. */
+export function s1FailureDetail(out, code, error) {
+  // Seen locally: npm sometimes exits non-zero with no output at all. Say so rather than print nothing.
+  return (
+    npmSignatureSummary(out) ||
+    `npm audit signatures exited ${code} with no output${error ? ` (${error})` : ''}; re-run it`
+  );
+}
+
 /** The sigstore library inside the npm that ships with this node, or null. */
 export function npmSigstore(execPath = process.execPath) {
   const npmDirs = [
@@ -164,6 +173,7 @@ export async function verifyRegistrySignatures(
     tufCachePath = join(tmpdir(), 'symply-s1-tuf'),
   } = {},
 ) {
+  if (!sigstore) throw new Error('sigstore not found inside npm: attestations cannot be verified');
   const { keys: list } = await getJson(`${REGISTRY}/-/npm/v1/keys`);
   const keys = new Map(
     list.map((k) => [
@@ -171,7 +181,6 @@ export async function verifyRegistrySignatures(
       { ...k, pemkey: `-----BEGIN PUBLIC KEY-----\n${k.key}\n-----END PUBLIC KEY-----` },
     ]),
   );
-  if (!sigstore) throw new Error('sigstore not found inside npm: attestations cannot be verified');
   const pkgs = lockedPackages(lock);
   const findings = [];
   let attested = 0;
@@ -204,6 +213,10 @@ export async function verifyRegistrySignatures(
         // Like pacote: always fetch attestations from the registry host, whatever the URL says.
         const url = REGISTRY + new URL(doc.dist.attestations.url).pathname;
         const list = await getAttestations(url);
+        if (!list.length) {
+          findings.push(`${name}@${version}: the registry lists attestations but served none`);
+          continue;
+        }
         findings.push(...(await checkAttestations(pkg, list, { keys, sigstore, tufCachePath })));
         attested++;
       } catch (err) {
