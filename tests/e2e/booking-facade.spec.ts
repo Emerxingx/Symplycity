@@ -111,9 +111,16 @@ test.describe('D24: the booking calendar loads only on click', () => {
       await frame();
       return performance.now();
     });
+    // Until book.js runs the button is visible but inert: disabled, so an early tap does nothing rather
+    // than seeming to fail (QA note, web-dev). A forced click now must not load the calendar later.
+    const button = page.getByRole('button', { name: 'Show the calendar' });
+    await expect(button).toBeDisabled();
+    await button.click({ force: true });
     release();
     await page.waitForLoadState('load');
     await expect(page.locator('#booking-frame')).toBeVisible();
+    await expect(button).toBeEnabled();
+    await expect(page.locator('iframe')).toHaveCount(0);
     await page.evaluate(() => new Promise((r) => setTimeout(r, 500)));
     const reveal = (await shifts(page)).filter((e) => e.t >= t0);
     expect(reveal, 'layout shifts after book.js ran (before any click)').toEqual([]);
