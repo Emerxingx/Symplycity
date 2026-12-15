@@ -119,6 +119,7 @@ export function organization() {
     '@type': 'NewsMediaOrganization',
     '@id': ORG_ID,
     name: site.brandName,
+    alternateName: site.name,
     url: `${ORIGIN}/`,
     slogan: site.tagline,
     email: site.contact.email,
@@ -134,6 +135,7 @@ export function website() {
     '@id': WEBSITE_ID,
     url: `${ORIGIN}/`,
     name: site.brandName,
+    alternateName: site.name,
     inLanguage: 'en-CA',
     publisher: { '@id': ORG_ID },
   };
