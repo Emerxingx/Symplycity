@@ -1,6 +1,6 @@
 // Site navigation (ux-spec 01 §3). One list for the header, the mobile menu and the footer, so a
 // page added or renamed in PAGES moves everywhere at once.
-import { bookingPath, cities } from './cities';
+import { bookingPath, cities, cityForPath } from './cities';
 import type { City } from './schemas';
 import { PAGES } from './seo';
 import { site } from './site';
@@ -49,17 +49,20 @@ export const FOOTER_COLUMNS: { heading: string; items: NavItem[] }[] = [
 ];
 
 /**
- * The city named in the header lockup (ux-spec 04 §11.1, P13): on city pages, the Albion Life
- * archive, and Home while only one city is live. National pages show the series name alone.
+ * The page's city context (ux-spec 04 §11.1, P13; architect, ux-spec 07): a city's own pages belong to
+ * that city, from the path, so /city-b/ is never Maple Meadows. Home and the Albion Life archive belong
+ * to the launch city (site.cityPath). National pages have none.
  */
-// TODO(second city): headerCity and headerBookHref assume the one launch city (site.cityPath). When a
-// second city launches, resolve the city from the path (cityForPath), or /city-b/ books with this one.
-export function headerCity(pagePath: string): string | undefined {
-  const cityContext =
-    pagePath === '/' ||
-    pagePath.startsWith(site.cityPath) ||
-    pagePath.startsWith(PAGES.albionLife.path);
-  return cityContext ? site.cityName : undefined;
+function contextCity(pagePath: string, list: City[]): City | undefined {
+  const own = cityForPath(pagePath, list);
+  if (own) return own;
+  const launch = pagePath === '/' || pagePath.startsWith(PAGES.albionLife.path);
+  return launch ? list.find((c) => `/${c.id}/` === site.cityPath) : undefined;
+}
+
+/** The city named in the header lockup (P13); national pages show the series name alone. */
+export function headerCity(pagePath: string, list: City[] = cities): string | undefined {
+  return contextCity(pagePath, list)?.title_name;
 }
 
 /**
@@ -67,8 +70,7 @@ export function headerCity(pagePath: string): string | undefined {
  * line) the city's booking page, which is /<city>/book/ once its publisher has a calendar; else /book/.
  */
 export function headerBookHref(pagePath: string, list: City[] = cities): string {
-  if (!headerCity(pagePath)) return BOOK_HREF;
-  const city = list.find((c) => `/${c.id}/` === site.cityPath);
+  const city = contextCity(pagePath, list);
   return city ? bookingPath(city) : BOOK_HREF;
 }
 
