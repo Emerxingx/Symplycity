@@ -1,0 +1,245 @@
+/*
+ * Base styles (M2): self-hosted fonts, reset, element defaults, focus, skip link, utilities.
+ * Semantic tokens only (src/styles/tokens.css). Imported once, by src/layouts/Base.astro.
+ */
+@import url('./tokens.css');
+
+/* --- Fonts (ux-spec D5). Latin subsets, OFL (src/assets/fonts/OFL-*.txt). Vite fingerprints the
+   files into /_astro/, which .htaccess caches for a year. Fallbacks are Arial scaled to each font's
+   metrics so the swap moves nothing (CLS ≈ 0). */
+@font-face {
+  font-family: Montserrat;
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url('../assets/fonts/montserrat-latin-500-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('../assets/fonts/inter-latin-400-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Montserrat Fallback';
+  src: local('Arial');
+  size-adjust: 113.4%;
+  ascent-override: 85.4%;
+  descent-override: 22.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  size-adjust: 107.1%;
+  ascent-override: 90.4%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+
+/* --- Reset ------------------------------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light dark;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  text-rendering: optimizelegibility;
+}
+
+img,
+svg,
+video,
+picture {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+/* --- Type ------------------------------------------------------------------------------------- */
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--text-h1);
+  line-height: var(--leading-h1);
+}
+
+h2 {
+  margin-top: var(--space-7);
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+}
+
+h3 {
+  margin-top: var(--space-6);
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--leading-h3);
+}
+
+h1 em,
+h2 em {
+  font-style: normal;
+  color: var(--color-brand);
+}
+
+p,
+ul,
+ol,
+dl {
+  margin: 0 0 var(--space-4);
+  text-wrap: pretty;
+}
+
+ul,
+ol {
+  padding-inline-start: var(--space-5);
+}
+
+li + li {
+  margin-top: var(--space-2);
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0 0 var(--space-3);
+}
+
+small {
+  font-size: var(--text-small);
+}
+
+strong {
+  font-weight: 600;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--color-rule);
+  margin: var(--space-6) 0;
+}
+
+/* --- Links and focus ---------------------------------------------------------------------------- */
+a {
+  color: var(--color-link);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+  box-shadow: 0 0 0 var(--focus-offset) var(--color-bg);
+}
+
+/* --- Layout helpers used by the current pages (M3 replaces the shell) --------------------------- */
+.lede {
+  font-size: var(--text-lead);
+  line-height: 1.55;
+  max-width: 60ch;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-family: var(--font-heading);
+  font-size: var(--text-button);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+
+  /* Invisible normally; forced-colors mode paints it, so the button keeps its edge. */
+  border: 2px solid transparent;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.cta:hover {
+  background: var(--color-action-hover);
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- Preferences -------------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
