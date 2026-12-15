@@ -51,11 +51,26 @@ const US5 = {
   service_area: { postal_prefixes: ['98101'] },
   publisher: { ...US.publisher, lead_email: 'core@example.com' },
 };
+const US5_ROUTE = {
+  email: 'core@example.com',
+  name: 'North',
+  country: 'US',
+  booking_url: 'https://calendly.com/n',
+  prefixes: ['98101'],
+};
 const SETTINGS = {
   contact: { email: 'info@emerxing.com' },
   booking: { calendly_url: 'https://calendly.com/emerxing' },
 };
-const table = (target) => leadRoutes([CITY, US, US5], target, SETTINGS);
+const table = (target) => leadRoutes([CITY, US], target, SETTINGS);
+/**
+ * 981 and 98101 can't both come out of the generator (or pass gCities). This table adds seattle-core
+ * by hand so the PHP longest-prefix fallback in lead_route() is still tested.
+ */
+const overlapTable = (target) => {
+  const t = table(target);
+  return { ...t, cities: { ...t.cities, 'seattle-core': US5_ROUTE } };
+};
 
 describe('write-lead-routes', () => {
   test('routes selling and live cities with a lead email; marks staging off production', () => {
@@ -81,6 +96,21 @@ describe('write-lead-routes', () => {
       () => leadRoutes([CITY, { ...CITY, id: 'twin' }], 'production', SETTINGS),
       /in both/,
     );
+  });
+  test('rejects one prefix inside another, in either order, but allows sibling ZIPs', () => {
+    assert.throws(
+      () => leadRoutes([US, US5], 'production', SETTINGS),
+      /98101 \(seattle-core\) overlaps 981 \(seattle-north\)/,
+    );
+    assert.throws(
+      () => leadRoutes([US5, US], 'production', SETTINGS),
+      /981 \(seattle-north\) overlaps 98101/,
+    );
+    const inCity = { ...US, service_area: { postal_prefixes: ['981', '98101'] } };
+    assert.throws(() => leadRoutes([inCity], 'production', SETTINGS), /overlaps/);
+    const sibling = { ...US5, id: 'seattle-east', service_area: { postal_prefixes: ['98102'] } };
+    const t = leadRoutes([US5, sibling], 'production', SETTINGS);
+    assert.deepEqual(Object.keys(t.cities), ['seattle-core', 'seattle-east']);
   });
   test('the PHP file guards direct requests and embeds the table as a nowdoc', () => {
     const php = routesPhp(table('production'));
@@ -203,7 +233,8 @@ const lead = (extra = {}) => ({
 
 describe('lead.php', { skip }, () => {
   let h;
-  before(async () => (h = await startHandler(table('production'), 100)));
+  // overlapTable: the hand-built 981 + 98101 pair, for the PHP longest-prefix fallback.
+  before(async () => (h = await startHandler(overlapTable('production'), 100)));
   after(() => h?.stop());
 
   test('GET is 405; cross-origin is 403; unknown field is 400; big body is 413', async () => {
@@ -263,7 +294,7 @@ describe('lead.php', { skip }, () => {
     assert.match(m.subject, /new market/);
     assert.deepEqual(h.leads().at(-1).tags, ['new-market']);
   });
-  test('US ZIPs: a 5-digit prefix wins over its 3-digit prefix', async () => {
+  test('US ZIPs: a 5-digit prefix wins over its 3-digit prefix (fallback; the generator refuses it)', async () => {
     await h.post(lead({ city: 'other', postal: '98101-1234' }));
     assert.equal(h.mails().at(-1).to, 'core@example.com');
     await h.post(lead({ city: 'other', postal: '98115' }));

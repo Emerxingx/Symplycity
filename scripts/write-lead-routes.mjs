@@ -34,6 +34,12 @@ export function leadRoutes(cities, target, settings = {}) {
     for (const p of prefixes) {
       if (owner.has(p))
         throw new Error(`postal prefix ${p} is in both ${owner.get(p)} and ${c.id}`);
+      // One prefix inside another (981 and 98101): a lead would have two homes. gCities fails this
+      // in the content too; the handler's longest-prefix match stays only as a fallback.
+      for (const [q, id] of owner) {
+        if (p.startsWith(q) || q.startsWith(p))
+          throw new Error(`postal prefix ${p} (${c.id}) overlaps ${q} (${id})`);
+      }
       owner.set(p, c.id);
     }
     routes[c.id] = {
