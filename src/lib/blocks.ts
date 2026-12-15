@@ -151,6 +151,8 @@ export const BLOCKS = [
 export const blockSchema = z.discriminatedUnion('type', BLOCKS);
 export type Block = z.infer<typeof blockSchema>;
 export type BlockType = Block['type'];
+/** One block's props by type, for the components: `BlockOf<'hero'>`. */
+export type BlockOf<T extends BlockType> = Extract<Block, { type: T }>;
 export const BLOCK_TYPES = BLOCKS.map((b) => b.shape.type.value) as BlockType[];
 
 /** Exactly one hero, first: its heading is the page's only h1. */
