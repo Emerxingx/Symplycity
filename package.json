@@ -13,6 +13,7 @@
     "preview": "astro preview",
     "check": "astro check && tsc --noEmit",
     "test": "vitest run",
+    "new-city": "node scripts/new-city.mjs",
     "lint": "eslint . --max-warnings=0",
     "lint:css": "stylelint \"src/**/*.{css,astro}\" --allow-empty-input",
     "format": "prettier --write \"**/*.{js,mjs,ts,astro,json}\"",
