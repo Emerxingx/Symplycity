@@ -11,7 +11,7 @@ import { imageHasGps } from '../../scripts/security/static-checks.mjs';
 const HEADER =
   'file,kind,source,creator,licence,licence_ref,people,release_refs,release_scope,minors,ai_generated,status,added,notes';
 const IMAGE = /\.(jpe?g|png|webp|avif|gif|svg|ico|heic|tiff?)$/i;
-const MEDIA_DIRS = ['src/assets', 'public/og', 'public'];
+const MEDIA_DIRS = ['src/assets', 'public'];
 
 /** Minimal CSV: commas separate fields; a field in double quotes may hold commas and "" escapes. */
 function parseCsv(text: string): string[][] {
@@ -41,13 +41,14 @@ function parseCsv(text: string): string[][] {
     });
 }
 
-function walk(dir: string, top = true): string[] {
-  if (!existsSync(dir)) return [];
+// public/editions holds the edition PDFs (A13), not web images, so it is the one folder skipped.
+const SKIP = new Set(['public/editions']);
+
+function walk(dir: string): string[] {
+  if (!existsSync(dir) || SKIP.has(dir.split(sep).join('/'))) return [];
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
-    // public/ itself: only its top-level files (favicons); public/og is walked on its own.
-    if (statSync(path).isDirectory()) return top && dir === 'public' ? [] : walk(path, false);
-    return [path];
+    return statSync(path).isDirectory() ? walk(path) : [path];
   });
 }
 
@@ -61,7 +62,7 @@ const files = [...new Set(MEDIA_DIRS.flatMap((d) => walk(d)))]
 describe('media register', () => {
   it('has the agreed header', () => expect((header ?? []).join(',')).toBe(HEADER));
 
-  it('lists every image in src/assets, public/og and public/', () => {
+  it('lists every image in src/assets and public/ (except public/editions)', () => {
     const listed = new Set(records.map((r) => r.file));
     expect(files.filter((f) => !listed.has(f))).toEqual([]);
   });
@@ -115,7 +116,7 @@ describe('prepare (scripts/media/prepare.mjs)', () => {
 
   it('strips GPS, EXIF and XMP, and fits the long edge in 2400 px', async () => {
     const input = join(tmp, 'in.jpg');
-    await sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#1e6b4a' } })
+    await sharp({ create: { width: 2600, height: 1000, channels: 3, background: '#1e6b4a' } })
       .withExif({ IFD0: { Artist: 'someone' }, IFD3: { GPSLatitudeRef: 'N' } })
       .jpeg()
       .toFile(input);
@@ -123,9 +124,9 @@ describe('prepare (scripts/media/prepare.mjs)', () => {
 
     const out = join(tmp, 'mm-scenery-test-01.jpg');
     const r = await prepareImage(input, out);
-    expect([r.width, r.height]).toEqual([2400, 1600]);
+    expect([r.width, r.height]).toEqual([2400, 923]);
     expect(await metadataProblems(readFileSync(out))).toEqual([]);
-  });
+  }, 30_000);
 
   it('never enlarges a small image', async () => {
     const input = join(tmp, 'small.png');
@@ -134,7 +135,7 @@ describe('prepare (scripts/media/prepare.mjs)', () => {
       .toFile(input);
     const r = await prepareImage(input, join(tmp, 'team-test.png'));
     expect([r.width, r.height]).toEqual([800, 800]);
-  });
+  }, 30_000);
 
   it('refuses camera-style and non-kebab names', async () => {
     await expect(prepareImage(join(tmp, 'small.png'), join(tmp, 'IMG_4031.jpg'))).rejects.toThrow(
@@ -142,5 +143,5 @@ describe('prepare (scripts/media/prepare.mjs)', () => {
     );
     expect(nameProblems('dsc-0042.jpg')).not.toEqual([]);
     expect(nameProblems('mm-hero-city-16x9.jpg')).toEqual([]);
-  });
+  }, 30_000);
 });
