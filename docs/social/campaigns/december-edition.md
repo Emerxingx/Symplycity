@@ -61,8 +61,8 @@ exact post, and some need a permission first (column "Gate").
 > · Kids Winter Unlimited Fun Pass: Dec. 18–Jan. 3, Maple Ridge Leisure Centre.
 > City programs and registration: MapleRidge.ca. Times can change, so check with each organizer before you go. #MapleRidge #MapleMeadows
 
-*Card: typographic "What's happening this winter break" with the four event names. No prices on our card (the pass
-prices are the City's; leave them on MapleRidge.ca).*
+*Card: kicker "From the December edition", headline "What's happening this winter break", the four event names, and the
+footer "Times can change. Check with each organizer before you go." No dates or prices on the card.*
 
 **E0. The December edition** (gate: is the cover a paid feature? If so, first line "#ad · Partner Spotlight"; naming the business needs Avi's OK)
 > The December edition of SymplyCity: Maple Meadows is here. On the cover, a story four decades in the making. Inside:
