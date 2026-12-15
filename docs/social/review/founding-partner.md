@@ -11,9 +11,9 @@ categories.
 |---|---|---|---|
 | D1 | Accounts and scheduler | As in the teaser pack (D1–D3) | |
 | D6 | Close date of Founding Partner places | Fri Feb 12, 2027 (HANDOFF); used from F8 on | |
-| D7 | The Calendly page for these links, and the call length | `https://calendly.com/emerxing` (the B2 "Founding Partner call, 30 minutes" event; confirm it opens that event, or give its direct URL). Confirm "30 minutes" once for every post that says it (T6, F1–F3, F5). | |
-| D9 | A labelled spotlight on our social pages as a Founding Partner deliverable | Left out of F2 for now: the site holds it as a B1 item. If Avi says yes, F2 gets a third bullet "A spotlight on our social pages, labelled as a paid partnership" and card 4 says the same. | |
-| D10 | "No obligation." at the end of F3 | Only if Avi confirms calls carry no obligation | |
+| D7 | The Calendly page for these links, and the call length | `https://calendly.com/emerxing` (the B2 "Founding Partner call, 30 minutes" event; confirm it opens that event, or give its direct URL). Confirm "30 minutes" once for every post that says it (T6, F1–F3, F5). | **Avi, Dec 15:** CTA wording "Book Your Spot" and "Schedule a 30-Minute Meeting with your local publisher"; applied to T6, F1–F3, F5, F8, F9. Calendly URL still to confirm. |
+| D9 | A labelled spotlight on our social pages as a Founding Partner deliverable | Left out of F2 for now: the site holds it as a B1 item. If Avi says yes, F2 gets a third bullet "A spotlight on our social pages, labelled as a paid partnership" and card 4 says the same. | **Avi, Dec 15: Yes**, with "Your City. Your Community. Your Story.". Bullet and card 4 added; tagline closes F2. |
+| D10 | "No obligation." at the end of F3 | Only if Avi confirms calls carry no obligation | **Avi, Dec 15:** "Contact Us" instead; F3 ends "Contact us." |
 | D8 | F2 card 3 "A place in the magazine, next to your neighbours' stories" | Safe under any B1 outcome; no frequency stated | |
 
 ## Posts
@@ -31,18 +31,18 @@ FB:
 ```
 SymplyCity : Maple Meadows is choosing its Founding Partners: one business per category, so your category is yours.
 
-If you run a business in Maple Ridge or Pitt Meadows, book a 30-minute call by video or phone. Rates? Ask us on the call.
+If you run a business in Maple Ridge or Pitt Meadows: Book Your Spot and schedule a 30-minute meeting with your local publisher. Rates? Ask us.
 
 https://calendly.com/emerxing?utm_source=facebook&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=post-onepercategory-02
 
 #MapleRidge #PittMeadows #ShopLocal
 ```
-IG feed: same text with "Link in bio." in place of the URL. IG Story link sticker "Book a call" →
+IG feed: same text with "Link in bio." in place of the URL. IG Story link sticker "Book Your Spot" →
 `https://calendly.com/emerxing?utm_source=instagram&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=story-onepercategory-02`
 
 LI:
 ```
-SymplyCity : Maple Meadows is choosing its Founding Partners for Maple Ridge and Pitt Meadows: one business per category. A 30-minute call covers what's included and your rate. Book here:
+SymplyCity : Maple Meadows is choosing its Founding Partners for Maple Ridge and Pitt Meadows: one business per category. Book Your Spot: schedule a 30-minute meeting with your local publisher, to go through what's included and your rate:
 https://calendly.com/emerxing?utm_source=linkedin&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=post-onepercategory-02
 ```
 Alt: Black serif headline on white: One business per category. Founding Partner places, Maple Ridge and Pitt Meadows. Red "Ask us" label. SymplyCity.com wordmark.
@@ -53,25 +53,28 @@ FB / LI:
 What does a SymplyCity : Maple Meadows Founding Partner get?
 · Your category held: one business per category.
 · Your business in the magazine, next to the stories of the people you serve.
+· A spotlight on our social pages, labelled as a paid partnership.
 
-Everything else, including your rate, we go through on a 30-minute call:
+Everything else, including your rate, we go through in a 30-minute meeting with your local publisher. Book Your Spot:
 https://calendly.com/emerxing?utm_source=facebook&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=carousel-whatyouget-01
+
+Your City. Your Community. Your Story.
 ```
 (LinkedIn uses `utm_source=linkedin`; IG says "Link in bio.")
 
-Alt (cards 1–4): "What a Founding Partner gets" / "Your category, held. One business per category." / "A place in the magazine, next to your neighbours' stories." / "Book a 30-minute call. Rates? Ask us."
+Alt (cards 1–4): "What a Founding Partner gets" / "Your category, held. One business per category." / "A place in the magazine, next to your neighbours' stories." / "A spotlight on our social pages, labelled as a paid partnership. Book Your Spot. Your City. Your Community. Your Story."
 
 ### F3 text
 FB:
 ```
-We don't post rates. Book 30 minutes, tell us about your business, and we'll go through your rate on the call.
+We don't post rates. Book Your Spot: schedule a 30-minute meeting with your local publisher, tell us about your business, and we'll go through your rate. Contact us.
 
 https://calendly.com/emerxing?utm_source=facebook&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=post-askus-01
 ```
-IG feed: same, "Link in bio." IG Story sticker "Book a call" →
+IG feed: same, "Link in bio." IG Story sticker "Book Your Spot" →
 `https://calendly.com/emerxing?utm_source=instagram&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=story-askus-01`
 
-Alt: Rates? Ask us. Your rate, on a 30-minute call.
+Alt: Rates? Ask us. Your rate, in a 30-minute meeting with your local publisher.
 
 ## Checks done by the SMM
 

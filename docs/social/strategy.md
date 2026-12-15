@@ -103,7 +103,7 @@ Quiet weeks: Dec 24–Jan 1 (one community post only), and any week a civic emer
 ## 8. Community management
 
 - Reply to comments and DMs within one business day (Mon–Fri 09:00–17:00 PT).
-- Rate questions: "Thanks for asking. Rates depend on size and term; book a 30-minute Founding Partner call or email info@emerxing.com
+- Rate questions: "Thanks for asking. Book Your Spot: schedule a 30-minute meeting with your local publisher, or email info@emerxing.com
   and we'll walk you through them." Never post a figure.
 - Story tips and nominations: thank, then send to `info@emerxing.com` (until `/nominate/` is live).
 - Complaints: acknowledge publicly once, move to email, log in the weekly dashboard.

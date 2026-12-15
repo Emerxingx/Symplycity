@@ -123,15 +123,15 @@ Life covers for social, use one cover (no person on it, or a person with a relea
 **Facebook caption:**
 > Local business owners: SymplyCity : Maple Meadows is taking Founding Partners, one business per category.
 >
-> Rates? Ask us. Book a 30-minute call by video or phone and we'll walk you through it:
+> Rates? Ask us. Book Your Spot: schedule a 30-minute meeting with your local publisher:
 > https://calendly.com/emerxing?utm_source=facebook&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=post-onepercategory-01
 
-**Instagram Story (link sticker "Book a call"):**
+**Instagram Story (link sticker "Book Your Spot"):**
 `https://calendly.com/emerxing?utm_source=instagram&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=story-onepercategory-01`
 
 **LinkedIn:**
 > SymplyCity : Maple Meadows is opening Founding Partner places for Maple Ridge and Pitt Meadows businesses: one business per
-> category. Rates are on the call, not online. Book 30 minutes with us:
+> category. Rates? Ask us. Book Your Spot: schedule a 30-minute meeting with your local publisher:
 > https://calendly.com/emerxing?utm_source=linkedin&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=post-onepercategory-01
 
 ## Image briefs (to the visual designer and media producer)

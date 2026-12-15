@@ -41,7 +41,7 @@ playlists, as HANDOFF §6.2 decides for YouTube). The page name is "SymplyCity.c
 
 | Platform | Why for us | Status | Priority | Notes |
 |---|---|---|---|---|
-| Facebook Page | Residents 30+, local business owners, community groups | Not found | **P0** | Category "community lifestyle magazine", not news (Meta's news block in Canada, growth §4.10). Join local groups only as the Page, follow each group's rules; no selling in groups that forbid it. |
+| Facebook Page | Residents 30+, local business owners, community groups | **No Page yet.** Avi gave `facebook.com/profile.php?id=61594799106757` (Dec 15): it opens a **personal profile, "Avi Atri (Emerxing)"**, not a Page. | **P0** | Category "community lifestyle magazine", not news (Meta's news block in Canada, growth §4.10). Join local groups only as the Page, follow each group's rules; no selling in groups that forbid it. |
 | Instagram (business) | Residents, local makers, story visuals, Story link stickers | Not found | **P0** | Linked to the Facebook Page in Meta Business Suite. Collaborator posts for partner spotlights. |
 | LinkedIn company page | Advertisers (owners, managers) and prospective city publishers | Not found | **P0** | Avi's and Moaziz's personal profiles share the page posts (their choice). |
 | Google Business Profile | Local search, map pack | Not found | **P1** | Prerequisites (App. L): registered name and a **non-mailbox address**. Service areas Maple Ridge, Pitt Meadows. Avi only. |
@@ -50,6 +50,14 @@ playlists, as HANDOFF §6.2 decides for YouTube). The page name is "SymplyCity.c
 | Threads | Comes with Instagram at no extra work | Not found | P2 | Cross-post text posts only. Needs a `threads` UTM source. |
 | TikTok | Reuses YouTube shorts | Not found | P3 | Only once shorts exist (after Jan 15). Needs a `tiktok` UTM source. |
 | X | Low local reach for this audience | Not found | P3 (reserve handle only) | Reserve the handle to prevent squatting; do not run it. |
+
+### Facebook link from Avi (Dec 15)
+
+`https://www.facebook.com/profile.php?id=61594799106757` resolves to the personal profile "Avi Atri (Emerxing)". It is
+**not** used in posts, `sameAs` or the site footer: a personal profile can't take Page roles, insights, scheduling,
+paid-partnership labels or Meta Business Suite. Recommended: Avi creates the **"SymplyCity.com" Facebook Page from this
+profile** (he stays its admin) and sends the Page link; that Page URL then goes into `site.json` `social.facebook` via
+its owner.
 
 ## 4. Access: what exists and what Avi must provide
 

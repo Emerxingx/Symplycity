@@ -16,7 +16,7 @@ Owner: SMM. Status: **draft, not approved.** Review pack: `docs/social/review/fo
 
 - **Ask us.** No rates, "from $" figures, discounts, totals or "value" claims, anywhere (caption, card, comment reply).
 - **Deliverables only as decided.** Safe now: one business per category; your category held; a place in the magazine next to local
-  stories. **Held until B1 or Avi's yes (D9):** a spotlight on our social pages (HANDOFF §2 has it; the site does not promise it yet). Hold until B1: how often you appear, copies,
+  stories. a spotlight on our social pages, labelled as a paid partnership (Avi said yes, D9, Dec 15). Hold until B1: how often you appear, copies,
   zones, the Annual City Edition, video. No count of social posts until Avi commits to one.
 - **No proof we don't have.** No testimonials until a partner's quote is given with written permission (App. B item 8);
   no partner names until they opt in (`public_name_opt_in`); no seat counts ("only 5 left") unless taken from the
@@ -31,7 +31,7 @@ Owner: SMM. Status: **draft, not approved.** Review pack: `docs/social/review/fo
 | F2 | A | Tue Jan 5, 08:30 | FB, IG, LinkedIn | Carousel, 4 cards | What a Founding Partner gets | Calendly |
 | F3 | A | Thu Jan 7, 12:00 | FB, IG + Story | Single card | Rates? Ask us. | Calendly |
 | F4 | A | Tue Jan 12, 07:30 | LinkedIn, FB | Text + card | Founder note (Avi's voice) | Calendly |
-| F5 | A/B | Thu Jan 14, 12:00 | FB, IG + Story | Single card | What happens on the 30-minute call | Calendly → `/book/` after launch |
+| F5 | A/B | Thu Jan 14, 12:00 | FB, IG + Story | Single card | What happens in the 30-minute meeting | Calendly → `/book/` after launch |
 | F6 | B | Launch day | FB, IG, LinkedIn | Single card | The advertising page is live | `/maple-meadows/advertise/` |
 | F7 | B | Weekly from first signing | FB, IG (collab), LinkedIn | Spotlight card | "Meet the Founders" partner spotlight (template) | Partner's site via `/go/` or none |
 | F8 | C | Fri Feb 5, 08:30 | FB, IG, LinkedIn + Story | Single card | Last call: categories still open | `/book/` |
@@ -49,41 +49,44 @@ If the site is not public by Jan 14, Phase A continues: F5 keeps the Calendly li
 **Facebook / Instagram:**
 > SymplyCity : Maple Meadows is choosing its Founding Partners: one business per category, so your category is yours.
 >
-> If you run a business in Maple Ridge or Pitt Meadows, book a 30-minute call by video or phone. Rates? Ask us on the call.
+> If you run a business in Maple Ridge or Pitt Meadows: Book Your Spot and schedule a 30-minute meeting with your local publisher. Rates? Ask us.
 >
 > [FB: link below · IG: link in bio]
 > #MapleRidge #PittMeadows #ShopLocal
 
 **LinkedIn:**
 > SymplyCity : Maple Meadows is choosing its Founding Partners for Maple Ridge and Pitt Meadows: one business per category.
-> A 30-minute call covers what's included and your rate. Book here: {link}
+> Book Your Spot: schedule a 30-minute meeting with your local publisher, to go through what's included and your rate: {link}
 
 ### F2. What a Founding Partner gets (carousel)
 
 **Cards:** 1 "What a Founding Partner gets" · 2 "Your category, held. One business per category." · 3 "A place in the
-magazine, next to your neighbours' stories." · 4 "Book a 30-minute call. Rates? Ask us."
+magazine, next to your neighbours' stories." · 4 "A spotlight on our social pages, labelled as a paid partnership. Book Your Spot." with the footer line "Your City. Your Community. Your Story."
 
 **Caption:**
 > What does a SymplyCity : Maple Meadows Founding Partner get?
 > · Your category held: one business per category.
 > · Your business in the magazine, next to the stories of the people you serve.
-> >
-> Everything else, including your rate, we go through on a 30-minute call. {link}
+> · A spotlight on our social pages, labelled as a paid partnership.
+>
+> Everything else, including your rate, we go through in a 30-minute meeting with your local publisher. Book Your Spot:
+> {link}
+>
+> Your City. Your Community. Your Story.
 
 *Hold or edit card 3 and the caption's second bullet if B1 changes the product.*
 
 ### F3. Rates? Ask us.
 
-**Card:** large serif "Rates?" · red "Ask us." · DM Sans line "Your rate, on a 30-minute call."
+**Card:** large serif "Rates?" · red "Ask us." · DM Sans line "Your rate, in a 30-minute meeting with your local publisher."
 
 **Caption:**
-> We don't post rates. Book 30 minutes, tell us about your business, and we'll go through your rate on the call.
->
-> *("No obligation." may be added only if Avi confirms it: D10.)*
+> We don't post rates. Book Your Spot: schedule a 30-minute meeting with your local publisher, tell us about your
+> business, and we'll go through your rate. Contact us.
 >
 > {link}
 
-**IG Story:** same card, link sticker "Book a call".
+**IG Story:** same card, link sticker "Book Your Spot".
 
 ### F4. Founder note (LinkedIn first; Avi's voice, Avi edits or writes it)
 
@@ -97,13 +100,13 @@ magazine, next to your neighbours' stories." · 4 "Book a 30-minute call. Rates?
 *A draft in Avi's voice: he rewrites it in his own words and chooses whether it goes out from his profile or the page.
 No claims about reader behaviour or results.*
 
-## F5. What happens on the call
+## F5. What happens in the meeting
 
-**Card:** "30 minutes. Video or phone." · "We ask about your business. You ask us anything. You get your rate." ·
-"Book a call".
+**Card:** "30 minutes with your local publisher." · "We ask about your business. You ask us anything. We go through your rate." ·
+"Book Your Spot".
 
 **Caption:**
-> What happens on a Founding Partner call?
+> What happens when you meet your local publisher?
 > 1. You tell us about your business and who you want to reach.
 > 2. We show you the magazine, the categories and how partners are featured.
 > 3. We go through your rate. No pressure.
@@ -131,7 +134,7 @@ No claims about reader behaviour or results.*
 > {What they do, one sentence, written with them.}
 > {@partner handle as collaborator} · {link via /go/ when live}
 
-**Preconditions for each spotlight:** Avi's yes to spotlights as a deliverable (D9, or B1); signed agreement; `public_name_opt_in` true; the owner approved the quote, the
+**Preconditions for each spotlight:** signed agreement; `public_name_opt_in` true; the owner approved the quote, the
 photo and the caption in writing; photo owned by the partner or SymplyCity with a release covering `social` for any
 person shown; Meta paid-partnership label on. Shows "Founding Partner · paid" on the card.
 
@@ -142,13 +145,13 @@ person shown; Meta paid-partnership label on. Shows "Founding Partner · paid" o
 **Caption:**
 > Founding Partner places for SymplyCity : Maple Meadows close on Friday, Feb 12.
 > Categories still open: {list from the pipeline Sheet on the day, approved with this post}.
-> One business per category. Rates? Ask us on a 30-minute call. {link}
+> One business per category. Rates? Ask us. Book Your Spot: schedule a 30-minute meeting with your local publisher. {link}
 
 *No new claims in the last week (growth §2): only the categories, the date and the call.*
 
 ### F9. Final day tomorrow (Story)
 
-**Story card:** "Tomorrow: Founding Partner places close." · link sticker "Book a call".
+**Story card:** "Tomorrow: Founding Partner places close." · link sticker "Book Your Spot".
 
 ### F10. Places closed
 

@@ -8,7 +8,7 @@ folder under `social/mm-coming/` (outside the repo).
 
 | # | Decision | SMM recommendation | Avi's decision |
 |---|---|---|---|
-| D1 | Create Facebook Page, Instagram business account and LinkedIn page (or reuse/rename existing Albion Life or EmerXing pages) | New "SymplyCity.com" pages in one Meta Business portfolio owned by Avi; rename an existing page only if it already has a local audience | |
+| D1 | Create Facebook Page, Instagram business account and LinkedIn page (or reuse/rename existing Albion Life or EmerXing pages) | New "SymplyCity.com" pages in one Meta Business portfolio owned by Avi; rename an existing page only if it already has a local audience | **Dec 15:** Avi shared his personal profile (id 61594799106757). A "SymplyCity.com" Page created from it is still needed. |
 | D2 | Handle | `symplycity` where free, else `symplycitymedia`; same on every platform | |
 | D3 | Who presses "Schedule" | Avi, or a person he names, in Meta Business Suite and LinkedIn (free) | |
 | D4 | Albion Life wording in T5 | "grows from Albion Life; neighbouring communities asked to be included" | |
@@ -82,15 +82,15 @@ FB:
 ```
 Local business owners: SymplyCity : Maple Meadows is taking Founding Partners, one business per category.
 
-Rates? Ask us. Book a 30-minute call by video or phone and we'll walk you through it:
+Rates? Ask us. Book Your Spot: schedule a 30-minute meeting with your local publisher:
 https://calendly.com/emerxing?utm_source=facebook&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=post-onepercategory-01
 ```
-IG Story: card + link sticker "Book a call" →
+IG Story: card + link sticker "Book Your Spot" →
 `https://calendly.com/emerxing?utm_source=instagram&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=story-onepercategory-01`
 
 LI:
 ```
-SymplyCity : Maple Meadows is opening Founding Partner places for Maple Ridge and Pitt Meadows businesses: one business per category. Rates are on the call, not online. Book 30 minutes with us:
+SymplyCity : Maple Meadows is opening Founding Partner places for Maple Ridge and Pitt Meadows businesses: one business per category. Rates? Ask us. Book Your Spot: schedule a 30-minute meeting with your local publisher:
 https://calendly.com/emerxing?utm_source=linkedin&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=post-onepercategory-01
 ```
 
