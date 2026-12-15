@@ -144,7 +144,7 @@ No stock photos of people.
 |---|---|---|
 | T1 | 1080×1350, 1200×630, 1200×627 | Typographic: tagline as a 2-line headline, red kicker "Coming to Maple Ridge and Pitt Meadows". |
 | T2 | 3 × 1080×1350 | Carousel: one short line per card, large serif; card 3 adds the email in DM Sans. Consistent margins so the set reads as one. |
-| T3 | 1080×1350, 1200×630 | Owned scenery (cleared, no people) with a white band for the line; or typographic fallback. |
+| T3 | 1080×1350, 1200×630 | **Typographic card by default** (media producer, Dec 15: no scenery is cleared). Only if Avi sends an owned, people-free Maple Ridge or Pitt Meadows photo by Dec 21 does the media producer crop it (metadata stripped, register row) by Dec 22, with a white band for the line. |
 | T4 | 1080×1350, 1080×1920 | Typographic, "Nominate a neighbour"; Story version leaves the middle 1080×900 clear for the sticker. |
 | T5 | 1080×1350, 1200×630 | Typographic, or Albion Life cover inset if B6 clears it. |
 | T6 | 1080×1350, 1080×1920, 1200×630, 1200×627 | "One business per category." headline; "Ask us" red chip; Story version leaves room for the link sticker at bottom third. |
