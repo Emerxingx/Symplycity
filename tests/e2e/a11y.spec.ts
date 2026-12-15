@@ -8,8 +8,11 @@ import { urls, visit, VIEWPORTS } from './support';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-async function axe(page: Page, label: string) {
-  const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+async function axe(page: Page, label: string, disable: string[] = []) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(TAGS)
+    .disableRules(disable)
+    .analyze();
   const blocking = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
   for (const v of violations.filter((x) => !blocking.includes(x))) {
     test.info().annotations.push({ type: `axe ${v.impact}`, description: `${label}: ${v.id}` });
@@ -38,7 +41,9 @@ for (const row of urls.pages) {
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 360, height: 900 });
     await visit(page, row.path);
-    await axe(page, `${row.path} forced-colors`);
+    // Under forced colours the system palette replaces author colours, so axe's colour-contrast
+    // maths (read from author styles) no longer describes what is drawn: skip that one rule here.
+    await axe(page, `${row.path} forced-colors`, ['color-contrast']);
   });
 
   test(`reflow ${row.path} at 320 px (1.4.10)`, async ({ page }) => {
@@ -88,7 +93,9 @@ for (const row of urls.pages) {
   });
 }
 
-// Banner rules: ux-spec 06 §3 and 07 D10 (the PR #20 behaviour is canonical).
+// Banner rules: ux-spec 06 §3 and 07 D10 (the PR #20 behaviour is canonical). The banner moves on
+// phones; checks run at 360 px, where it has to move and still be readable.
+const PHONE = { width: 360, height: 740 };
 const animation = (page: Page) =>
   page
     .locator('aside[aria-label] a')
@@ -96,16 +103,20 @@ const animation = (page: Page) =>
     .evaluate((el) => getComputedStyle(el.parentElement!).animationName);
 
 test('running banner moves, and a visible control stops it (2.2.2)', async ({ page }) => {
+  await page.setViewportSize(PHONE);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await visit(page, '/');
   expect(await animation(page)).not.toBe('none');
-  const pause = page.locator('aside[aria-label]').first().getByLabel(/pause/i);
+  // The label is the visible control (the checkbox itself may be visually hidden).
+  const pause = page.locator('aside[aria-label] label').first();
   await expect(pause).toBeVisible();
-  await pause.check();
+  await expect(pause).toHaveText(/pause/i);
+  await pause.click();
   expect(await animation(page)).toBe('none');
 });
 
 test('running banner stops on link focus', async ({ page }) => {
+  await page.setViewportSize(PHONE);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await visit(page, '/');
   await page.locator('aside[aria-label] a').first().focus();
@@ -117,6 +128,7 @@ test('running banner pause target is at least 44 px (spec 06 §3)', async ({ pag
     true,
     'known gap: label/checkbox target < 44 px; web-dev M3 moves the banner into Base',
   );
+  await page.setViewportSize(PHONE);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await visit(page, '/');
   const label = page.locator('aside[aria-label] label').first();
@@ -124,7 +136,22 @@ test('running banner pause target is at least 44 px (spec 06 §3)', async ({ pag
   expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
 });
 
+test('running banner text slot is readable on a phone (architect, M3 review)', async ({ page }) => {
+  test.fail(true, 'known gap: 175 px at 360 on main; web-dev M3 wraps the bar below 48em');
+  await page.setViewportSize(PHONE);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await visit(page, '/');
+  const slot = (await page
+    .locator('aside[aria-label] a')
+    .first()
+    .evaluate((a) => {
+      return a.closest('aside')!.querySelector('.ticker-window, a')!.getBoundingClientRect().width;
+    })) as number;
+  expect(slot, 'visible text width at 360 px').toBeGreaterThanOrEqual(280);
+});
+
 test('running banner never moves under reduced motion; no pause control', async ({ page }) => {
+  await page.setViewportSize(PHONE);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await visit(page, '/');
   expect(await animation(page)).toBe('none');
