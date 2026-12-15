@@ -13,8 +13,11 @@ clone of the repo. No token is needed, because nothing talks to GitHub from the 
    Stop the server (Ctrl+C) when you're done.
 
 ## Later: sign in on `cms.symplycity.com`
+Every editor and publisher signs in with their own **fine-grained** personal access token that is
+**repo-only** and **expires**. Never use a classic token, a token for all repositories, or one with no expiry.
 1. GitHub → Settings → Developer settings → Fine-grained tokens → Generate. Repository access: only
-   `Emerxingx/Symplycity`. Permissions: Contents **Read and write**, Pull requests **Read and write**. Expiry ≤ 90 days.
+   `Emerxingx/Symplycity`. Permissions: Contents **Read and write**, Pull requests **Read and write**, and
+   nothing else. Expiry ≤ 90 days; make a new one when it expires.
 2. Keep the token in your password manager only (never in a file, chat, email or OneDrive).
 3. Open the CMS → "Sign In with Token" → paste. Sign out on shared computers.
 
