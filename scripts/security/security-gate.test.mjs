@@ -371,7 +371,7 @@ describe('S1 signatures fallback', () => {
     const verifies =
       (findings = [], checked = 1) =>
       async (only) => {
-        asked.push([...only]);
+        asked.push(only ? [...only] : undefined);
         return { checked, attested: checked, findings };
       };
     const opts = { delayMs: 0, tries: 3 };
@@ -419,6 +419,32 @@ describe('S1 signatures fallback', () => {
       r.detail,
       /^failed all 3 runs: 1 package has an invalid attestation: \| @astrojs\/check@0.9.12/,
     );
+
+    // QA's probe: a verdict whose package line the gate can't parse must not count as "no package"
+    const drifted = { code: 1, out: '1 package has an invalid attestation:\n\nevil-pkg@9.9.9' };
+    assert.deepEqual(flaggedPackages(drifted.out), []);
+    r = await recheckSignatures(drifted, {
+      ...opts,
+      ...runs(good),
+      verify: verifies(['evil-pkg@9.9.9: x'], 658),
+    });
+    assert.equal(r.status, 'FAIL');
+    assert.match(r.detail, /own check of every locked package .* failed: evil-pkg@9.9.9: x/);
+    assert.equal(asked.at(-1), undefined, 'checks the whole lockfile, no `only` filter');
+    let whole;
+    r = await recheckSignatures(drifted, {
+      ...opts,
+      ...runs(good),
+      verify: async (only) => ((whole = only), { checked: 658, attested: 245, findings: [] }),
+    });
+    assert.equal(whole, null);
+    assert.equal(r.status, 'PASS');
+    assert.match(
+      r.detail,
+      /verified every locked package \(npm's verdict named none the gate could read\)/,
+    );
+    r = await recheckSignatures(drifted, { ...opts, ...runs(good), verify: verifies([], 0) });
+    assert.equal(r.status, 'FAIL');
 
     // no output on run 1, clean run 2: npm verified everything itself, and named nothing to re-check
     r = await recheckSignatures(

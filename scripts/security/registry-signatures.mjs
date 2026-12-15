@@ -56,14 +56,17 @@ export function lockedPackages(lock) {
  * attestation. Falls back to the last 3 lines when npm printed no verdict (an npm error).
  */
 const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g'); // npm's colours
-export function npmSignatureSummary(out) {
-  const lines = out
+const VERDICT = /\b(invalid|missing)\b.*\b(registry signatures?|attestations?)\b/i;
+const npmLines = (out) =>
+  out
     .replace(ANSI, '')
     .split(/\r?\n/)
     .map((l) => l.trim());
-  const start = lines.findIndex((l) =>
-    /\b(invalid|missing)\b.*\b(registry signatures?|attestations?)\b/i.test(l),
-  );
+/** Whether npm printed an invalid/missing verdict heading. */
+export const hasVerdict = (out) => npmLines(out).some((l) => VERDICT.test(l));
+export function npmSignatureSummary(out) {
+  const lines = npmLines(out);
+  const start = lines.findIndex((l) => VERDICT.test(l));
   const picked =
     start === -1 ? lines.filter(Boolean).slice(-3) : lines.slice(start).filter(Boolean);
   return picked.join(' | ');
@@ -118,26 +121,35 @@ export async function recheckSignatures(first, { runNpm, verify, tries = 3, dela
     };
   }
   const note = `npm failed run 1 (${firstDetail}) and passed run ${run}`;
-  if (!flagged.length) return { status: 'PASS', detail: `${note}; npm named no package` };
+  // npm printed nothing (or an error, no verdict): its clean run verified every package itself.
+  if (!flagged.length && !hasVerdict(first.out))
+    return { status: 'PASS', detail: `${note}; npm named no package` };
+  // A verdict whose package lines the gate can't read (npm's format changed): check every package.
+  const all = !flagged.length;
+  const scope = all
+    ? "every locked package (npm's verdict named none the gate could read)"
+    : flagged.join(', ');
   let result;
   try {
-    result = await verify(new Set(flagged));
+    result = await verify(all ? null : new Set(flagged));
   } catch (err) {
     return {
       status: 'ERROR',
       detail: `${note}; the gate's own check could not run: ${err.message}`,
     };
   }
-  if (result.findings.length || result.checked !== flagged.length)
+  const counted = all ? result.checked > 0 : result.checked === flagged.length;
+  if (result.findings.length || !counted)
     return {
       status: 'FAIL',
-      detail: `${note}, but the gate's own check of ${flagged.join(', ')} failed: ${
-        result.findings.join('; ') || `found ${result.checked} of ${flagged.length} in the lockfile`
+      detail: `${note}, but the gate's own check of ${scope} failed: ${
+        result.findings.join('; ') ||
+        `found ${result.checked} of ${all ? 'the locked packages' : flagged.length} in the lockfile`
       }`,
     };
   return {
     status: 'PASS',
-    detail: `${note}; the gate's own check verified ${flagged.join(', ')} (registry signatures and attestations)`,
+    detail: `${note}; the gate's own check verified ${scope} (registry signatures and attestations)`,
   };
 }
 
