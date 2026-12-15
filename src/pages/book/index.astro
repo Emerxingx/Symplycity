@@ -1,17 +1,14 @@
 ---
-// /book/ (M7, ux-spec P5, decision D13): the only booking address. A plain Calendly iframe
-// (C11: never widget.js), with embed_domain and embed_type, and the phone and booking-page link above
-// it as the no-iframe fallback. /js/book.js adds the visit's first-touch UTMs to the iframe URL.
-// No footer CTA pair here (ux-spec G3). Copy: copy-deck P5.
+// /book/ (M7, ux-spec P5, decision D13): HQ's booking page, for every city without a publisher
+// calendar (those have /<city>/book/, D22). The phone and booking-page link sit above the frame as
+// the no-iframe fallback. No footer CTA pair here (ux-spec G3). Copy: copy-deck P5.
 import Base from '../../layouts/Base.astro';
+import BookingFrame from '../../components/booking/BookingFrame.astro';
 import { site } from '../../lib/site';
 import { organization, PAGES, webPage, website } from '../../lib/seo';
 
 const page = PAGES.book;
 const graph = [organization(), website(), webPage(page)];
-const frame = new URL(site.booking.url);
-frame.searchParams.set('embed_domain', new URL(Astro.site ?? 'https://www.symplycity.com').host);
-frame.searchParams.set('embed_type', 'Inline');
 ---
 
 <Base page={page} graph={graph}>
@@ -31,13 +28,7 @@ frame.searchParams.set('embed_type', 'Inline');
     Prefer to call? <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a> · or
     <a href={site.booking.url}>open the booking page</a>
   </p>
-  <iframe
-    id="booking-frame"
-    class="booking-frame"
-    src={frame.href}
-    title="Book a call with SymplyCity"
-  ></iframe>
-  <script is:inline src="/js/book.js" defer></script>
+  <BookingFrame url={site.booking.url} title="Book a call with SymplyCity" />
 </Base>
 
 <style>
@@ -47,12 +38,5 @@ frame.searchParams.set('embed_type', 'Inline');
 
   .fallback {
     font-family: var(--font-ui);
-  }
-
-  .booking-frame {
-    display: block;
-    width: 100%;
-    min-height: 700px;
-    border: var(--rule-width) solid var(--color-rule);
   }
 </style>

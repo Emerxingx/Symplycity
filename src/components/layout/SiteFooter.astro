@@ -14,7 +14,8 @@ interface Props {
 }
 const { path } = Astro.props;
 const onCityPage = path.startsWith('/maple-meadows/');
-const showCtaPair = !path.startsWith('/book/');
+// Hidden on every booking page: /book/ and a city's /<city>/book/ (ux-spec G3, D22).
+const showCtaPair = !/^\/([a-z0-9-]+\/)?book\/$/.test(path);
 const year = now().getUTCFullYear();
 // D21 footer brand: the inverse lockup (medallion and wordmark), then the tagline artwork.
 const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
