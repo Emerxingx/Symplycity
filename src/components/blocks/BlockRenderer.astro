@@ -1,0 +1,43 @@
+---
+// Renders a page's blocks in order (ADR-0004 §5a). Each block type has one component; a type with no
+// component fails the build with the file and block named, so a page never ships a gap.
+import '../../styles/blocks.css';
+import type { Block, BlockType } from '../../lib/blocks';
+import Banner from './Banner.astro';
+import CardGrid from './CardGrid.astro';
+import CtaBand from './CtaBand.astro';
+import Hero from './Hero.astro';
+import Image from './Image.astro';
+import RichText from './RichText.astro';
+import SectionHeading from './SectionHeading.astro';
+
+interface Props {
+  blocks: Block[];
+  /** The source file, for build errors. */
+  file: string;
+}
+const { blocks, file } = Astro.props;
+
+// edition-showcase, key-dates, rates-ask-us, team-list, faq and nominate-cta arrive in M5b.
+type BlockComponent = (props: { block: never; where: string }) => ReturnType<typeof Hero>;
+const COMPONENTS: Partial<Record<BlockType, unknown>> = {
+  hero: Hero,
+  'section-heading': SectionHeading,
+  'rich-text': RichText,
+  image: Image,
+  'card-grid': CardGrid,
+  'cta-band': CtaBand,
+  banner: Banner,
+};
+
+const rendered = blocks.map((block, i) => {
+  const where = `${file}, block ${i + 1} (${block.type})`;
+  const Component = COMPONENTS[block.type] as BlockComponent | undefined;
+  if (!Component) throw new Error(`${where}: no component renders this block type yet.`);
+  return { Component, block, where };
+});
+---
+
+{rendered.map(({ Component, block, where }) => (
+  <Component block={block as never} where={where} />
+))}

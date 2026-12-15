@@ -1,0 +1,81 @@
+/* Shared layout for CMS blocks (src/components/blocks). Every block is a full-width band whose
+   .block-inner holds the container; text blocks keep the reading measure. Imported by BlockRenderer. */
+.block {
+  padding-block: var(--section-y);
+}
+
+.block + .block:not(.tone-inverse, .block-cta-band) {
+  padding-top: 0;
+}
+
+.block-inner {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--page-margin);
+}
+
+.block-inner.measure {
+  max-width: calc(var(--measure) + 2 * var(--page-margin));
+}
+
+.block h2 {
+  margin-top: 0;
+}
+
+/* Navy band: gold focus ring with a navy gap (ux-spec 04 §2.2). */
+.tone-inverse {
+  --color-focus: var(--color-focus-inverse);
+  --color-bg: var(--color-bg-inverse);
+  --color-text: var(--color-text-inverse);
+  --color-link: var(--color-text-inverse);
+  --color-text-muted: var(--color-text-inverse-muted);
+
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+}
+
+.tone-inverse a:not(.cta) {
+  text-decoration-color: currentcolor;
+}
+
+.tone-inverse .cta.secondary:hover {
+  background: transparent;
+  text-decoration: underline;
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.block picture,
+.block picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.credit {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+.block-hero .hero-media img {
+  border-radius: var(--radius-md);
+}
+
+/* Card grid: a linked card's title link covers the whole card; the card shows the focus ring. */
+.block-card-grid .linked h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+}
+
+.block-card-grid .linked h3 a:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
