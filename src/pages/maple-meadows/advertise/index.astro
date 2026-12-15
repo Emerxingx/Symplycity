@@ -1,66 +1,229 @@
 ---
+// /maple-meadows/advertise/: advertise in one city (D20; ux-spec 03 P4b; copy-deck v3 §B, v3.1, v2 P4).
+// City pages lead with Book a call; the closing band also points to /advertise/ for other cities.
+// "One business per category" appears once, in the notice (v3.1 duplicate fix). Rates: "Ask us." only.
+import '../../../styles/blocks.css';
 import Base from '../../../layouts/Base.astro';
+import CardGrid from '../../../components/blocks/CardGrid.astro';
+import CtaBand from '../../../components/blocks/CtaBand.astro';
+import LeadForm from '../../../components/advertise/LeadForm.astro';
+import { cities, cityContact } from '../../../lib/cities';
+import { BOOK_HREF } from '../../../lib/nav';
+import { longDate, organization, PAGES, webPage, website } from '../../../lib/seo';
 import { site } from '../../../lib/site';
-import { longDate, organization, PAGES, webPage } from '../../../lib/seo';
 
+const city = cities.find((c) => c.id === 'maple-meadows')!;
 const page = PAGES.advertise;
-const graph = [organization(), webPage(page, 'WebPage')];
+const graph = [organization(), website(), webPage(page)];
+const contact = cityContact(city);
+const title = city.display_title;
 const { booking_opens, booking_deadline, artwork_deadline } = site.sales;
+
+const lede =
+  city.advertise_intro ??
+  `Local businesses advertise in ${title}, the free community magazine for Maple Ridge and Pitt Meadows, as Founding Partners. Your business appears beside the stories of local people, in a magazine residents never pay for. Book a call to plan your place.`;
+
+const faq = [
+  [
+    'Do I get my category to myself?',
+    'Yes. The Founding Partner program has one business per category. On your call we check that your category is still open.',
+  ],
+  [
+    'Is promotion labelled as paid?',
+    'Yes. Every paid page is labelled, and advertiser-written guides carry a "Partner content" label.',
+  ],
+  [
+    'When is artwork due?',
+    `${longDate(artwork_deadline)} for Founding Partners who sign up by ${longDate(booking_deadline)}.`,
+  ],
+] as const;
 ---
 
-<Base page={page} graph={graph}>
-  <h1>Advertise in Maple Ridge &amp; Pitt Meadows</h1>
-  <p class="lede">
-    Become a Founding Partner of {site.title}, the community magazine for Maple Ridge and Pitt
-    Meadows, BC.
-  </p>
-  <p>
-    <a class="cta" href={site.booking.url}>
-      Book a Founding Partner call
-    </a>
-  </p>
+<Base page={page} graph={graph} wide>
+  <section class="block tone-inverse">
+    <div class="block-inner measure">
+      <p class="kicker">For local businesses</p>
+      <h1>Advertise in Maple Ridge &amp; Pitt Meadows</h1>
+      <p class="lede">{lede}</p>
+      <p class="key-date">Book by {longDate(booking_deadline)}</p>
+      <div class="cta-row">
+        <a class="cta" href={BOOK_HREF}>
+          Book a Founding Partner call
+        </a>
+      </div>
+    </div>
+  </section>
 
-  <h2>One business per category</h2>
-  <p>
-    The Founding Partner program is open to one business in each category, so your business is the
-    only one of its kind in the program. On your call we check that your category is still open and
-    talk through where your business fits in the magazine.
-  </p>
+  <section class="block">
+    <div class="block-inner measure">
+      <p>
+        {title} serves {city.seo_place_label}, {city.region}, community by community.
+      </p>
+    </div>
+  </section>
 
-  <h2>Rates</h2>
-  <p>Ask us. We go through rates with you on your call.</p>
+  <CardGrid
+    block={{
+      type: 'card-grid',
+      heading: `Why local businesses choose ${title}`,
+      style: 'cards',
+      cards: [
+        {
+          title: 'Known across the city.',
+          text: `Most local businesses serve a whole city but are known only near their own door. ${title} is one magazine for ${city.seo_place_label}, built community by community.`,
+        },
+        {
+          title: 'Trust, not noise.',
+          text: 'Your business appears beside real local stories and practical guides, in a magazine with honest labels and covers that are never for sale as ads.',
+        },
+        {
+          title: 'Planned with you.',
+          text: 'We plan your place in the magazine with you on a call, and go through rates there too.',
+        },
+      ],
+    }}
+  />
 
-  <h2>How it works</h2>
-  <ol>
-    <li>
-      <a href={site.booking.url}>Book a call</a> at a time that suits you.
-    </li>
-    <li>Tell us about your business; we confirm your category and answer your questions.</li>
-    <li>
-      Sign up by {longDate(booking_deadline)} and send your artwork by {longDate(artwork_deadline)}.
-    </li>
-  </ol>
+  <section class="block" aria-labelledby="category-heading">
+    <div class="block-inner measure">
+      <h2 id="category-heading">One business per category</h2>
+      <p class="category-note">
+        A Founding Partner is one of the first local businesses to advertise in {title}. The program
+        takes one business per category, so no competitor in your category joins it beside you. On
+        your call, we check that your category is still open.
+      </p>
+    </div>
+  </section>
 
-  <h2>Key dates</h2>
-  <dl>
-    <dt>Founding Partner bookings open</dt>
-    <dd>{longDate(booking_opens)}</dd>
-    <dt>Last day to book</dt>
-    <dd>{longDate(booking_deadline)}</dd>
-    <dt>Artwork due</dt>
-    <dd>{longDate(artwork_deadline)}</dd>
-  </dl>
+  <section class="block" aria-labelledby="rates-heading">
+    <div class="block-inner measure">
+      <h2 id="rates-heading">Rates</h2>
+      <p class="ask-us">Ask us.</p>
+      <p>
+        <a class="cta" href={BOOK_HREF}>
+          Book a call
+        </a>
+      </p>
+    </div>
+  </section>
 
-  <h2>Advertising, clearly labelled</h2>
-  <p>
-    Readers always know what is paid: paid content carries a label. Cover and centre stories are
-    stories about local people, businesses and organizations, told in their own words.
-  </p>
+  <section class="block" aria-labelledby="started-heading">
+    <div class="block-inner measure">
+      <h2 id="started-heading">Where we started</h2>
+      <p>
+        Before {title}, EmerXing Media published Albion Life for the Albion and Kanaka Creek
+        neighbourhoods. Its local cover stories, history and guides are the model for every edition.
+      </p>
+      <p>
+        <a href={PAGES.albionLife.path}>See the Albion Life editions</a>
+      </p>
+    </div>
+  </section>
 
-  <h2>Questions?</h2>
-  <p>
-    Phone <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a> or email{' '}
-    <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>. See also
-    <a href={PAGES.about.path}>about {site.name}</a>.
-  </p>
+  <CardGrid
+    block={{
+      type: 'card-grid',
+      heading: 'How it works',
+      style: 'numbered',
+      cards: [
+        {
+          title: 'Book a call.',
+          text: `Pick a time that suits you, or call ${site.contact.phoneDisplay}.`,
+        },
+        {
+          title: 'Plan your place.',
+          text: 'We confirm your category is open and talk through where your business fits.',
+        },
+        {
+          title: 'Sign up.',
+          text: `Sign up by ${longDate(booking_deadline)} and send your artwork by ${longDate(artwork_deadline)}.`,
+        },
+      ],
+    }}
+  />
+
+  <section class="block" aria-labelledby="dates-heading">
+    <div class="block-inner measure">
+      <h2 id="dates-heading">Key dates</h2>
+      <dl class="key-dates">
+        <dt>Founding Partner bookings open</dt>
+        <dd>{longDate(booking_opens)}</dd>
+        <dt>Last day to book</dt>
+        <dd>{longDate(booking_deadline)}</dd>
+        <dt>Artwork due</dt>
+        <dd>{longDate(artwork_deadline)}</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="labelled-heading">
+    <div class="block-inner measure">
+      <h2 id="labelled-heading">Clearly labelled</h2>
+      <p>
+        Readers trust {site.name} because they can tell what is paid. Every paid page is labelled.
+        Covers and centre stories are told as stories, never as display ads. A buying guide written
+        by an advertiser is labelled "Partner content". Reader offers run for their full term, and
+        each one is confirmed in writing.
+      </p>
+    </div>
+  </section>
+
+  <section class="block faq" aria-labelledby="faq-heading">
+    <div class="block-inner measure">
+      <h2 id="faq-heading">Questions</h2>
+      {faq.map(([q, a]) => (
+        <details name="faq">
+          <summary>{q}</summary>
+          <p>{a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="block-inner measure">
+      <p>
+        Your {title} publisher: {contact.name}. Email{' '}
+        <a href={`mailto:${contact.email}`}>{contact.email}</a> or{' '}
+        <a href={BOOK_HREF}>book a call</a>.
+      </p>
+      <LeadForm city={city.id} returnPath={page.path} />
+    </div>
+  </section>
+
+  <CtaBand
+    block={{
+      type: 'cta-band',
+      heading: 'Ready to talk?',
+      text: `Book a call, or reach us at ${site.contact.phoneDisplay} or ${contact.email}. Advertising in another city? Find your city's magazine.`,
+      cta: { label: 'Book a Founding Partner call', target: { kind: 'book' } },
+      cta_secondary: {
+        label: "Find your city's magazine",
+        target: { kind: 'internal', path: '/advertise/#find' },
+      },
+      tone: 'inverse',
+    }}
+  />
 </Base>
+
+<style>
+  .category-note {
+    padding: var(--space-4) var(--space-5);
+    border-inline-start: var(--space-1) solid var(--color-brand);
+    background: var(--color-bg-alt);
+  }
+
+  .key-date {
+    font-family: var(--font-ui);
+    font-weight: 700;
+  }
+
+  .key-dates dt {
+    font-family: var(--font-ui);
+    font-weight: 600;
+  }
+
+  .key-dates dd {
+    margin: 0 0 var(--space-3);
+  }
+</style>
