@@ -69,11 +69,17 @@ export const PAGES = {
 
 /** /<city>/book/ (D22): a publisher's booking page. Indexable and in the sitemap. */
 export function cityBookPage(city: City): PageSeo {
+  // Names are not length-bound in the schema: past the limits, the copy-deck v4.1 fallbacks.
   const publisher = city.publisher?.display_name ?? site.name;
+  const title = `Book a Call in ${city.title_name} | ${site.brandName}`;
+  const description = `Book a Founding Partner call with ${publisher} to check that your category is open and go through rates and key dates.`;
   return {
     path: `/${city.id}/book/`,
-    title: `Book a Call in ${city.title_name} | ${site.brandName}`,
-    description: `Book a Founding Partner call with ${publisher} to check that your category is open and go through rates and key dates.`,
+    title: title.length <= TITLE_MAX ? title : PAGES.book.title,
+    description:
+      description.length <= DESCRIPTION_MAX
+        ? description
+        : 'Book a Founding Partner call with your local SymplyCity publisher: check that your category is open and go through rates and key dates.',
   };
 }
 

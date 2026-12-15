@@ -61,6 +61,12 @@ export function bookingPath(city: City): string {
   return bookingCities([city]).length ? `/${city.id}/book/` : '/book/';
 }
 
+/** The city a page belongs to, from its first path segment (/maple-meadows/…); none on site pages. */
+export function cityForPath(path: string, list: City[] = cities): City | undefined {
+  const id = /^\/([a-z0-9-]+)\//.exec(path)?.[1];
+  return list.find((c) => c.id === id);
+}
+
 /** Who answers a city's leads: its publisher, else HQ (EmerXing Media, the Settings contact). */
 export function cityContact(city: City) {
   return {
