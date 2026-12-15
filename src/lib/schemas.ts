@@ -3,6 +3,9 @@
 // Open decisions stay data: cadence and model are null until B1; unconfirmed prices stay `confirmed: false`.
 import { z } from 'astro/zod';
 
+// CMS pages and the running banner (ADR-0004); block schemas live in ./blocks.
+export { pageSchema, bannerSchema, blockSchema, BLOCK_TYPES } from './blocks';
+
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'lowercase a-z0-9 slug');
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD');
 const isoMonth = z.string().regex(/^\d{4}-\d{2}$/, 'YYYY-MM');

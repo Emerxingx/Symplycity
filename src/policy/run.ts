@@ -26,6 +26,8 @@ const SCHEMA: Partial<Record<Collection, z.ZodType>> = {
   profiles: schemas.profileSchema,
   stories: schemas.storySchema,
   offers: schemas.offerSchema,
+  pages: schemas.pageSchema,
+  banners: schemas.bannerSchema,
 };
 
 export function listFiles(dir: string): string[] {
