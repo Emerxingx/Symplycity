@@ -19,6 +19,7 @@ import {
   brandCss,
   previewCss,
 } from '../../scripts/build-cms.mjs';
+import { resolve as resolveCmsUrl } from '../../scripts/serve-cms.mjs';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- walks Zod internals and CMS field objects */
 type Field = {
@@ -190,6 +191,17 @@ describe('CMS workflow and admin build', () => {
     expect(INDEX_HTML).toMatch(/sveltia-cms\.js"><\/script>\s*<script src="\.\/brand\.js">/);
     expect(BRAND_JS).toContain("registerPreviewStyle('./preview.css')");
     expect(BRAND_JS).not.toMatch(/https?:\/\//);
+  });
+  it('serves only dist-cms locally: 400 for a URL that does not decode, 404 outside (QA)', () => {
+    expect(resolveCmsUrl('/%E0%A4%A')).toEqual({ status: 400 });
+    expect(resolveCmsUrl('/%ZZ')).toEqual({ status: 400 });
+    for (const dot of ['/.htaccess', '/x/.git/config', '/%2e%2e%2fpackage.json'])
+      expect(resolveCmsUrl(dot)).toEqual({ status: 404 });
+    // The URL parser folds ../ (and %2e%2e) away first, so these stay inside dist-cms/.
+    for (const up of ['/../package.json', '/%2e%2e/package.json', '/a/../../../x'])
+      expect(resolveCmsUrl(up).file).toMatch(/^dist-cms[\\/]/);
+    expect(resolveCmsUrl('/').file).toMatch(/dist-cms[\\/]index\.html$/);
+    expect(resolveCmsUrl('/fonts/dm-sans/x.woff2').file).toMatch(/x\.woff2$/);
   });
   it('fails closed: no network or a bad tarball leaves no dist-cms', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'cms-build-'));
