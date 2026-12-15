@@ -1,0 +1,15 @@
+---
+// The one place block Markdown becomes HTML (security/allowlist.txt: set-html). renderMarkdown()
+// fails the build unless the output holds only allowlisted Markdown tags and attributes and site links.
+import { renderMarkdown } from '../../lib/markdown';
+
+interface Props {
+  source: string;
+  where: string;
+  class?: string;
+}
+const { source, where, class: className } = Astro.props;
+const html = await renderMarkdown(source, where);
+---
+
+<div class={className} set:html={html} />

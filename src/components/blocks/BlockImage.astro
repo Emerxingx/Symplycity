@@ -1,0 +1,65 @@
+---
+// One block image as <picture>: AVIF and WebP at several widths with a JPEG/PNG fallback, real
+// width/height (no layout shift), object-position from `focus`, and an optional mobile crop (< 768 px).
+// Decorative images get alt="". The LCP image (the hero) passes priority: eager + fetchpriority high.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { z } from 'astro/zod';
+import type { imageSchema } from '../../lib/blocks';
+import { FOCUS_POSITION, resolveImage } from '../../lib/media';
+
+type BlockImg = z.infer<typeof imageSchema>;
+interface Props {
+  image: BlockImg;
+  mobile?: BlockImg | undefined;
+  sizes: string;
+  priority?: boolean;
+  class?: string;
+}
+const { image, mobile, sizes, priority = false, class: className } = Astro.props;
+const WIDTHS = [480, 800, 1200, 1600, 2000];
+
+const main = resolveImage(image.src);
+const alt = image.decorative ? '' : image.alt;
+
+async function srcset(meta: ImageMetadata, format: 'avif' | 'webp') {
+  const widths = WIDTHS.filter((w) => w < meta.width).concat(meta.width);
+  const imgs = await Promise.all(widths.map((width) => getImage({ src: meta, width, format })));
+  return imgs.map((img, i) => `${img.src} ${widths[i]}w`).join(', ');
+}
+
+const isSvg = main.format === 'svg';
+const sources: { media?: string; type: string; srcset: string }[] = [];
+if (!isSvg) {
+  if (mobile) {
+    const m = resolveImage(mobile.src);
+    for (const f of ['avif', 'webp'] as const)
+      sources.push({ media: '(width < 48em)', type: `image/${f}`, srcset: await srcset(m, f) });
+  }
+  for (const f of ['avif', 'webp'] as const)
+    sources.push({ type: `image/${f}`, srcset: await srcset(main, f) });
+}
+const fallback = isSvg
+  ? { src: main.src }
+  : await getImage({
+      src: main,
+      width: Math.min(main.width, 1200),
+      format: main.format === 'png' ? 'png' : 'jpg',
+    });
+---
+
+<picture class={className}>
+  {sources.map((s) => (
+    <source media={s.media} type={s.type} srcset={s.srcset} sizes={sizes} />
+  ))}
+  <img
+    src={fallback.src}
+    width={main.width}
+    height={main.height}
+    alt={alt}
+    loading={priority ? 'eager' : 'lazy'}
+    decoding={priority ? 'sync' : 'async'}
+    fetchpriority={priority ? 'high' : undefined}
+    style={`object-position: ${FOCUS_POSITION[image.focus]}`}
+  />
+</picture>

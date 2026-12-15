@@ -1,0 +1,18 @@
+---
+// rich-text: Markdown body (### and below, lists, emphasis, site links), rendered at build time by
+// src/lib/markdown.ts, which fails the build on outside links or HTML. width: text (measure) | wide.
+import type { BlockOf } from '../../lib/blocks';
+import Markdown from './Markdown.astro';
+
+interface Props {
+  block: BlockOf<'rich-text'>;
+  where: string;
+}
+const { block, where } = Astro.props;
+---
+
+<section class="block block-rich-text">
+  <div class:list={['block-inner', { measure: block.width === 'text' }]}>
+    <Markdown source={block.body} where={where} class="prose" />
+  </div>
+</section>

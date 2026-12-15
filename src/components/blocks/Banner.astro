@@ -1,0 +1,30 @@
+---
+// banner (in-page notice, not the running banner): one short message, optionally linked.
+// tone: info | notice (notice adds the brand-red edge). Plain text; no live region.
+import type { BlockOf } from '../../lib/blocks';
+import TargetLink from './TargetLink.astro';
+
+interface Props {
+  block: BlockOf<'banner'>;
+}
+const { tone, text, target } = Astro.props.block;
+---
+
+<div class="block block-banner">
+  <p class:list={['block-inner', 'note', `note-${tone}`]}>
+    {target ? <TargetLink target={target}>{text}</TargetLink> : text}
+  </p>
+</div>
+
+<style>
+  .note {
+    margin-block: 0;
+    padding-block: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-alt);
+  }
+
+  .note-notice {
+    border-inline-start: var(--space-1) solid var(--color-brand);
+  }
+</style>

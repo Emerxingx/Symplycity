@@ -17,9 +17,11 @@ interface Props {
   graph: object[];
   /** Pages that are never indexed, even in production (the 404): noindex, no canonical, no og:url. */
   noindex?: boolean;
+  /** Block pages: <main> spans the page and each block sets its own width. */
+  wide?: boolean;
 }
 
-const { page, graph, noindex: alwaysNoindex = false } = Astro.props;
+const { page, graph, noindex: alwaysNoindex = false, wide = false } = Astro.props;
 const noindex = alwaysNoindex || deployTarget() !== 'production';
 const url = canonical(page.path);
 ---
@@ -50,6 +52,11 @@ const url = canonical(page.path);
         padding: var(--space-6) var(--page-margin) var(--space-7);
       }
 
+      main.wide {
+        max-width: none;
+        padding: 0;
+      }
+
       main:focus {
         outline: none;
       }
@@ -59,7 +66,7 @@ const url = canonical(page.path);
     <SkipLink />
     <EditionTicker />
     <SiteHeader path={page.path} />
-    <main id="main" tabindex="-1">
+    <main id="main" tabindex="-1" class:list={[{ wide }]}>
       <slot />
     </main>
     <SiteFooter path={page.path} />

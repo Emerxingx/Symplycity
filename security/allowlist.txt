@@ -1,5 +1,6 @@
 # S3 grep-rule exceptions: <path>:<rule-id>  # reason (required). Paths are relative to the repo root.
 src/lib/seo.ts:plain-http  # the sitemap protocol's XML namespace must be the exact http:// URI; it is an identifier, never fetched
+src/components/blocks/Markdown.astro:set-html  # block Markdown only: renderMarkdown() in src/lib/markdown.ts fails the build unless every tag and attribute is on its allowlist and every link is a site path
 src/layouts/Base.astro:set-html  # JSON-LD only: built from our own constants by jsonLd() in src/lib/seo.ts, which escapes "<"
 src/assets/fonts/OFL-dm-sans.txt:plain-http  # SIL Open Font License text, kept verbatim as the licence requires; a citation, never fetched
 src/assets/fonts/OFL-source-serif-4.txt:plain-http  # SIL Open Font License text, kept verbatim as the licence requires; a citation, never fetched

@@ -1,0 +1,68 @@
+---
+// hero (ux-spec 08): the page's only h1, first block. Answer-first lede, up to two CTAs, optional
+// image (the LCP element: eager, high priority) with a 4:5 mobile crop. tone: default | inverse.
+import type { BlockOf } from '../../lib/blocks';
+import BlockImage from './BlockImage.astro';
+import TargetLink from './TargetLink.astro';
+
+interface Props {
+  block: BlockOf<'hero'>;
+}
+const { heading, lede, image, image_mobile, cta, cta_secondary, tone } = Astro.props.block;
+---
+
+<section class:list={['block', 'block-hero', `tone-${tone}`, { 'has-image': image }]}>
+  <div class="block-inner hero-grid">
+    <div class="hero-text">
+      <h1>{heading}</h1>
+      {lede && <p class="lede">{lede}</p>}
+      {(cta || cta_secondary) && (
+        <div class="cta-row">
+          {cta && (
+            <TargetLink target={cta.target} class="cta">
+              {cta.label}
+            </TargetLink>
+          )}
+          {cta_secondary && (
+            <TargetLink target={cta_secondary.target} class="cta secondary">
+              {cta_secondary.label}
+            </TargetLink>
+          )}
+        </div>
+      )}
+    </div>
+    {image && (
+      <figure class="hero-media">
+        <BlockImage
+          image={image}
+          mobile={image_mobile}
+          sizes="(width >= 64em) 50vw, 100vw"
+          priority
+        />
+        {image.credit && <figcaption class="credit">Photo: {image.credit}</figcaption>}
+      </figure>
+    )}
+  </div>
+</section>
+
+<style>
+  .hero-grid {
+    display: grid;
+    gap: var(--space-6);
+    align-items: center;
+  }
+
+  .hero-text h1 {
+    letter-spacing: var(--tracking-display);
+  }
+
+  .hero-media {
+    margin: 0;
+  }
+
+  @media (width >= 64em) {
+    .has-image .hero-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

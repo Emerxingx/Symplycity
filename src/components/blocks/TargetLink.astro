@@ -1,0 +1,20 @@
+---
+// A link to a block target (src/lib/targets.ts). Outside links get rel="noopener" and say so to
+// screen readers; they open in the same tab (no surprise new windows).
+import { getCollection } from 'astro:content';
+import { isExternal, targetHref, type Target } from '../../lib/targets';
+
+interface Props {
+  target: Target;
+  class?: string;
+}
+const { target, class: className } = Astro.props;
+const links = (await getCollection('links')).flatMap((register) => register.data.links);
+const href = targetHref(target, links);
+const external = isExternal(href);
+---
+
+<a href={href} class={className} rel={external ? 'noopener' : undefined}>
+  <slot />
+  {external && <span class="visually-hidden"> (external site)</span>}
+</a>
