@@ -1,8 +1,11 @@
 // ADR-0004 §7d: per-city scope for CMS users. GitHub can't limit write access to a folder, so this
-// required check fails a pull request whose author is a publisher or editor and which touches files
-// outside what that role may change. Owners (and authors with no CMS role, such as agents and
-// Dependabot) are not limited here; CODEOWNERS review still applies to every PR.
-// Usage (CI): node scripts/check-cms-scope.mjs --author <login> [--base <ref>] [--config <path>]
+// required check fails a pull request in which a publisher or editor took part (opened it, or
+// authored or committed any of its commits) and which touches files outside what that role may change.
+// With several people the strictest scope wins: every file must pass every publisher's and editor's
+// scope, and a login with no CMS role (or none at all) fails the PR. PRs with owners, agents and
+// Dependabot only are not limited here; CODEOWNERS review still applies to every PR.
+// Usage (CI): node scripts/check-cms-scope.mjs --author <login> [--commits <file.jsonl>] [--base <ref>]
+//   [--config <path>]; --commits holds one {"sha","author","committer"} per line (pulls/{n}/commits).
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -96,6 +99,33 @@ export function check(config, login, files, bannerCity, changedKeys) {
   return { role, city, problems };
 }
 
+/** GitHub's own committer on commits made in the web UI or through the API (the CMS); the author is the person. */
+export const GITHUB_COMMITTER = 'web-flow';
+
+/**
+ * The whole PR: everyone who took part, checked together. `logins` are the PR author and every commit's
+ * author and committer login (null when GitHub matched no account).
+ */
+export function checkPr(config, logins, files, bannerCity, changedKeys) {
+  const people = [...new Set(logins.filter((l) => l !== GITHUB_COMMITTER).map((l) => l ?? null))];
+  const roles = people.map((login) => ({
+    login,
+    ...(login ? roleOf(config, login) : { role: 'none' }),
+  }));
+  const limited = roles.filter((r) => r.role === 'editor' || r.role === 'publisher');
+  if (!limited.length) return { roles, problems: [] };
+  const problems = [];
+  for (const r of roles)
+    if (r.role === 'none')
+      problems.push(
+        `${r.login ?? 'a commit with no GitHub account'}: no CMS role, in a PR a publisher or editor took part in (split the PR)`,
+      );
+  for (const r of limited)
+    for (const p of check(config, r.login, files, bannerCity, changedKeys).problems)
+      problems.push(`${p} (${r.login}, ${r.role}${r.city ? ` of ${r.city}` : ''})`);
+  return { roles, problems };
+}
+
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 ? process.argv[i + 1] : fallback;
@@ -107,11 +137,35 @@ function main() {
   const config = JSON.parse(readFileSync(arg('config', '.github/cms-scope.json'), 'utf8'));
   // On a pull_request checkout HEAD is the merge commit, so HEAD^1 is the base branch tip.
   const base = arg('base', 'HEAD^1');
-  const files = execFileSync('git', ['diff', '--name-only', '--no-renames', base, 'HEAD'], {
-    encoding: 'utf8',
-  })
-    .split('\n')
-    .filter(Boolean);
+  const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).split('\n').filter(Boolean);
+  const commits = arg('commits')
+    ? readFileSync(arg('commits'), 'utf8')
+        .split('\n')
+        .filter(Boolean)
+        .map((l) => JSON.parse(l))
+    : [];
+  // What lands, plus every file any commit touched (a merge commit: only its own conflict edits).
+  const files = [
+    ...new Set([
+      ...git('diff', '--name-only', '--no-renames', base, 'HEAD'),
+      ...commits.flatMap((c) =>
+        git(
+          'diff-tree',
+          '--no-commit-id',
+          '--name-only',
+          '--no-renames',
+          '-r',
+          '--cc',
+          '--root',
+          c.sha,
+        ),
+      ),
+    ]),
+  ];
+  const logins = [author, ...commits.flatMap((c) => [c.author, c.committer])];
+  // GitHub lists at most 250 commits for a PR; fail closed rather than check part of one.
+  if (commits.length >= 250)
+    throw new Error('250 or more commits: split the PR so every commit is checked');
   const bannerCity = (f, side) => {
     if (side === 'head') return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).city : null;
     try {
@@ -137,17 +191,16 @@ function main() {
     }
     return diffKeys(before, JSON.parse(readFileSync(f, 'utf8')));
   };
-  const { role, city, problems } = check(config, author, files, bannerCity, changedKeys);
+  const { roles, problems } = checkPr(config, logins, files, bannerCity, changedKeys);
+  const who = roles
+    .map((r) => `${r.login ?? '(no account)'} (${r.role}${r.city ? `, ${r.city}` : ''})`)
+    .join(', ');
   if (problems.length) {
-    console.error(
-      `✖ ${author} (${role}${city ? `, ${city}` : ''}) changed files outside their scope:`,
-    );
+    console.error(`✖ cms-scope: ${who} changed files outside their scope:`);
     for (const p of problems) console.error(`  ${p}`);
     process.exit(1);
   }
-  console.log(
-    `✔ cms-scope ok: ${author} (${role}${city ? `, ${city}` : ''}), ${files.length} files`,
-  );
+  console.log(`✔ cms-scope ok: ${who}; ${commits.length} commits, ${files.length} files`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

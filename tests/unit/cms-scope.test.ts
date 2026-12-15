@@ -1,6 +1,10 @@
 // ADR-0004 §7d: a publisher changes only their own city; editors never touch owner-only data or code.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { check, diffKeys, roleOf } from '../../scripts/check-cms-scope.mjs';
+import { check, checkPr, diffKeys, roleOf } from '../../scripts/check-cms-scope.mjs';
 
 const config = {
   owners: ['Emerxingx'],
@@ -117,5 +121,106 @@ describe('cms-scope', () => {
   it('does not limit the owner or authors without a CMS role', () => {
     expect(run('Emerxingx', ['src/content/rate-cards/x.json', 'src/lib/blocks.ts'])).toEqual([]);
     expect(run('dependabot[bot]', ['package-lock.json'])).toEqual([]);
+  });
+});
+
+describe('cms-scope across everyone in a PR (QA Sev-2)', () => {
+  const pr = (logins: (string | null)[], files: string[]) =>
+    checkPr(
+      config,
+      logins,
+      files,
+      () => 'langley',
+      () => undefined,
+    ).problems as string[];
+  const mm = 'src/content/pages/maple-meadows/index.json';
+  const own = 'src/content/pages/langley/index.json';
+
+  it("checks a publisher's commits on a PR the owner opened", () => {
+    expect(pr(['Emerxingx', 'test-langley-publisher', 'web-flow'], [own])).toEqual([]);
+    expect(pr(['Emerxingx', 'test-langley-publisher', 'web-flow'], [own, mm])).toHaveLength(1);
+    expect(pr(['Emerxingx', 'test-langley-publisher'], ['package.json'])).toHaveLength(1);
+  });
+  it('takes the strictest scope: two publishers can share no city files', () => {
+    expect(pr(['test-langley-publisher', 'test-mm-publisher'], [own])).toHaveLength(1);
+  });
+  it('fails an unknown or missing login once a publisher or editor took part', () => {
+    expect(pr(['test-editor', 'someone-else'], [mm])[0]).toMatch(/someone-else: no CMS role/);
+    expect(pr(['test-editor', null], [mm])[0]).toMatch(/no GitHub account/);
+  });
+  it('leaves owner, agent and Dependabot PRs as they were', () => {
+    expect(pr(['Emerxingx', 'dependabot[bot]', 'web-flow', null], ['package.json'])).toEqual([]);
+  });
+
+  it('runs end to end on a mixed-author PR: the commits file decides, not the PR author', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'cms-scope-'));
+    try {
+      const git = (...a: string[]) =>
+        execFileSync(
+          'git',
+          [
+            '-c',
+            'user.name=t',
+            '-c',
+            'user.email=t@example.invalid',
+            '-c',
+            'commit.gpgsign=false',
+            ...a,
+          ],
+          {
+            cwd: dir,
+            encoding: 'utf8',
+          },
+        ).trim();
+      const put = (path: string, data: object) => {
+        mkdirSync(join(dir, path, '..'), { recursive: true });
+        writeFileSync(join(dir, path), JSON.stringify(data));
+      };
+      git('init', '-q');
+      put(own, { title: 'a' });
+      put(mm, { title: 'a' });
+      git('add', '-A');
+      git('commit', '-qm', 'base');
+      const base = git('rev-parse', 'HEAD');
+      put(own, { title: 'b' });
+      git('commit', '-qam', 'publisher: own city');
+      const pubSha = git('rev-parse', 'HEAD');
+      put(mm, { title: 'b' });
+      git('commit', '-qam', 'publisher: another city');
+      const strayed = git('rev-parse', 'HEAD');
+      writeFileSync(join(dir, 'roles.json'), JSON.stringify(config));
+      const commits = (lines: object[]) => {
+        writeFileSync(join(dir, 'commits.jsonl'), lines.map((l) => JSON.stringify(l)).join('\n'));
+        return spawnSync(
+          process.execPath,
+          [
+            resolve('scripts/check-cms-scope.mjs'),
+            '--author',
+            'Emerxingx',
+            '--base',
+            base,
+            '--commits',
+            'commits.jsonl',
+            '--config',
+            'roles.json',
+          ],
+          { cwd: dir, encoding: 'utf8' },
+        );
+      };
+      const ownerOnly = commits([
+        { sha: pubSha, author: 'Emerxingx', committer: 'Emerxingx' },
+        { sha: strayed, author: 'Emerxingx', committer: 'Emerxingx' },
+      ]);
+      expect(ownerOnly.status, ownerOnly.stderr).toBe(0);
+      const mixed = commits([
+        { sha: pubSha, author: 'test-langley-publisher', committer: 'web-flow' },
+        { sha: strayed, author: 'test-langley-publisher', committer: 'web-flow' },
+      ]);
+      expect(mixed.status).toBe(1);
+      expect(mixed.stderr).toContain(`${mm}: not in pages/langley/`);
+      expect(mixed.stderr).not.toContain(`${own}:`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

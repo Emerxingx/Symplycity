@@ -43,21 +43,30 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read # the PR's commits and who wrote them
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 2 # the merge commit and the base branch tip
+          fetch-depth: 0 # every commit of the PR, to check each one's files
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - name: Changed files stay in the author's scope
         env:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
         # The script and the roles come from the base branch, so a PR can't loosen its own check.
         # (Only the PR that first adds them runs its own copy.)
         run: |
           for f in scripts/check-cms-scope.mjs .github/cms-scope.json; do
             git show "HEAD^1:$f" > "$RUNNER_TEMP/$(basename "$f")" 2>/dev/null || cp "$f" "$RUNNER_TEMP/"
           done
-          node "$RUNNER_TEMP/check-cms-scope.mjs" --author "$PR_AUTHOR" --config "$RUNNER_TEMP/cms-scope.json"
+          # Everyone who wrote or committed a commit counts, not only who opened the PR (QA Sev-2).
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits" \
+            --jq '.[] | {sha, author: .author.login, committer: .committer.login}' > "$RUNNER_TEMP/commits.jsonl"
+          node "$RUNNER_TEMP/check-cms-scope.mjs" --author "$PR_AUTHOR" \
+            --commits "$RUNNER_TEMP/commits.jsonl" --config "$RUNNER_TEMP/cms-scope.json"
