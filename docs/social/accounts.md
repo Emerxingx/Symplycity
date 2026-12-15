@@ -74,6 +74,28 @@ paid-partnership labels or Meta Business Suite. Recommended: Avi creates the **"
 profile** (he stays its admin) and sends the Page link; that Page URL then goes into `site.json` `social.facebook` via
 its owner.
 
+## 3a. Setting up Instagram and LinkedIn (Avi does this; the SMM never signs in)
+
+Use the same details everywhere so the brand reads as one:
+
+| Field | Value |
+|---|---|
+| Name | **SymplyCity.com** |
+| Username / handle | `symplycity`; if taken, `symplycitymedia` (same on both) |
+| Category | Instagram: Professional account → Business → "Magazine". LinkedIn page: Company, industry "Book and Periodical Publishing" (or "Media Production"), size 2–10 |
+| Tagline / headline | Your City. Your Community. Your Story. |
+| Bio (Instagram, ≤150 chars) | `City magazines of local stories, by neighbours. First title: SymplyCity: Maple Meadows (Maple Ridge & Pitt Meadows, BC).` |
+| About (LinkedIn) | SymplyCity.com is a series of city magazines from EmerXing Media. Each city title tells local stories in the words of the people in them, alongside the local businesses that serve them. Our first title is SymplyCity: Maple Meadows, for Maple Ridge and Pitt Meadows, BC. |
+| Contact | `info@emerxing.com`; phone (778) 582-2896 (same as the Facebook Page) |
+| Location | Maple Ridge, BC (city level only; no street address unless it is a non-mailbox business address) |
+| Website / bio link | Until launch: `https://calendly.com/emerxing?utm_source=instagram&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=bio` (LinkedIn: `utm_source=linkedin`). After launch: `https://symplycity.com/links` |
+| Profile image | The D21 seal or "SymplyCity.com" wordmark, square 1080×1080 (visual designer) |
+| Cover / banner | LinkedIn 1128×191; Facebook cover 1640×624 (visual designer) |
+| Ownership | Instagram linked to the Facebook Page in Meta Business Suite, under a Meta Business portfolio owned by Avi; LinkedIn page created from Avi's personal LinkedIn, Avi as super admin |
+| Security | Two-factor authentication on every admin account |
+
+When they exist, send the profile links to the orchestrator; the SMM records them here.
+
 ## 4. Access: what exists and what Avi must provide
 
 | Need | Today | What Avi provides |
