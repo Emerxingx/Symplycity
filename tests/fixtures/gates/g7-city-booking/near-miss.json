@@ -1,0 +1,17 @@
+{
+  "why": "A Calendly booking page with a business inbox passes",
+  "patch": {
+    "cities": [
+      {
+        "id": "maple-meadows",
+        "data": {
+          "publisher": {
+            "display_name": "Test Publisher Media",
+            "lead_email": "ads@test-publisher.example",
+            "booking_url": "https://calendly.com/test-publisher/intro"
+          }
+        }
+      }
+    ]
+  }
+}

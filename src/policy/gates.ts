@@ -304,6 +304,49 @@ function gPages(s: Snapshot, report: Report) {
   }
 }
 
+// --- City routing (decision D20): who gets an advertiser's lead -----------------------------------
+/** Free-mail domains: a publisher's lead inbox should be a business address, not a personal one. */
+const FREE_MAIL =
+  /@(?:gmail|googlemail|yahoo|ymail|hotmail|outlook|live|msn|icloud|me|mac|aol|proton(?:mail)?|gmx|shaw|telus)\./i;
+function gCities(s: Snapshot, report: Report) {
+  const owner = new Map<string, string>(); // postal prefix → city that serves it
+  for (const { id, file, data } of s.cities) {
+    for (const p of data?.service_area?.postal_prefixes ?? []) {
+      const code = String(p).toUpperCase();
+      const other = owner.get(code);
+      if (other && other !== id)
+        report(
+          'SCHEMA',
+          file,
+          `postal prefix ${code} is already served by ${other}: a lead would have two homes`,
+        );
+      owner.set(code, id);
+    }
+    const pub = data?.publisher;
+    if (!pub) continue;
+    let url: URL | undefined;
+    try {
+      url = new URL(String(pub.booking_url));
+    } catch {
+      /* the schema reports it */
+    }
+    // The /book/ page frames the booking page, and the CSP frames Calendly only.
+    if (url && (url.protocol !== 'https:' || url.host !== 'calendly.com' || url.search))
+      report(
+        'G7',
+        file,
+        `booking_url must be an https://calendly.com/ page without a query (got ${url.host})`,
+      );
+    if (FREE_MAIL.test(String(pub.lead_email ?? '')))
+      report(
+        'G3',
+        file,
+        `lead_email ${pub.lead_email} looks personal: use a business inbox`,
+        'warn',
+      );
+  }
+}
+
 // --- G8 Contrast -------------------------------------------------------------------------------
 const HEX = /^#[0-9a-f]{6}$/i;
 function luminance(hex: string): number {
@@ -360,7 +403,7 @@ function collector(env: GateEnv) {
 
 export function runContentGates(s: Snapshot, env: GateEnv): Violation[] {
   const { out, report } = collector(env);
-  for (const gate of [g1, g2, g3, g4, g5, g6, g7, gPages, g8]) gate(s, report);
+  for (const gate of [g1, g2, g3, g4, g5, g6, g7, gPages, g8, gCities]) gate(s, report);
   g9(env, report);
   return out;
 }

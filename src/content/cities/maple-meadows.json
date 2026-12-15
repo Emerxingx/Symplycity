@@ -32,5 +32,6 @@
     "booking_deadline": "2027-02-12",
     "artwork_deadline": "2027-02-19"
   },
-  "legacy_hosts": ["maplemeadows.emerxingmedia.com"]
+  "legacy_hosts": ["maplemeadows.emerxingmedia.com"],
+  "service_area": { "postal_prefixes": ["V2W", "V2X", "V3Y", "V4R"] }
 }
