@@ -22,9 +22,10 @@
   margin-top: 0;
 }
 
-/* Navy band: gold focus ring with a navy gap (ux-spec 04 §2.2). */
+/* #111 band (D21): white type, white focus ring; red never as text here (2.82:1). */
 .tone-inverse {
   --color-focus: var(--color-focus-inverse);
+  --color-heading: var(--color-text-inverse);
   --color-bg: var(--color-bg-inverse);
   --color-text: var(--color-text-inverse);
   --color-link: var(--color-text-inverse);
@@ -38,14 +39,17 @@
   text-decoration-color: currentcolor;
 }
 
-/* Dark mode: navy is the alternate band colour there, so the band gets a hairline edge (P10). */
-@media (prefers-color-scheme: dark) {
-  .tone-inverse {
-    border-top: 1px solid var(--color-rule);
-  }
+/* Primary button on #111 (COLOUR-PALETTE rule 5): white fill, #111 label, #E2E2E2 on hover. */
+.tone-inverse .cta:not(.secondary) {
+  background: var(--color-action-inverse);
+  color: var(--color-on-action-inverse);
 }
 
-/* Outlined button on navy (mockup .btn--secondary on inverse): white text and border, darker navy on hover. */
+.tone-inverse .cta:not(.secondary):hover {
+  background: var(--color-action-inverse-hover);
+}
+
+/* Secondary button on #111: a white outline; the hover fill is #333 (12.63:1 for the white label). */
 .tone-inverse .cta.secondary {
   border-color: var(--color-text-inverse);
   background: transparent;
@@ -53,7 +57,7 @@
 }
 
 .tone-inverse .cta.secondary:hover {
-  background: var(--color-inverse-hover);
+  background: var(--charcoal-800);
 }
 
 .cta-row {
