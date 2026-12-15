@@ -1,0 +1,242 @@
+// L2 dist audit (HANDOFF §8.8; qa-plan §4–§7): static checks on the built HTML in dist/, no
+// browser and no dependencies. Every page in tests/fixtures/urls.json must be built, and every
+// built page must be listed there. `npm run preview:smoke` runs this before it starts a server.
+//
+// KNOWN_GAPS are checks already assigned to an owner: they print as warnings until fixed. Remove
+// the entry in the PR that fixes it, and the check becomes an error.
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+
+// Optional first argument: another build folder (the unit test points it at a fixture).
+const DIST = process.argv[2] ?? 'dist';
+const ORIGIN = 'https://www.symplycity.com';
+const KNOWN_GAPS = new Set([
+  'skip-link', // web-dev M3 (site shell)
+  'calendly-link', // web-dev M7 (/book/)
+  '404-page', // web-dev M1
+]);
+
+const urls = JSON.parse(readFileSync(process.env.URLS_JSON ?? 'tests/fixtures/urls.json', 'utf8'));
+const allowed = readFileSync('security/third-party-origins.txt', 'utf8')
+  .split(/\r?\n/)
+  .map((l) => l.trim())
+  .filter((l) => l && !l.startsWith('#'));
+// The build's target, as deployTarget() decided it: only production robots.txt has a Sitemap line.
+// (version.json's context comes from CONTEXT, which local DEPLOY_TARGET builds don't set.)
+const production = (() => {
+  try {
+    return /^Sitemap: /m.test(readFileSync(join(DIST, 'robots.txt'), 'utf8'));
+  } catch {
+    return false;
+  }
+})();
+
+let errors = 0;
+let warnings = 0;
+function report(rule, where, msg) {
+  if (KNOWN_GAPS.has(rule)) {
+    warnings++;
+    console.log(`⚠ [${rule}] ${where}: ${msg} (known gap)`);
+  } else {
+    errors++;
+    console.log(`✖ [${rule}] ${where}: ${msg}`);
+  }
+}
+
+function htmlFiles(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) return htmlFiles(p);
+    return p.endsWith('.html') ? [p] : [];
+  });
+}
+const toPath = (file) => {
+  const rel = relative(DIST, file).split(sep).join('/');
+  if (rel === 'index.html') return '/';
+  if (rel.endsWith('/index.html')) return `/${rel.slice(0, -'index.html'.length)}`;
+  return `/${rel}`;
+};
+const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`, 'i'))?.[1];
+const metaContent = (html, key, val) =>
+  [...html.matchAll(/<meta\b[^>]*>/gi)].map((m) => m[0]).find((t) => attr(t, key) === val);
+const decode = (s) =>
+  s
+    .replace(/&amp;/g, '&')
+    .replace(/&#39;|&#x27;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
+
+if (!existsSync(join(DIST, 'index.html'))) {
+  console.error('✖ dist/ is missing. Run `npm run build` first.');
+  process.exit(1);
+}
+
+const files = htmlFiles(DIST);
+const built = new Map(files.map((f) => [toPath(f), f]));
+const listed = new Set(urls.pages.map((p) => p.path));
+
+for (const p of listed) if (!built.has(p)) report('urls', p, 'listed in urls.json but not built');
+for (const p of built.keys()) {
+  if (p !== '/404.html' && !listed.has(p)) report('urls', p, 'built but missing from urls.json');
+}
+
+for (const [path, file] of built) {
+  if (path === '/404.html') continue;
+  const html = readFileSync(file, 'utf8');
+  const row = urls.pages.find((r) => r.path === path);
+  const body = html
+    .replace(/<script\b[\s\S]*?<\/script>/gi, '')
+    .replace(/<style\b[\s\S]*?<\/style>/gi, '');
+  const text = decode(body.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+
+  // Structure and accessibility basics.
+  if (!/<html\b[^>]*\slang="en-CA"/i.test(html)) report('lang', path, 'missing lang="en-CA"');
+  const h1 = (html.match(/<h1\b/gi) ?? []).length;
+  if (h1 !== 1) report('h1', path, `${h1} <h1> elements`);
+  if ((html.match(/<main\b/gi) ?? []).length !== 1) report('landmarks', path, 'needs one <main>');
+  if (!/<footer\b/i.test(html)) report('landmarks', path, 'no <footer>');
+  for (const nav of html.matchAll(/<nav\b[^>]*>/gi)) {
+    if (!attr(nav[0], 'aria-label')) report('landmarks', path, '<nav> without aria-label');
+  }
+  if (!/<a\b[^>]*href="#main"/i.test(html) || !/<main\b[^>]*id="main"/i.test(html)) {
+    report('skip-link', path, 'no skip link to main#main');
+  }
+  for (const img of html.matchAll(/<img\b[^>]*>/gi)) {
+    const alt = attr(img[0], 'alt');
+    if (alt === undefined) report('alt', path, `img without alt: ${img[0].slice(0, 80)}`);
+    else if (/\.(jpe?g|png|webp|avif|gif|svg)$/i.test(alt))
+      report('alt', path, `filename alt "${alt}"`);
+    if (!attr(img[0], 'width') || !attr(img[0], 'height')) {
+      report('cls', path, `img without width/height: ${img[0].slice(0, 80)}`);
+    }
+  }
+  for (const f of html.matchAll(/<iframe\b[^>]*>/gi)) {
+    if (!attr(f[0], 'title')) report('iframe', path, 'iframe without title');
+  }
+
+  // SEO.
+  const title = decode(html.match(/<title>([^<]*)<\/title>/i)?.[1] ?? '');
+  if (!title) report('title', path, 'no <title>');
+  else if (title.length > 60) report('title', path, `title ${title.length} > 60`);
+  const desc = metaContent(html, 'name', 'description');
+  const d = desc ? decode(attr(desc, 'content') ?? '') : '';
+  if (!d) report('description', path, 'no meta description');
+  else if (d.length > 155) report('description', path, `description ${d.length} > 155`);
+  const canon = html.match(/<link\b[^>]*rel="canonical"[^>]*>/i)?.[0];
+  const expected = new URL(path, ORIGIN).toString();
+  if (!canon || attr(canon, 'href') !== expected) {
+    report('canonical', path, `canonical should be ${expected}`);
+  }
+  for (const [k, v] of [
+    ['property', 'og:title'],
+    ['property', 'og:description'],
+    ['property', 'og:type'],
+    ['property', 'og:url'],
+    ['property', 'og:locale'],
+    ['name', 'twitter:card'],
+  ]) {
+    if (!metaContent(html, k, v)) report('og', path, `missing ${v}`);
+  }
+  const robots = metaContent(html, 'name', 'robots');
+  const noindex = !!robots && /noindex/.test(attr(robots, 'content') ?? '');
+  if (production && row?.indexable && noindex) report('robots', path, 'noindex in production');
+  if (!production && !noindex) report('robots', path, 'non-production page without noindex');
+
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
+  if (ld.length !== 1) report('json-ld', path, `${ld.length} JSON-LD blocks (want 1)`);
+  for (const [, json] of ld) {
+    let doc;
+    try {
+      doc = JSON.parse(json);
+    } catch (e) {
+      report('json-ld', path, `does not parse: ${e.message}`);
+      continue;
+    }
+    if (!Array.isArray(doc['@graph'])) report('json-ld', path, 'no @graph array');
+    if (/"(FAQPage|HowTo|NewsArticle)"/.test(json))
+      report('json-ld', path, 'FAQPage/HowTo/NewsArticle');
+    if (/"(price|priceSpecification|aggregateRating)"/.test(json))
+      report('json-ld', path, 'price or rating');
+    for (const [, id] of json.matchAll(/"@id":"([^"]+)"/g)) {
+      if (!id.startsWith(`${ORIGIN}/`)) report('json-ld', path, `unstable @id ${id}`);
+    }
+  }
+
+  // Security and markup hygiene.
+  for (const s of html.matchAll(/<script\b[^>]*>/gi)) {
+    if (attr(s[0], 'type') !== 'application/ld+json' && !attr(s[0], 'src')) {
+      report('inline-script', path, 'inline <script>');
+    }
+  }
+  if (/\son[a-z]+\s*=/i.test(html.replace(/<script\b[\s\S]*?<\/script>/gi, ''))) {
+    report('inline-script', path, 'on* event handler attribute');
+  }
+  for (const tag of html.matchAll(/<(script|iframe|img|link|source|form)\b[^>]*>/gi)) {
+    const url = attr(tag[0], 'src') ?? attr(tag[0], 'href') ?? attr(tag[0], 'action');
+    if (
+      url &&
+      /^https?:/i.test(url) &&
+      !(tag[1].toLowerCase() === 'link' && /rel="canonical"/i.test(tag[0]))
+    ) {
+      if (!allowed.includes(new URL(url).origin)) report('third-party', path, `${tag[1]} → ${url}`);
+    }
+  }
+  for (const a of html.matchAll(/<a\b[^>]*>/gi)) {
+    const href = attr(a[0], 'href');
+    if (href === undefined || href === '' || href === '#')
+      report('links', path, `empty link ${a[0]}`);
+    else if (/^javascript:/i.test(href)) report('links', path, `javascript: link`);
+    else if (/calendly\.com/i.test(href) && path !== '/book/') {
+      report('calendly-link', path, `links to ${href}; use /book/ (Appendix H)`);
+    } else if (href.startsWith('/')) {
+      const target = href.split('#')[0];
+      if (!built.has(target) && !existsSync(join(DIST, target))) {
+        report('links', path, `broken internal link ${href}`);
+      } else if (!/\.[a-z0-9]+$/i.test(target) && !target.endsWith('/')) {
+        report('links', path, `no trailing slash ${href}`);
+      }
+    } else if (/^tel:/i.test(href) && href !== 'tel:+17788878465') {
+      report('contact', path, `phone ${href} is not 778-887-8465`);
+    } else if (/^mailto:/i.test(href) && /[?&]body=/i.test(href)) {
+      report('contact', path, 'mailto with a body');
+    }
+  }
+
+  // Policy wording (Appendix H, G5).
+  if (/\bNews\b/.test(text)) report('wording', path, '"News" (use "Stories")');
+  if (/\$\s?\d/.test(text))
+    report('prices', path, `price text "${text.match(/.{0,30}\$\s?\d.{0,20}/)?.[0]}"`);
+  for (const re of [/\[TO CONFIRM\]/i, /\bTBD\b/, /\bTODO\b/, /lorem ipsum/i, /\bXXX\b/]) {
+    if (re.test(text)) report('placeholder', path, `placeholder ${re}`);
+  }
+  for (const re of [
+    /valued at/i,
+    /regular price/i,
+    /\bimpressions\b/i,
+    /guarantee/i,
+    /Trusted Advisor/,
+    /Hometown Expert/,
+  ]) {
+    if (re.test(text)) report('claims', path, `banned wording ${re}`);
+  }
+}
+
+// 404 page and machine files.
+if (!built.has('/404.html')) report('404-page', '/404.html', 'no 404 page in dist');
+if (production) {
+  if (!existsSync(join(DIST, 'sitemap.xml')))
+    report('sitemap', '/sitemap.xml', 'missing in production');
+} else if (existsSync(join(DIST, 'sitemap.xml'))) {
+  report('sitemap', '/sitemap.xml', 'sitemap outside production');
+}
+const js =
+  files.length && readdirSync(DIST, { recursive: true }).filter((f) => String(f).endsWith('.js'));
+if (js.length) report('js', 'dist', `client JS shipped: ${js.join(', ')} (phase 1 is zero JS)`);
+const maps = readdirSync(DIST, { recursive: true }).filter((f) => String(f).endsWith('.map'));
+if (maps.length) report('hygiene', 'dist', `source maps: ${maps.join(', ')}`);
+
+console.log(
+  `${errors ? '✖' : '✔'} dist audit: ${built.size} HTML files, ${errors} errors, ${warnings} known-gap warnings (${production ? 'production' : 'non-production'} build)`,
+);
+process.exit(errors ? 1 : 0);

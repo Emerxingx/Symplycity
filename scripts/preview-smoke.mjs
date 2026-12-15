@@ -25,6 +25,14 @@ if (!existsSync('dist/index.html')) {
   process.exit(1);
 }
 
+// Static checks on every built page first (no server needed); see scripts/dist-audit.mjs.
+try {
+  execFileSync(process.execPath, ['scripts/dist-audit.mjs'], { stdio: 'inherit' });
+} catch {
+  console.error('✖ dist audit failed (above). Fix it before the smoke test.');
+  process.exit(1);
+}
+
 // A server already on the port would answer instead of ours and give a false pass.
 try {
   execFileSync(process.execPath, ['scripts/check-servers.mjs'], { stdio: 'inherit' });
