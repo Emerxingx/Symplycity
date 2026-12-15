@@ -90,6 +90,11 @@ describe('write-lead-routes', () => {
 const hasPhp = spawnSync('php', ['-v']).status === 0;
 const skip = !hasPhp && !process.env.CI ? 'php not installed (CI runs these)' : false;
 
+// In CI a missing php must fail loudly, never skip or pass silently.
+test('php is available for the handler tests', { skip }, () => {
+  assert.ok(hasPhp, 'php is required in CI to run the lead.php cases (ubuntu-latest ships it)');
+});
+
 const freePort = () =>
   new Promise((ok) => {
     const s = createServer().listen(0, '127.0.0.1', () => {
