@@ -37,7 +37,7 @@
 **Clear space:** the height of the "S" on every side.
 
 **Accessible name:**
-- as a link, the `<a>` carries `aria-label="SymplyCity.com, home"`, or `"SymplyCity: Maple Meadows, home"` on city pages (the city magazine title, §1), and the `<img>` is `alt=""`. For WCAG 2.5.3, the words a speech user reads on the city lockup, "SymplyCity" and "Maple Meadows", appear in the name in the same order;
+- as a link, the `<a>` carries `aria-label="SymplyCity.com, home"`, or `"SymplyCity.com Maple Meadows, home"` on city pages, and the `<img>` is `alt=""`. The name follows what the header visibly shows, the wordmark plus the city line (WCAG 2.5.3; D23). The magazine title "SymplyCity: {City}" (§1) is for copy, titles and schema, not this link;
 - standing alone, the `<img>` has `alt="SymplyCity.com"`.
 
 **Never:**

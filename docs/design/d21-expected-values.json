@@ -53,7 +53,7 @@
     "og_site_name": "SymplyCity.com",
     "wordmark_files": ["public/brand/symplycity-wordmark.svg", "public/brand/symplycity-wordmark-inverse.svg", "public/brand/symplycity-wordmark-black.svg"],
     "wordmark_red_y_fill": "#BC0000",
-    "header_link_accessible_name": ["SymplyCity.com, home", "SymplyCity: Maple Meadows, home"]
+    "header_link_accessible_name": ["SymplyCity.com, home", "SymplyCity.com Maple Meadows, home"]
   },
   "forbidden_css": ["linear-gradient(", "radial-gradient(", "box-shadow: 0 1px 2px"],
   "dark_mode": "none (D21a, architect: dropped for v1)",
