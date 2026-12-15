@@ -54,6 +54,6 @@ export function cityContact(city: City) {
   return {
     name: city.publisher?.display_name ?? settings.legal_entity,
     email: city.publisher?.lead_email ?? settings.contact.email,
-    bookingUrl: city.publisher?.booking_url ?? settings.booking.calendly_url,
+    bookingUrl: city.publisher?.booking_url ?? '/book/',
   };
 }
