@@ -237,6 +237,17 @@ a:hover {
   background: var(--color-action-hover);
 }
 
+/* Second button beside a primary one: outlined in the text colour. */
+.cta.secondary {
+  border-color: currentcolor;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.cta.secondary:hover {
+  background: var(--color-bg-alt);
+}
+
 .skip-link {
   position: absolute;
   top: var(--space-2);

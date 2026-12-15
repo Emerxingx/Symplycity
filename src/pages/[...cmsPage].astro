@@ -1,0 +1,36 @@
+---
+// Pages built in the CMS (src/content/pages/<city|site>/<slug>.json). Published pages only. A city
+// page lives at /<city>/<slug>/, a site page at /<slug>/. A CMS page may not take a path that a
+// coded page (seo.ts PAGES) already has: the build fails instead of one silently replacing the other.
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import BlockRenderer from '../components/blocks/BlockRenderer.astro';
+import { organization, PAGES, webPage, website, type PageSeo } from '../lib/seo';
+
+export async function getStaticPaths() {
+  const coded = new Set<string>(Object.values(PAGES).map((p) => p.path));
+  const pages = await getCollection('pages', (p) => p.data.status === 'published');
+  return pages.map((entry) => {
+    const [folder, ...rest] = entry.id.split('/');
+    const slug = rest.join('/');
+    const path = folder === 'site' ? `/${slug}/` : `/${folder}/${slug}/`;
+    if (!slug)
+      throw new Error(`src/content/pages/${entry.id}.json: put pages in a city or site folder.`);
+    if (coded.has(path)) {
+      throw new Error(`src/content/pages/${entry.id}.json: ${path} is already a coded page.`);
+    }
+    return { params: { cmsPage: path.slice(1, -1) }, props: { entry, path } };
+  });
+}
+
+const { entry, path } = Astro.props;
+const page: PageSeo = {
+  path,
+  title: entry.data.seo.title,
+  description: entry.data.seo.description,
+};
+---
+
+<Base page={page} graph={[organization(), website(), webPage(page)]} wide>
+  <BlockRenderer blocks={entry.data.blocks} file={`src/content/pages/${entry.id}.json`} />
+</Base>
