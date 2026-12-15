@@ -21,8 +21,8 @@ categories.
 | ID | Account | Date and time (PT) | Image file | Link | Avi's decision |
 |---|---|---|---|---|---|
 | F1 | FB, IG (+ Story), LI | Thu Dec 31, 08:30 | `f1-1080x1350.png`, `f1-1080x1920.png`, `f1-1200x630.png`, `f1-1200x627.png` (received Dec 15, `social/mm-founders/`) | Calendly + UTMs | |
-| F2 | FB, IG, LI | Tue Jan 5, 08:30 | `f2-1..4-1080x1350.png`, `f2-1-1200x627.png` (re-render requested Dec 15: copy changed) | Calendly + UTMs (IG: bio) | |
-| F3 | FB, IG (+ Story) | Thu Jan 7, 12:00 | `f3-1080x1350.png`, `f3-1080x1920.png` (re-render requested Dec 15: copy changed) | Calendly + UTMs | |
+| F2 | FB, IG, LI | Tue Jan 5, 08:30 | `f2-1..4-1080x1350.png`, `f2-1-1200x627.png` (re-rendered Dec 15 for e284680 copy) | Calendly + UTMs (IG: bio) | |
+| F3 | FB, IG (+ Story) | Thu Jan 7, 12:00 | `f3-1080x1350.png`, `f3-1080x1920.png` (re-rendered Dec 15 for e284680 copy) | Calendly + UTMs | |
 
 Images land in the shared notes folder under `social/mm-founders/`.
 
@@ -80,4 +80,4 @@ Alt: Rates? Ask us. Your rate, in a 30-minute meeting with your local publisher.
 
 - [x] No rates, "from" prices, totals or value claims · [x] no reach, copies or seat counts · [x] no testimonials or partner names
 - [x] Deliverables limited to what HANDOFF §2 already promises · [x] links to live Calendly only, with G7-shaped UTMs
-- [x] Content writer review (Dec 15) · [ ] images received (all but the re-renders noted above) · [ ] D6–D8 decided
+- [x] Content writer review (Dec 15) · [x] images received (wave 1 complete, Dec 15) · [ ] D6–D8 decided
