@@ -1,0 +1,195 @@
+---
+// /advertise/: advertise in any city (D20; ux-spec 03 P4a; copy-deck v3 §A, v3.1, v3.2, v4 H1).
+// The lead form sits in the hero; the locator routes to each city's page. Rates are "Ask us." only.
+// CTA order (D20): "Find your magazine" leads here; city pages lead with "Book a call".
+import '../../styles/blocks.css';
+import Base from '../../layouts/Base.astro';
+import CardGrid from '../../components/blocks/CardGrid.astro';
+import CtaBand from '../../components/blocks/CtaBand.astro';
+import CityLocator from '../../components/advertise/CityLocator.astro';
+import LeadForm from '../../components/advertise/LeadForm.astro';
+import { BOOK_HREF } from '../../lib/nav';
+import { organization, PAGES, webPage, website } from '../../lib/seo';
+import { site } from '../../lib/site';
+
+const page = PAGES.advertiseNational;
+const graph = [organization(), website(), webPage(page)];
+const brand = site.name;
+
+const faq = [
+  ['How much does it cost?', 'Ask us. We go through rates with you on your call.'],
+  [
+    `Which cities have a ${brand} magazine?`,
+    `Every city with a ${brand} magazine is listed under "Find your ${brand} magazine". New cities are added as they launch.`,
+  ],
+  [
+    "My city isn't listed. Can I still get in touch?",
+    `Yes. Send the form and choose "Other". Your details go to our head office, and they help us decide where ${brand} launches next.`,
+  ],
+  [
+    'Who will I work with?',
+    `The publisher of your city's magazine. Where a city has no local publisher yet, the ${brand} team at EmerXing Media works with you directly.`,
+  ],
+  [
+    'Is paid content labelled?',
+    'Yes. Every paid page is labelled, and advertiser-written guides carry a "Partner content" label. Covers and centre stories are never sold as ads.',
+  ],
+] as const;
+---
+
+<Base page={page} graph={graph} wide>
+  <section class="block tone-inverse advertise-hero">
+    <div class="block-inner hero-grid">
+      <div class="hero-text">
+        <p class="kicker">For local businesses</p>
+        <h1>Advertise with {site.brandName}</h1>
+        <p class="lede">
+          Local businesses advertise in {brand} to be known across their city, beside the stories of
+          the people who live there, in a free community magazine. {brand} is starting in British
+          Columbia. Find your city's magazine, or send us your details and postal/ZIP code, and the
+          team for your area will be in touch.
+        </p>
+        <p>
+          <a href="#find">Find your {brand} magazine</a>
+        </p>
+      </div>
+      <LeadForm
+        returnPath={page.path}
+        intro={`Your details go to the publisher for your city, or to our head office if ${brand} isn't there yet.`}
+      />
+    </div>
+  </section>
+
+  <CityLocator />
+
+  <CardGrid
+    block={{
+      type: 'card-grid',
+      heading: 'A place beside local stories',
+      style: 'cards',
+      cards: [
+        {
+          title: "A place in your city's magazine.",
+          text: `Your business in the ${brand} magazine for your city, in a format we agree with you.`,
+        },
+        {
+          title: 'Beside real local stories.',
+          text: 'Your business appears in a free magazine built around the people and places of its city.',
+        },
+        {
+          title: 'Clear, honest labels.',
+          text: "Readers can always tell what's paid. Covers and centre stories are never display ads, so the magazine keeps their trust.",
+        },
+      ],
+    }}
+  />
+
+  <CardGrid
+    block={{
+      type: 'card-grid',
+      heading: 'Three steps to your place',
+      style: 'numbered',
+      cards: [
+        {
+          title: 'Tell us where you are.',
+          text: 'Pick your city, or send your details and postal/ZIP code.',
+        },
+        {
+          title: 'Talk to your publisher.',
+          text: 'Book a call to plan your place and go through rates.',
+        },
+        {
+          title: 'Appear in your magazine.',
+          text: `Send your artwork by your edition's deadline, and your business appears in your city's ${brand}.`,
+        },
+      ],
+    }}
+  />
+
+  <section class="block">
+    <div class="block-inner measure">
+      <h2>Our magazines</h2>
+      <p>Every edition is built around the people of its city.</p>
+      <p>
+        <a href={PAGES.albionLife.path}>See the editions</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="block rates" aria-labelledby="rates-heading">
+    <div class="block-inner measure">
+      <h2 id="rates-heading">Rates</h2>
+      <p class="ask-us">Ask us.</p>
+      <p>
+        <a class="cta" href={BOOK_HREF}>
+          Book a call
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <section class="block faq" aria-labelledby="faq-heading">
+    <div class="block-inner measure">
+      <h2 id="faq-heading">Questions</h2>
+      {faq.map(([q, a]) => (
+        <details name="faq">
+          <summary>{q}</summary>
+          <p>{a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <CtaBand
+    block={{
+      type: 'cta-band',
+      heading: 'Ready to talk?',
+      text: "Tell us where your business is, and we'll set up a call.",
+      cta: { label: 'Find your magazine', target: { kind: 'internal', path: '/advertise/#find' } },
+      cta_secondary: { label: 'Book a call', target: { kind: 'book' } },
+      tone: 'inverse',
+    }}
+  />
+</Base>
+
+<style>
+  .hero-grid {
+    display: grid;
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .hero-text h1 {
+    letter-spacing: var(--tracking-display);
+  }
+
+  .ask-us {
+    color: var(--color-heading);
+    font-size: var(--text-h2);
+    font-weight: 700;
+  }
+
+  .faq details {
+    border-bottom: var(--rule-width) solid var(--color-rule);
+  }
+
+  .faq summary {
+    display: flex;
+    align-items: center;
+    min-height: var(--target-min);
+    padding-block: var(--space-3);
+    color: var(--color-heading);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .faq details p {
+    margin-top: 0;
+  }
+
+  @media (width >= 64em) {
+    .hero-grid {
+      grid-template-columns: 7fr 5fr;
+    }
+  }
+</style>

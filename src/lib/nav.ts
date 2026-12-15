@@ -17,7 +17,7 @@ export const PRIMARY_NAV: NavItem[] = [
   { href: PAGES.city.path, label: 'Stories' },
   { href: PAGES.albionLife.path, label: 'Magazines' },
   { href: NOMINATE_HREF, label: 'Nominate' },
-  { href: PAGES.advertise.path, label: 'Advertise' },
+  { href: PAGES.advertiseNational.path, label: 'Advertise' },
   { href: PAGES.about.path, label: 'About' },
 ];
 
@@ -33,7 +33,7 @@ export const FOOTER_COLUMNS: { heading: string; items: NavItem[] }[] = [
   {
     heading: 'For businesses',
     items: [
-      { href: PAGES.advertise.path, label: 'Advertise' },
+      { href: PAGES.advertiseNational.path, label: 'Advertise' },
       { href: BOOK_HREF, label: 'Book a call' },
     ],
   },
