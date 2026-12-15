@@ -1,0 +1,61 @@
+{
+  "$comment": "D21 expected computed values for QA's audit:design / audit:typography / audit:colors scripts. Source: DESIGN-SYSTEM.md, COLOUR-PALETTE.md, TYPOGRAPHY-GUIDELINES.md. Sizes are px at viewport widths 360 / 768 / 1280 (exact) and hold from 1280 to 2560. Colours are computed rgb().",
+  "viewports_exact": [360, 768, 1280],
+  "fonts": {
+    "editorial": "Source Serif 4",
+    "interface": "DM Sans",
+    "forbidden": ["Montserrat", "Inter", "Montserrat Fallback", "Inter Fallback"],
+    "files": {
+      "source-serif-4-latin-wght-normal.woff2": "382475f38242c52d42a3e5ff8dc69b5d73f10d0d21e4550b5fe232984688779a",
+      "source-serif-4-latin-wght-italic.woff2": "b4f56ddc9873487f1c9a3ad5bbce31982fe89b951f57e4604f62b4c8a540fb19",
+      "dm-sans-latin-wght-normal.woff2": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543"
+    },
+    "no_third_party_hosts": ["fonts.googleapis.com", "fonts.gstatic.com", "use.typekit.net", "cdn.jsdelivr.net", "unpkg.com"]
+  },
+  "palette_allowed": ["rgb(0, 0, 0)", "rgb(51, 51, 51)", "rgb(188, 0, 0)", "rgb(144, 0, 0)", "rgb(255, 255, 255)", "rgb(89, 89, 89)", "rgb(111, 111, 111)", "rgb(167, 168, 171)", "rgb(245, 245, 245)", "rgb(250, 250, 250)", "rgb(226, 226, 226)", "rgb(17, 17, 17)", "rgb(30, 107, 74)"],
+  "palette_forbidden": {
+    "#CF1F2E red-600": "rgb(207, 31, 46)",
+    "#9E1622 red-800": "rgb(158, 22, 34)",
+    "#0E1B2E navy-900": "rgb(14, 27, 46)",
+    "#F2C14E gold-400": "rgb(242, 193, 78)",
+    "#16181D ink-900": "rgb(22, 24, 29)",
+    "#F7F4EF paper-50": "rgb(247, 244, 239)"
+  },
+  "never_text_colour": "rgb(167, 168, 171)",
+  "min_contrast": { "text": 4.5, "large_text": 3, "non_text": 3 },
+  "roles": {
+    "body": { "selector": "body", "font_family_first": "Source Serif 4", "color": "rgb(51, 51, 51)", "background": "rgb(255, 255, 255)", "font_size": [16, 17, 18], "line_height_ratio": 1.6 },
+    "h1": { "selector": "main h1:not(.hero h1)", "font_family_first": "Source Serif 4", "color": "rgb(0, 0, 0)", "font_weight": 700, "font_size": [32, 38, 42], "line_height_ratio": 1.15, "letter_spacing_em": -0.01 },
+    "hero_h1": { "selector": ".hero h1", "font_family_first": "Source Serif 4", "font_weight": 700, "font_size": [38, 52, 64], "line_height_ratio": 1.1, "letter_spacing_em": -0.02 },
+    "h2": { "selector": "main h2", "font_family_first": "Source Serif 4", "font_weight": 700, "font_size": [28, 32, 36], "line_height_ratio": 1.2 },
+    "h3": { "selector": "main h3", "font_family_first": "Source Serif 4", "font_weight": 600, "font_size": [23, 26, 28], "line_height_ratio": 1.2 },
+    "card_title": { "selector": ".card h3, .story-card h3", "font_family_first": "Source Serif 4", "font_size": [20, 21, 22], "line_height_ratio": 1.2 },
+    "lede": { "selector": ".lede", "font_family_first": "Source Serif 4", "font_size": [20, 22, 23], "line_height_ratio": 1.45 },
+    "story_body": { "selector": ".prose p", "font_family_first": "Source Serif 4", "font_size": [18, 19, 20], "line_height_ratio": 1.6, "max_width_px": 740 },
+    "nav_link": { "selector": "header nav a", "font_family_first": "DM Sans", "color": "rgb(0, 0, 0)", "font_size": [16, 16, 16], "font_weight": 500 },
+    "nav_active": { "selector": "header nav a[aria-current='page']", "color": "rgb(188, 0, 0)" },
+    "kicker": { "selector": ".kicker", "font_family_first": "DM Sans", "color": "rgb(188, 0, 0)", "font_weight": 700, "font_size": [13, 14, 14], "text_transform": "uppercase", "letter_spacing_em": 0.06 },
+    "button_primary": { "selector": ".btn--primary, .cta", "font_family_first": "DM Sans", "background": "rgb(188, 0, 0)", "color": "rgb(255, 255, 255)", "font_size": [16, 16, 16], "min_height_px": 44, "border_radius_px": [2, 6], "hover_background": "rgb(144, 0, 0)" },
+    "button_secondary": { "selector": ".btn--secondary", "background": "rgb(255, 255, 255)", "color": "rgb(0, 0, 0)", "border_color": "rgb(0, 0, 0)", "min_height_px": 44 },
+    "link": { "selector": "main p a", "color": "rgb(188, 0, 0)", "text_decoration_line": "underline", "hover_color": "rgb(144, 0, 0)" },
+    "meta": { "selector": "time, figcaption, .meta", "font_family_first": "DM Sans", "color": "rgb(111, 111, 111)", "font_size": [14, 14, 14] },
+    "input": { "selector": "input, select, textarea", "font_family_first": "DM Sans", "font_size": [16, 16, 16], "border_color": "rgb(111, 111, 111)", "min_height_px": 44 },
+    "card": { "selector": ".card, .story-card, .cover-tile", "box_shadow": "none", "border_radius_px": [0, 4] },
+    "footer": { "selector": "footer.site-footer", "background": "rgb(17, 17, 17)", "color": "rgb(255, 255, 255)", "font_family_first": "DM Sans" },
+    "footer_link": { "selector": "footer a", "color": "rgb(255, 255, 255)", "font_size": [14, 15, 15] },
+    "focus": { "outline_width_px": 2, "outline_offset_px": 2, "outline_color_light": "rgb(188, 0, 0)", "outline_color_on_111": "rgb(255, 255, 255)" },
+    "container": { "max_width_px": 1400 },
+    "html": { "selector": "html", "color_scheme": "light" }
+  },
+  "brand": {
+    "site_name": "SymplyCity.com",
+    "schema_organization_name": "SymplyCity.com",
+    "og_site_name": "SymplyCity.com",
+    "wordmark_files": ["public/brand/symplycity-wordmark.svg", "public/brand/symplycity-wordmark-inverse.svg", "public/brand/symplycity-wordmark-black.svg"],
+    "wordmark_red_y_fill": "#BC0000",
+    "header_link_accessible_name": ["SymplyCity.com, home", "SymplyCity.com Maple Meadows, home"]
+  },
+  "forbidden_css": ["linear-gradient(", "radial-gradient(", "box-shadow: 0 1px 2px"],
+  "dark_mode": "none (D21a, architect: dropped for v1)",
+  "inverse_muted_text": "rgb(167, 168, 171)"
+}
