@@ -294,7 +294,10 @@ a:hover {
   transition: background-color var(--dur-fast) var(--ease);
 }
 
+/* Sets the label colour too: `a:hover` (0,1,1) outranks `.cta` (0,1,0) and would turn the label
+   link-hover red on a red-hover fill (DC-37). */
 .cta:hover {
+  color: var(--color-on-action);
   background: var(--color-action-hover);
 }
 
