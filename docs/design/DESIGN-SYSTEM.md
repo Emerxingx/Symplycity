@@ -34,7 +34,7 @@
 **Width**
 - Max width 1400 px: `--container: 87.5rem`.
 - Article column 740 px: `--measure-article`.
-- General text measure 68ch.
+- General text measure 35.97em (= 68ch of Source Serif 4, 68 × 0.529em; em, not ch, so the column does not change when the web font replaces the fallback).
 
 **Grid and spacing per breakpoint**
 

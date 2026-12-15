@@ -68,7 +68,7 @@ Each size is a `clamp()` in rem. Below 48em it runs from the mobile value at 360
   - colour `--color-text` (#333), left-aligned, never justified;
   - `text-wrap: pretty`.
 - **Measure:**
-  - general text max `--measure` (68ch, within 60–75);
+  - general text max `--measure` (35.97em = 68ch of Source Serif 4, within 60–75);
   - article column `--measure-article` (46.25rem = 740 px).
 - **Nav:** DM Sans 500 at 16 px, `--color-nav`. The active item is `--color-nav-active` with a 2 px underline.
 - **Labels:** DM Sans 700, uppercase, 0.06em. There is no decorative bar before the kicker.
