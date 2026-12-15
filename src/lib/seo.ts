@@ -1,0 +1,176 @@
+// On-page SEO for the launch pages (handoff §6.3, Appendix I): titles, descriptions, canonicals,
+// robots.txt, the sitemap and JSON-LD. One registry, so the sitemap, the pages and the length
+// tests all read the same titles. Brand ("SymplyCity") is a variable until decision B5.
+import type { DeployTarget } from './deploy-target';
+import { site } from './site';
+
+export const ORIGIN = 'https://www.symplycity.com';
+export const TITLE_MAX = 60;
+export const DESCRIPTION_MAX = 155;
+
+export interface PageSeo {
+  path: string;
+  title: string;
+  description: string;
+}
+
+export const PAGES = {
+  home: {
+    path: '/',
+    title: `${site.name}: Local Stories from Maple Ridge & Pitt Meadows`,
+    description:
+      'The community magazine for Maple Ridge & Pitt Meadows, BC: local families, businesses and organizations, in their own words.',
+  },
+  city: {
+    path: '/maple-meadows/',
+    title: `Maple Ridge & Pitt Meadows Magazine: Stories | ${site.name}`,
+    description:
+      'SymplyCity : Maple Meadows tells the stories of Maple Ridge & Pitt Meadows, BC. Meet local people and businesses, or nominate a story.',
+  },
+  advertise: {
+    path: '/maple-meadows/advertise/',
+    title: `Advertise in Maple Ridge & Pitt Meadows | ${site.name}`,
+    description:
+      'Become a Founding Partner of SymplyCity : Maple Meadows, one business per category. Book a call and ask us about rates for your business.',
+  },
+  about: {
+    path: '/about/',
+    title: `About ${site.name}, a Community Magazine by EmerXing Media`,
+    description:
+      'SymplyCity is a series of city magazines by EmerXing Media, starting with Maple Ridge & Pitt Meadows. Meet the team and see how we tell local stories.',
+  },
+  contact: {
+    path: '/contact/',
+    title: `Contact ${site.name} | Book a Call or Share a Story`,
+    description:
+      'Call or email SymplyCity : Maple Meadows, book a call about the Founding Partner program, or tell us about a local story worth sharing.',
+  },
+} as const satisfies Record<string, PageSeo>;
+
+export const canonical = (path: string) => new URL(path, ORIGIN).toString();
+
+/** robots.txt (Appendix I). Outside production everything is disallowed and there is no sitemap. */
+export function robotsTxt(target: DeployTarget): string {
+  if (target !== 'production') return 'User-agent: *\nDisallow: /\n';
+  const allow = [
+    'Googlebot',
+    'Bingbot',
+    'Applebot',
+    'OAI-SearchBot',
+    'ChatGPT-User',
+    'PerplexityBot',
+    'Perplexity-User',
+    'Claude-SearchBot',
+    'Claude-User',
+  ];
+  const deny = [
+    'GPTBot',
+    'Google-Extended',
+    'CCBot',
+    'ClaudeBot',
+    'Applebot-Extended',
+    'Meta-ExternalAgent',
+    'Bytespider',
+  ];
+  const paths = ['/search', '/q/', '/api/', '/*?*sort='].map((p) => `Disallow: ${p}`);
+  return [
+    ...deny.flatMap((bot) => [`User-agent: ${bot}`, 'Disallow: /', '']),
+    ...allow.map((bot) => `User-agent: ${bot}`),
+    'User-agent: *',
+    ...paths,
+    '',
+    `Sitemap: ${ORIGIN}/sitemap.xml`,
+    '',
+  ].join('\n');
+}
+
+/** The sitemap of indexable pages (production builds only; G9 fails a sitemap elsewhere). */
+export function sitemapXml(paths: string[]): string {
+  const urls = paths.map((p) => `  <url><loc>${canonical(p)}</loc></url>`);
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...urls,
+    '</urlset>',
+    '',
+  ].join('\n');
+}
+
+// --- JSON-LD (one @graph per page, stable @ids; handoff §6.3) ----------------------------------
+export const ORG_ID = `${ORIGIN}/#org`;
+export const WEBSITE_ID = `${ORIGIN}/#website`;
+export const PERIODICAL_ID = `${ORIGIN}/maple-meadows/#periodical`;
+
+const places = [
+  { '@type': 'City', name: 'Maple Ridge, BC' },
+  { '@type': 'City', name: 'Pitt Meadows, BC' },
+];
+
+export function organization() {
+  return {
+    '@type': 'NewsMediaOrganization',
+    '@id': ORG_ID,
+    name: site.name,
+    url: `${ORIGIN}/`,
+    slogan: site.tagline,
+    email: site.contact.email,
+    telephone: site.contact.phoneHref.replace(/^tel:/, ''),
+    areaServed: places,
+    parentOrganization: { '@type': 'Organization', name: 'EmerXing Media' },
+  };
+}
+
+export function website() {
+  return {
+    '@type': 'WebSite',
+    '@id': WEBSITE_ID,
+    url: `${ORIGIN}/`,
+    name: site.name,
+    inLanguage: 'en-CA',
+    publisher: { '@id': ORG_ID },
+  };
+}
+
+export function periodical() {
+  return {
+    '@type': 'Periodical',
+    '@id': PERIODICAL_ID,
+    name: site.title,
+    url: canonical(PAGES.city.path),
+    inLanguage: 'en-CA',
+    publisher: { '@id': ORG_ID },
+    spatialCoverage: places,
+  };
+}
+
+export function webPage(page: PageSeo, type = 'WebPage', about?: string) {
+  return {
+    '@type': type,
+    '@id': `${canonical(page.path)}#webpage`,
+    url: canonical(page.path),
+    name: page.title,
+    description: page.description,
+    inLanguage: 'en-CA',
+    isPartOf: { '@id': WEBSITE_ID },
+    ...(about ? { about: { '@id': about } } : {}),
+  };
+}
+
+/** JSON for a <script type="application/ld+json">; "<" is escaped so no "</script>" can close it. */
+export function jsonLd(graph: object[]): string {
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(
+    /</g,
+    '\\u003c',
+  );
+}
+
+/** "Monday, January 4, 2027" for a plain YYYY-MM-DD content date (no clock read). */
+export function longDate(iso: string): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'UTC',
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(new Date(`${iso}T12:00:00Z`));
+}

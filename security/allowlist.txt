@@ -1,1 +1,3 @@
 # S3 grep-rule exceptions: <path>:<rule-id>  # reason (required). Paths are relative to the repo root.
+src/lib/seo.ts:plain-http  # the sitemap protocol's XML namespace must be the exact http:// URI; it is an identifier, never fetched
+src/layouts/Base.astro:set-html  # JSON-LD only: built from our own constants by jsonLd() in src/lib/seo.ts, which escapes "<"

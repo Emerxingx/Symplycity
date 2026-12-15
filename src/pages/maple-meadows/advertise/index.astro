@@ -1,0 +1,66 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { site } from '../../../lib/site';
+import { longDate, organization, PAGES, webPage } from '../../../lib/seo';
+
+const page = PAGES.advertise;
+const graph = [organization(), webPage(page, 'WebPage')];
+const { booking_opens, booking_deadline, artwork_deadline } = site.sales;
+---
+
+<Base page={page} graph={graph}>
+  <h1>Advertise in Maple Ridge &amp; Pitt Meadows</h1>
+  <p class="lede">
+    Become a Founding Partner of {site.title}, the community magazine for Maple Ridge and Pitt
+    Meadows, BC.
+  </p>
+  <p>
+    <a class="cta" href={site.booking.url}>
+      Book a Founding Partner call
+    </a>
+  </p>
+
+  <h2>One business per category</h2>
+  <p>
+    The Founding Partner program is open to one business in each category, so your business is the
+    only one of its kind in the program. On your call we check that your category is still open and
+    talk through where your business fits in the magazine.
+  </p>
+
+  <h2>Rates</h2>
+  <p>Ask us. We go through rates with you on your call.</p>
+
+  <h2>How it works</h2>
+  <ol>
+    <li>
+      <a href={site.booking.url}>Book a call</a> at a time that suits you.
+    </li>
+    <li>Tell us about your business; we confirm your category and answer your questions.</li>
+    <li>
+      Sign up by {longDate(booking_deadline)} and send your artwork by {longDate(artwork_deadline)}.
+    </li>
+  </ol>
+
+  <h2>Key dates</h2>
+  <dl>
+    <dt>Founding Partner bookings open</dt>
+    <dd>{longDate(booking_opens)}</dd>
+    <dt>Last day to book</dt>
+    <dd>{longDate(booking_deadline)}</dd>
+    <dt>Artwork due</dt>
+    <dd>{longDate(artwork_deadline)}</dd>
+  </dl>
+
+  <h2>Advertising, clearly labelled</h2>
+  <p>
+    Readers always know what is paid: paid content carries a label. Cover and centre stories are
+    stories about local people, businesses and organizations, told in their own words.
+  </p>
+
+  <h2>Questions?</h2>
+  <p>
+    Phone <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a> or email
+    <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>. See also
+    <a href={PAGES.about.path}>about {site.name}</a>.
+  </p>
+</Base>
