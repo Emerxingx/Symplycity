@@ -11,6 +11,8 @@ import { cities, cityContact } from '../../../lib/cities';
 import { BOOK_HREF } from '../../../lib/nav';
 import { longDate, organization, PAGES, webPage, website } from '../../../lib/seo';
 import { site } from '../../../lib/site';
+import { today } from '../../../lib/now';
+import { bookingOpen } from '../../../lib/sales';
 
 const city = cities.find((c) => c.id === 'maple-meadows')!;
 const page = PAGES.advertise;
@@ -18,12 +20,15 @@ const graph = [organization(), website(), webPage(page)];
 const contact = cityContact(city);
 const title = city.display_title;
 const { booking_opens, booking_deadline, artwork_deadline } = site.sales;
+/** Bookings still open today (the build's date; the deploy rebuilds daily). After the deadline the
+ * "Book by" line, the "Sign up by" step and the artwork question go, and Key dates says Closed. */
+const open = bookingOpen(booking_deadline, today(city.timezone));
 
 const lede =
   city.advertise_intro ??
   `Local businesses advertise in ${title}, the free community magazine for Maple Ridge and Pitt Meadows, as Founding Partners. Your business appears beside the stories of local people, in a magazine residents never pay for. Book a call to plan your place.`;
 
-const faq = [
+const questions = [
   [
     'Do I get my category to myself?',
     'Yes. The Founding Partner program has one business per category. On your call we check that your category is still open.',
@@ -37,20 +42,24 @@ const faq = [
     `${longDate(artwork_deadline)} for Founding Partners who sign up by ${longDate(booking_deadline)}.`,
   ],
 ] as const;
+const faq = open ? questions : questions.slice(0, 2);
 ---
 
 <Base page={page} graph={graph} wide>
   <section class="block tone-inverse">
-    <div class="block-inner measure">
-      <p class="kicker">For local businesses</p>
-      <h1>Advertise in Maple Ridge &amp; Pitt Meadows</h1>
-      <p class="lede">{lede}</p>
-      <p class="key-date">Book by {longDate(booking_deadline)}</p>
-      <div class="cta-row">
-        <a class="cta" href={BOOK_HREF}>
-          Book a Founding Partner call
-        </a>
+    <div class="block-inner hero-grid">
+      <div class="hero-text">
+        <p class="kicker">For local businesses</p>
+        <h1>Advertise in Maple Ridge &amp; Pitt Meadows</h1>
+        <p class="lede">{lede}</p>
+        {open && <p class="key-date">Book by {longDate(booking_deadline)}</p>}
+        <div class="cta-row">
+          <a class="cta" href={BOOK_HREF}>
+            Book a Founding Partner call
+          </a>
+        </div>
       </div>
+      <LeadForm city={city.id} returnPath={page.path} />
     </div>
   </section>
 
@@ -134,10 +143,14 @@ const faq = [
           title: 'Plan your place.',
           text: 'We confirm your category is open and talk through where your business fits.',
         },
-        {
-          title: 'Sign up.',
-          text: `Sign up by ${longDate(booking_deadline)} and send your artwork by ${longDate(artwork_deadline)}.`,
-        },
+        ...(open
+          ? [
+              {
+                title: 'Sign up.',
+                text: `Sign up by ${longDate(booking_deadline)} and send your artwork by ${longDate(artwork_deadline)}.`,
+              },
+            ]
+          : []),
       ],
     }}
   />
@@ -149,7 +162,7 @@ const faq = [
         <dt>Founding Partner bookings open</dt>
         <dd>{longDate(booking_opens)}</dd>
         <dt>Last day to book</dt>
-        <dd>{longDate(booking_deadline)}</dd>
+        <dd>{open ? longDate(booking_deadline) : 'Closed'}</dd>
         <dt>Artwork due</dt>
         <dd>{longDate(artwork_deadline)}</dd>
       </dl>
@@ -187,7 +200,6 @@ const faq = [
         <a href={`mailto:${contact.email}`}>{contact.email}</a> or{' '}
         <a href={BOOK_HREF}>book a call</a>.
       </p>
-      <LeadForm city={city.id} returnPath={page.path} />
     </div>
   </section>
 
@@ -207,6 +219,18 @@ const faq = [
 </Base>
 
 <style>
+  .hero-grid {
+    display: grid;
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  @media (width >= 48em) {
+    .hero-grid {
+      grid-template-columns: 7fr 5fr;
+    }
+  }
+
   .category-note {
     padding: var(--space-4) var(--space-5);
     border-inline-start: var(--space-1) solid var(--color-brand);
