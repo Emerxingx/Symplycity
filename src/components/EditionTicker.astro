@@ -28,8 +28,9 @@ import { PAGES } from '../lib/seo';
     --color-bg: var(--color-bg-inverse);
 
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-3);
+    gap: 0 var(--space-3);
     min-height: var(--target-min);
     padding-inline: var(--page-margin);
     background: var(--color-bg-inverse);
@@ -60,6 +61,7 @@ import { PAGES } from '../lib/seo';
 
   .ticker label {
     display: inline-flex;
+    margin-inline-start: auto;
     flex: none;
     align-items: center;
     min-height: var(--target-min);
@@ -79,10 +81,29 @@ import { PAGES } from '../lib/seo';
     content: ' (paused)';
   }
 
+  /* Below 768 px the message gets its own full-width row under the kicker and Pause control
+     (each row ≥ 44 px); from 768 px everything sits on one row. */
   .ticker-window {
-    flex: 1;
+    display: flex;
+    flex: 1 0 100%;
+    align-items: center;
     min-width: 0;
+    min-height: var(--target-min);
     overflow: hidden;
+  }
+
+  @media (width >= 48em) {
+    .ticker {
+      flex-wrap: nowrap;
+    }
+
+    .ticker-window {
+      flex: 1 1 auto;
+    }
+
+    .ticker label {
+      margin-inline-start: 0;
+    }
   }
 
   .ticker-track {
