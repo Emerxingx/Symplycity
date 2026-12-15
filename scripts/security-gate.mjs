@@ -206,7 +206,8 @@ async function signatures(lock) {
   const r = run('npm', ['audit', 'signatures']);
   if (r.code === 0) return record('S1 signatures', 'PASS');
   const spec = sig.unparseableAttestation(r.out);
-  if (!spec) return record('S1 signatures', 'FAIL', r.out.split('\n').slice(-3).join(' | '));
+  // npm's whole verdict: which packages, and whether a registry signature or an attestation failed.
+  if (!spec) return record('S1 signatures', 'FAIL', sig.npmSignatureSummary(r.out));
   // npm stopped at one unreadable registry response and verified nothing: see registry-signatures.mjs.
   const waiver = sig.findWaiver(s.listFile(sec('signature-waivers.txt')), spec, new Date());
   if (typeof waiver === 'string')
@@ -218,9 +219,17 @@ async function signatures(lock) {
   else
     record('S1 attestations', 'SKIP', `waived until ${waiver.expires}: ${spec} (${waiver.reason})`);
   try {
-    const { checked, findings: bad } = await sig.verifyRegistrySignatures(lock);
+    const {
+      checked,
+      attested,
+      findings: bad,
+    } = await sig.verifyRegistrySignatures(lock, {
+      waived: typeof waiver === 'string' ? null : spec,
+    });
     findings('S1 signatures (gate fallback)', bad);
-    if (!bad.length) results.at(-1).detail = `${checked} registry signatures verified`;
+    if (!bad.length)
+      results.at(-1).detail =
+        `${checked} packages' registry signatures and ${attested} packages' attestations verified`;
   } catch (err) {
     record('S1 signatures (gate fallback)', 'ERROR', err.message);
   }

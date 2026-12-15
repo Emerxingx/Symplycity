@@ -316,4 +316,106 @@ describe('S1 signatures fallback', () => {
       { name: '@a/b', version: '1.0.0', integrity: 'sha512-x' },
     ]);
   });
+  test("keeps npm's whole verdict, so a bad signature and a bad attestation read differently", async () => {
+    const { npmSignatureSummary } = await import('./registry-signatures.mjs');
+    const att = [
+      'audited 581 packages in 9s',
+      '',
+      '580 packages have verified registry signatures',
+      '',
+      '\x1b[31m1 package has an invalid attestation:\x1b[39m',
+      '',
+      '@fontsource-variable/source-serif-4@5.3.2 (https://registry.npmjs.org/)',
+      '',
+      'Someone might have tampered with this package since it was published on the registry!',
+      '',
+    ].join('\n');
+    assert.equal(
+      npmSignatureSummary(att),
+      '1 package has an invalid attestation: | @fontsource-variable/source-serif-4@5.3.2 (https://registry.npmjs.org/) | Someone might have tampered with this package since it was published on the registry!',
+    );
+    const sig = att.replace(
+      '1 package has an invalid attestation:',
+      '1 package has an invalid registry signature:',
+    );
+    assert.match(
+      npmSignatureSummary(sig),
+      /^1 package has an invalid registry signature: \| @fontsource/,
+    );
+    assert.equal(
+      npmSignatureSummary('a\nb\nnpm error x\nnpm error y\nnpm error z'),
+      'npm error x | npm error y | npm error z',
+    );
+  });
+  test('finds the sigstore library inside npm', async () => {
+    const { npmSigstore } = await import('./registry-signatures.mjs');
+    assert.equal(typeof npmSigstore()?.verify, 'function');
+    assert.equal(npmSigstore('/nowhere/bin/node'), null);
+  });
+  test('checks each attestation the way pacote does, before and through sigstore', async () => {
+    const { checkAttestations } = await import('./registry-signatures.mjs');
+    const pkg = {
+      name: '@a/b',
+      version: '1.0.0',
+      integrity: `sha512-${Buffer.from('digest').toString('base64')}`,
+    };
+    const hex = Buffer.from('digest').toString('hex');
+    const bundle = ({
+      name = 'pkg:npm/%40a/b@1.0.0',
+      sha512 = hex,
+      keyid = 'k1',
+      t = 1700000000,
+    } = {}) => ({
+      dsseEnvelope: {
+        payload: Buffer.from(JSON.stringify({ subject: [{ name, digest: { sha512 } }] })).toString(
+          'base64',
+        ),
+        signatures: [{ keyid, sig: 'x' }],
+      },
+      verificationMaterial: { tlogEntries: [{ integratedTime: String(t) }] },
+    });
+    const att = (b, type = 'https://github.com/npm/attestation/tree/main/specs/publish/v0.1') => [
+      { predicateType: type, bundle: b },
+    ];
+    const keys = new Map([
+      ['k1', { keyid: 'k1', pemkey: 'PEM', expires: null }],
+      ['old', { keyid: 'old', pemkey: 'PEM', expires: '2020-01-01T00:00:00Z' }],
+    ]);
+    const seen = [];
+    const ok = { verify: async (b, o) => seen.push(o.keySelector?.()) };
+    const ctx = { keys, sigstore: ok, tufCachePath: 'x' };
+    assert.deepEqual(await checkAttestations(pkg, att(bundle()), ctx), []);
+    assert.deepEqual(seen, ['PEM']); // the publish attestation is checked against npm's key
+    assert.deepEqual(
+      await checkAttestations(
+        pkg,
+        att(bundle({ keyid: '' }), 'https://slsa.dev/provenance/v1'),
+        ctx,
+      ),
+      [],
+    );
+    const one = async (b, c = ctx) => (await checkAttestations(pkg, att(b), c)).join();
+    assert.match(
+      await one(bundle({ name: 'pkg:npm/%40a/b@2.0.0' })),
+      /publish\/v0.1 attestation: signed for pkg:npm\/%40a\/b@2.0.0/,
+    );
+    assert.match(
+      await one(bundle({ sha512: 'ff' })),
+      /signed digest differs from the lockfile integrity/,
+    );
+    assert.match(await one(bundle({ keyid: 'nope' })), /no registry key nope/);
+    assert.match(await one(bundle({ keyid: 'old' })), /key old expired/);
+    const failing = {
+      ...ctx,
+      sigstore: {
+        verify: async () => {
+          throw new Error('signature mismatch');
+        },
+      },
+    };
+    assert.match(
+      await one(bundle(), failing),
+      /@a\/b@1.0.0 publish\/v0.1 attestation: does not verify \(signature mismatch\)/,
+    );
+  });
 });

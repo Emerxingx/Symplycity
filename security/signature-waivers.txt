@@ -1,5 +1,6 @@
 # S1 waivers for `npm audit signatures` failures the registry causes, not the package.
 # <name>@<version> | <expires YYYY-MM-DD, at most 30 days out> | <reason>
-# A waived package skips only the provenance-attestation fetch; the gate still verifies the
-# registry signature of every locked package (scripts/security/registry-signatures.mjs).
+# A waived package skips only its own attestations fetch. The gate still verifies the registry
+# signature of every locked package and the attestations of every other one, as npm would
+# (scripts/security/registry-signatures.mjs, with the sigstore library bundled in npm).
 tinybench@6.2.5 | 2027-01-13 | dev-only (vitest, from PR 8); registry CDN serves a cached text/plain "OK" for its attestations URL (seen Dec 14, 2026), which npm cannot parse
