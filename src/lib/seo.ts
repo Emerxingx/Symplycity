@@ -3,6 +3,7 @@
 // tests all read the same titles. Brand ("SymplyCity") is a variable until decision B5.
 import type { DeployTarget } from './deploy-target';
 import { ALBION_LIFE, type PastEdition } from './past-editions';
+import type { City } from './schemas';
 import { site } from './site';
 
 export const ORIGIN = 'https://www.symplycity.com';
@@ -65,6 +66,16 @@ export const PAGES = {
       'Call or email SymplyCity : Maple Meadows, book a call about the Founding Partner program, or tell us about a local story worth sharing.',
   },
 } as const satisfies Record<string, PageSeo>;
+
+/** /<city>/book/ (D22): a publisher's booking page. Indexable and in the sitemap. */
+export function cityBookPage(city: City): PageSeo {
+  const publisher = city.publisher?.display_name ?? site.name;
+  return {
+    path: `/${city.id}/book/`,
+    title: `Book a Call in ${city.title_name} | ${site.brandName}`,
+    description: `Book a Founding Partner call with ${publisher} to check that your category is open and go through rates and key dates.`,
+  };
+}
 
 /** Pages that are never indexed and stay out of the sitemap (copy-deck v3.1, v4 titles). */
 export const NOINDEX_PAGES = {

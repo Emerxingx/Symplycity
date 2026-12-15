@@ -1,0 +1,26 @@
+---
+// The Calendly booking frame for /book/ and /<city>/book/ (D13, D22, C11): a plain iframe, never
+// widget.js, with embed_domain and embed_type. /js/book.js adds the session's first-touch UTMs to its
+// URL; without JS the iframe loads as is. The page puts its fallback line above it.
+interface Props {
+  /** An https://calendly.com/ page (settings, or the city publisher's booking_url). */
+  url: string;
+  title: string;
+}
+const { url, title } = Astro.props;
+const frame = new URL(url);
+frame.searchParams.set('embed_domain', new URL(Astro.site ?? 'https://www.symplycity.com').host);
+frame.searchParams.set('embed_type', 'Inline');
+---
+
+<iframe id="booking-frame" class="booking-frame" src={frame.href} title={title}></iframe>
+<script is:inline src="/js/book.js" defer></script>
+
+<style>
+  .booking-frame {
+    display: block;
+    width: 100%;
+    min-height: 700px;
+    border: var(--rule-width) solid var(--color-rule);
+  }
+</style>
