@@ -1,0 +1,29 @@
+{
+  "why": "Site paths and #anchors are allowed in text",
+  "add": {
+    "pages": [
+      {
+        "id": "maple-meadows/test-page",
+        "data": {
+          "title": "Test page",
+          "city": "maple-meadows",
+          "status": "published",
+          "seo": {
+            "title": "A synthetic test page",
+            "description": "Fixture only; no real residents."
+          },
+          "blocks": [
+            {
+              "type": "hero",
+              "heading": "A synthetic test page"
+            },
+            {
+              "type": "rich-text",
+              "body": "See [how to advertise](/maple-meadows/advertise/) or [the FAQ](#faq). Write to us at symplycity dot com."
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

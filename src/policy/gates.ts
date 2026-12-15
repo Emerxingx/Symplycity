@@ -1,6 +1,7 @@
 // Policy gates G1–G9 (HANDOFF §8.4, architect §4.3). They read raw content so a broken file still
 // fails with its gate's name, not just a schema error. Each gate has a broken fixture in tests/fixtures/gates.
 import { liveOffers } from '../lib/derive';
+import { findFreeLink } from '../lib/blocks';
 
 export type Gate = 'G1' | 'G2' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8' | 'G9' | 'SCHEMA';
 export interface Violation {
@@ -28,6 +29,8 @@ export const COLLECTIONS = [
   'stories',
   'offers',
   'events',
+  'pages',
+  'banners',
 ] as const;
 export type Collection = (typeof COLLECTIONS)[number];
 export type Snapshot = Record<Collection, Entry[]> & { files: { file: string; text: string }[] };
@@ -97,7 +100,7 @@ function g3(s: Snapshot, report: Report) {
       });
   };
   scan([...s.profiles, ...s.events], 'error');
-  scan(s.stories, 'warn');
+  scan([...s.stories, ...s.pages, ...s.banners], 'warn');
 }
 
 // --- G4 Alt text -----------------------------------------------------------------------------
@@ -156,10 +159,31 @@ export function findPlaceholder(text: string): string | undefined {
     if (m) return m[0];
   }
 }
+/** Every positive rate-card amount, confirmed or not: none may appear on the site (decision B1). */
+function rateAmounts(s: Snapshot): number[] {
+  return [
+    ...new Set(
+      s['rate-cards'].flatMap((c) =>
+        (c.data?.prices ?? [])
+          .map((p: { amount?: unknown }) => p.amount)
+          .filter((a: unknown): a is number => typeof a === 'number' && a > 0),
+      ),
+    ),
+  ];
+}
 function g5(s: Snapshot, report: Report) {
   for (const { file, text } of s.files) {
     const hit = findPlaceholder(text);
     if (hit) report('G5', file, `placeholder "${hit}" in content`);
+  }
+  // CMS-edited copy (pages, banners) fails before it renders, not only in dist.
+  const amounts = rateAmounts(s);
+  for (const { file, data } of [...s.pages, ...s.banners]) {
+    const text = JSON.stringify(data);
+    const claim = findBannedClaim(text);
+    if (claim) report('G5', file, `banned price or reach claim "${claim}"`);
+    const rate = findRatePrice(text, amounts);
+    if (rate) report('G5', file, `rate-card price "${rate}" (decision B1: "Ask us")`);
   }
   const published = s['rate-cards'].filter((c) => c.data?.status === 'published');
   for (const { file, data } of s['rate-cards']) {
@@ -245,6 +269,41 @@ function g7(s: Snapshot, report: Report) {
         );
 }
 
+// --- CMS pages and banners: folders, link codes, image credits (ADR-0004 §7) ------------------
+// R1 blocks hold no person or sponsor references; R2 adds those checks with the blocks that need them.
+function targets(value: any): any[] {
+  const out: any[] = [];
+  walk(value, (_k, v) => {
+    if (v && typeof v === 'object' && !Array.isArray(v) && typeof v.kind === 'string') out.push(v);
+  });
+  return out;
+}
+function gPages(s: Snapshot, report: Report) {
+  const codes = new Set(s.links.flatMap((l) => (l.data?.links ?? []).map((x: any) => x.code)));
+  const cities = new Set(s.cities.map((c) => c.id));
+  for (const { file, data } of [...s.pages, ...s.banners]) {
+    // The schema refuses these too; the gate names the rule (G7) and also covers hand-edited files.
+    walk(data, (_k, v) => {
+      const why = typeof v === 'string' ? findFreeLink(v) : undefined;
+      if (why) report('G7', file, `off-site link in text: ${why}`);
+    });
+    walk(data, (k, v) => {
+      if (k === 'city' && typeof v === 'string' && v !== 'site' && !cities.has(v))
+        report('SCHEMA', file, `city "${v}" does not exist`);
+    });
+    const folder = file.split('/')[1];
+    if (file.startsWith('pages/') && data?.city !== folder)
+      report('SCHEMA', file, `city "${data?.city}" does not match its folder "${folder}"`);
+    for (const t of targets(data))
+      if (t.kind === 'link' && !codes.has(t.code))
+        report('G7', file, `link code "${t.code}" is not in the register`);
+    walk(data, (_k, v) => {
+      if (v && typeof v === 'object' && typeof v.src === 'string' && !v.decorative && !v.credit)
+        report('G4', file, `image "${v.src}" has no credit`, 'warn');
+    });
+  }
+}
+
 // --- G8 Contrast -------------------------------------------------------------------------------
 const HEX = /^#[0-9a-f]{6}$/i;
 function luminance(hex: string): number {
@@ -301,7 +360,7 @@ function collector(env: GateEnv) {
 
 export function runContentGates(s: Snapshot, env: GateEnv): Violation[] {
   const { out, report } = collector(env);
-  for (const gate of [g1, g2, g3, g4, g5, g6, g7, g8]) gate(s, report);
+  for (const gate of [g1, g2, g3, g4, g5, g6, g7, gPages, g8]) gate(s, report);
   g9(env, report);
   return out;
 }
@@ -321,21 +380,13 @@ export function runDistGates(
     ).map((o) => o.code),
   );
   const dead = s.offers.map((o) => o.data?.code).filter((c) => c && !live.has(c));
-  const rateAmounts = [
-    ...new Set(
-      s['rate-cards'].flatMap((c) =>
-        (c.data?.prices ?? [])
-          .map((p: { amount?: unknown }) => p.amount)
-          .filter((a: unknown): a is number => typeof a === 'number' && a > 0),
-      ),
-    ),
-  ];
+  const rateAmountList = rateAmounts(s);
   for (const { file, text } of dist) {
     const hit = findPlaceholder(text);
     if (hit) report('G5', file, `placeholder "${hit}" in built output`);
     const claim = findBannedClaim(text);
     if (claim) report('G5', file, `banned price or reach claim "${claim}" in built output`);
-    const rate = findRatePrice(text, rateAmounts);
+    const rate = findRatePrice(text, rateAmountList);
     if (rate) report('G5', file, `rate-card price "${rate}" on the site (decision B1: "Ask us")`);
     for (const code of dead)
       if (new RegExp(`offer-${escapeRegExp(String(code))}(?![A-Za-z0-9-])`).test(text))

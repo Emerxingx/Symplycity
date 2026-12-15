@@ -1,0 +1,29 @@
+{
+  "why": "Text links off the site instead of using a registered link code",
+  "add": {
+    "pages": [
+      {
+        "id": "maple-meadows/test-page",
+        "data": {
+          "title": "Test page",
+          "city": "maple-meadows",
+          "status": "published",
+          "seo": {
+            "title": "A synthetic test page",
+            "description": "Fixture only; no real residents."
+          },
+          "blocks": [
+            {
+              "type": "hero",
+              "heading": "A synthetic test page"
+            },
+            {
+              "type": "rich-text",
+              "body": "Read more [on our partner's site](https://evil.example/offer)."
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "why": "A page button points at a link code that is not in the register",
+  "add": {
+    "pages": [
+      {
+        "id": "maple-meadows/test-page",
+        "data": {
+          "title": "Test page",
+          "city": "maple-meadows",
+          "status": "published",
+          "seo": {
+            "title": "A synthetic test page",
+            "description": "Fixture only; no real residents."
+          },
+          "blocks": [
+            {
+              "type": "hero",
+              "heading": "A synthetic test page"
+            },
+            {
+              "type": "cta-band",
+              "heading": "Book a call",
+              "text": "Talk to us about a Founding Partner seat.",
+              "cta": {
+                "label": "Book a call",
+                "target": {
+                  "kind": "link",
+                  "code": "mm-nope-99"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
