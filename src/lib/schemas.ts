@@ -74,12 +74,22 @@ export const CA_REGIONS: Record<string, string> = {
   YT: 'Y',
 };
 /** The 50 states and DC (USPS). */
-export const US_REGIONS = new Set(
+/**
+ * The 50 states and DC, each with the first digits its ZIP Codes can start with (USPS national areas
+ * 0-9). Only the first digit is checked: the 3-digit prefix table changes as USPS re-homes sectional
+ * centres. Known cross-area prefixes: DC 569 (parcel return), TX 885 (El Paso), NY 063 (Fishers
+ * Island). A ZIP that crosses a state line outside its area (42223, Fort Campbell KY/TN) is refused.
+ */
+export const US_ZIP_AREAS: Record<string, string> = Object.fromEntries(
   (
-    'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM ' +
-    'NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'
-  ).split(' '),
+    'CT0 MA0 ME0 NH0 NJ0 RI0 VT0 DE1 NY01 PA1 DC25 MD2 NC2 SC2 VA2 WV2 AL3 FL3 GA3 MS3 TN3 ' +
+    'IN4 KY4 MI4 OH4 IA5 MN5 MT5 ND5 SD5 WI5 IL6 KS6 MO6 NE6 AR7 LA7 OK7 TX78 ' +
+    'AZ8 CO8 ID8 NM8 NV8 UT8 WY8 AK9 CA9 HI9 OR9 WA9'
+  )
+    .split(' ')
+    .map((s) => [s.slice(0, 2), s.slice(2)]),
 );
+export const US_REGIONS = new Set(Object.keys(US_ZIP_AREAS));
 /** A Canadian forward sortation area (A1A; D, F, I, O, Q, U never appear, W and Z not first). */
 export const CA_PREFIX = /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]$/;
 /** A US ZIP (12345) or a 3-digit ZIP prefix (123). */
@@ -164,6 +174,11 @@ export const citySchema = z
         );
       if (!ca && !US_PREFIX.test(p))
         issue(['service_area', 'postal_prefixes', i], `"${p}" is not a ZIP or 3-digit ZIP prefix`);
+      else if (!ca && US_ZIP_AREAS[c.region] && !US_ZIP_AREAS[c.region]!.includes(p[0]!))
+        issue(
+          ['service_area', 'postal_prefixes', i],
+          `"${p}" is not a ${c.region} ZIP (${c.region} ZIPs start with ${[...US_ZIP_AREAS[c.region]!].join(' or ')})`,
+        );
     }
     if (c.status === 'selling' || c.status === 'live')
       if (!c.service_area)

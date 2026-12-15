@@ -27,6 +27,21 @@ describe('city routing fields', () => {
     expect(area(['98101', '98102'])).toBe(true);
     expect(ok({ service_area: { postal_prefixes: ['V2W', 'v2w'] } })).toBe(false); // case-folded
   });
+  it('lists all 50 states and DC, each with its ZIP area', async () => {
+    const { US_ZIP_AREAS, US_REGIONS } = await import('../../src/lib/schemas');
+    expect(US_REGIONS.size).toBe(51);
+    for (const digits of Object.values(US_ZIP_AREAS)) expect(digits).toMatch(/^\d{1,2}$/);
+  });
+  it('checks a ZIP against the state by its first digit (QA)', () => {
+    const area = (region: string, p: string[]) =>
+      ok({ ...us, region, service_area: { postal_prefixes: p } });
+    expect(area('WA', ['981', '98201'])).toBe(true);
+    expect(area('WA', ['10001'])).toBe(false); // a New York ZIP in Washington
+    expect(area('NY', ['100', '063'])).toBe(true); // Fishers Island
+    expect(area('TX', ['750', '885'])).toBe(true); // El Paso
+    expect(area('DC', ['200', '569'])).toBe(true);
+    expect(area('CA', ['100'])).toBe(false);
+  });
   it('checks postal prefixes against the country and province', () => {
     const area = (p: string[], extra: object = {}) =>
       ok({ ...extra, service_area: { postal_prefixes: p } });
