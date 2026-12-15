@@ -109,7 +109,7 @@ const fields = [
     <div class="field">
       <label for="city">City</label>
       <p class="field-error" id="city-error" hidden>
-        Please choose your city.
+        Please choose your city, or "Other" if it isn't listed.
       </p>
       <select id="city" name="city" required aria-describedby="city-error">
         <option value="" selected={!city}>
@@ -129,7 +129,7 @@ const fields = [
         What would you like to know?
       </p>
       <p class="field-error" id="message-error" hidden>
-        Please keep your message under 2,000 characters.
+        Please keep your message to 2,000 characters or fewer.
       </p>
       <textarea
         id="message"
@@ -185,7 +185,9 @@ const fields = [
 </form>
 
 <script>
-  // Shows the handler's ?errors codes (never input values), and fills t and utm_* for its records.
+  // Shows the handler's ?errors codes (never input values), fills t and utm_* for its records, and
+  // keeps typed values in sessionStorage so an error return can refill them. Never the consent box or
+  // the honeypot; the thanks pages clear the copy.
   const form = document.querySelector<HTMLFormElement>('[data-lead-form]');
   if (form) {
     const q = new URLSearchParams(location.search);
@@ -200,6 +202,32 @@ const fields = [
     for (const k of ['source', 'medium', 'campaign', 'content'])
       set(`utm_${k}`, (q.get(`utm_${k}`) ?? '').slice(0, 100));
     const codes = (q.get('errors') ?? '').split(',').filter(Boolean);
+    const KEEP = ['name', 'business', 'email', 'phone', 'postal', 'city', 'message'];
+    const field = (n: string) =>
+      form.elements.namedItem(n) as
+        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null;
+    form.addEventListener('submit', () => {
+      const values = Object.fromEntries(KEEP.map((n) => [n, field(n)?.value ?? '']));
+      try {
+        sessionStorage.setItem('lead-form', JSON.stringify(values));
+      } catch {
+        // Storage off or full: the form still sends; only the refill is lost.
+      }
+    });
+    if (codes.length) {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem('lead-form') ?? '{}') as Record<
+          string,
+          string
+        >;
+        for (const n of KEEP) {
+          const el = field(n);
+          if (el && typeof saved[n] === 'string') el.value = saved[n];
+        }
+      } catch {
+        // Nothing saved, or unreadable: the form shows empty with the summary.
+      }
+    }
     if (codes.includes('send')) form.querySelector<HTMLElement>('#send-error')!.hidden = false;
     const summary = form.querySelector<HTMLElement>('#lead-errors')!;
     const list = summary.querySelector('ul')!;
