@@ -18,18 +18,56 @@ import { metadataProblems } from './prepare.mjs';
 export const ICO_SIZES = [16, 32, 48];
 export const TOUCH_SIZE = 180;
 
-/** Reasons an SVG is unsafe to serve as-is. Empty means it is fine. */
+/**
+ * The only elements a served icon may contain: static shapes and their grouping, paint and clipping.
+ * Everything else is refused, including script, foreignObject, image, a, use, style, text (needs fonts),
+ * and the animation elements (animate and set can write href, e.g. javascript: URLs).
+ */
+export const SVG_ELEMENTS = new Set([
+  'svg',
+  'g',
+  'title',
+  'desc',
+  'defs',
+  'path',
+  'circle',
+  'ellipse',
+  'rect',
+  'line',
+  'polyline',
+  'polygon',
+  'clipPath',
+  'mask',
+  'linearGradient',
+  'radialGradient',
+  'stop',
+]);
+
+/** Reasons an SVG is unsafe to serve as-is (an allow-list, not a deny-list). Empty means it is fine. */
 export function svgProblems(text) {
+  const found = [];
   const checks = [
-    [/<script\b/i, 'a <script> element'],
+    [/<!DOCTYPE/i, 'a DOCTYPE (entities can hide markup)'],
+    [/<!ENTITY/i, 'an ENTITY declaration'],
+    [/<!\[CDATA\[/i, 'a CDATA section'],
+    [/<\?(?!xml\s)/i, 'a processing instruction (e.g. xml-stylesheet)'],
+    [
+      /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-f]+);)/i,
+      'an entity reference other than the XML built-ins',
+    ],
     [/\son[a-z]+\s*=/i, 'an on* event handler'],
-    [/<foreignObject\b/i, 'a <foreignObject>'],
-    [/<image\b/i, 'an embedded <image> (raster)'],
+    [/javascript:/i, 'a javascript: URL'],
     [/(?:xlink:)?href\s*=\s*["'](?!#)/i, 'an external href'],
     [/url\(\s*["']?(?!#)/i, 'an external url()'],
     [/@import\b/i, 'a CSS @import'],
   ];
-  const found = checks.filter(([re]) => re.test(text)).map(([, why]) => why);
+  for (const [re, why] of checks) if (re.test(text)) found.push(why);
+  // Every opening tag, with any namespace prefix kept, so <svg:script> or <x:foreignObject> cannot pass as plain names.
+  const names = [...text.matchAll(/<\s*([^\s/>!?]+)/g)].map((m) => m[1] ?? '');
+  for (const name of new Set(names)) {
+    if (name.includes(':')) found.push(`a namespaced element <${name}>`);
+    else if (!SVG_ELEMENTS.has(name)) found.push(`a <${name}> element (not on the allow-list)`);
+  }
   if (!/<svg\b[^>]*\bviewBox\s*=/i.test(text)) found.push('no viewBox on <svg>');
   return found;
 }

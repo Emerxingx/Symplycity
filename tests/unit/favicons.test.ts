@@ -72,10 +72,42 @@ describe('favicons (scripts/media/favicons.mjs)', () => {
     expect(b[2]?.data.equals(m[2]!.data)).toBe(false);
   }, 30_000);
 
+  // QA probe on 4054f4d: each of these passed the old deny-list.
+  it.each([
+    ['a namespaced script', MARK.replace('</svg>', '<svg:script>x()</svg:script></svg>')],
+    [
+      'an entity that expands to a script',
+      '<!DOCTYPE svg [<!ENTITY s "&#60;script&#62;x()&#60;/script&#62;">]>' +
+        MARK.replace('</svg>', '&s;</svg>'),
+    ],
+    [
+      'animate writing a javascript: href',
+      MARK.replace(
+        '</svg>',
+        '<a><animate attributeName="href" values="javascript:x()"/><rect width="9" height="9"/></a></svg>',
+      ),
+    ],
+    [
+      'set writing a javascript: href',
+      MARK.replace('</svg>', '<a><set attributeName="href" to="javascript:x()"/></a></svg>'),
+    ],
+    [
+      'a namespaced foreignObject',
+      MARK.replace('</svg>', '<x:foreignObject><div>x</div></x:foreignObject></svg>'),
+    ],
+    ['an xml-stylesheet instruction', '<?xml-stylesheet href="a.css"?>' + MARK],
+  ])('refuses %s', (_why, text) => {
+    expect(svgProblems(text)).not.toEqual([]);
+  });
+
+  it('accepts an XML declaration and plain shapes', () => {
+    expect(svgProblems('<?xml version="1.0" encoding="UTF-8"?>\n' + MARK)).toEqual([]);
+  });
+
   it('refuses unsafe SVG', () => {
     expect(svgProblems(MARK)).toEqual([]);
     expect(svgProblems(MARK.replace('</svg>', '<script>x()</script></svg>'))).toContain(
-      'a <script> element',
+      'a <script> element (not on the allow-list)',
     );
     expect(svgProblems(MARK.replace('<rect', '<rect onload="x()"'))).toContain(
       'an on* event handler',
