@@ -96,6 +96,21 @@ describe('dist audit', () => {
     expect(r.code).toBe(1);
   });
 
+  it('fails [third-party] for backslash forms that browsers read as //', () => {
+    for (const [i, src] of [
+      '/\\evil.example/x.js',
+      '\\\\evil.example/x.js',
+      '\\/evil.example/x.js',
+    ].entries()) {
+      const opts = { head: `<script src="${src}"></script>` };
+      const r = audit(`broken-backslash-${i}`, { 'index.html': page('/', opts), ...notFound }, [
+        '/',
+      ]);
+      expect(r.out, src).toContain('[third-party]');
+      expect(r.code, src).toBe(1);
+    }
+  });
+
   it('passes a protocol-relative URL to an allowed origin', () => {
     const opts = {
       body: '<iframe src="//www.youtube-nocookie.com/embed/x" title="Video"></iframe>',

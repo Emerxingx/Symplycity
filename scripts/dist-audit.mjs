@@ -174,8 +174,9 @@ for (const [path, file] of built) {
     const url = attr(tag[0], 'src') ?? attr(tag[0], 'href') ?? attr(tag[0], 'action');
     if (
       url &&
-      // Absolute and protocol-relative (//host/...) URLs both load from another origin.
-      /^(https?:)?\/\//i.test(url) &&
+      // Absolute and protocol-relative URLs both load from another origin. Browsers read \ as /,
+      // so //host, \\host, /\host and \/host are all protocol-relative.
+      /^(https?:)?[\\/]{2}/i.test(url) &&
       !(tag[1].toLowerCase() === 'link' && /rel="canonical"/i.test(tag[0]))
     ) {
       if (!allowed.includes(new URL(url, ORIGIN).origin))
