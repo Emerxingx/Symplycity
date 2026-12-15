@@ -104,7 +104,18 @@ const attr = (tag, name) =>
     .find((v) => v !== undefined);
 const hasAttr = (tag, name) => new RegExp(`\\s${name}(\\s|=|/?>)`, 'i').test(tag);
 
-/** S4 / G9: noindex by target. Non-production: every page noindex. Production: none. */
+/**
+ * Pages allowed to stay noindex in production: the same list G9 reads (src/policy/noindex-allowed.json),
+ * so the two gates can't drift apart.
+ */
+const NOINDEX_ALLOWED = JSON.parse(
+  readFileSync(new URL('../../src/policy/noindex-allowed.json', import.meta.url), 'utf8'),
+);
+const NOINDEX_PATTERNS = NOINDEX_ALLOWED.patterns.map((p) => new RegExp(p));
+export const noindexAllowedInProduction = (path) =>
+  NOINDEX_ALLOWED.files.includes(path) || NOINDEX_PATTERNS.some((re) => re.test(path));
+
+/** S4 / G9: noindex by target. Non-production: every page noindex. Production: only the shared allow-list. */
 export function noindex(dist, target) {
   const findings = [];
   for (const file of htmlFiles(dist)) {
@@ -118,7 +129,7 @@ export function noindex(dist, target) {
         `${rel(dist, file)} has no <meta name="robots" content="noindex"> (target ${target})`,
       );
     }
-    if (target === 'production' && isNoindex) {
+    if (target === 'production' && isNoindex && !noindexAllowedInProduction(rel(dist, file))) {
       findings.push(`${rel(dist, file)} is noindex in a production build`);
     }
   }

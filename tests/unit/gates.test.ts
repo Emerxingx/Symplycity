@@ -232,6 +232,28 @@ describe('extra cases from review', () => {
     });
     expect(out).toEqual([]);
   });
+  it('G9 lets the lead-form thanks pages stay noindex in production, and nothing deeper', () => {
+    const { snap } = apply({ why: 'dist' });
+    const html = '<html lang="en-CA"><meta name="robots" content="noindex, nofollow"></html>';
+    const prod = { ...ENV, context: 'production' as const };
+    const run = (file: string) => runDistGates([{ file, text: html }], snap, prod);
+    for (const file of [
+      'links/index.html',
+      'search/index.html',
+      'advertise/thanks/index.html',
+      'maple-meadows/advertise/thanks/index.html',
+    ])
+      expect(run(file), file).toEqual([]);
+    for (const file of [
+      'advertise/index.html',
+      'maple-meadows/advertise/index.html',
+      'a/b/advertise/thanks/index.html',
+    ])
+      expect(
+        run(file).map((v) => v.gate),
+        file,
+      ).toEqual(['G9']);
+  });
   it('fails loudly on an empty content directory', () => {
     expect(() => loadSnapshot('does-not-exist')).toThrow(/nothing to check/);
   });

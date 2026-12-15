@@ -1,0 +1,6 @@
+{
+  "why": "Pages that stay noindex in production. One list for G9 (src/policy/gates.ts) and S4 noindex (scripts/security/static-checks.mjs). Paths are relative to dist/, with forward slashes.",
+  "files": ["404.html", "links/index.html", "search/index.html"],
+  "patterns": ["^(?:[a-z0-9-]+/)?advertise/thanks/index\\.html$"],
+  "patterns_why": "The lead form's thanks pages (D20; copy-deck v3.1): /advertise/thanks/ and /<city>/advertise/thanks/, nothing deeper."
+}
