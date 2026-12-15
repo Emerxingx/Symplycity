@@ -44,8 +44,19 @@ export async function visit(page: Page, path: string): Promise<Visit & { status:
     if (m.type() === 'error') v.consoleErrors.push(m.text());
   });
   page.on('pageerror', (e) => v.consoleErrors.push(e.message));
+  // Third parties our own documents contact: their requests, plus the document of a frame they embed.
+  // What a framed third party loads itself (Calendly's scripts) is its business, under its own CSP.
   page.on('request', (r) => {
-    if (!isOwnUrl(r.url()) && !r.url().startsWith('data:')) v.thirdParty.push(r.url());
+    if (isOwnUrl(r.url()) || r.url().startsWith('data:')) return;
+    let ours = true; // a request with no frame (a worker's) counts as ours
+    try {
+      const f = r.frame();
+      const parent = f.parentFrame();
+      ours = isOwnUrl(f.url()) || (r.isNavigationRequest() && !!parent && isOwnUrl(parent.url()));
+    } catch {
+      /* no frame */
+    }
+    if (ours) v.thirdParty.push(r.url());
   });
   await page.addInitScript(() => {
     (window as unknown as { __csp: string[] }).__csp = [];
