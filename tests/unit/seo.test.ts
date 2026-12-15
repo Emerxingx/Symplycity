@@ -8,7 +8,9 @@ import {
   robotsTxt,
   sitemapXml,
   TITLE_MAX,
+  website,
 } from '../../src/lib/seo';
+import { site } from '../../src/lib/site';
 import { findBannedClaim, findPlaceholder } from '../../src/policy/gates';
 
 describe('page titles and descriptions', () => {
@@ -71,5 +73,15 @@ describe('sitemap and JSON-LD', () => {
 
   it('formats content dates without reading the clock', () => {
     expect(longDate('2027-01-04')).toBe('Monday, January 4, 2027');
+  });
+});
+
+describe('brand name (D21)', () => {
+  it('is "SymplyCity.com" in every title and in the schema names; prose keeps the noun', () => {
+    expect(site.brandName).toBe('SymplyCity.com');
+    expect(site.brandNoun).toBe('SymplyCity');
+    for (const page of Object.values(PAGES)) expect(page.title).toContain('SymplyCity.com');
+    expect(organization().name).toBe('SymplyCity.com');
+    expect(website().name).toBe('SymplyCity.com');
   });
 });
