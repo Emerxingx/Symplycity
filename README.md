@@ -1,7 +1,7 @@
 # symplycity.com
 
 Website for SymplyCity, multi-community city magazines by EmerXing Media. First title:
-SymplyCity : Maple Meadows (Maple Ridge & Pitt Meadows, BC).
+SymplyCity: Maple Meadows (Maple Ridge & Pitt Meadows, BC).
 
 - Stack: Astro 7, static output, plain CSS, TypeScript strict (see `docs/adr/`).
 - Hosting: GoDaddy Deluxe (cPanel), deployed from GitHub Actions over FTPS (`docs/adr/0003-godaddy-hosting.md`). Delivery workflow: `docs/HANDOFF.md` §7.
