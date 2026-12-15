@@ -1,5 +1,5 @@
 {
-  "$comment": "Every route the site serves (HANDOFF §7.3 DoD: add a row with each new route). template: the §8.7 budget row. indexable: in the production sitemap and never noindex there. Read by tests/e2e. noindex: pages that are noindex in every build (thanks pages), checked by the dist audit only.",
+  "$comment": "Every route the site serves (HANDOFF §7.3 DoD: add a row with each new route). template: the §8.7 budget row. indexable: in the production sitemap and never noindex there. Read by tests/e2e. noindex: pages that are noindex in every build (thanks pages), checked by the dist audit only. devOnly: built outside production only (noindex); the dist audit fails a production build that has them.",
   "pages": [
     {
       "path": "/",
@@ -55,5 +55,6 @@
     }
   ],
   "notFound": ["/this-page-does-not-exist/", "/maple-meadows/no-such-story/"],
-  "noindex": ["/advertise/thanks/", "/maple-meadows/advertise/thanks/"]
+  "noindex": ["/advertise/thanks/", "/maple-meadows/advertise/thanks/"],
+  "devOnly": ["/design-system/"]
 }
