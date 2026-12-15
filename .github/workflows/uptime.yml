@@ -1,0 +1,61 @@
+# uptime: every hour, check the live site with scripts/smoke-live.mjs (launch runbook M15; handoff S-03).
+# A failure opens one issue (watchers get an email); the next passing run comments and closes it.
+# Off until the repository variable UPTIME_ENABLED is "true" (set at launch). Free: GitHub runner minutes.
+name: uptime
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+jobs:
+  check:
+    if: vars.UPTIME_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # No npm install: the check uses Node built-ins only.
+      - name: Check the live site
+        id: smoke
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          node scripts/smoke-live.mjs --origin https://www.symplycity.com 2>&1 | tee smoke.txt
+      - name: Open or close the uptime issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OUTCOME: ${{ steps.smoke.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Live site check failing: www.symplycity.com"
+          open=$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
+            --jq "map(select(.title == \"$title\"))[0].number // empty")
+          if [ "$OUTCOME" != success ]; then
+            if [ -z "$open" ]; then
+              {
+                echo "The hourly live check failed: $RUN_URL"
+                echo
+                echo '```'
+                grep -E '✖|error' smoke.txt || tail -n 20 smoke.txt
+                echo '```'
+                echo
+                echo 'Next steps: launch-runbook.md §2 (re-run the check) and §3 (rollback).'
+              } > body.md
+              gh issue create --title "$title" --body-file body.md
+            fi
+            exit 1
+          fi
+          if [ -n "$open" ]; then gh issue close "$open" --comment "Recovered: $RUN_URL"; fi
