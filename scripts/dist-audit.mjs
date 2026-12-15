@@ -75,12 +75,16 @@ const built = new Map(files.map((f) => [toPath(f), f]));
 const listed = new Set(urls.pages.map((p) => p.path));
 // Pages that are noindex in every build (thanks pages): no canonical or og:url, never in the sitemap.
 const noindexOnly = new Set(urls.noindex ?? []);
+// Review pages built outside production only (/design-system/): noindex, never in a production dist.
+for (const p of urls.devOnly ?? []) if (!production) noindexOnly.add(p);
 
 for (const p of [...listed, ...noindexOnly]) {
   if (!built.has(p)) report('urls', p, 'listed in urls.json but not built');
 }
 for (const p of built.keys()) {
-  if (p !== '/404.html' && !listed.has(p) && !noindexOnly.has(p))
+  if (production && (urls.devOnly ?? []).includes(p))
+    report('urls', p, 'a dev-only page in a production build');
+  else if (p !== '/404.html' && !listed.has(p) && !noindexOnly.has(p))
     report('urls', p, 'built but missing from urls.json');
 }
 
