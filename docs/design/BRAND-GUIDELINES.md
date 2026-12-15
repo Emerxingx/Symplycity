@@ -5,7 +5,8 @@
 ## 1. Name
 
 - **Official name: SymplyCity.com.** Use it exactly so in visible branding (wordmark, header, footer), page titles, OG data and the Organization schema `name`.
-- **Plain "SymplyCity":** only where grammar needs a plain noun ("a SymplyCity magazine", "SymplyCity : Maple Meadows"). The writer decides each case and records it in the copy deck.
+- **Plain "SymplyCity":** only where grammar needs a plain noun ("a SymplyCity magazine"). The writer decides each case and records it in the copy deck.
+- **City magazine titles: "SymplyCity: {City}"**, for example "SymplyCity: Maple Meadows": a colon with no space before it, and no ".com". Each city magazine is one title under the SymplyCity family (Avi, 15 Dec 2026). The site and brand-level name stays "SymplyCity.com". Retired as a magazine title: "SymplyCity : Maple Meadows" (space before the colon) and "SymplyCity.com Maple Meadows". The second stays correct as the city header link name (§2).
 - **Technical identifiers don't change:** repo name, keys, paths, CMS ids, CSS class names.
 - **Centralised:** brand name, tagline and site URL come from one place (`src/config/site.ts`, as T2), never a string in a component.
 
@@ -36,7 +37,7 @@
 **Clear space:** the height of the "S" on every side.
 
 **Accessible name:**
-- as a link, the `<a>` carries `aria-label="SymplyCity.com, home"`, or `"SymplyCity.com Maple Meadows, home"` on city pages (the wordmark's visible text counts under WCAG 2.5.3), and the `<img>` is `alt=""`;
+- as a link, the `<a>` carries `aria-label="SymplyCity.com, home"`, or `"SymplyCity.com Maple Meadows, home"` on city pages, and the `<img>` is `alt=""`. The name follows what the header visibly shows, the wordmark plus the city line (WCAG 2.5.3; D23). The magazine title "SymplyCity: {City}" (§1) is for copy, titles and schema, not this link;
 - standing alone, the `<img>` has `alt="SymplyCity.com"`.
 
 **Never:**
@@ -82,7 +83,8 @@
 - **Where each goes:**
   - header: the wordmark alone, plus the P13 city line;
   - footer: the inverse lockup with medallion;
-  - About, print and magazine: the full seal.
+  - About, print and magazine: the lockup with medallion.
+- **The full seal (`symplycity-seal.svg`, `-seal-ink.svg`, `-seal-white.svg`) is legacy, not for D21 use:** its lens emblems keep the old seal's navy and blue. If Avi wants the seal back, it is redrawn in D21 colours first (orchestrator, 15 Dec 2026).
 - **16 px check:** the red medallion (`mark-16`) reads clearly at 16 px on white and on #202124 browser chrome (`D21/brand/brand-sheet.png`).
 
 ## 6. Favicon
