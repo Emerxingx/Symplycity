@@ -22,7 +22,7 @@ and a destination exists. Review pack: none yet (prepared when Avi releases the 
 
 **P1. The idea**
 > SymplyCity.com is a series of city magazines from EmerXing Media: local stories, told by the people in them, with the
-> local businesses that serve them. Our first title is SymplyCity : Maple Meadows in BC. We're looking for people who want
+> local businesses that serve them. Our first title is SymplyCity.com Maple Meadows in BC. We're looking for people who want
 > to bring it to their own city. If that's you, write to info@emerxing.com.
 
 **P2. Who it suits**

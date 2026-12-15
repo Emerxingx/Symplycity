@@ -31,8 +31,8 @@ The look and the voice come from the same idea: a proper local paper, set in goo
 
 - **Plain, warm and exact.** Short sentences, active verbs, Canadian spelling (neighbour, colour, centre).
 - **Name style (D21, Avi, Dec 15).** The official name is **"SymplyCity.com"**, spelled exactly so in page names, card
-  wordmarks, headlines and sign-offs. "SymplyCity" only where grammar needs a plain noun (the writer decides), e.g.
-  "SymplyCity : Maple Meadows" for the city title.
+  wordmarks, headlines and sign-offs. "SymplyCity" only where grammar needs a plain noun (the writer decides). City title:
+  **"SymplyCity.com Maple Meadows"** (orchestrator ruling under D21, Dec 15); never "SymplyCity : Maple Meadows".
 - **Words we use:** Stories, editions, neighbours, community, Founding Partner, The Hometown Headliner, "Ask us".
 - **Words we never use:** News, breaking, exclusive, viral, "guaranteed", "best in town", impressions, reach figures,
   prices, "$X value", "limited time only" (unless a real date is stated).

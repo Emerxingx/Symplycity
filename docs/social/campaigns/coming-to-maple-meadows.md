@@ -46,7 +46,7 @@ wordmark "SymplyCity.com".
 **Facebook / Instagram caption:**
 > Meet SymplyCity.com: a local magazine for Maple Ridge and Pitt Meadows, made with the people who live here.
 >
-> SymplyCity : Maple Meadows tells the stories of local families, neighbours, businesses and organizations, in their own
+> SymplyCity.com Maple Meadows tells the stories of local families, neighbours, businesses and organizations, in their own
 > words. It's published by EmerXing Media.
 >
 > Follow along. We'll share how you can be part of it.
@@ -54,7 +54,7 @@ wordmark "SymplyCity.com".
 > #MapleRidge #PittMeadows #MapleMeadows
 
 **LinkedIn:**
-> Introducing SymplyCity.com, a series of city magazines from EmerXing Media. Our first title, SymplyCity : Maple Meadows,
+> Introducing SymplyCity.com, a series of city magazines from EmerXing Media. Our first title, SymplyCity.com Maple Meadows,
 > serves Maple Ridge and Pitt Meadows, BC. Every cover and centre story is a local person, family, business or
 > organization, in their own words. Follow the page to see it grow.
 
@@ -67,7 +67,7 @@ Meadows. SymplyCity.com wordmark."
 words. Know someone? Email info@emerxing.com".
 
 **Caption:**
-> Every SymplyCity : Maple Meadows cover and centre story is about someone who lives or works here: a family, a person, a
+> Every SymplyCity.com Maple Meadows cover and centre story is about someone who lives or works here: a family, a person, a
 > local business or an organization, telling their story in their own words.
 >
 > Know someone whose story should be told? Email info@emerxing.com with their name and why. We'll contact them before anything is
@@ -108,7 +108,7 @@ to email; never posted).
 Life covers for social, use one cover (no person on it, or a person with a release covering `social`).
 
 **Caption:**
-> SymplyCity : Maple Meadows is growing from Albion Life. Neighbouring communities asked to be included, so the magazine now
+> SymplyCity.com Maple Meadows is growing from Albion Life. Neighbouring communities asked to be included, so the magazine now
 > covers Maple Ridge and Pitt Meadows.
 >
 > Same idea, bigger table: local stories, told by the people in them.
@@ -121,7 +121,7 @@ Life covers for social, use one cover (no person on it, or a person with a relea
 "Ask us".
 
 **Facebook caption:**
-> Local business owners: SymplyCity : Maple Meadows is taking Founding Partners, one business per category.
+> Local business owners: SymplyCity.com Maple Meadows is taking Founding Partners, one business per category.
 >
 > Rates? Ask us. Book Your Spot: schedule a 30-minute meeting with your local publisher:
 > https://calendly.com/emerxing?utm_source=facebook&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=post-onepercategory-01
@@ -130,7 +130,7 @@ Life covers for social, use one cover (no person on it, or a person with a relea
 `https://calendly.com/emerxing?utm_source=instagram&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=story-onepercategory-01`
 
 **LinkedIn:**
-> SymplyCity : Maple Meadows is opening Founding Partner places for Maple Ridge and Pitt Meadows businesses: one business per
+> SymplyCity.com Maple Meadows is opening Founding Partner places for Maple Ridge and Pitt Meadows businesses: one business per
 > category. Rates? Ask us. Book Your Spot: schedule a 30-minute meeting with your local publisher:
 > https://calendly.com/emerxing?utm_source=linkedin&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=post-onepercategory-01
 

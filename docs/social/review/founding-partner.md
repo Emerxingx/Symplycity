@@ -11,9 +11,9 @@ categories.
 |---|---|---|---|
 | D1 | Accounts and scheduler | As in the teaser pack (D1–D3) | |
 | D6 | Close date of Founding Partner places | Fri Feb 12, 2027 (HANDOFF); used from F8 on | |
-| D7 | The Calendly page for these links, and the call length | `https://calendly.com/emerxing` (the B2 "Founding Partner call, 30 minutes" event; confirm it opens that event, or give its direct URL). Confirm "30 minutes" once for every post that says it (T6, F1–F3, F5). | **Avi, Dec 15:** CTA wording "Book Your Spot" and "Schedule a 30-Minute Meeting with your local publisher"; applied to T6, F1–F3, F5, F8, F9. Calendly URL still to confirm. |
-| D9 | A labelled spotlight on our social pages as a Founding Partner deliverable | Left out of F2 for now: the site holds it as a B1 item. If Avi says yes, F2 gets a third bullet "A spotlight on our social pages, labelled as a paid partnership" and card 4 says the same. | **Avi, Dec 15: Yes**, with "Your City. Your Community. Your Story.". Bullet and card 4 added; tagline closes F2. |
-| D10 | "No obligation." at the end of F3 | Only if Avi confirms calls carry no obligation | **Avi, Dec 15:** "Contact Us" instead; F3 ends "Contact us." |
+| D7 | The Calendly page for these links, and the call length | `https://calendly.com/emerxing` (the B2 "Founding Partner call, 30 minutes" event; confirm it opens that event, or give its direct URL). Confirm "30 minutes" once for every post that says it (T6, F1–F3, F5). | **Avi, Dec 15 (typed in the SMM session chat; to be confirmed to the orchestrator):** CTA wording "Book Your Spot" and "Schedule a 30-Minute Meeting with your local publisher"; applied to T6, F1–F3, F5, F8, F9. Calendly URL still to confirm. |
+| D9 | A labelled spotlight on our social pages as a Founding Partner deliverable | Left out of F2 for now: the site holds it as a B1 item. If Avi says yes, F2 gets a third bullet "A spotlight on our social pages, labelled as a paid partnership" and card 4 says the same. | **Avi, Dec 15 (typed in the SMM session chat; to be confirmed to the orchestrator): Yes**, with "Your City. Your Community. Your Story.". Bullet and card 4 added; tagline closes F2. |
+| D10 | "No obligation." at the end of F3 | Only if Avi confirms calls carry no obligation | **Avi, Dec 15 (typed in the SMM session chat; to be confirmed to the orchestrator):** "Contact Us" instead; F3 ends "Contact us." |
 | D8 | F2 card 3 "A place in the magazine, next to your neighbours' stories" | Safe under any B1 outcome; no frequency stated | |
 
 ## Posts
@@ -29,7 +29,7 @@ Images land in the shared notes folder under `social/mm-founders/`.
 ### F1 text
 FB:
 ```
-SymplyCity : Maple Meadows is choosing its Founding Partners: one business per category, so your category is yours.
+SymplyCity.com Maple Meadows is choosing its Founding Partners: one business per category, so your category is yours.
 
 If you run a business in Maple Ridge or Pitt Meadows: Book Your Spot and schedule a 30-minute meeting with your local publisher. Rates? Ask us.
 
@@ -42,7 +42,7 @@ IG feed: same text with "Link in bio." in place of the URL. IG Story link sticke
 
 LI:
 ```
-SymplyCity : Maple Meadows is choosing its Founding Partners for Maple Ridge and Pitt Meadows: one business per category. Book Your Spot: schedule a 30-minute meeting with your local publisher, to go through what's included and your rate:
+SymplyCity.com Maple Meadows is choosing its Founding Partners for Maple Ridge and Pitt Meadows: one business per category. Book Your Spot: schedule a 30-minute meeting with your local publisher, to go through what's included and your rate:
 https://calendly.com/emerxing?utm_source=linkedin&utm_medium=social&utm_campaign=mm-founders-2027&utm_content=post-onepercategory-02
 ```
 Alt: Black serif headline on white: One business per category. Founding Partner places, Maple Ridge and Pitt Meadows. Red "Ask us" label. SymplyCity.com wordmark.
@@ -50,7 +50,7 @@ Alt: Black serif headline on white: One business per category. Founding Partner 
 ### F2 text
 FB / LI:
 ```
-What does a SymplyCity : Maple Meadows Founding Partner get?
+What does a SymplyCity.com Maple Meadows Founding Partner get?
 · Your category held: one business per category.
 · Your business in the magazine, next to the stories of the people you serve.
 · A spotlight on our social pages, labelled as a paid partnership.
