@@ -225,8 +225,17 @@ for (const [path, file] of built) {
 // 404 page and machine files.
 if (!built.has('/404.html')) report('404-page', '/404.html', 'no 404 page in dist');
 if (production) {
-  if (!existsSync(join(DIST, 'sitemap.xml')))
+  if (!existsSync(join(DIST, 'sitemap.xml'))) {
     report('sitemap', '/sitemap.xml', 'missing in production');
+  } else {
+    const xml = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    for (const row of urls.pages) {
+      const loc = new URL(row.path, ORIGIN).toString();
+      if (row.indexable && !locs.includes(loc)) report('sitemap', loc, 'indexable, not in sitemap');
+      if (!row.indexable && locs.includes(loc)) report('sitemap', loc, 'noindex page in sitemap');
+    }
+  }
 } else if (existsSync(join(DIST, 'sitemap.xml'))) {
   report('sitemap', '/sitemap.xml', 'sitemap outside production');
 }
