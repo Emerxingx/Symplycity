@@ -2,8 +2,10 @@
 
 - Status: **accepted as the free option** under Avi's "full permission" instruction (relayed by the coordinating
   session, Dec 14, 2026). Paid alternatives, accounts and hosting changes stay Avi's decision (§11).
-- Author: CMS engineer session, Dec 14, 2026. Block list agreed with the web-dev session (v1);
-  web-architect review pending.
+- Author: CMS engineer session, Dec 14, 2026. Block list agreed with the web-dev session (v1) and confirmed by
+  the web architect (UX spec 08), who set the variants and the R1/R2 split in §5a.
+- Decided: the §13 questions were answered on Dec 14, 2026 by the orchestrator session under Avi's delegation
+  (ORCHESTRATION §5). They are recorded in §13 as decisions; Q4, Q5 and Q7 stay open for Avi.
 - Amends: HANDOFF §6.1 A5 (Sveltia on a Netlify project with Netlify OAuth), §8.1 (CMS location), §8.3 (adds
   `pages`, `banners`, `editions` and per-city folders). Respects ADR-0003 (GoDaddy, deploys only from Actions).
 - Sources: §14 lists the official pages each fact in §2 and §3 comes from (all read Dec 14, 2026).
@@ -93,8 +95,9 @@ Two planes with a strict line between them:
 
 **Why the portal is a separate app, not the CMS:** Git-based CMSs can only store what may live in Git, and leads
 and contacts never may. A database-backed CMS that also renders content would put public content outside Git,
-where the gates only see it at build time. The web-architect's answer on one admin vs two UIs is pending. Either
-way the backend split holds; a later "single sign-on" link from the portal to the CMS is possible.
+where the gates only see it at build time. The web architect agrees ("two apps, one experience", UX spec 09 Part B):
+the portal has a Content section that deep-links to the city's group in Sveltia and lists its open PRs; it is not one
+merged admin. There is no public "Publisher login" link.
 
 ## 5. Content model (per city)
 Folder rule: every city-owned entry lives under `src/content/<collection>/<city>/…`, and its `city` field (or the
@@ -140,35 +143,41 @@ G5. `active_from/to` are evaluated with `now()` **at build time**, so a banner c
 Options: a daily scheduled rebuild (a deploy.yml cron; Avi's call, §11), or the CMS hint "takes effect on the next
 publish" (default).
 
-### 5a. Block fields (v1)
-| type | Fields | Notes |
-|---|---|---|
-| `hero` | heading, lede?, image?, cta?, cta_secondary? | first and unique; the page H1 |
-| `section-heading` | heading, intro? | H2 |
-| `rich-text` | body (Markdown: h3–h4, lists, links, emphasis; no raw HTML) | G3, G5 scan the text |
-| `image` | image, caption?, size: content / wide | G4 |
-| `image-text` | image, body, side: left / right | |
-| `card-grid` | heading?, cards[2–6]{title, text, target, image?} | |
-| `cta-band` | heading, text, cta, tone: default / accent | |
-| `banner` | tone: info / notice, text, target? | in-page notice |
-| `story-feature` | story (ref), layout: wide / split | G1/G2 from the story |
-| `story-list` | heading?, source: latest / topic / edition / manual, topic?, edition?, stories[]?, limit 3–12 | a query, not copies |
-| `edition-showcase` | edition (ref) or latest, show_pdf_link | |
-| `key-dates` | — | reads `city.sales` |
-| `rates-ask-us` | heading?, text? | no price field exists |
-| `founding-partners` | city, show: open-categories / partners / both | derived seats; opt-in names only |
-| `advertiser-grid` | city, category? | opt-in names; `rel="sponsored"` |
-| `offer-list` | city, limit | G6 |
-| `partner-content` | sponsor (advertiser ref), story? | label always rendered (G2) |
-| `people-spotlight` | heading?, profiles[] (refs) | G1 |
-| `quote` | profile (ref) | text from the profile; G1 |
-| `team-list` | — | reads team |
-| `faq` | heading?, items[]{q, a} | `<details>`; no FAQPage JSON-LD |
-| `video` | video_id, title, transcript? / captions_verified | nocookie thumbnail link, no JS |
-| `nominate-cta` | city, heading?, text? | links to `/{city}/nominate/` |
+### 5a. Block fields (v1; variants and R1/R2 from UX spec 08)
+At most two variants per block, as closed enums mapped to tokens. **R1** (the 13 the January pages need) ships in
+`feat/0-cms-content-model`; **R2** blocks come with the collections they read.
+
+| type | Fields | Rel. | Notes |
+|---|---|---|---|
+| `hero` | heading, lede?, image?, image_mobile?, cta?, cta_secondary?, tone: default / inverse | R1 | first and unique; the page H1 |
+| `section-heading` | heading, intro? | R1 | H2 |
+| `rich-text` | body (Markdown: h3–h4, lists, links, emphasis; no raw HTML), width: text / wide | R1 | G3, G5 scan the text |
+| `image` | image, caption?, size: content / wide | R1 | G4 |
+| `card-grid` | heading? (≤ 8 words), style: cards / numbered, cards[2–6]{title ≤ 6 words, text ≤ 45 words, target?, image?} | R1 | whole-card link when `target` is set |
+| `cta-band` | heading, text, cta, cta_secondary?, tone: default / inverse | R1 | |
+| `banner` | tone: info / notice, text, target? | R1 | in-page `Callout`, not the global ticker |
+| `edition-showcase` | layout: feature / strip, edition (ref) or latest, heading?, text?, show_pdf_link | R1 | strip = the proof row |
+| `key-dates` | — | R1 | reads `city.sales` |
+| `rates-ask-us` | heading?, text? | R1 | no price field exists |
+| `team-list` | — | R1 | reads team |
+| `faq` | heading?, items[]{q, a} | R1 | `<details>`; no FAQPage JSON-LD |
+| `nominate-cta` | city, heading?, text?, tone: default / inverse | R1 | links to `/{city}/nominate/` |
+| `image-text` | image, body, side: left / right | R2 | |
+| `story-feature` | story (ref), layout: wide / split | R2 | G1/G2 from the story |
+| `story-list` | heading?, source, topic?, edition?, stories[]?, limit 3–12, density: cards / compact | R2 | a query, not copies |
+| `founding-partners` | city, show: open-categories / partners | R2 | derived seats; opt-in names only |
+| `advertiser-grid` | city, category? | R2 | opt-in names; `rel="sponsored"` |
+| `offer-list` | city, limit | R2 | G6 |
+| `partner-content` | sponsor (advertiser ref), story? | R2 | label always rendered (G2) |
+| `people-spotlight` | heading?, profiles[] (refs) | R2 | G1 |
+| `quote` | profile (ref), style: inline / message | R2 | text from the profile; G1 |
+| `video` | video_id, title, transcript? / captions_verified, thumbnail?, duration_s? | R2 | transcript required over 60 s; thumbnail link, no iframe |
 
 Targets: `{kind: internal, path}`, `{kind: book}`, `{kind: phone}`, `{kind: email}` (the last three resolve from
-Settings), or `{kind: link, code}` (a registered link, G7). Images: `{src, alt, decorative, credit?}`.
+Settings), or `{kind: link, code}` (a registered link, G7). Images (media producer's shape, `.strict()`):
+`{src, alt, decorative, credit?, focus?}`. `src` is relative to `src/assets` and goes through Astro's image
+pipeline (`src/lib/media.ts`); CMS uploads land in `src/assets/media/<city>/` and are stored as
+`media/<city>/<file>`. `alt` is at least 5 characters and not a filename, or `""` only when decorative.
 
 ## 6. Roles and workflow
 | Role | Who | Git/CMS | Portal |
@@ -274,9 +283,9 @@ Workflow mapped to the lanes (HANDOFF §7.3):
 | # | PR | Builds | Needs from Avi |
 |---|---|---|---|
 | 1 | `docs/0-cms-adr` | this ADR as `docs/adr/0004-…`, `docs/runbooks/cms-editing.md` | — |
-| 2 | `feat/0-cms-content-model` | `src/lib/blocks.ts` (23 block schemas, hero rule), `pages` + `banners` collections, schemas, gate wiring (banner G5, city-folder check), fixtures and tests | — |
+| 2 | `feat/0-cms-content-model` | `src/lib/blocks.ts` (the 13 R1 block schemas, hero rule), `pages` + `banners` collections, schemas, gate wiring (banner G5, city-folder check), fixtures and tests | — |
 | 3 | `feat/0-cms-editions` | `editions` collection, stories/profiles/advertisers/offers registered with per-city folders, tests | — |
-| 4 | `feat/0-cms-admin` | `cms/` static admin: vendored pinned `@sveltia/cms`, `config.yml` (all collections, the blocks list, per-city filters, editorial workflow, commit messages), its own CSP + noindex `.htaccess`, `npm run build:cms` → `dist-cms/`, the drift test | new dependency `@sveltia/cms` (MIT) |
+| 4 | `feat/0-cms-admin` | `cms/` static admin: pinned `@sveltia/cms` bundle (URL and sha512 in `cms/sveltia.lock.json`; the build fails closed and never runs in the site build or `deploy.yml`), local-repository mode until the subdomain exists, `config.yml` (all collections, the blocks list, per-city filters, editorial workflow, commit messages), its own CSP + noindex `.htaccess`, `npm run build:cms` → `dist-cms/`, the drift test | — |
 | 5 | `feat/0-cms-scope` | `scripts/check-cms-scope.mjs` + tests, `.github/cms-scope.json`, a ci.yml step, CODEOWNERS per city | publishers' GitHub logins |
 | 6 | `feat/0-cms-new-city` | `npm run new-city` scaffold + starter pages from blocks | — |
 | 7 | `ci/0-cms-deploy` | a workflow job that uploads `dist-cms/` to the cms subdomain over FTPS (like deploy.yml) | **the cms subdomain + FTP account + secret (Avi)** |
@@ -303,27 +312,25 @@ Base.
 - **Editing style:** form-based editing with drag-to-reorder blocks, not WYSIWYG. Editors check the result on
   staging after merge, since there are no per-PR previews (ADR-0003).
 - **Publisher access:** publishers get Write on the whole repo. They can read other cities' Lane B files,
-  including rate cards (prices never display, but they are in the repo). Mitigations: rate-cards stay owner-only;
-  ask Avi (Q3).
+  including rate cards (prices never display, but they are in the repo). Decided (Q3): rate cards stay owner-only in
+  `cms-scope`, and publishers get no CMS access to other cities' Lane B data.
 - **Main risk:** a publisher with a PAT could push a non-`cms/` branch. Branch rules and required reviews (GitHub
   Pro) stop merges, and `cms-scope` checks every PR, not just `cms/*` branches.
-- **Sveltia release pace:** pin the exact version, vendor the bundle, and update through Dependabot PRs.
+- **Sveltia release pace:** pin the exact version and its sha512 in `cms/sveltia.lock.json`; a human or a
+  Dependabot-style PR bumps both together.
 
-## 13. Questions for Avi
-1. Do you accept Sveltia (form plus drag-reorder blocks, $0) over CloudCannon's true visual editing (about $55/mo,
-   or about $300/mo with folder permissions)?
-2. Create `cms.symplycity.com` (step 11.1) now, or keep the CMS local-only (Sveltia's "work with local repository")
-   until R2a?
-3. May publishers see other cities' rate cards in the repo? If not, rate cards move to the portal (private), and
-   the repo keeps only the "Ask us" flags.
-4. Is portal data stored in the US (GoDaddy Phoenix) acceptable, or must leads stay in Canada (Fly.io Toronto,
-   about $11/mo)?
-5. Who are the first publishers and editors, and what are their GitHub usernames? Is Moaziz an editor?
-6. Do you want a daily scheduled rebuild so banners and offers switch on their dates (a deploy.yml change)?
-7. Who signs the Lane B checks for a publisher's city: you only, or a regional editor later?
-8. Portal: build it in a new repo `symplycity-portal` (recommended), or wait until there is a second city?
-9. Fees and contracts between EmerXing Media and publishers: out of scope for the software. Confirm that no
-   revenue share or price data goes into the portal.
+## 13. Decisions and open questions
+Answered Dec 14, 2026 by the orchestrator session under Avi's delegation (ORCHESTRATION §5):
+1. **Sveltia ($0)**, not CloudCannon.
+2. **Local-repository mode** until Avi creates `cms.symplycity.com` (§11 step 1); then the deploy job (PR 7).
+3. **Rate cards stay owner-only.** Publishers get no other city's Lane B data through the CMS.
+4. **Data residency:** open, Avi's call before the portal is built.
+5. **Editors' GitHub logins:** open (Avi's TODO). CODEOWNERS stays Avi only until then.
+6. **No daily rebuild** for now; banners and offers switch on the next build.
+7. **Who signs Lane B for a publisher's city:** open; Avi only until decided.
+8. **Portal:** its own repo `symplycity-portal`, built after launch.
+9. **Fees and contracts:** open. Proposed: out of scope for the software, with no revenue share or price data in the
+   portal; Avi to confirm.
 
 ## 14. Sources (official pages, read Dec 14, 2026)
 - Sveltia: https://sveltiacms.app/en/docs/workflows/editorial · https://sveltiacms.app/en/docs/backends/github ·

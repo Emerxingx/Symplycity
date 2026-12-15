@@ -3,7 +3,16 @@
 Who: owner (Avi), editors, city publishers. Tool: Sveltia CMS at `https://cms.symplycity.com` (after Avi creates
 the subdomain, ADR-0004 §11). The public site is never edited directly: every save becomes a pull request.
 
-## Sign in
+## Now: local-repository mode (until `cms.symplycity.com` exists)
+Decided in ADR-0004 §13: until Avi creates the subdomain, the CMS runs only on the editor's own computer, against a
+clone of the repo. No token is needed, because nothing talks to GitHub from the browser.
+1. In your clone, on a new branch `cms/<collection>/<slug>` from `main`: `npm run cms:local`. It builds the admin
+   and serves it at `http://127.0.0.1:4329/` until you press Ctrl+C.
+2. Open it in Chrome or Edge (they support folder access) → "Work with Local Repository" → pick the clone's folder.
+3. Edit and save. Files change on disk only. Then `npm run verify`, commit, push the branch and open a PR as usual.
+   Stop the server (Ctrl+C) when you're done.
+
+## Later: sign in on `cms.symplycity.com`
 1. GitHub → Settings → Developer settings → Fine-grained tokens → Generate. Repository access: only
    `Emerxingx/Symplycity`. Permissions: Contents **Read and write**, Pull requests **Read and write**. Expiry ≤ 90 days.
 2. Keep the token in your password manager only (never in a file, chat, email or OneDrive).
