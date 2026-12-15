@@ -36,6 +36,15 @@ const page = { ...NOINDEX_PAGES.advertiseThanks, path: `/${city.id}/advertise/th
   </p>
 </Base>
 
+<script>
+  // The lead reached the handler: drop the form's saved values (LeadForm keeps them for error returns).
+  try {
+    sessionStorage.removeItem('lead-form');
+  } catch {
+    // Storage off: nothing was saved.
+  }
+</script>
+
 <style>
   .cta-row {
     display: flex;

@@ -1,9 +1,10 @@
 ---
-// /advertise/thanks/: where the lead handler sends leads routed to HQ (city "Other", or a postal code
-// outside every city). noindex everywhere and outside the sitemap (copy-deck v3.1). No timing promise.
+// /advertise/thanks/: where the lead handler sends leads routed to HQ (a city with no publisher yet,
+// city "Other", or a postal code outside every city). noindex everywhere, outside the sitemap
+// (copy-deck v3.4). True for every lead HQ receives; no timing promise.
 import Base from '../../../layouts/Base.astro';
 import { BOOK_HREF } from '../../../lib/nav';
-import { NOINDEX_PAGES } from '../../../lib/seo';
+import { NOINDEX_PAGES, PAGES } from '../../../lib/seo';
 import { site } from '../../../lib/site';
 
 const page = NOINDEX_PAGES.advertiseThanks;
@@ -13,16 +14,32 @@ const page = NOINDEX_PAGES.advertiseThanks;
   <p class="kicker">Advertise</p>
   <h1>Thanks. We've got your details.</h1>
   <p class="lede">
-    Your details went to the {site.name} team at EmerXing Media. {site.name} isn't in your city yet,
-    and your message helps us decide where it goes next.
+    Your details went to the {site.name} team at EmerXing Media, and we'll reply by email or phone.
   </p>
-  <p>
+  <p>Want to talk sooner? Book a call, or find the {site.name} magazine for your city.</p>
+  <div class="cta-row">
     <a class="cta" href={BOOK_HREF}>
       Book a call
     </a>
-  </p>
-  <h2>Prefer email?</h2>
-  <p>
-    Write to us at <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
-  </p>
+    <a class="cta secondary" href={`${PAGES.advertiseNational.path}#find`}>
+      Find your magazine
+    </a>
+  </div>
 </Base>
+
+<script>
+  // The lead reached the handler: drop the form's saved values (LeadForm keeps them for error returns).
+  try {
+    sessionStorage.removeItem('lead-form');
+  } catch {
+    // Storage off: nothing was saved.
+  }
+</script>
+
+<style>
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+</style>
