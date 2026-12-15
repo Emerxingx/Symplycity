@@ -29,7 +29,10 @@
   --color-bg: var(--color-bg-inverse);
   --color-text: var(--color-text-inverse);
   --color-link: var(--color-text-inverse);
+  --color-link-hover: var(--color-text-inverse); /* not #900000: ~2:1 on #111 */
   --color-text-muted: var(--color-text-inverse-muted);
+  --color-brand: var(--color-text-inverse-muted); /* numbers and edges: red on #111 is 2.82:1 */
+  --color-secondary-hover: var(--charcoal-800); /* #333 under a white label, 12.63:1 */
 
   background: var(--color-bg-inverse);
   color: var(--color-text-inverse);
@@ -57,7 +60,7 @@
 }
 
 .tone-inverse .cta.secondary:hover {
-  background: var(--charcoal-800);
+  background: var(--color-secondary-hover);
 }
 
 .cta-row {
