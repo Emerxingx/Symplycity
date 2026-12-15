@@ -15,6 +15,9 @@ import {
   configYaml,
   main,
   verifyIntegrity,
+  BRAND_JS,
+  brandCss,
+  previewCss,
 } from '../../scripts/build-cms.mjs';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- walks Zod internals and CMS field objects */
@@ -150,8 +153,14 @@ describe('CMS workflow and admin build', () => {
   it('pins one version, its registry tarball and a sha512 in cms/sveltia.lock.json', () => {
     const lock = JSON.parse(readFileSync('cms/sveltia.lock.json', 'utf8'));
     expect(lock).toEqual(SVELTIA);
-    expect(Object.keys(lock).sort()).toEqual(['fonts', 'integrity', 'url', 'version']);
-    for (const font of lock.fonts) {
+    expect(Object.keys(lock).sort()).toEqual([
+      'brand_fonts',
+      'fonts',
+      'integrity',
+      'url',
+      'version',
+    ]);
+    for (const font of [...lock.fonts, ...lock.brand_fonts]) {
       expect(font.url).toBe(
         `https://registry.npmjs.org/${font.package}/-/${font.package.split('/')[1]}-${font.version}.tgz`,
       );
@@ -159,6 +168,28 @@ describe('CMS workflow and admin build', () => {
     }
     expect(lock.url).toBe(`https://registry.npmjs.org/@sveltia/cms/-/cms-${lock.version}.tgz`);
     expect(lock.integrity).toMatch(/^sha512-[A-Za-z0-9+/]{86}==$/);
+  });
+  it('brands the admin and its preview from the site tokens, with no colours of its own (D21)', () => {
+    const tokens = readFileSync('src/styles/tokens.css', 'utf8');
+    const shell = brandCss(tokens);
+    const preview = previewCss(tokens);
+    for (const css of [shell, preview]) {
+      expect(css).toContain(tokens); // whatever theme main has, so no merge-order dependency
+      const own = css.replace(tokens, '');
+      expect(own, 'colours come from tokens.css only').not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
+      expect(own).not.toMatch(/https?:\/\//);
+      expect(own).toContain("font-family:'Source Serif 4'");
+      expect(own).toContain("font-family:'DM Sans'");
+    }
+    expect(shell).toMatch(
+      /html:root\[data-theme=light\] \{[^}]*--sui-primary-accent-color: var\(--color-action\)/,
+    );
+    expect(shell).toContain('--sui-font-family-default: var(--font-ui');
+    expect(preview).toMatch(/body \{[^}]*font-family: var\(--font-body\)/);
+    expect(INDEX_HTML).toContain('<link rel="stylesheet" href="./brand.css" />');
+    expect(INDEX_HTML).toMatch(/sveltia-cms\.js"><\/script>\s*<script src="\.\/brand\.js">/);
+    expect(BRAND_JS).toContain("registerPreviewStyle('./preview.css')");
+    expect(BRAND_JS).not.toMatch(/https?:\/\//);
   });
   it('fails closed: no network or a bad tarball leaves no dist-cms', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'cms-build-'));
