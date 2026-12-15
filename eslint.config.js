@@ -32,6 +32,7 @@ export default tseslint.config(
   {
     ignores: [
       'dist/',
+      'dist-cms/',
       '.astro/',
       'node_modules/',
       'reports/',

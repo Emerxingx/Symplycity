@@ -1,4 +1,5 @@
 dist/
+dist-cms/
 .astro/
 node_modules/
 package-lock.json

@@ -1,0 +1,133 @@
+// ADR-0004 §7a: the CMS field config can't drift from the Zod block schemas, and the admin build stays
+// locked down (pinned bundle, its own CSP, noindex, token sign-in, editorial workflow).
+import { describe, expect, it } from 'vitest';
+import type { z } from 'astro/zod';
+import { BLOCKS, BLOCK_TYPES, bannerSchema, pageSchema } from '../../src/lib/blocks';
+import { BLOCK_FIELDS, TARGET_KINDS, cmsConfig } from '../../cms/config.mjs';
+import {
+  CMS_CSP,
+  HTACCESS,
+  INDEX_HTML,
+  configYaml,
+  verifyIntegrity,
+} from '../../scripts/build-cms.mjs';
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- walks Zod internals and CMS field objects */
+type Field = {
+  name: string;
+  widget: string;
+  required?: boolean;
+  default?: unknown;
+  options?: any[];
+  fields?: Field[];
+  field?: Field;
+};
+
+/** Strips optional/default/effects wrappers to reach the inner schema. */
+function inner(s: any): any {
+  let cur = s;
+  for (;;) {
+    const def = cur?._zod?.def ?? cur?._def;
+    if (def?.type === 'optional' || def?.type === 'default' || def?.type === 'nullable')
+      cur = def.innerType;
+    else if (def?.type === 'pipe') cur = def.in;
+    else return cur;
+  }
+}
+/** Optional without a default: the CMS may leave it out. Fields with a default always get a value. */
+const optional = (s: any) => (s?._zod?.def ?? s?._def)?.type === 'optional';
+const shapeOf = (s: any) => inner(s)?.shape as Record<string, z.ZodType> | undefined;
+const enumOf = (s: any) => {
+  const i = inner(s);
+  return i?._zod?.def?.type === 'enum' ? Object.values(i._zod.def.entries) : undefined;
+};
+const values = (f: Field) =>
+  (f.options ?? []).map((o: any) => (typeof o === 'string' ? o : o.value));
+
+/** Every CMS field matches the Zod key: same names, same optionality, same enum options. */
+function compare(fields: Field[], shape: Record<string, z.ZodType>, where: string) {
+  expect(fields.map((f) => f.name).sort(), where).toEqual(
+    Object.keys(shape)
+      .filter((k) => k !== 'type')
+      .sort(),
+  );
+  for (const f of fields) {
+    const zs = shape[f.name]!;
+    const cmsOptional = f.required === false;
+    expect(cmsOptional, `${where}.${f.name} optional`).toBe(optional(zs));
+    // A Zod enum must list the same options; a select over generated values (city ids) must pass Zod.
+    const choices = enumOf(zs);
+    if (f.widget === 'select' && choices)
+      expect(values(f).sort(), `${where}.${f.name} options`).toEqual([...choices].sort());
+    else if (f.widget === 'select')
+      for (const v of values(f))
+        expect(zs.safeParse(v).success, `${where}.${f.name}=${v}`).toBe(true);
+    if (f.widget === 'object' && f.fields) compare(f.fields, shapeOf(zs)!, `${where}.${f.name}`);
+    if (f.widget === 'list' && f.fields) {
+      const el = (inner(zs) as any)._zod.def.element;
+      compare(f.fields, shapeOf(el)!, `${where}.${f.name}[]`);
+    }
+  }
+}
+
+describe('CMS config matches src/lib/blocks.ts', () => {
+  it('offers exactly the agreed block types', () => {
+    expect(Object.keys(BLOCK_FIELDS).sort()).toEqual([...BLOCK_TYPES].sort());
+  });
+  it.each(BLOCKS.map((b) => [b.shape.type.value, b] as const))(
+    '%s fields match',
+    (type, schema) => {
+      compare(BLOCK_FIELDS[type], schema.shape as any, type);
+    },
+  );
+  it('target kinds match', () => {
+    const target = shapeOf(shapeOf(BLOCKS[0].shape.cta)!.target)!;
+    expect([...enumOf(target.kind)!].sort()).toEqual([...TARGET_KINDS].sort());
+  });
+  const config = cmsConfig({ cityIds: ['maple-meadows'] });
+  const collection = (name: string): any => config.collections.find((c: any) => c.name === name);
+  const page = collection('pages-maple-meadows');
+  it('page and banner collections match their schemas', () => {
+    compare(page.fields, shapeOf(pageSchema)!, 'page');
+    compare(collection('banners').fields, shapeOf(bannerSchema)!, 'banner');
+  });
+  it('writes each city into its own folder with a fixed city value', () => {
+    expect(page.folder).toBe('src/content/pages/maple-meadows');
+    expect(page.media_folder).toBe('/public/media/maple-meadows');
+    expect(page.public_folder).toBe('/media/maple-meadows');
+    expect(page.fields.find((f: Field) => f.name === 'city')).toMatchObject({
+      widget: 'hidden',
+      default: 'maple-meadows',
+    });
+    expect(config.collections.map((c: any) => c.name)).toEqual([
+      'banners',
+      'pages-site',
+      'pages-maple-meadows',
+    ]);
+  });
+});
+
+describe('CMS workflow and admin build', () => {
+  const config = cmsConfig({ cityIds: ['maple-meadows'] });
+  it('publishes only through reviewed pull requests with conventional commits', () => {
+    expect(config.publish_mode).toEqual({ type: 'editorial_workflow', direct_publish: false });
+    expect(config.backend.auth_methods).toEqual(['token']);
+    for (const msg of Object.values(config.backend.commit_messages) as string[])
+      expect(msg).toMatch(/^content\(cms\): /);
+  });
+  it('emits a config that parses back unchanged', () => {
+    const text = configYaml(config);
+    expect(JSON.parse(text.slice(text.indexOf('\n') + 1))).toEqual(config);
+  });
+  it('keeps the admin off search engines, off CDNs and in its own CSP', () => {
+    expect(INDEX_HTML).toContain('noindex');
+    expect(INDEX_HTML).not.toMatch(/unpkg|jsdelivr|https:\/\//);
+    expect(CMS_CSP).toContain("script-src 'self'");
+    expect(CMS_CSP).not.toMatch(/unsafe-eval|script-src[^;]*unsafe-inline|\*/);
+    expect(CMS_CSP).toContain("frame-ancestors 'none'");
+    expect(HTACCESS).toContain('X-Robots-Tag "noindex, nofollow"');
+  });
+  it('refuses a tarball that does not match the pinned integrity', () => {
+    expect(() => verifyIntegrity(Buffer.from('not the bundle'))).toThrow(/integrity mismatch/);
+  });
+});
