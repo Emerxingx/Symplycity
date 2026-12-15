@@ -50,6 +50,7 @@
 }
 
 .tone-inverse .cta:not(.secondary):hover {
+  color: var(--color-on-action-inverse);
   background: var(--color-action-inverse-hover);
 }
 
@@ -61,6 +62,7 @@
 }
 
 .tone-inverse .cta.secondary:hover {
+  color: var(--color-text-inverse);
   background: var(--color-secondary-hover);
 }
 
