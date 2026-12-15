@@ -27,7 +27,7 @@ describe('cms-scope', () => {
         'src/content/stories/langley/a-local-maker.json',
         'src/content/advertisers/langley/a-bakery.json',
         'src/content/categories/langley.json',
-        'public/media/langley/maker.jpg',
+        'src/assets/media/langley/maker.jpg',
       ]),
     ).toEqual([]);
   });
@@ -38,7 +38,7 @@ describe('cms-scope', () => {
     expect(
       run('test-langley-publisher', ['src/content/categories/maple-meadows.json']),
     ).toHaveLength(1);
-    expect(run('test-langley-publisher', ['public/media/maple-meadows/x.jpg'])).toHaveLength(1);
+    expect(run('test-langley-publisher', ['src/assets/media/maple-meadows/x.jpg'])).toHaveLength(1);
     expect(run('test-langley-publisher', ['src/content/pages/langley.json'])).toHaveLength(1);
   });
   it('keeps owner-only data and code away from publishers and editors', () => {
@@ -57,9 +57,13 @@ describe('cms-scope', () => {
         'src/content/pages/langley/index.json',
         'src/content/stories/maple-meadows/x.json',
         'src/content/banners/winter.json',
-        'public/media/x.jpg',
+        'src/assets/media/site/x.jpg',
       ]),
     ).toEqual([]);
+  });
+  it('treats only src/assets/media/<city>/ as CMS media', () => {
+    expect(run('test-editor', ['src/assets/stories/x/01-lead.jpg'])).toHaveLength(1);
+    expect(run('test-editor', ['src/assets/media/x.jpg'])).toHaveLength(1);
   });
   it("allows a publisher's banner only for their own city", () => {
     expect(run('test-langley-publisher', ['src/content/banners/b.json'], 'langley')).toEqual([]);

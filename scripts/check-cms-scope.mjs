@@ -20,10 +20,12 @@ export const OWNER_ONLY = ['cities', 'links', 'rate-cards', 'settings', 'team', 
  */
 export function violation(file, role, city, bannerCity = () => undefined) {
   const parts = file.split('/');
-  const isMedia = parts[0] === 'public' && parts[1] === 'media';
+  // CMS uploads (src/assets/media/<city>/, Astro's image pipeline). Other src/assets paths are not CMS media.
+  const isMedia =
+    parts[0] === 'src' && parts[1] === 'assets' && parts[2] === 'media' && parts.length > 4;
   if (isMedia) {
-    if (role === 'editor' || parts[2] === city) return undefined;
-    return `media outside public/media/${city}/`;
+    if (role === 'editor' || parts[3] === city) return undefined;
+    return `media outside src/assets/media/${city}/`;
   }
   if (parts[0] !== 'src' || parts[1] !== 'content') return 'not content (code, config or docs)';
   const collection = parts[2] ?? '';
