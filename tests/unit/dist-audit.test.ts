@@ -140,7 +140,7 @@ describe('dist audit', () => {
     writeFileSync(join(cities, 'plannedton.json'), city('planned', 'https://calendly.com/p/intro'));
     const env = { CITIES_DIR: cities };
     const frame = '<iframe src="https://calendly.com/t/intro" title="Book a call"></iframe>';
-    const box = '<div id="booking-frame" data-src="https://calendly.com/t/intro" hidden></div>';
+    const box = '<div id="booking-frame" data-src="https://calendly.com/t/intro"></div>';
     const link = '<a href="https://calendly.com/t/intro">calendar</a>';
 
     it('lets /<city>/book/ hold the click-to-load box and link Calendly, and counts it as listed', () => {
