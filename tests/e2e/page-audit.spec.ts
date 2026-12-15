@@ -80,8 +80,8 @@ for (const row of urls.pages) {
       expect(r.cspViolations, 'CSP violations').toEqual([]);
       const offList = r.thirdParty.filter((u) => !allowedOrigins.includes(new URL(u).origin));
       expect(offList, 'requests outside the allowlist').toEqual([]);
-      // Nothing third-party loads before interaction (YouTube/Calendly are click- or /book/-only).
-      if (row.path !== '/book/') expect(r.thirdParty, 'third-party before interaction').toEqual([]);
+      // Nothing third-party loads before interaction: YouTube and the Calendly calendar load on click (D24).
+      expect(r.thirdParty, 'third-party before interaction').toEqual([]);
     });
 
     test('markup hygiene: no inline js, handlers or javascript: links', async ({ page }) => {
