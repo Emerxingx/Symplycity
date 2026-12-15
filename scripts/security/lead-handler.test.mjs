@@ -256,7 +256,7 @@ describe('lead.php', { skip }, () => {
   test('"other" routes by postal prefix; no match goes to HQ as a new market', async () => {
     let r = await h.post(lead({ city: 'other', postal: 'V3Y 2B2' }));
     assert.equal(r.headers.get('location'), '/maple-meadows/advertise/thanks/');
-    r = await h.post(lead({ city: 'other', postal: '98101' }));
+    r = await h.post(lead({ city: 'other', postal: '10001' }));
     assert.equal(r.headers.get('location'), '/advertise/thanks/');
     const m = h.mails().at(-1);
     assert.equal(m.to, 'info@emerxing.com');
