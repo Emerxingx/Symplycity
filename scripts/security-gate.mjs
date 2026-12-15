@@ -273,7 +273,9 @@ function s4() {
       s.listFile(sec('inline-script-hashes.txt')),
     ),
   );
-  findings('S4 GPS EXIF', s.exifGps([dist, join(root, 'public')]));
+  // src/assets holds the originals astro:assets processes: they reach git history even though
+  // sharp strips metadata from the built copies, so they are scanned too (M13).
+  findings('S4 GPS EXIF', s.exifGps([dist, join(root, 'public'), join(root, 'src', 'assets')]));
   findings('S4 endpoints', s.endpoints(root, s.listFile(sec('endpoints.txt'))));
   if (!only)
     tool(
