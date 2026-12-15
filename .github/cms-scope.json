@@ -1,0 +1,6 @@
+{
+  "$comment": "ADR-0004 §7d: who may change what through the CMS. GitHub logins only (public identifiers). Owner-only edits: Avi reviews every change here (CODEOWNERS).",
+  "owners": ["Emerxingx"],
+  "editors": [],
+  "publishers": {}
+}

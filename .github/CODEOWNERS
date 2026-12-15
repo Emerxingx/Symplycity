@@ -12,3 +12,6 @@
 /.github/                           @Emerxingx
 /netlify/                           @Emerxingx
 /public/admin/                      @Emerxingx
+/cms/                               @Emerxingx
+/.github/cms-scope.json             @Emerxingx
+/scripts/check-cms-scope.mjs        @Emerxingx
