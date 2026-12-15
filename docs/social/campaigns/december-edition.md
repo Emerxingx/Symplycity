@@ -79,6 +79,8 @@ prices are the City's; leave them on MapleRidge.ca).*
 > Hawaiian Hudson's Bay Company workers who settled there after 1857. More of what stood here first, and what stands
 > there now, in the December edition. Got an old photo of Albion or Kanaka Creek? Send it to info@emerxing.com.
 
+*Card: "Albion & Kanaka, then and now" / "Albion was called East Haney until 1907." Text only, no photo.*
+
 **E4. Whose story should we tell next?**
 > Every family has a story. Whose should we tell next? A long-time resident, a new family, a volunteer, the corner shop.
 > Email info@emerxing.com: who, and why. Please leave out home addresses, phone numbers, children's names and health
@@ -87,6 +89,10 @@ prices are the City's; leave them on MapleRidge.ca).*
 **E5. Shop it cold, drive it dark**
 > Buying a vehicle this winter? Ask the seller not to start it before you arrive, and book the test drive after dark.
 > A cold start and a dark road tell you what a sunny July afternoon hides. More tips in the December edition.
+
+*Card: "Shop it cold, drive it dark" with three tips: 1. Ask the seller not to start it before you arrive. 2. Book the
+test drive after dark. 3. Before you sign, check the VIN in Transport Canada's recall database. (Tip 3 is from the
+page's "Check for recalls" box, first batch.)*
 
 **E6. Curb appeal for the quiet season**
 > In January your home's exterior does the talking. Lift the moss from the path, light the way with warm-white bulbs,
@@ -101,7 +107,8 @@ prices are the City's; leave them on MapleRidge.ca).*
 > brightest full moon rises in your sign on Dec. 23. All 12 signs, and a word on 2027 for each, in the December edition
 > of SymplyCity: Maple Meadows. Which sign are you?
 
-*Card: carousel, a cover slide and 12 sign slides with the edition's own text, D21 type. No astrology claims of our own.*
+*Card: carousel, a cover slide and 12 sign slides with the edition's own text, D21 type. No astrology claims of our own.
+Gate: Avi confirms the horoscope text is EmerXing's own writing (not syndicated); until then only the cover slide.*
 
 **E10. Crab benny** (needs Greg Murray's OK)
 > Greg Murray of Bruce's Country Market says good seafood is best served simply, with garlic, butter and a little salt.
