@@ -252,9 +252,30 @@ if (production) {
 } else if (existsSync(join(DIST, 'sitemap.xml'))) {
   report('sitemap', '/sitemap.xml', 'sitemap outside production');
 }
+// Phase 1 ships no client JS, except the lead form's progressive enhancement (D7 rev., D20): these
+// same-origin files, each at most 2 kB, loaded only by the advertise pages.
+const CLIENT_JS = new Map([
+  ['js/lead-form.js', /^\/([a-z0-9-]+\/)?advertise\/$/],
+  ['js/lead-thanks.js', /^\/([a-z0-9-]+\/)?advertise\/thanks\/$/],
+]);
 const js =
-  files.length && readdirSync(DIST, { recursive: true }).filter((f) => String(f).endsWith('.js'));
-if (js.length) report('js', 'dist', `client JS shipped: ${js.join(', ')} (phase 1 is zero JS)`);
+  files.length &&
+  readdirSync(DIST, { recursive: true })
+    .map((f) => String(f).split(sep).join('/'))
+    .filter((f) => f.endsWith('.js'));
+const extra = js ? js.filter((f) => !CLIENT_JS.has(f)) : [];
+if (extra.length)
+  report('js', 'dist', `client JS shipped: ${extra.join(', ')} (phase 1 is zero JS)`);
+for (const f of js || []) {
+  const size = statSync(join(DIST, f)).size;
+  if (CLIENT_JS.has(f) && size > 2048) report('js', f, `${size} bytes (the D7 cap is 2 kB)`);
+}
+for (const [path, file] of built) {
+  for (const s of readFileSync(file, 'utf8').matchAll(/<script\b[^>]*\ssrc="\/([^"]+)"/gi)) {
+    const allowed = CLIENT_JS.get(s[1]);
+    if (allowed && !allowed.test(path)) report('js', path, `${s[1]} outside the advertise pages`);
+  }
+}
 const maps = readdirSync(DIST, { recursive: true }).filter((f) => String(f).endsWith('.map'));
 if (maps.length) report('hygiene', 'dist', `source maps: ${maps.join(', ')}`);
 

@@ -34,16 +34,8 @@ const page = { ...NOINDEX_PAGES.advertiseThanks, path: `/${city.id}/advertise/th
   <p>
     Write to {contact.name} at <a href={`mailto:${contact.email}`}>{contact.email}</a>.
   </p>
+  <script is:inline src="/js/lead-thanks.js"></script>
 </Base>
-
-<script>
-  // The lead reached the handler: drop the form's saved values (LeadForm keeps them for error returns).
-  try {
-    sessionStorage.removeItem('lead-form');
-  } catch {
-    // Storage off: nothing was saved.
-  }
-</script>
 
 <style>
   .cta-row {
