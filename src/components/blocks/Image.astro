@@ -1,0 +1,30 @@
+---
+// image: one figure with optional caption and credit. size: content (measure) | wide (container).
+import type { BlockOf } from '../../lib/blocks';
+import BlockImage from './BlockImage.astro';
+
+interface Props {
+  block: BlockOf<'image'>;
+}
+const { image, caption, size } = Astro.props.block;
+const sizes = size === 'wide' ? '(width >= 76rem) 76rem, 100vw' : '(width >= 44rem) 42rem, 100vw';
+---
+
+<section class="block block-image">
+  <figure class:list={['block-inner', { measure: size === 'content' }]}>
+    <BlockImage image={image} sizes={sizes} />
+    {(caption || image.credit) && (
+      <figcaption class="credit">
+        {caption}
+        {caption && image.credit && ' '}
+        {image.credit && `Photo: ${image.credit}`}
+      </figcaption>
+    )}
+  </figure>
+</section>
+
+<style>
+  figure {
+    margin-block: 0;
+  }
+</style>

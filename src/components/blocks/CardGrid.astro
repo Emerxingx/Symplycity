@@ -1,0 +1,101 @@
+---
+// card-grid: 2–6 cards with an optional h2. style: cards (grid; a card with a target is one link,
+// via its title, whose hit area covers the card) | numbered (an ordered list of steps).
+import type { BlockOf } from '../../lib/blocks';
+import BlockImage from './BlockImage.astro';
+import TargetLink from './TargetLink.astro';
+
+interface Props {
+  block: BlockOf<'card-grid'>;
+}
+const { heading, style, cards } = Astro.props.block;
+const List = style === 'numbered' ? 'ol' : 'ul';
+---
+
+<section class="block block-card-grid">
+  <div class="block-inner">
+    {heading && <h2>{heading}</h2>}
+    <List class:list={['cards', `style-${style}`]}>
+      {cards.map((card) => (
+        <li class:list={['card', { linked: card.target }]}>
+          {card.image && style === 'cards' && (
+            <BlockImage
+              image={card.image}
+              sizes="(width >= 64em) 33vw, (width >= 48em) 50vw, 100vw"
+            />
+          )}
+          <h3>
+            {card.target ? <TargetLink target={card.target}>{card.title}</TargetLink> : card.title}
+          </h3>
+          <p>{card.text}</p>
+        </li>
+      ))}
+    </List>
+  </div>
+</section>
+
+<style>
+  .cards {
+    display: grid;
+    gap: var(--gutter);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    position: relative;
+    margin: 0;
+    padding: var(--space-5);
+    border: var(--rule-width) solid var(--color-rule);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-raised);
+  }
+
+  /* D21: cards are ruled, with no lift; a linked card's edge darkens on hover. */
+  .linked:hover {
+    border-color: var(--color-heading);
+  }
+
+  .card h3 {
+    margin-top: var(--space-3);
+    font-size: var(--text-card);
+    line-height: var(--leading-card);
+    letter-spacing: var(--tracking-heading);
+  }
+
+  .card p {
+    margin-bottom: 0;
+  }
+
+  /* Keyboard focus only, like :focus-visible elsewhere: a mouse click draws no ring. */
+  .linked:has(h3 a:focus-visible) {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .style-numbered {
+    counter-reset: step;
+  }
+
+  .style-numbered .card::before {
+    content: counter(step);
+    counter-increment: step;
+    color: var(--color-brand);
+    font-family: var(--font-heading);
+    font-size: var(--text-h2);
+    font-weight: 700;
+  }
+
+  @media (width >= 48em) {
+    .cards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (width >= 64em) {
+    .cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

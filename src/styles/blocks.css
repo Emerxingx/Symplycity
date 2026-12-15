@@ -1,0 +1,104 @@
+/* Shared layout for CMS blocks (src/components/blocks). Every block is a full-width band whose
+   .block-inner holds the container; text blocks keep the reading measure. Imported by BlockRenderer. */
+.block {
+  padding-block: var(--section-y);
+}
+
+.block + .block:not(.tone-inverse, .block-cta-band) {
+  padding-top: 0;
+}
+
+.block-inner {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--page-margin);
+}
+
+.block-inner.measure {
+  max-width: calc(var(--measure) + 2 * var(--page-margin));
+}
+
+.block h2 {
+  margin-top: 0;
+}
+
+/* #111 band (D21): white type, white focus ring; red never as text here (2.82:1). */
+.tone-inverse {
+  --color-focus: var(--color-focus-inverse);
+  --color-heading: var(--color-text-inverse);
+  --color-bg: var(--color-bg-inverse);
+  --color-text: var(--color-text-inverse);
+  --color-link: var(--color-text-inverse);
+  --color-link-hover: var(--color-text-inverse); /* not #900000: ~2:1 on #111 */
+  --color-text-muted: var(--color-text-inverse-muted);
+  --color-meta: var(--color-text-inverse-muted); /* dates and captions: grey-550 on #111 fails */
+  --color-brand: var(--color-text-inverse-muted); /* numbers and edges: red on #111 is 2.82:1 */
+  --color-secondary-hover: var(--charcoal-800); /* #333 under a white label, 12.63:1 */
+
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+}
+
+.tone-inverse a:not(.cta) {
+  text-decoration-color: currentcolor;
+}
+
+/* Primary button on #111 (COLOUR-PALETTE rule 5): white fill, #111 label, #E2E2E2 on hover. */
+.tone-inverse .cta:not(.secondary) {
+  background: var(--color-action-inverse);
+  color: var(--color-on-action-inverse);
+}
+
+.tone-inverse .cta:not(.secondary):hover {
+  color: var(--color-on-action-inverse);
+  background: var(--color-action-inverse-hover);
+}
+
+/* Secondary button on #111: a white outline; the hover fill is #333 (12.63:1 for the white label). */
+.tone-inverse .cta.secondary {
+  border-color: var(--color-text-inverse);
+  background: transparent;
+  color: var(--color-text-inverse);
+}
+
+.tone-inverse .cta.secondary:hover {
+  color: var(--color-text-inverse);
+  background: var(--color-secondary-hover);
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.block picture,
+.block picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.credit {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+.block-hero .hero-media img {
+  border-radius: var(--radius-md);
+}
+
+/* Card grid: a linked card's title link covers the whole card; the card shows the focus ring. */
+.block-card-grid .linked h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+}
+
+.block-card-grid .linked h3 a:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
