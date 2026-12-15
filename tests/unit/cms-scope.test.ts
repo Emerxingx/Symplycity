@@ -1,6 +1,6 @@
 // ADR-0004 §7d: a publisher changes only their own city; editors never touch owner-only data or code.
 import { describe, expect, it } from 'vitest';
-import { check, roleOf } from '../../scripts/check-cms-scope.mjs';
+import { check, diffKeys, roleOf } from '../../scripts/check-cms-scope.mjs';
 
 const config = {
   owners: ['Emerxingx'],
@@ -11,6 +11,27 @@ const run = (login: string, files: string[], banner?: string) =>
   check(config, login, files, () => banner).problems as string[];
 
 describe('cms-scope', () => {
+  it("lets a publisher change only their own city's lead contact and service area", () => {
+    const city = (keys: string[] | undefined, login = 'test-langley-publisher', file = 'langley') =>
+      check(
+        config,
+        login,
+        [`src/content/cities/${file}.json`],
+        () => undefined,
+        () => keys,
+      ).problems as string[];
+    expect(city(['publisher', 'service_area'])).toEqual([]);
+    expect(city(['advertise_intro'])).toEqual([]);
+    expect(city(['publisher', 'colourway'])).toHaveLength(1);
+    expect(city(['status'])).toHaveLength(1);
+    expect(city(undefined)).toHaveLength(1); // adding or removing a city
+    expect(city(['publisher'], 'test-langley-publisher', 'maple-meadows')).toHaveLength(1);
+    expect(city(['publisher'], 'test-editor')).toHaveLength(1);
+    expect(city(['colourway'], 'Emerxingx')).toEqual([]);
+  });
+  it('compares top-level keys', () => {
+    expect(diffKeys({ a: 1, b: { c: 2 } }, { a: 1, b: { c: 3 }, d: 4 })).toEqual(['b', 'd']);
+  });
   it('knows each role, case-insensitively', () => {
     expect(roleOf(config, 'emerxingx')).toEqual({ role: 'owner' });
     expect(roleOf(config, 'test-editor')).toEqual({ role: 'editor' });

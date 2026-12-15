@@ -11,6 +11,11 @@ import { pathToFileURL } from 'node:url';
 export const CITY_FOLDERS = ['pages', 'stories', 'editions', 'profiles', 'advertisers', 'offers'];
 /** Per-city single files: src/content/<collection>/<city>.json */
 export const CITY_FILES = ['categories'];
+/**
+ * A city's own publisher may change only these keys of src/content/cities/<city>.json: who takes the
+ * city's advertiser leads and where it sells (decision D20). Everything else in a city stays owner-only.
+ */
+export const CITY_PUBLISHER_FIELDS = ['publisher', 'advertise_intro', 'service_area'];
 /** Only the owner changes these (printed codes, rates, cities, settings, team). */
 export const OWNER_ONLY = ['cities', 'links', 'rate-cards', 'settings', 'team', 'ad-positions'];
 
@@ -18,7 +23,13 @@ export const OWNER_ONLY = ['cities', 'links', 'rate-cards', 'settings', 'team', 
  * Why `file` is out of scope for `role`, or undefined if allowed.
  * `bannerCity(file)` returns the `city` of a banner file as it is on the PR head (undefined = all pages).
  */
-export function violation(file, role, city, bannerCity = () => undefined) {
+export function violation(
+  file,
+  role,
+  city,
+  bannerCity = () => undefined,
+  changedKeys = () => undefined,
+) {
   const parts = file.split('/');
   // CMS uploads (src/assets/media/<city>/, Astro's image pipeline). Other src/assets paths are not CMS media.
   const isMedia =
@@ -29,6 +40,14 @@ export function violation(file, role, city, bannerCity = () => undefined) {
   }
   if (parts[0] !== 'src' || parts[1] !== 'content') return 'not content (code, config or docs)';
   const collection = parts[2] ?? '';
+  if (collection === 'cities' && role === 'publisher' && parts[3] === `${city}.json`) {
+    const keys = changedKeys(file);
+    if (!keys) return 'only the owner adds or removes a city';
+    const other = keys.filter((k) => !CITY_PUBLISHER_FIELDS.includes(k));
+    return other.length
+      ? `only ${CITY_PUBLISHER_FIELDS.join(', ')} are the publisher's to change (also changed: ${other.join(', ')})`
+      : undefined;
+  }
   if (OWNER_ONLY.includes(collection)) return `${collection} is owner-only`;
   if (role === 'editor') return undefined;
   if (CITY_FOLDERS.includes(collection))
@@ -51,11 +70,17 @@ export function roleOf(config, login) {
   return { role: 'none' };
 }
 
-export function check(config, login, files, bannerCity) {
+/** Top-level keys whose values differ between two JSON objects. */
+export function diffKeys(before, after) {
+  const keys = new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})]);
+  return [...keys].filter((k) => JSON.stringify(before?.[k]) !== JSON.stringify(after?.[k])).sort();
+}
+
+export function check(config, login, files, bannerCity, changedKeys) {
   const { role, city } = roleOf(config, login);
   if (role === 'owner' || role === 'none') return { role, problems: [] };
   const problems = files
-    .map((f) => [f, violation(f, role, city, bannerCity)])
+    .map((f) => [f, violation(f, role, city, bannerCity, changedKeys)])
     .filter(([, why]) => why)
     .map(([f, why]) => `${f}: ${why}`);
   return { role, city, problems };
@@ -78,7 +103,20 @@ function main() {
     .split('\n')
     .filter(Boolean);
   const bannerCity = (f) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).city : undefined);
-  const { role, city, problems } = check(config, author, files, bannerCity);
+  // undefined when the file is new or deleted: only the owner adds or removes a city.
+  const changedKeys = (f) => {
+    if (!existsSync(f)) return undefined;
+    let before;
+    try {
+      before = JSON.parse(
+        execFileSync('git', ['show', `${base}:${f}`], { encoding: 'utf8', stdio: 'pipe' }),
+      );
+    } catch {
+      return undefined;
+    }
+    return diffKeys(before, JSON.parse(readFileSync(f, 'utf8')));
+  };
+  const { role, city, problems } = check(config, author, files, bannerCity, changedKeys);
   if (problems.length) {
     console.error(
       `✖ ${author} (${role}${city ? `, ${city}` : ''}) changed files outside their scope:`,
