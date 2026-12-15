@@ -47,13 +47,21 @@ const List = style === 'numbered' ? 'ol' : 'ul';
     position: relative;
     margin: 0;
     padding: var(--space-5);
-    border-radius: var(--radius-md);
+    border: var(--rule-width) solid var(--color-rule);
+    border-radius: var(--radius-lg);
     background: var(--color-surface-raised);
-    box-shadow: var(--shadow-card);
+  }
+
+  /* D21: cards are ruled, with no lift; a linked card's edge darkens on hover. */
+  .linked:hover {
+    border-color: var(--color-heading);
   }
 
   .card h3 {
     margin-top: var(--space-3);
+    font-size: var(--text-card);
+    line-height: var(--leading-card);
+    letter-spacing: var(--tracking-heading);
   }
 
   .card p {
