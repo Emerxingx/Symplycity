@@ -6,7 +6,7 @@ import { site } from '../../lib/site';
 import lockup from '../../assets/brand/symplycity-lockup-inverse.svg';
 import Tagline from '../Tagline.astro';
 import { now } from '../../lib/now';
-import { FOOTER_COLUMNS, NOMINATE_HREF } from '../../lib/nav';
+import { BOOK_HREF, FOOTER_COLUMNS, headerBookHref, NOMINATE_HREF } from '../../lib/nav';
 import { PAGES } from '../../lib/seo';
 
 interface Props {
@@ -14,7 +14,10 @@ interface Props {
 }
 const { path } = Astro.props;
 const onCityPage = path.startsWith('/maple-meadows/');
-const showCtaPair = !path.startsWith('/book/');
+// Hidden on every booking page: /book/ and a city's /<city>/book/ (ux-spec G3, D22).
+const showCtaPair = !/^\/([a-z0-9-]+\/)?book\/$/.test(path);
+// Book a call follows the page's city, like the header (D22).
+const bookHref = headerBookHref(path);
 const year = now().getUTCFullYear();
 // D21 footer brand: the inverse lockup (medallion and wordmark), then the tagline artwork.
 const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
@@ -55,7 +58,7 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
           <ul>
             {col.items.map((item) => (
               <li>
-                <a href={item.href}>{item.label}</a>
+                <a href={item.href === BOOK_HREF ? bookHref : item.href}>{item.label}</a>
               </li>
             ))}
           </ul>

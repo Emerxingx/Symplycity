@@ -1,5 +1,7 @@
 // Site navigation (ux-spec 01 §3). One list for the header, the mobile menu and the footer, so a
 // page added or renamed in PAGES moves everywhere at once.
+import { bookingPath, cities } from './cities';
+import type { City } from './schemas';
 import { PAGES } from './seo';
 import { site } from './site';
 
@@ -8,8 +10,8 @@ export interface NavItem {
   label: string;
 }
 
-/** "Book a call" target. M7 adds /book/ and points this there (no page links to Calendly directly). */
-export const BOOK_HREF = site.booking.url;
+/** "Book a call" target: /book/ is the only booking address; no other page links to Calendly (D13). */
+export const BOOK_HREF = '/book/';
 
 export const NOMINATE_HREF = `${PAGES.city.path}#nominate`;
 
@@ -56,6 +58,16 @@ export function headerCity(pagePath: string): string | undefined {
     pagePath.startsWith(site.cityPath) ||
     pagePath.startsWith(PAGES.albionLife.path);
   return cityContext ? site.cityName : undefined;
+}
+
+/**
+ * The header and menu "Book a call" (architect, D22): in city context (the same P13 test as the city
+ * line) the city's booking page, which is /<city>/book/ once its publisher has a calendar; else /book/.
+ */
+export function headerBookHref(pagePath: string, list: City[] = cities): string {
+  if (!headerCity(pagePath)) return BOOK_HREF;
+  const city = list.find((c) => `/${c.id}/` === site.cityPath);
+  return city ? bookingPath(city) : BOOK_HREF;
 }
 
 /** aria-current for a nav item: exact page match; anchors (#nominate) are never "current". */

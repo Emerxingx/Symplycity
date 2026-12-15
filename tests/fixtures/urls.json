@@ -26,6 +26,12 @@
       "indexable": true
     },
     {
+      "path": "/book/",
+      "seo": "book",
+      "template": "book",
+      "indexable": true
+    },
+    {
       "path": "/albion-life/",
       "seo": "albionLife",
       "template": "story",

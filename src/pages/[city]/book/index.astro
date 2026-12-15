@@ -1,0 +1,41 @@
+---
+// /<city>/book/ (D22): a city whose publisher has a Calendly page books calls there, framed in our
+// page, so no page links to Calendly directly. Built only for selling or live cities with a
+// publisher booking_url (bookingCities); every other city uses HQ's /book/. Indexable,
+// self-canonical, in the sitemap. The plain calendar link above the frame is the no-iframe fallback.
+import Base from '../../../layouts/Base.astro';
+import BookingFrame from '../../../components/booking/BookingFrame.astro';
+import { bookingCities } from '../../../lib/cities';
+import type { City } from '../../../lib/schemas';
+import { cityBookPage, organization, webPage, website } from '../../../lib/seo';
+
+export function getStaticPaths() {
+  return bookingCities().map((city) => ({ params: { city: city.id }, props: { city } }));
+}
+
+const { city } = Astro.props as { city: City };
+const publisher = city.publisher!;
+const page = cityBookPage(city);
+const graph = [organization(), website(), webPage(page)];
+---
+
+<Base page={page} graph={graph}>
+  <h1>Book a Founding Partner call with {publisher.display_name}</h1>
+  <p class="lede">
+    {publisher.display_name}, the publisher of {city.display_title}, will check that your category
+    is open, plan where your business fits, and go through rates and key dates with you.
+  </p>
+  <p class="fallback">
+    Prefer email? <a href={`mailto:${publisher.lead_email}`}>{publisher.lead_email}</a> ·{' '}
+    <a href={publisher.booking_url} target="_blank" rel="noopener">
+      Open the calendar in a new tab
+    </a>
+  </p>
+  <BookingFrame url={publisher.booking_url} title={`Book a call with ${publisher.display_name}`} />
+</Base>
+
+<style>
+  .fallback {
+    font-family: var(--font-ui);
+  }
+</style>

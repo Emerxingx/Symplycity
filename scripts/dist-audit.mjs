@@ -10,9 +10,8 @@ import { join, relative, sep } from 'node:path';
 // Optional first argument: another build folder (the unit test points it at a fixture).
 const DIST = process.argv[2] ?? 'dist';
 const ORIGIN = 'https://www.symplycity.com';
-const KNOWN_GAPS = new Set([
-  'calendly-link', // web-dev M7 (/book/)
-]);
+// Rules whose failures are warnings while an owner closes them (none open now).
+const KNOWN_GAPS = new Set([]);
 
 const urls = JSON.parse(readFileSync(process.env.URLS_JSON ?? 'tests/fixtures/urls.json', 'utf8'));
 const allowed = readFileSync('security/third-party-origins.txt', 'utf8')
@@ -73,6 +72,18 @@ if (!existsSync(join(DIST, 'index.html'))) {
 const files = htmlFiles(DIST);
 const built = new Map(files.map((f) => [toPath(f), f]));
 const listed = new Set(urls.pages.map((p) => p.path));
+// /<city>/book/ (D22): built for each selling or live city whose publisher has a booking_url. Those
+// pages count as listed, and with /book/ they are the only pages that may link to or frame Calendly.
+const CITIES_DIR = process.env.CITIES_DIR ?? 'src/content/cities';
+const bookingPages = new Set(['/book/']);
+for (const f of readdirSync(CITIES_DIR).filter((n) => n.endsWith('.json'))) {
+  const c = JSON.parse(readFileSync(join(CITIES_DIR, f), 'utf8'));
+  if (c.publisher?.booking_url && (c.status === 'selling' || c.status === 'live')) {
+    const path = `/${f.replace(/\.json$/, '')}/book/`;
+    bookingPages.add(path);
+    listed.add(path);
+  }
+}
 // Pages that are noindex in every build (thanks pages): no canonical or og:url, never in the sitemap.
 const noindexOnly = new Set(urls.noindex ?? []);
 // Review pages built outside production only (/design-system/): noindex, never in a production dist.
@@ -120,7 +131,12 @@ for (const [path, file] of built) {
   }
   for (const f of html.matchAll(/<iframe\b[^>]*>/gi)) {
     if (!attr(f[0], 'title')) report('iframe', path, 'iframe without title');
+    // D24: Calendly's frame loads trackers, so it is inserted on the visitor's click, never built in.
+    if (/calendly\.com/i.test(attr(f[0], 'src') ?? ''))
+      report('calendly-frame', path, 'frames Calendly in the HTML; load it on click (D24)');
   }
+  if (/<[a-z]+\b[^>]*\bdata-src="[^"]*calendly\.com/i.test(html) && !bookingPages.has(path))
+    report('calendly-link', path, 'Calendly booking frame; only /book/ and /<city>/book/ (D22)');
 
   // SEO.
   const title = decode(html.match(/<title>([^<]*)<\/title>/i)?.[1] ?? '');
@@ -200,7 +216,7 @@ for (const [path, file] of built) {
     if (href === undefined || href === '' || href === '#')
       report('links', path, `empty link ${a[0]}`);
     else if (/^javascript:/i.test(href)) report('links', path, `javascript: link`);
-    else if (/calendly\.com/i.test(href) && path !== '/book/') {
+    else if (/calendly\.com/i.test(href) && !bookingPages.has(path)) {
       report('calendly-link', path, `links to ${href}; use /book/ (Appendix H)`);
     } else if (href.startsWith('/')) {
       const target = href.split('#')[0];
@@ -252,6 +268,10 @@ if (production) {
       const loc = new URL(p, ORIGIN).toString();
       if (locs.includes(loc)) report('sitemap', loc, 'noindex page in sitemap');
     }
+    for (const p of bookingPages) {
+      const loc = new URL(p, ORIGIN).toString();
+      if (!locs.includes(loc)) report('sitemap', loc, 'booking page, not in sitemap');
+    }
   }
 } else if (existsSync(join(DIST, 'sitemap.xml'))) {
   report('sitemap', '/sitemap.xml', 'sitemap outside production');
@@ -261,6 +281,7 @@ if (production) {
 const CLIENT_JS = new Map([
   ['js/lead-form.js', /^\/([a-z0-9-]+\/)?advertise\/$/],
   ['js/lead-thanks.js', /^\/([a-z0-9-]+\/)?advertise\/thanks\/$/],
+  ['js/book.js', /^\/([a-z0-9-]+\/)?book\/$/],
 ]);
 const js =
   files.length &&

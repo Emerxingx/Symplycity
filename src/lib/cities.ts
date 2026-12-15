@@ -49,11 +49,30 @@ export function citiesByRegion(list: City[] = advertisingCities) {
   return out;
 }
 
+/** Cities whose publisher books calls on their own calendar: each gets /<city>/book/ (D22). */
+export function bookingCities(list: City[] = advertisingCities): City[] {
+  return list.filter(
+    (c) => c.publisher?.booking_url && (c.status === 'selling' || c.status === 'live'),
+  );
+}
+
+/** A city's booking page: /<city>/book/ when its publisher has a calendar, else HQ's /book/. */
+export function bookingPath(city: City): string {
+  return bookingCities([city]).length ? `/${city.id}/book/` : '/book/';
+}
+
+/** The city a page belongs to, from its first path segment (/maple-meadows/…); none on site pages. */
+export function cityForPath(path: string, list: City[] = cities): City | undefined {
+  const id = /^\/([a-z0-9-]+)\//.exec(path)?.[1];
+  return list.find((c) => c.id === id);
+}
+
 /** Who answers a city's leads: its publisher, else HQ (EmerXing Media, the Settings contact). */
 export function cityContact(city: City) {
   return {
     name: city.publisher?.display_name ?? settings.legal_entity,
     email: city.publisher?.lead_email ?? settings.contact.email,
-    bookingUrl: city.publisher?.booking_url ?? settings.booking.calendly_url,
+    /** Always a page on this site: no page links to Calendly directly (D13, D22). */
+    bookingUrl: bookingPath(city),
   };
 }

@@ -1,0 +1,44 @@
+---
+// /book/ (M7, ux-spec P5, decision D13): HQ's booking page, for every city without a publisher
+// calendar (those have /<city>/book/, D22). The phone and booking-page link sit above the frame as
+// the no-iframe fallback. No footer CTA pair here (ux-spec G3). Copy: copy-deck P5.
+import Base from '../../layouts/Base.astro';
+import BookingFrame from '../../components/booking/BookingFrame.astro';
+import { site } from '../../lib/site';
+import { organization, PAGES, webPage, website } from '../../lib/seo';
+
+const page = PAGES.book;
+const graph = [organization(), website(), webPage(page)];
+---
+
+<Base page={page} graph={graph}>
+  <h1>Book a Founding Partner call</h1>
+  <p class="lede">
+    On a Founding Partner call, the {site.name} team checks that your business's category is still
+    open, talks through where your business fits in {site.title} and answers your questions,
+    including rates. Pick a time below, or call{' '}
+    <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a> if you'd rather talk now.
+  </p>
+  <ul class="covers">
+    <li>Check that your category is open</li>
+    <li>Plan where your business fits in the magazine</li>
+    <li>Go through rates, key dates and next steps</li>
+  </ul>
+  <p class="fallback">
+    Prefer to call? <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a> ·{' '}
+    <a href={site.booking.url} target="_blank" rel="noopener">
+      Open the calendar in a new tab
+    </a>
+  </p>
+  <BookingFrame url={site.booking.url} title="Book a call with SymplyCity" />
+</Base>
+
+<style>
+  .covers {
+    padding-left: var(--space-5);
+  }
+
+  .fallback {
+    font-family: var(--font-ui);
+  }
+</style>
