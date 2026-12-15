@@ -27,6 +27,11 @@ exact post, and some need a permission first (column "Gate").
 | "Brain Freeze" crossword | Puzzle | E8, only after the print fix below | none |
 | Sports column (Ali–Inoki, MMA), by Sudip Tewari | Column | Not on social yet | Uses a UFC promo poster and a UFC 1 photo: rights unclear; never reuse on social |
 | Ads: Masala Boyz, Kin & Kith, Maple Ridge Orthodontics, Gennady Krivoy (Royal LePage), Noby Basra (Legacy Mortgage Group), Mona Pizza, Mucho Burrito | Paid ads | Partner spotlights (F7 template) | Each needs the partner's opt-in and written OK of the post; owner photos need their consent |
+| "The Stars This Month" | Horoscope, 12 signs | **E9** (one card per sign, or a carousel) | none; light entertainment, no claims |
+| "Local Flavour: Bruce's Country Market", Greg Murray's crab benny | Feature with a recipe | **E10** recipe card | Greg Murray (photo, quote); ask whether this is a paid feature (C6 label) |
+| Marigold Dental, labelled "Advertorial" | Paid advertorial | Partner spotlight only, keep "#ad" | Dr. Owais Iqbal; health claims stay in his approved words |
+| DriveTime Motors, "Trusted Advisor" | Paid ad | Partner spotlight only | Chas Thomson; the CFIB 66¢/11¢ figure and "33,000 households" are his, not ours: don't restate them |
+| Desi Village, Andrea Pastoor Psychotherapy, Sets by Crystal | Paid ads | Partner spotlights | Desi Village: don't repeat "4.8★, 1,000+ reviews" (unverified for us) or drink prices (Meta alcohol rules if boosted). Pastoor: mental-health service, no testimonials, no targeting by health. |
 | Back cover: SymplyCity seal, 778-582-2896, info@emerxing.com | House ad | none | Old gold/navy seal (pre-D21) |
 
 ## Post calendar (Facebook first)
@@ -41,6 +46,8 @@ exact post, and some need a permission first (column "Gate").
 | E3 | Sat Jan 2, 10:00 | Albion & Kanaka, then and now | Text card or a cleared photo without the house number or person |
 | E6 | Tue Jan 5, 12:00 | Curb appeal for the quiet season | Photo source; AI label if AI-made |
 | E7 | Thu Jan 7, 12:00 | "The practice belongs to its community" (cover story quote) | Dr. Jiang's OK of quote and photo on social |
+| E9 | Tue Dec 22, 18:00 | The Stars This Month (before the Dec 23 full moon) | none beyond approval |
+| E10 | Wed Dec 23, 10:00 | Crab benny, the way Greg Murray likes it | Greg Murray's OK of quote, recipe and photo on social |
 | E8 | After reprint/fix | Brain Freeze crossword | Print fix (see below) |
 | P1–P7 | Weekly from Jan 8 | Partner spotlights, one advertiser each, `#ad · Partner Spotlight` first line | Signed partner, `public_name_opt_in`, written OK of post and photo |
 
@@ -89,6 +96,18 @@ prices are the City's; leave them on MapleRidge.ca).*
 > "Families here have trusted this practice for generations. The practice belongs to its community." Dr. Jiang, Maple
 > Ridge Orthodontics, in the December cover story of SymplyCity: Maple Meadows.
 
+**E9. The Stars This Month**
+> What do the stars say about your holidays? Capricorn, your birthday season starts Dec. 22. Cancer, the year's
+> brightest full moon rises in your sign on Dec. 23. All 12 signs, and a word on 2027 for each, in the December edition
+> of SymplyCity: Maple Meadows. Which sign are you?
+
+*Card: carousel, a cover slide and 12 sign slides with the edition's own text, D21 type. No astrology claims of our own.*
+
+**E10. Crab benny** (needs Greg Murray's OK)
+> Greg Murray of Bruce's Country Market says good seafood is best served simply, with garlic, butter and a little salt.
+> His favourite holiday tradition is crab eggs Benedict: dungeness crab warmed a little, a toasted English muffin, a
+> poached egg, avocado and hollandaise. From Local Flavour in the December edition.
+
 ## Image briefs
 
 Typographic D21 cards (as wave 1) for E1, E3, E4, E5. Crops from the edition's own pages only for E0, E2, E6, E7, and
@@ -97,7 +116,8 @@ or a child's face without guardian consent.
 
 ## Files needed
 
-The pages came as images in chat, so they are not on disk. Avi: please put the December edition PDF (or page images) in
+The second batch is on disk in the notes folder at `social/edition-2612/batch2-*.jpg`. The first batch was shown only in
+chat. Avi: please put the December edition PDF (or page images) in
 `C:\Users\avina\AppData\Roaming\Claude\side-session-notes\local_bf3b9d4e-9235-470e-b477-7f7cf1f46928\social\edition-2612\`
 so the media producer can make cleared crops.
 
@@ -113,4 +133,8 @@ so the media producer can make cleared crops.
    "Trusted Advisor" on the web pending Avi (X15).
 5. **Sports column:** a UFC promotional poster and an event photo appear without credit; confirm the licence.
 6. **Then & Now photo:** a readable house-number sign; fine in print if the owner agreed, but keep it off social and web.
+8. **Sets by Crystal:** the ad gives two Instagram handles, @setsbycrystal and @artistrybycrystal; confirm which.
+9. **DriveTime Motors:** the fine print mentions a "TV contest" that the ad never describes.
+10. **Bruce's Country Market:** the header reads "Seafood Supply", and the store address in the photo (23963) differs
+    from the footer (23985 Lougheed Hwy); check which is right.
 7. **Back cover:** the old gold/navy seal (D21 retires navy and gold).
