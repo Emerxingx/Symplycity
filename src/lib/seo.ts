@@ -1,6 +1,7 @@
 // On-page SEO for the launch pages (handoff §6.3, Appendix I): titles, descriptions, canonicals,
 // robots.txt, the sitemap and JSON-LD. One registry, so the sitemap, the pages and the length
-// tests all read the same titles. Brand ("SymplyCity") is a variable until decision B5.
+// tests all read the same titles. D21: titles and schema names use site.brandName ("SymplyCity.com");
+// descriptions are prose and keep the plain noun.
 import type { DeployTarget } from './deploy-target';
 import { ALBION_LIFE, type PastEdition } from './past-editions';
 import { site } from './site';
@@ -18,37 +19,37 @@ export interface PageSeo {
 export const PAGES = {
   home: {
     path: '/',
-    title: `${site.name}: Local Stories from Maple Ridge & Pitt Meadows`,
+    title: `${site.brandName}: Stories from Maple Ridge & Pitt Meadows`,
     description:
       'The community magazine for Maple Ridge & Pitt Meadows, BC: local families, businesses and organizations, in their own words.',
   },
   city: {
     path: '/maple-meadows/',
-    title: `Maple Ridge & Pitt Meadows Magazine: Stories | ${site.name}`,
+    title: `Maple Ridge & Pitt Meadows Magazine | ${site.brandName}`,
     description:
       'SymplyCity : Maple Meadows tells the stories of Maple Ridge & Pitt Meadows, BC. Meet local people and businesses, or nominate a story.',
   },
   advertise: {
     path: '/maple-meadows/advertise/',
-    title: `Advertise in Maple Ridge & Pitt Meadows | ${site.name}`,
+    title: `Advertise in Maple Ridge & Pitt Meadows | ${site.brandName}`,
     description:
       'Become a Founding Partner of SymplyCity : Maple Meadows, one business per category. Book a call and ask us about rates for your business.',
   },
   about: {
     path: '/about/',
-    title: `About ${site.name}, a Community Magazine by EmerXing Media`,
+    title: `About ${site.brandName}, a Community Magazine by EmerXing Media`,
     description:
       'SymplyCity is a series of city magazines by EmerXing Media, starting with Maple Ridge & Pitt Meadows. Meet the team and see how we tell local stories.',
   },
   albionLife: {
     path: '/albion-life/',
-    title: `Albion Life Magazine, Maple Ridge: Back Issues | ${site.name}`,
+    title: `Albion Life, Maple Ridge: Back Issues | ${site.brandName}`,
     description:
       'The October and November 2026 editions of Albion Life, the Maple Ridge community magazine EmerXing Media published before SymplyCity.',
   },
   contact: {
     path: '/contact/',
-    title: `Contact ${site.name} | Book a Call or Share a Story`,
+    title: `Contact ${site.brandName} | Book a Call or Share a Story`,
     description:
       'Call or email SymplyCity : Maple Meadows, book a call about the Founding Partner program, or tell us about a local story worth sharing.',
   },
@@ -117,7 +118,7 @@ export function organization() {
   return {
     '@type': 'NewsMediaOrganization',
     '@id': ORG_ID,
-    name: site.name,
+    name: site.brandName,
     url: `${ORIGIN}/`,
     slogan: site.tagline,
     email: site.contact.email,
@@ -132,7 +133,7 @@ export function website() {
     '@type': 'WebSite',
     '@id': WEBSITE_ID,
     url: `${ORIGIN}/`,
-    name: site.name,
+    name: site.brandName,
     inLanguage: 'en-CA',
     publisher: { '@id': ORG_ID },
   };
