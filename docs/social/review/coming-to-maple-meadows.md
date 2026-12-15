@@ -20,12 +20,12 @@ All times Pacific. "FB" = Facebook Page, "IG" = Instagram, "LI" = LinkedIn page.
 
 | ID | Account | Date and time | Image file | Link | Avi's decision |
 |---|---|---|---|---|---|
-| T1 | FB, IG, LI | Mon Dec 21, 08:30 | `t1-1080x1350.png`, `t1-1200x630.png`, `t1-1200x627.png` (pending) | none | |
-| T2 | FB, IG | Wed Dec 23, 12:00 | `t2-1..3-1080x1350.png` (pending) | none | |
-| T3 | FB, IG | Thu Dec 24, 10:00 | `t3-1080x1350.png`, `t3-1200x630.png` (pending; typographic unless Avi supplies an owned scenery photo by Dec 21) | none | |
-| T4 | FB, IG, IG Story | Tue Dec 29, 12:00 | `t4-1080x1350.png`, `t4-1080x1920.png` (pending) | none (email) | |
-| T5 | FB, IG | Mon Jan 4, 08:30 | `t5-1080x1350.png`, `t5-1200x630.png` (pending) | none | |
-| T6 | FB, IG Story, LI | Wed Jan 6, 07:30 | `t6-1080x1350.png`, `t6-1080x1920.png`, `t6-1200x630.png`, `t6-1200x627.png` (pending) | Calendly + UTMs | |
+| T1 | FB, IG, LI | Mon Dec 21, 08:30 | `t1-1080x1350.png`, `t1-1200x630.png`, `t1-1200x627.png` (received Dec 15, `social/mm-coming/`) | none | |
+| T2 | FB, IG | Wed Dec 23, 12:00 | `t2-1..3-1080x1350.png` (re-render requested Dec 15: copy changed) | none | |
+| T3 | FB, IG | Thu Dec 24, 10:00 | `t3-1080x1350.png`, `t3-1200x630.png` (received Dec 15, `social/mm-coming/`) | none | |
+| T4 | FB, IG, IG Story | Tue Dec 29, 12:00 | `t4-1080x1350.png`, `t4-1080x1920.png` (received Dec 15, `social/mm-coming/`) | none (email) | |
+| T5 | FB, IG | Mon Jan 4, 08:30 | `t5-1080x1350.png`, `t5-1200x630.png` (received Dec 15, `social/mm-coming/`) | none | |
+| T6 | FB, IG Story, LI | Wed Jan 6, 07:30 | `t6-1080x1350.png`, `t6-1080x1920.png`, `t6-1200x630.png`, `t6-1200x627.png` (received Dec 15, `social/mm-coming/`) | Calendly + UTMs | |
 
 ### T1 text
 
@@ -98,4 +98,4 @@ https://calendly.com/emerxing?utm_source=linkedin&utm_medium=social&utm_campaign
 
 - [x] No rates or "value" figures · [x] no reach, copies or readership numbers · [x] "Stories", never "News"
 - [x] No people in images · [x] no symplycity.com or staging links · [x] UTMs lowercase and in the G7 convention
-- [ ] Content writer review · [ ] images received and checked for D21 and contrast · [ ] Calendly link opens the Founding Partner event
+- [x] Content writer review (Dec 15) · [ ] images received (all but the re-renders noted above) and checked for D21 and contrast · [ ] Calendly link opens the Founding Partner event
