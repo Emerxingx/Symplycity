@@ -31,6 +31,7 @@
   --color-link: var(--color-text-inverse);
   --color-link-hover: var(--color-text-inverse); /* not #900000: ~2:1 on #111 */
   --color-text-muted: var(--color-text-inverse-muted);
+  --color-meta: var(--color-text-inverse-muted); /* dates and captions: grey-550 on #111 fails */
   --color-brand: var(--color-text-inverse-muted); /* numbers and edges: red on #111 is 2.82:1 */
   --color-secondary-hover: var(--charcoal-800); /* #333 under a white label, 12.63:1 */
 
