@@ -11,17 +11,16 @@
   "timezone": "America/Vancouver",
   "colourway": {
     "id": "01",
-    "accent": "#CF1F2E",
-    "primary": "#0E1B2E",
+    "accent": "#BC0000",
+    "primary": "#111111",
     "surface": "#FFFFFF",
     "on_accent": "#FFFFFF",
-    "focus": "#CF1F2E",
+    "focus": "#BC0000",
     "pairs": [
       { "fg": "primary", "bg": "surface", "use": "text" },
       { "fg": "surface", "bg": "primary", "use": "text" },
       { "fg": "accent", "bg": "surface", "use": "text" },
       { "fg": "on_accent", "bg": "accent", "use": "text" },
-      { "fg": "accent", "bg": "primary", "use": "large-text" },
       { "fg": "focus", "bg": "surface", "use": "focus" }
     ]
   },
