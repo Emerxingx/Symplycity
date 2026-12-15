@@ -28,6 +28,8 @@ export const COLLECTIONS = [
   'stories',
   'offers',
   'events',
+  'pages',
+  'banners',
 ] as const;
 export type Collection = (typeof COLLECTIONS)[number];
 export type Snapshot = Record<Collection, Entry[]> & { files: { file: string; text: string }[] };
@@ -97,7 +99,7 @@ function g3(s: Snapshot, report: Report) {
       });
   };
   scan([...s.profiles, ...s.events], 'error');
-  scan(s.stories, 'warn');
+  scan([...s.stories, ...s.pages, ...s.banners], 'warn');
 }
 
 // --- G4 Alt text -----------------------------------------------------------------------------
@@ -156,10 +158,31 @@ export function findPlaceholder(text: string): string | undefined {
     if (m) return m[0];
   }
 }
+/** Every positive rate-card amount, confirmed or not: none may appear on the site (decision B1). */
+function rateAmounts(s: Snapshot): number[] {
+  return [
+    ...new Set(
+      s['rate-cards'].flatMap((c) =>
+        (c.data?.prices ?? [])
+          .map((p: { amount?: unknown }) => p.amount)
+          .filter((a: unknown): a is number => typeof a === 'number' && a > 0),
+      ),
+    ),
+  ];
+}
 function g5(s: Snapshot, report: Report) {
   for (const { file, text } of s.files) {
     const hit = findPlaceholder(text);
     if (hit) report('G5', file, `placeholder "${hit}" in content`);
+  }
+  // CMS-edited copy (pages, banners) fails before it renders, not only in dist.
+  const amounts = rateAmounts(s);
+  for (const { file, data } of [...s.pages, ...s.banners]) {
+    const text = JSON.stringify(data);
+    const claim = findBannedClaim(text);
+    if (claim) report('G5', file, `banned price or reach claim "${claim}"`);
+    const rate = findRatePrice(text, amounts);
+    if (rate) report('G5', file, `rate-card price "${rate}" (decision B1: "Ask us")`);
   }
   const published = s['rate-cards'].filter((c) => c.data?.status === 'published');
   for (const { file, data } of s['rate-cards']) {
@@ -245,6 +268,63 @@ function g7(s: Snapshot, report: Report) {
         );
 }
 
+// --- CMS pages and banners: references and folders (ADR-0004 §7) -----------------------------
+// Blocks hold references, so the source entry's gate applies: people (G1), sponsors (G2), link codes (G7).
+type Ref = { gate: Gate; collection: Collection; id: string; what: string };
+function blockRefs(block: any): Ref[] {
+  const ref = (gate: Gate, collection: Collection, id: unknown, what: string) =>
+    typeof id === 'string' ? [{ gate, collection, id, what }] : [];
+  switch (block?.type) {
+    case 'people-spotlight':
+      return (block.profiles ?? []).flatMap((p: unknown) => ref('G1', 'profiles', p, 'profile'));
+    case 'quote':
+      return ref('G1', 'profiles', block.profile, 'profile');
+    case 'partner-content':
+      return ref('G2', 'advertisers', block.sponsor, 'sponsor');
+    case 'story-feature':
+      return ref('G1', 'stories', block.story, 'story');
+    default:
+      return [];
+  }
+}
+function targets(value: any): any[] {
+  const out: any[] = [];
+  walk(value, (_k, v) => {
+    if (v && typeof v === 'object' && !Array.isArray(v) && typeof v.kind === 'string') out.push(v);
+  });
+  return out;
+}
+function gPages(s: Snapshot, report: Report) {
+  const ids = (c: Collection) => new Set(s[c].map((e) => e.id));
+  const codes = new Set(s.links.flatMap((l) => (l.data?.links ?? []).map((x: any) => x.code)));
+  const signed = new Set(
+    s.profiles
+      .filter((p) => p.data?.release?.status === 'signed' && p.data.release.scope?.includes('web'))
+      .filter((p) => !p.data.minors_present || p.data.guardian_consent?.status === 'signed')
+      .map((p) => p.id),
+  );
+  for (const { file, data } of [...s.pages, ...s.banners]) {
+    const folder = file.split('/')[1];
+    if (file.startsWith('pages/') && data?.city !== folder)
+      report('SCHEMA', file, `city "${data?.city}" does not match its folder "${folder}"`);
+    for (const t of targets(data))
+      if (t.kind === 'link' && !codes.has(t.code))
+        report('G7', file, `link code "${t.code}" is not in the register`);
+    if (data?.status !== 'published') continue;
+    for (const block of data.blocks ?? [])
+      for (const r of blockRefs(block)) {
+        if (!ids(r.collection).has(r.id))
+          report(r.gate, file, `${block.type}: ${r.what} "${r.id}" does not exist`);
+        else if (r.collection === 'profiles' && !signed.has(r.id))
+          report(
+            'G1',
+            file,
+            `${block.type}: "${r.id}" has no signed web release (or guardian consent)`,
+          );
+      }
+  }
+}
+
 // --- G8 Contrast -------------------------------------------------------------------------------
 const HEX = /^#[0-9a-f]{6}$/i;
 function luminance(hex: string): number {
@@ -301,7 +381,7 @@ function collector(env: GateEnv) {
 
 export function runContentGates(s: Snapshot, env: GateEnv): Violation[] {
   const { out, report } = collector(env);
-  for (const gate of [g1, g2, g3, g4, g5, g6, g7, g8]) gate(s, report);
+  for (const gate of [g1, g2, g3, g4, g5, g6, g7, gPages, g8]) gate(s, report);
   g9(env, report);
   return out;
 }
@@ -321,21 +401,13 @@ export function runDistGates(
     ).map((o) => o.code),
   );
   const dead = s.offers.map((o) => o.data?.code).filter((c) => c && !live.has(c));
-  const rateAmounts = [
-    ...new Set(
-      s['rate-cards'].flatMap((c) =>
-        (c.data?.prices ?? [])
-          .map((p: { amount?: unknown }) => p.amount)
-          .filter((a: unknown): a is number => typeof a === 'number' && a > 0),
-      ),
-    ),
-  ];
+  const rateAmountList = rateAmounts(s);
   for (const { file, text } of dist) {
     const hit = findPlaceholder(text);
     if (hit) report('G5', file, `placeholder "${hit}" in built output`);
     const claim = findBannedClaim(text);
     if (claim) report('G5', file, `banned price or reach claim "${claim}" in built output`);
-    const rate = findRatePrice(text, rateAmounts);
+    const rate = findRatePrice(text, rateAmountList);
     if (rate) report('G5', file, `rate-card price "${rate}" on the site (decision B1: "Ask us")`);
     for (const code of dead)
       if (new RegExp(`offer-${escapeRegExp(String(code))}(?![A-Za-z0-9-])`).test(text))

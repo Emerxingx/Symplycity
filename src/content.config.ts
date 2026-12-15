@@ -15,4 +15,7 @@ export const collections = {
   categories: defineCollection({ loader: json('categories'), schema: s.categoriesSchema }),
   team: defineCollection({ loader: json('team'), schema: s.teamSchema }),
   links: defineCollection({ loader: json('links'), schema: s.linkRegisterSchema }),
+  // ADR-0004: CMS pages built from blocks (pages/<city|site>/<slug>.json) and the running banner.
+  pages: defineCollection({ loader: json('pages'), schema: s.pageSchema }),
+  banners: defineCollection({ loader: json('banners'), schema: s.bannerSchema }),
 };
