@@ -87,6 +87,16 @@ paid-partnership labels or Meta Business Suite. Recommended: Avi creates the **"
 profile** (he stays its admin) and sends the Page link; that Page URL then goes into `site.json` `social.facebook` via
 its owner.
 
+## 3. Instagram status (checked logged out, Dec 15)
+
+- **@emerxingmedia** exists: "Emerxing Media", 5 followers, 14 following, links to emerxingmedia.com and Threads. Avi
+  asked the SMM to manage it (Dec 15). Its bio reads "Your City. Your Communities. Your Stories.", but the approved tagline
+  is "Your City. Your Community. Your Story." The fix waits on Avi's OK.
+- **@symplycity** is taken by an unrelated personal account ("Symplycity Michael", last post 2020).
+- **@symplycitymedia** looks free ("Profile isn't available" when logged out), and it matches the Facebook username.
+  Avi asked for a SymplyCity Instagram (Dec 15). It will be created as `symplycitymedia`, name "SymplyCity.com", with the
+  bio below. Avi signs in and enters any password or code himself; the SMM fills in only the public profile fields.
+
 ## 3a. Setting up Instagram and LinkedIn (Avi does this; the SMM never signs in)
 
 Use the same details everywhere so the brand reads as one:
