@@ -1,0 +1,102 @@
+// The dist audit (scripts/dist-audit.mjs) must pass a clean page and name each broken rule.
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
+
+const ORIGIN = 'https://www.symplycity.com';
+
+function page(path: string, opts: { head?: string; body?: string } = {}) {
+  return `<!doctype html><html lang="en-CA"><head>
+<meta name="robots" content="noindex, nofollow">
+<title>A clean page | SymplyCity</title>
+<meta name="description" content="A page that follows every rule.">
+<link rel="canonical" href="${ORIGIN}${path}">
+<meta property="og:type" content="website"><meta property="og:locale" content="en_CA">
+<meta property="og:title" content="t"><meta property="og:description" content="d">
+<meta property="og:url" content="${ORIGIN}${path}"><meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"${ORIGIN}${path}#webpage"}]}</script>
+${opts.head ?? ''}</head><body><a href="#main">Skip to content</a><header><nav aria-label="Main"><a href="/">Home</a></nav></header>
+<main id="main"><h1>Heading</h1><p>Local stories.</p>${opts.body ?? ''}</main><footer>EmerXing Media</footer></body></html>`;
+}
+
+const root = mkdtempSync(join(tmpdir(), 'dist-audit-'));
+afterAll(() => rmSync(root, { recursive: true, force: true }));
+
+function audit(name: string, files: Record<string, string>, paths: string[]) {
+  const dist = join(root, name);
+  for (const [rel, html] of Object.entries(files)) {
+    mkdirSync(join(dist, rel, '..'), { recursive: true });
+    writeFileSync(join(dist, rel), html);
+  }
+  const urls = join(root, `${name}.json`);
+  writeFileSync(
+    urls,
+    JSON.stringify({ pages: paths.map((path) => ({ path, indexable: true })), machine: [] }),
+  );
+  const r = spawnSync(process.execPath, ['scripts/dist-audit.mjs', dist], {
+    env: { ...process.env, URLS_JSON: urls },
+    encoding: 'utf8',
+  });
+  return { code: r.status, out: r.stdout + r.stderr };
+}
+
+const notFound = { '404.html': page('/404.html') };
+
+describe('dist audit', () => {
+  it('passes a page that follows every rule', () => {
+    const r = audit('clean', { 'index.html': page('/'), ...notFound }, ['/']);
+    expect(r.out).toContain('0 errors');
+    expect(r.code).toBe(0);
+  });
+
+  const broken: [string, string, { head?: string; body?: string }][] = [
+    ['h1', '2 <h1> elements', { body: '<h1>Second</h1>' }],
+    ['wording', '"News"', { body: '<p>Local News</p>' }],
+    ['prices', 'price text', { body: '<p>From $220 a month</p>' }],
+    ['placeholder', 'placeholder', { body: '<p>[TO CONFIRM]</p>' }],
+    ['claims', 'banned wording', { body: '<p>valued at more</p>' }],
+    ['inline-script', 'inline <script>', { body: '<script>alert(1)</script>' }],
+    [
+      'third-party',
+      'https://www.googletagmanager.com',
+      {
+        head: '<script src="https://www.googletagmanager.com/gtag/js"></script>',
+      },
+    ],
+    ['links', 'broken internal link', { body: '<a href="/missing/">x</a>' }],
+    ['contact', 'is not 778-887-8465', { body: '<a href="tel:+16045550100">call</a>' }],
+    ['alt', 'filename alt', { body: '<img src="/a.jpg" alt="IMG_4031.jpg" width="1" height="1">' }],
+    ['cls', 'without width/height', { body: '<img src="/a.jpg" alt="A family on a porch">' }],
+    [
+      'json-ld',
+      'FAQPage',
+      {
+        head: '<script type="application/ld+json">{"@graph":[{"@type":"FAQPage"}]}</script>',
+      },
+    ],
+  ];
+  for (const [rule, text, opts] of broken) {
+    it(`fails [${rule}]`, () => {
+      const r = audit(`broken-${rule}`, { 'index.html': page('/', opts), ...notFound }, ['/']);
+      expect(r.out).toContain(`[${rule}]`);
+      expect(r.out).toContain(text);
+      expect(r.code).toBe(1);
+    });
+  }
+
+  it('fails a built page missing from urls.json', () => {
+    const files = { 'index.html': page('/'), 'about/index.html': page('/about/'), ...notFound };
+    const r = audit('unlisted', files, ['/']);
+    expect(r.out).toContain('built but missing from urls.json');
+    expect(r.code).toBe(1);
+  });
+
+  it('fails a non-production page without noindex', () => {
+    const html = page('/').replace('<meta name="robots" content="noindex, nofollow">', '');
+    const r = audit('indexable', { 'index.html': html, ...notFound }, ['/']);
+    expect(r.out).toContain('[robots]');
+    expect(r.code).toBe(1);
+  });
+});

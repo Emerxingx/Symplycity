@@ -1,0 +1,21 @@
+{
+  "$comment": "Every route the site serves (HANDOFF §7.3 DoD: add a row with each new route). template: the §8.7 budget row. indexable: in the production sitemap and never noindex there. Read by tests/e2e.",
+  "pages": [
+    { "path": "/", "seo": "home", "template": "home", "indexable": true },
+    { "path": "/maple-meadows/", "seo": "city", "template": "home", "indexable": true },
+    {
+      "path": "/maple-meadows/advertise/",
+      "seo": "advertise",
+      "template": "advertise",
+      "indexable": true
+    },
+    { "path": "/albion-life/", "seo": "albionLife", "template": "story", "indexable": true },
+    { "path": "/about/", "seo": "about", "template": "story", "indexable": true },
+    { "path": "/contact/", "seo": "contact", "template": "story", "indexable": true }
+  ],
+  "machine": [
+    { "path": "/version.json", "status": 200 },
+    { "path": "/robots.txt", "status": 200 }
+  ],
+  "notFound": ["/this-page-does-not-exist/", "/maple-meadows/no-such-story/"]
+}
