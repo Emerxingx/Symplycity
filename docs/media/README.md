@@ -27,8 +27,8 @@ media producer's `media-plan.md`; this file is the short version that lives with
 3. **Prepare.** Run `node scripts/media/prepare.mjs <intake file> src/assets/<path>.jpg`. It applies the photo's
    orientation, fits it inside 2400 px, converts to sRGB and writes no EXIF, XMP or IPTC. It then re-reads the
    output and fails if any GPS or metadata is left.
-4. **Register.** Add one row to `docs/media/register.csv`. `npm test` fails if any image in `src/assets/`,
-   `public/og/` or the favicons in `public/` has no row.
+4. **Register.** Add one row to `docs/media/register.csv`. `npm test` fails if any image in `src/assets/` or
+   `public/` (except the edition PDFs in `public/editions/`) has no row.
 5. **Data.** Give the image `alt` (G4: at least 5 characters and not a filename) or `decorative: true` for pure
    ornament only, plus a `credit`.
 6. **Gates.** Run `npm run verify`, `npm run security:local` and `npm run preview:smoke`. S4 also fails on GPS EXIF in
@@ -48,6 +48,7 @@ src/assets/team/                     <team-slug>.jpg
 src/assets/businesses/<slug>/        <nn>-<descriptor>.jpg
 src/assets/video/                    <video-slug>-thumb.jpg
 src/assets/illustrations/            <descriptor>.png|svg ; AI: ai-<descriptor>.png
+src/assets/media/<city>/             CMS uploads (Sveltia media folder; stored as "media/<city>/<file>")
 public/og/                           <seo.ts page key>.jpg|png (1200×630)
 public/                              favicon.svg, favicon.ico, apple-touch-icon.png
 ```
