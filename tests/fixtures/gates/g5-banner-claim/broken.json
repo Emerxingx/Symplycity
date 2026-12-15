@@ -1,0 +1,15 @@
+{
+  "why": "A running banner (on every page) claims a reach figure",
+  "add": {
+    "banners": [
+      {
+        "id": "test-banner",
+        "data": {
+          "text": "Reach 20,000 impressions every month with Maple Meadows",
+          "active_from": "2026-12-01",
+          "status": "published"
+        }
+      }
+    ]
+  }
+}

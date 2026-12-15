@@ -1,0 +1,15 @@
+{
+  "why": "A banner that talks about partners without a figure or price",
+  "add": {
+    "banners": [
+      {
+        "id": "test-banner",
+        "data": {
+          "text": "Founding Partner seats are open. Rates: ask us.",
+          "active_from": "2026-12-01",
+          "status": "published"
+        }
+      }
+    ]
+  }
+}

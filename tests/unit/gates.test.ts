@@ -24,6 +24,9 @@ const EXTRA = [
   'g5-reach-claim',
   'g5-rate-price',
   'g9-noindex-missing',
+  'g1-page-quote',
+  'g5-banner-claim',
+  'g7-page-link',
 ];
 const gateOf = (dir: string) => dir.split('-')[0]!.toUpperCase();
 
