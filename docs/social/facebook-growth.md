@@ -10,7 +10,7 @@ never buy followers or likes, never join engagement pods, and never run "like/sh
 | # | Change | Now | Proposed |
 |---|---|---|---|
 | P1 | Intro/bio | Was: "SYMPLY CITY / Your City. Your Community. Your Story. / A collection of free local magazines celebrating real people, sharing authentic stories and connecting residents with local businesses they can trust. Building stronger communities through print, digital" (cut off at 255 chars) | **Done Dec 15** (Avi: "Yes, both"): `Your City. Your Community. Your Story. City magazines of local stories, by neighbours. First title: SymplyCity: Maple Meadows (Maple Ridge & Pitt Meadows, BC).` |
-| P2 | Action button | "Send message" (Messenger) | Approved: "Book now" → calendly.com/emerxing. **Not possible:** Facebook's "Book now" only connects listed booking apps, and Calendly isn't one. Nothing saved. Options for Avi: "Contact us" or "Learn more" linking to calendly.com/emerxing, or keep "Send message". |
+| P2 | Action button | Was "Send message" (Messenger) | **Done Dec 15:** "Contact us" → `https://calendly.com/emerxing` (Avi: "Contact us", after Facebook's "Book now" turned out to accept only its listed booking apps, not Calendly). Switch to `/book/` with UTMs at launch. |
 | P3 | Cover and profile art | old gold/navy seal | D21 cover (1640×624) and profile mark from the visual designer |
 | P4 | Pinned post | none | E0 "The December edition is here" once approved |
 | P5 | Website | removed | `https://symplycity.com/` at launch only |
