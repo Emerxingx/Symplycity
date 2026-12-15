@@ -2,24 +2,30 @@
 // npm registry and checked against its sha512 integrity, so it adds no npm dependency), a generated
 // config.yml, index.html and an .htaccess with the admin's own CSP and noindex. Upload target: the
 // cms subdomain (a separate deploy job, ADR-0004 build plan PR 7). Usage: node scripts/build-cms.mjs
+// Never part of `astro build` or deploy.yml. Fails closed: dist-cms/ exists only after a verified build.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { cmsConfig } from '../cms/config.mjs';
 
-export const SVELTIA = {
-  version: '5.8.0',
-  url: 'https://registry.npmjs.org/@sveltia/cms/-/cms-5.8.0.tgz',
-  // npm `dist.integrity` for @sveltia/cms@5.8.0 (MIT). Change both lines together, in a reviewed PR.
-  integrity:
-    'sha512-WfYwmUeyJ9NpdK8iw8a1jlsMLpr2Nwi0pta542emneQcxhEHiP+4Qdmj5ibMBLWPNYqtFRC06efBIlUvFhSxrQ==',
-};
+/** The pinned bundle: version, tarball URL and npm `dist.integrity`, bumped together in a reviewed PR. */
+export const SVELTIA = JSON.parse(
+  readFileSync(new URL('../cms/sveltia.lock.json', import.meta.url), 'utf8'),
+);
 
 // The admin talks to itself, GitHub's API and GitHub's status page. The bundle and its chunks are served
 // locally; only the editor UI's fonts and icon font come from jsDelivr (the admin origin only, never the
-// public site). Sveltia's update check (unpkg) stays blocked on purpose: the version is pinned here.
+// public site, so security/third-party-origins.txt, the public allow list, does not change). Sveltia's update check (unpkg) stays blocked on purpose: the version is pinned here.
 export const CMS_CSP = [
   "default-src 'self'",
   "script-src 'self'",
@@ -81,7 +87,11 @@ export function verifyIntegrity(bytes, integrity = SVELTIA.integrity) {
   if (actual !== expected) throw new Error(`@sveltia/cms tarball integrity mismatch (${algo})`);
 }
 
-async function main(out = 'dist-cms', cache = 'node_modules/.cache/sveltia') {
+export async function main(out = 'dist-cms', cache = 'node_modules/.cache/sveltia') {
+  // Fail closed: remove any earlier build first, assemble in a temp folder, rename only at the end.
+  rmSync(out, { recursive: true, force: true });
+  const tmp = `${out}.tmp`;
+  rmSync(tmp, { recursive: true, force: true });
   const tgz = join(cache, `cms-${SVELTIA.version}.tgz`);
   if (!existsSync(tgz)) {
     mkdirSync(cache, { recursive: true });
@@ -89,20 +99,25 @@ async function main(out = 'dist-cms', cache = 'node_modules/.cache/sveltia') {
     if (!res.ok) throw new Error(`download failed: ${res.status} ${SVELTIA.url}`);
     writeFileSync(tgz, Buffer.from(await res.arrayBuffer()));
   }
-  verifyIntegrity(readFileSync(tgz));
+  try {
+    verifyIntegrity(readFileSync(tgz));
+  } catch (err) {
+    rmSync(tgz, { force: true }); // never keep an unverified tarball
+    throw err;
+  }
   const unpack = join(cache, `unpacked-${SVELTIA.version}`);
   rmSync(unpack, { recursive: true, force: true });
   mkdirSync(unpack, { recursive: true });
   execFileSync('tar', ['-xzf', tgz, '-C', unpack, 'package/dist'], { stdio: 'inherit' });
-  rmSync(out, { recursive: true, force: true });
   // The classic script and the chunks it loads; no source maps (as on the site) and no ESM copy.
-  cpSync(join(unpack, 'package', 'dist'), out, {
+  cpSync(join(unpack, 'package', 'dist'), tmp, {
     recursive: true,
     filter: (src) => !/\.map$|sveltia-cms\.mjs$/.test(src),
   });
-  writeFileSync(join(out, 'index.html'), INDEX_HTML);
-  writeFileSync(join(out, 'config.yml'), configYaml());
-  writeFileSync(join(out, '.htaccess'), HTACCESS);
+  writeFileSync(join(tmp, 'index.html'), INDEX_HTML);
+  writeFileSync(join(tmp, 'config.yml'), configYaml());
+  writeFileSync(join(tmp, '.htaccess'), HTACCESS);
+  renameSync(tmp, out);
   console.log(`CMS admin built in ${out}/ (Sveltia CMS ${SVELTIA.version}, integrity verified)`);
 }
 

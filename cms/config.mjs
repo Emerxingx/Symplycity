@@ -28,15 +28,6 @@ const md = (name, label, o = {}) => ({
   hint: 'No raw HTML. Headings start at level 3 (the block heading is level 2).',
   ...o,
 });
-const num = (name, label, min, max, o = {}) => ({
-  name,
-  label,
-  widget: 'number',
-  value_type: 'int',
-  min,
-  max,
-  ...o,
-});
 const bool = (name, label, o = {}) => ({ name, label, widget: 'boolean', default: false, ...o });
 const date = (name, label, o = {}) => ({ name, label, widget: 'datetime', type: 'date', ...o });
 const slugField = (name, label, hint) =>
@@ -45,17 +36,28 @@ const slugField = (name, label, hint) =>
     hint,
   });
 
+export const FOCUS = ['centre', 'top', 'bottom', 'left', 'right', 'attention'];
 export const image = (name = 'image', label = 'Image') => ({
   name,
   label,
   widget: 'object',
   fields: [
-    { name: 'src', label: 'File', widget: 'image' },
+    {
+      name: 'src',
+      label: 'File',
+      widget: 'image',
+      hint: 'JPG, PNG or SVG. Stored under src/assets.',
+    },
     str('alt', 'Alt text', {
-      hint: 'Describe the image (5+ characters, not a file name). Leave as is if decorative.',
+      hint: 'Describe what\'s shown, 125 characters or fewer, no "image of". Not a file name.',
     }),
-    bool('decorative', 'Decorative (no alt text needed)'),
-    opt(str('credit', 'Photo credit')),
+    bool('decorative', 'Decorative', { hint: 'Only for pure ornament: screen readers skip it.' }),
+    opt(
+      str('credit', 'Photo credit', {
+        hint: 'Shown with the caption. A missing credit is a warning.',
+      }),
+    ),
+    select('focus', 'Keep in view when cropped', FOCUS, { default: 'centre' }),
   ],
 });
 
@@ -88,98 +90,81 @@ const cta = (name = 'cta', label = 'Button') => ({
 });
 
 // --- blocks (ADR-0004 §5a); names and enums must equal src/lib/blocks.ts ------------------------------
+const tone = () =>
+  select('tone', 'Look', ['default', 'inverse'], {
+    default: 'default',
+    hint: 'inverse = navy ground',
+  });
+
+/** R1: the 13 launch blocks (UX spec 08). R2 blocks arrive with their collections. */
 export const BLOCK_FIELDS = {
   hero: [
     str('heading', 'Heading (the page title)'),
-    opt(str('lede', 'Intro line')),
+    opt(
+      str('lede', 'Intro', { hint: 'Answer first: 40 to 60 words on pages search engines index.' }),
+    ),
     opt(image()),
+    opt(image('image_mobile', 'Phone crop (4:5)')),
     opt(cta()),
     opt(cta('cta_secondary', 'Second button')),
+    tone(),
   ],
   'section-heading': [str('heading', 'Heading'), opt(str('intro', 'Intro'))],
-  'rich-text': [md('body', 'Text')],
+  'rich-text': [
+    md('body', 'Text'),
+    select('width', 'Width', ['text', 'wide'], { default: 'text' }),
+  ],
   image: [
     image(),
     opt(str('caption', 'Caption')),
     select('size', 'Size', ['content', 'wide'], { default: 'content' }),
   ],
-  'image-text': [
-    image(),
-    md('body', 'Text'),
-    select('side', 'Image side', ['left', 'right'], { default: 'left' }),
-  ],
   'card-grid': [
-    opt(str('heading', 'Heading')),
+    opt(str('heading', 'Heading', { hint: '8 words or fewer' })),
+    select('style', 'Style', ['cards', 'numbered'], {
+      default: 'cards',
+      hint: 'numbered = steps',
+    }),
     {
       name: 'cards',
       label: 'Cards',
       widget: 'list',
       min: 2,
       max: 6,
-      fields: [str('title', 'Title'), str('text', 'Text'), target(), opt(image())],
+      fields: [
+        str('title', 'Title', { hint: '6 words or fewer' }),
+        str('text', 'Text', { hint: '45 words or fewer' }),
+        opt(target('target', 'Whole card links to')),
+        opt(image()),
+      ],
     },
   ],
   'cta-band': [
     str('heading', 'Heading'),
-    str('text', 'Text'),
+    str('text', 'Text', { hint: 'Two sentences at most.' }),
     cta(),
-    select('tone', 'Tone', ['default', 'accent'], { default: 'default' }),
+    opt(cta('cta_secondary', 'Second button')),
+    tone(),
   ],
   banner: [
     select('tone', 'Tone', ['info', 'notice'], { default: 'info' }),
-    str('text', 'Text'),
+    str('text', 'Text', { hint: '60 words or fewer. No prices or figures.' }),
     opt(target()),
   ],
-  'story-feature': [
-    slugField('story', 'Story', 'The story file name'),
-    select('layout', 'Layout', ['wide', 'split'], { default: 'wide' }),
-  ],
-  'story-list': [
-    opt(str('heading', 'Heading')),
-    select('source', 'Which stories', ['latest', 'topic', 'edition', 'manual']),
-    opt(slugField('topic', 'Topic')),
-    opt(str('edition', 'Edition (yyyy-mm)')),
-    opt({
-      name: 'stories',
-      label: 'Stories (manual only)',
-      widget: 'list',
-      max: 12,
-      field: slugField('story', 'Story'),
-    }),
-    num('limit', 'How many', 3, 12, { default: 6 }),
-  ],
   'edition-showcase': [
+    select('layout', 'Layout', ['feature', 'strip'], {
+      default: 'feature',
+      hint: 'strip = 2 or 3 covers with text',
+    }),
     str('edition', 'Edition (yyyy-mm or latest)', { default: 'latest' }),
+    opt(str('heading', 'Heading')),
+    opt(str('text', 'Text', { hint: '50 words or fewer' })),
     bool('show_pdf_link', 'Link to the PDF', { default: true }),
   ],
   'key-dates': [],
   'rates-ask-us': [
     opt(str('heading', 'Heading')),
     opt(str('text', 'Text', { hint: 'Never a price: the site always says "Ask us".' })),
-  ],
-  'founding-partners': [
-    slugField('city', 'City'),
-    select('show', 'Show', ['open-categories', 'partners', 'both'], { default: 'both' }),
-  ],
-  'advertiser-grid': [slugField('city', 'City'), opt(slugField('category', 'Category'))],
-  'offer-list': [slugField('city', 'City'), num('limit', 'How many', 1, 24, { default: 6 })],
-  'partner-content': [
-    slugField('sponsor', 'Sponsor (advertiser)'),
-    opt(slugField('story', 'Story')),
-  ],
-  'people-spotlight': [
-    opt(str('heading', 'Heading')),
-    {
-      name: 'profiles',
-      label: 'People',
-      widget: 'list',
-      min: 1,
-      max: 8,
-      field: slugField('profile', 'Profile', 'Needs a signed release covering web'),
-    },
-  ],
-  quote: [
-    slugField('profile', 'Profile', 'The quote comes from the profile; needs a signed web release'),
   ],
   'team-list': [],
   faq: [
@@ -193,16 +178,11 @@ export const BLOCK_FIELDS = {
       fields: [str('q', 'Question'), md('a', 'Answer')],
     },
   ],
-  video: [
-    str('video_id', 'YouTube video ID', { pattern: ['^[A-Za-z0-9_-]{11}$', '11 characters'] }),
-    str('title', 'Title'),
-    opt(md('transcript', 'Transcript')),
-    bool('captions_verified', 'Captions checked by a person'),
-  ],
   'nominate-cta': [
     slugField('city', 'City'),
     opt(str('heading', 'Heading')),
     opt(str('text', 'Text')),
+    tone(),
   ],
 };
 
@@ -248,9 +228,10 @@ function pagesCollection(city) {
     label: city === 'site' ? 'Site pages' : `${city}: Pages`,
     label_singular: 'Page',
     folder: `src/content/pages/${city}`,
-    // Uploads go to the city's own media folder, so cms-scope can hold a publisher to it.
-    media_folder: `/public/media/${city}`,
-    public_folder: `/media/${city}`,
+    // Uploads go to the city's own folder under src/assets (Astro's image pipeline, src/lib/media.ts),
+    // stored as media/<city>/<file>, so cms-scope can hold a publisher to it.
+    media_folder: `/src/assets/media/${city}`,
+    public_folder: `media/${city}`,
     format: 'json',
     extension: 'json',
     create: true,
@@ -294,7 +275,9 @@ export function cmsConfig({ cityIds = cities(), siteUrl = SITE_URL } = {}) {
       name: 'github',
       repo: REPO,
       branch: 'main',
-      auth_methods: ['token'], // until the OAuth client exists (ADR-0004 build plan PR 8)
+      // Local-repository mode (served on 127.0.0.1) needs no sign-in. Once cms.symplycity.com exists, editors
+      // sign in with a token until the OAuth client exists (ADR-0004 build plan PR 8).
+      auth_methods: ['token'],
       squash_merges: true,
       commit_messages: {
         create: 'content(cms): create {{collection}} "{{slug}}"',
@@ -307,8 +290,8 @@ export function cmsConfig({ cityIds = cities(), siteUrl = SITE_URL } = {}) {
     },
     publish_mode: { type: 'editorial_workflow', direct_publish: false },
     site_url: siteUrl,
-    media_folder: 'public/media',
-    public_folder: '/media',
+    media_folder: 'src/assets/media',
+    public_folder: 'media',
     output: { omit_empty_optional_fields: true, json: { indent_style: 'space', indent_size: 2 } },
     collections: [
       bannersCollection(cityIds),

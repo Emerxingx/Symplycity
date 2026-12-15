@@ -1,6 +1,9 @@
 // ADR-0004 §7a: the CMS field config can't drift from the Zod block schemas, and the admin build stays
 // locked down (pinned bundle, its own CSP, noindex, token sign-in, editorial workflow).
-import { describe, expect, it } from 'vitest';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
 import type { z } from 'astro/zod';
 import { BLOCKS, BLOCK_TYPES, bannerSchema, pageSchema } from '../../src/lib/blocks';
 import { BLOCK_FIELDS, TARGET_KINDS, cmsConfig } from '../../cms/config.mjs';
@@ -8,7 +11,9 @@ import {
   CMS_CSP,
   HTACCESS,
   INDEX_HTML,
+  SVELTIA,
   configYaml,
+  main,
   verifyIntegrity,
 } from '../../scripts/build-cms.mjs';
 
@@ -93,8 +98,9 @@ describe('CMS config matches src/lib/blocks.ts', () => {
   });
   it('writes each city into its own folder with a fixed city value', () => {
     expect(page.folder).toBe('src/content/pages/maple-meadows');
-    expect(page.media_folder).toBe('/public/media/maple-meadows');
-    expect(page.public_folder).toBe('/media/maple-meadows');
+    // Images go through Astro's pipeline: stored as media/<city>/<file>, relative to src/assets.
+    expect(page.media_folder).toBe('/src/assets/media/maple-meadows');
+    expect(page.public_folder).toBe('media/maple-meadows');
     expect(page.fields.find((f: Field) => f.name === 'city')).toMatchObject({
       widget: 'hidden',
       default: 'maple-meadows',
@@ -129,5 +135,32 @@ describe('CMS workflow and admin build', () => {
   });
   it('refuses a tarball that does not match the pinned integrity', () => {
     expect(() => verifyIntegrity(Buffer.from('not the bundle'))).toThrow(/integrity mismatch/);
+  });
+  it('pins one version, its registry tarball and a sha512 in cms/sveltia.lock.json', () => {
+    const lock = JSON.parse(readFileSync('cms/sveltia.lock.json', 'utf8'));
+    expect(lock).toEqual(SVELTIA);
+    expect(Object.keys(lock).sort()).toEqual(['integrity', 'url', 'version']);
+    expect(lock.url).toBe(`https://registry.npmjs.org/@sveltia/cms/-/cms-${lock.version}.tgz`);
+    expect(lock.integrity).toMatch(/^sha512-[A-Za-z0-9+/]{86}==$/);
+  });
+  it('fails closed: no network or a bad tarball leaves no dist-cms', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'cms-build-'));
+    const out = join(dir, 'dist-cms');
+    mkdirSync(out); // an earlier build must not survive a failed one
+    const offline = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
+    await expect(main(out, join(dir, 'cache'))).rejects.toThrow('offline');
+    expect(existsSync(out)).toBe(false);
+    offline.mockResolvedValue(new Response('not the bundle'));
+    await expect(main(out, join(dir, 'cache'))).rejects.toThrow(/integrity mismatch/);
+    expect(existsSync(out)).toBe(false);
+    expect(existsSync(join(dir, 'cache', `cms-${SVELTIA.version}.tgz`))).toBe(false);
+    offline.mockRestore();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  it('stays out of the site build and the deploy workflow', () => {
+    expect(readFileSync('astro.config.mjs', 'utf8')).not.toMatch(/build-cms|dist-cms/);
+    expect(readFileSync('.github/workflows/deploy.yml', 'utf8')).not.toMatch(/build:cms|dist-cms/);
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+    expect(pkg.scripts.build).not.toMatch(/cms/);
   });
 });
