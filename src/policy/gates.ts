@@ -1,6 +1,7 @@
 // Policy gates G1–G9 (HANDOFF §8.4, architect §4.3). They read raw content so a broken file still
 // fails with its gate's name, not just a schema error. Each gate has a broken fixture in tests/fixtures/gates.
 import { liveOffers } from '../lib/derive';
+import { findFreeLink } from '../lib/blocks';
 
 export type Gate = 'G1' | 'G2' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8' | 'G9' | 'SCHEMA';
 export interface Violation {
@@ -279,7 +280,17 @@ function targets(value: any): any[] {
 }
 function gPages(s: Snapshot, report: Report) {
   const codes = new Set(s.links.flatMap((l) => (l.data?.links ?? []).map((x: any) => x.code)));
+  const cities = new Set(s.cities.map((c) => c.id));
   for (const { file, data } of [...s.pages, ...s.banners]) {
+    // The schema refuses these too; the gate names the rule (G7) and also covers hand-edited files.
+    walk(data, (_k, v) => {
+      const why = typeof v === 'string' ? findFreeLink(v) : undefined;
+      if (why) report('G7', file, `off-site link in text: ${why}`);
+    });
+    walk(data, (k, v) => {
+      if (k === 'city' && typeof v === 'string' && v !== 'site' && !cities.has(v))
+        report('SCHEMA', file, `city "${v}" does not exist`);
+    });
     const folder = file.split('/')[1];
     if (file.startsWith('pages/') && data?.city !== folder)
       report('SCHEMA', file, `city "${data?.city}" does not match its folder "${folder}"`);

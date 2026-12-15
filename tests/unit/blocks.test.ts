@@ -85,6 +85,31 @@ describe('page blocks', () => {
     expect(ok(page([hero, band({ kind: 'link' })]))).toBe(false);
     expect(ok(page([hero, band({ kind: 'book', path: '/x/' })]))).toBe(false);
   });
+  it('keeps links in text on the site (QA Sev-2: links are targets)', () => {
+    const rt = (body: string) => blockSchema.safeParse({ type: 'rich-text', body }).success;
+    expect(rt('See [how to advertise](/maple-meadows/advertise/) and [the FAQ](#faq).')).toBe(true);
+    for (const bad of [
+      'See [x](https://evil.example/)',
+      'See [x](javascript:alert(1))',
+      '![a](https://evil.example/x.png)',
+      '![a](/media/x.png)',
+      '[call](tel:+16045550000)',
+      '[mail](mailto:a@example.com)',
+      'Go to https://evil.example now',
+      'Go to www.evil.example now',
+      '[x][1]\n\n[1]: https://evil.example/',
+      '[x](//evil.example/)',
+    ])
+      expect(rt(bad), bad).toBe(false);
+    const faq = { type: 'faq', items: [{ q: 'Where?', a: '[here](https://evil.example/)' }] };
+    expect(blockSchema.safeParse(faq).success).toBe(false);
+  });
+  it('rejects setext h1/h2 in text', () => {
+    const rt = (body: string) => blockSchema.safeParse({ type: 'rich-text', body }).success;
+    expect(rt('Too high\n===')).toBe(false);
+    expect(rt('Too high\n---')).toBe(false);
+    expect(rt('A paragraph.\n\n---\n\nAnother.')).toBe(true);
+  });
   it('allows Markdown without raw HTML or h1/h2', () => {
     const rt = (body: string) => blockSchema.safeParse({ type: 'rich-text', body }).success;
     expect(rt('### What we publish\n\nStories from **your** community.')).toBe(true);
@@ -102,6 +127,7 @@ describe('page blocks', () => {
     expect(img({ src: '/media/maple-meadows/market.jpg', alt })).toBe(false);
     expect(img({ src: 'media/../../secrets/x.jpg', alt })).toBe(false);
     expect(img({ src: 'media/maple-meadows/market.gif', alt })).toBe(false);
+    expect(img({ src: 'media/maple-meadows/market.jpg', alt: 'IMG_1234.jpg' })).toBe(false);
   });
 });
 
@@ -112,6 +138,12 @@ describe('running banner', () => {
     expect(
       bannerSchema.safeParse({ ...b, status: 'published', active_to: '2027-01-01' }).success,
     ).toBe(false);
+    expect(
+      bannerSchema.safeParse({ ...b, status: 'draft', active_from: '2027-13-40' }).success,
+    ).toBe(false);
+    expect(
+      bannerSchema.safeParse({ ...b, status: 'draft', active_from: '2028-02-29' }).success,
+    ).toBe(true);
     expect(bannerSchema.safeParse({ ...b, status: 'draft', text: 'x'.repeat(141) }).success).toBe(
       false,
     );
@@ -124,6 +156,13 @@ describe('page folders', () => {
     snap.pages = [{ id: 'x', file: 'pages/langley/x.json', data: page([hero]) }];
     const out = gateContent(snap, { context: 'local', today: '2026-12-14' });
     expect(out.some((v) => v.gate === 'SCHEMA' && v.message.includes('folder'))).toBe(true);
+  });
+  it('fails a block or banner naming a city that does not exist', () => {
+    const snap = loadSnapshot('src/content');
+    const cta = { type: 'nominate-cta', city: 'atlantis' };
+    snap.pages = [{ id: 'x', file: 'pages/maple-meadows/x.json', data: page([hero, cta]) }];
+    const out = gateContent(snap, { context: 'local', today: '2026-12-14' });
+    expect(out.some((v) => v.gate === 'SCHEMA' && v.message.includes('atlantis'))).toBe(true);
   });
   it('warns when a non-decorative image has no credit', () => {
     const snap = loadSnapshot('src/content');

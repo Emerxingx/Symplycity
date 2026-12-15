@@ -5,6 +5,36 @@ import { z } from 'astro/zod';
 
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'lowercase a-z0-9 slug');
 const text = (max: number) => z.string().trim().min(1).max(max);
+/** A real calendar date, yyyy-mm-dd (not just the shape: 2027-13-40 fails). */
+const isoDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'a date like 2027-01-04')
+  .refine((d) => {
+    const [y, m, day] = d.split('-').map(Number) as [number, number, number];
+    const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+    const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+    return days !== undefined && day >= 1 && day <= days;
+  }, 'not a real date');
+/** A site path like /maple-meadows/advertise/, optionally with an #anchor. */
+const INTERNAL_PATH = /^\/(?:[a-z0-9-]+\/)*(?:#[a-z0-9-]+)?$/;
+/** Camera file names are not alt text (G4). */
+const FILENAME = /\.(jpe?g|png|gif|webp|avif|svg|heic)$|^(img|dsc|pxl)[_-]?\d+/i;
+
+/**
+ * Why Markdown would link off the site, or undefined. Links in text are site paths or #anchors only:
+ * external links go through a block target with a registered code (G7), phone and email through Settings.
+ */
+export function findFreeLink(md: string): string | undefined {
+  if (/!\[/.test(md)) return 'an image in text (use an image block)';
+  if (/^ {0,3}\[[^\]]+\]:/m.test(md)) return 'a reference-style link definition';
+  for (const m of md.matchAll(/\]\(\s*<?([^)\s>]*)/g)) {
+    const url = m[1] ?? '';
+    if (!INTERNAL_PATH.test(url) && !/^#[a-z0-9-]+$/.test(url))
+      return `link "${url.slice(0, 60)}" (only site paths like /maple-meadows/ or #anchors)`;
+  }
+  const bare = md.match(/\b(?:https?:\/\/|www\.|mailto:|tel:|javascript:)\S*/i);
+  if (bare) return `"${bare[0].slice(0, 60)}" (an address in text)`;
+}
 
 /** Where the camera points when a crop is needed (maps to object-position). */
 export const FOCUS = ['centre', 'top', 'bottom', 'left', 'right', 'attention'] as const;
@@ -32,8 +62,8 @@ export const imageSchema = z
     focus: z.enum(FOCUS).default('centre'),
   })
   .strict()
-  .refine((i) => i.decorative || i.alt.length >= 5, {
-    message: 'describe what is shown (alt text), or mark the image decorative',
+  .refine((i) => i.decorative || (i.alt.length >= 5 && !FILENAME.test(i.alt)), {
+    message: 'describe what is shown (alt text, not a file name), or mark the image decorative',
     path: ['alt'],
   });
 
@@ -44,10 +74,7 @@ export const imageSchema = z
 export const targetSchema = z
   .object({
     kind: z.enum(['internal', 'book', 'phone', 'email', 'link']),
-    path: z
-      .string()
-      .regex(/^\/(?:[a-z0-9-]+\/)*(?:#[a-z0-9-]+)?$/, 'a site path like /maple-meadows/advertise/')
-      .optional(),
+    path: z.string().regex(INTERNAL_PATH, 'a site path like /maple-meadows/advertise/').optional(),
     code: z.string().optional(),
   })
   .strict()
@@ -64,11 +91,18 @@ export const targetSchema = z
 
 export const ctaSchema = z.object({ label: text(40), target: targetSchema }).strict();
 
-/** Markdown without raw HTML or h1/h2 (block headings are the h2s). */
+/** Markdown without raw HTML, h1/h2 (either style) or off-site links (block headings are the h2s). */
 const markdown = (max: number) =>
   text(max)
     .refine((s) => !/<[a-z/!]/i.test(s), 'no raw HTML in Markdown')
-    .refine((s) => !/^#{1,2}\s/m.test(s), 'headings in text start at ### (h3)');
+    .refine(
+      (s) => !/^#{1,2}\s/m.test(s) && !/^\S.*\n {0,3}(?:=+|-+)[ \t]*$/m.test(s),
+      'headings in text start at ### (h3)',
+    )
+    .superRefine((s, ctx) => {
+      const why = findFreeLink(s);
+      if (why) ctx.addIssue({ code: 'custom', message: `no off-site links in text: ${why}` });
+    });
 
 /** A word budget from the UX spec (08 §2): copy that runs long breaks the card layout. */
 const words = (max: number, chars = max * 12) =>
@@ -190,11 +224,8 @@ export const bannerSchema = z
     text: text(140),
     target: targetSchema.optional(),
     city: slug.optional(), // absent = every page
-    active_from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    active_to: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/)
-      .optional(),
+    active_from: isoDate,
+    active_to: isoDate.optional(),
     status: z.enum(['draft', 'published']),
   })
   .strict()
