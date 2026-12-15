@@ -4,6 +4,9 @@
 import '../../styles/blocks.css';
 import type { Block, BlockType } from '../../lib/blocks';
 import Banner from './Banner.astro';
+import Faq from './Faq.astro';
+import KeyDates from './KeyDates.astro';
+import RatesAskUs from './RatesAskUs.astro';
 import CardGrid from './CardGrid.astro';
 import CtaBand from './CtaBand.astro';
 import Hero from './Hero.astro';
@@ -15,11 +18,17 @@ interface Props {
   blocks: Block[];
   /** The source file, for build errors. */
   file: string;
+  /** The city a city page belongs to (key-dates reads its dates); none on site pages. */
+  city?: string | undefined;
 }
-const { blocks, file } = Astro.props;
+const { blocks, file, city } = Astro.props;
 
-// edition-showcase, key-dates, rates-ask-us, team-list, faq and nominate-cta arrive in M5b.
-type BlockComponent = (props: { block: never; where: string }) => ReturnType<typeof Hero>;
+// edition-showcase, team-list and nominate-cta arrive with their data (M5b part 2).
+type BlockComponent = (props: {
+  block: never;
+  where: string;
+  city?: string | undefined;
+}) => ReturnType<typeof Hero>;
 const COMPONENTS: Partial<Record<BlockType, unknown>> = {
   hero: Hero,
   'section-heading': SectionHeading,
@@ -28,6 +37,9 @@ const COMPONENTS: Partial<Record<BlockType, unknown>> = {
   'card-grid': CardGrid,
   'cta-band': CtaBand,
   banner: Banner,
+  faq: Faq,
+  'rates-ask-us': RatesAskUs,
+  'key-dates': KeyDates,
 };
 
 const rendered = blocks.map((block, i) => {
@@ -39,5 +51,5 @@ const rendered = blocks.map((block, i) => {
 ---
 
 {rendered.map(({ Component, block, where }) => (
-  <Component block={block as never} where={where} />
+  <Component block={block as never} where={where} city={city} />
 ))}

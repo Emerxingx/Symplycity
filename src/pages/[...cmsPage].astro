@@ -32,5 +32,9 @@ const page: PageSeo = {
 ---
 
 <Base page={page} graph={[organization(), website(), webPage(page)]} wide>
-  <BlockRenderer blocks={entry.data.blocks} file={`src/content/pages/${entry.id}.json`} />
+  <BlockRenderer
+    blocks={entry.data.blocks}
+    file={`src/content/pages/${entry.id}.json`}
+    city={entry.id.split('/')[0] === 'site' ? undefined : entry.id.split('/')[0]}
+  />
 </Base>

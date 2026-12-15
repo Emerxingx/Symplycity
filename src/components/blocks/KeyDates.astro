@@ -1,0 +1,42 @@
+---
+// key-dates: the city's Founding Partner dates from its city entry (sales). City pages only; on a
+// site page it fails the build. After the booking deadline the last-day row says Closed (bookingOpen,
+// today() in the city's time zone), like the coded city advertise page.
+import type { BlockOf } from '../../lib/blocks';
+import { cities } from '../../lib/cities';
+import { today } from '../../lib/now';
+import { bookingOpen } from '../../lib/sales';
+import { longDate } from '../../lib/seo';
+
+interface Props {
+  block: BlockOf<'key-dates'>;
+  where: string;
+  city?: string | undefined;
+}
+const { where, city: cityId } = Astro.props;
+const city = cities.find((c) => c.id === cityId);
+if (!city) throw new Error(`${where}: key-dates needs a city page (it shows that city's dates).`);
+const { booking_opens, booking_deadline, artwork_deadline } = city.sales;
+const open = booking_deadline ? bookingOpen(booking_deadline, today(city.timezone)) : true;
+const rows = [
+  ['Founding Partner bookings open', booking_opens && longDate(booking_opens)],
+  ['Last day to book', booking_deadline && (open ? longDate(booking_deadline) : 'Closed')],
+  ['Artwork due', artwork_deadline && longDate(artwork_deadline)],
+].filter((r): r is [string, string] => Boolean(r[1]));
+---
+
+{rows.length > 0 && (
+  <section class="block">
+    <div class="block-inner measure">
+      <h2>Key dates</h2>
+      <dl class="key-dates">
+        {rows.map(([dt, dd]) => (
+          <>
+            <dt>{dt}</dt>
+            <dd>{dd}</dd>
+          </>
+        ))}
+      </dl>
+    </div>
+  </section>
+)}
