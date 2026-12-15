@@ -1,20 +1,27 @@
 ---
-// Running banner for the latest published edition (ux-spec 03 G1, 04 §6.1, 06 §3, D10). CSS only:
-// no script, so it fits the CSP. WCAG 2.2.2: while the text moves, a "Pause scrolling" control is
-// shown (the whole 44 px label is the target; the checkbox is visually hidden but focusable). The
-// text stops and wraps on hover or keyboard focus. It never moves under reduced motion or at
-// ≥ 1024 px (where it fits), and there the control is removed (display: none), since nothing moves.
+// Running banner for the latest published edition (ux-spec 03 G1, 06 §3, D10; layout from the
+// approved visual/ mockups). CSS only: no script, so it fits the CSP.
+// Below 768 px: two 44 px rows (kicker + Pause, then the full-width message) split by a hairline.
+// 768–1023 px: one row (kicker · message · Pause). ≥ 1024 px and under reduced motion: static, and
+// the Pause control is removed (display: none), since nothing moves (WCAG 2.2.2 applies to motion).
+// The whole label is the 44 px target; the checkbox is visually hidden but focusable, and the focus
+// ring is drawn on the label. Hover or keyboard focus on the link stops the text and wraps it.
 // The text is ordinary DOM text, so screen readers read it once.
+import Icon from './Icon.astro';
 import { latestEdition } from '../lib/past-editions';
 import { PAGES } from '../lib/seo';
 ---
 
 <aside class="ticker" aria-label="Latest edition">
-  <span class="kicker" aria-hidden="true">
+  <span class="ticker-kicker" aria-hidden="true">
     New edition
   </span>
   <input type="checkbox" id="ticker-pause" class="ticker-pause" />
-  <label for="ticker-pause">Pause scrolling</label>
+  <label for="ticker-pause" class="ticker-label">
+    <Icon name="pause" />
+    <Icon name="play" />
+    Pause scrolling
+  </label>
   <div class="ticker-window">
     <p class="ticker-track">
       <a href={PAGES.albionLife.path}>Now reading: {latestEdition.name}. See our past magazines.</a>
@@ -27,11 +34,13 @@ import { PAGES } from '../lib/seo';
     --color-focus: var(--color-focus-inverse);
     --color-bg: var(--color-bg-inverse);
 
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      'kicker pause'
+      'window window';
     align-items: center;
-    gap: 0 var(--space-3);
-    min-height: var(--target-min);
+    column-gap: var(--space-3);
     padding-inline: var(--page-margin);
     background: var(--color-bg-inverse);
     color: var(--color-text-inverse);
@@ -39,8 +48,9 @@ import { PAGES } from '../lib/seo';
   }
 
   /* White on brand red is 5.4:1 (red text on navy would only pass for large text). */
-  .kicker {
-    flex: none;
+  .ticker-kicker {
+    grid-area: kicker;
+    justify-self: start;
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-sm);
     background: var(--color-action);
@@ -49,7 +59,9 @@ import { PAGES } from '../lib/seo';
     font-size: var(--text-kicker);
     font-weight: 700;
     letter-spacing: var(--tracking-kicker);
+    line-height: var(--leading-h1);
     text-transform: uppercase;
+    white-space: nowrap;
   }
 
   .ticker-pause {
@@ -59,51 +71,34 @@ import { PAGES } from '../lib/seo';
     height: 1px;
   }
 
-  .ticker label {
+  .ticker-label {
     display: inline-flex;
-    margin-inline-start: auto;
-    flex: none;
+    grid-area: pause;
     align-items: center;
+    justify-self: end;
+    gap: var(--space-2);
     min-height: var(--target-min);
     padding-inline: var(--space-2);
     cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    font-family: var(--font-heading);
+    font-weight: 600;
     white-space: nowrap;
   }
 
-  .ticker-pause:focus-visible + label {
+  .ticker-pause:focus-visible + .ticker-label {
     outline: var(--focus-width) solid var(--color-focus);
     outline-offset: calc(-1 * var(--focus-width));
+    box-shadow: none;
   }
 
-  .ticker-pause:checked + label::after {
-    content: ' (paused)';
-  }
-
-  /* Below 768 px the message gets its own full-width row under the kicker and Pause control
-     (each row ≥ 44 px); from 768 px everything sits on one row. */
   .ticker-window {
     display: flex;
-    flex: 1 0 100%;
+    grid-area: window;
     align-items: center;
     min-width: 0;
     min-height: var(--target-min);
     overflow: hidden;
-  }
-
-  @media (width >= 48em) {
-    .ticker {
-      flex-wrap: nowrap;
-    }
-
-    .ticker-window {
-      flex: 1 1 auto;
-    }
-
-    .ticker label {
-      margin-inline-start: 0;
-    }
+    border-top: 1px solid var(--color-rule);
   }
 
   .ticker-track {
@@ -119,11 +114,8 @@ import { PAGES } from '../lib/seo';
     text-decoration-color: currentcolor;
   }
 
-  .ticker-window:hover .ticker-track {
-    animation-play-state: paused;
-  }
-
-  /* Paused, or the link has keyboard focus: stop and show the whole text in place. */
+  /* Stopped: paused by the control, hovered or focused. The full text shows in place, wrapped. */
+  .ticker-window:hover .ticker-track,
   .ticker-window:focus-within .ticker-track,
   .ticker-pause:checked ~ .ticker-window .ticker-track {
     padding-inline-start: 0;
@@ -137,30 +129,54 @@ import { PAGES } from '../lib/seo';
     }
   }
 
-  /* Static where it fits, and whenever motion is reduced: no animation, so no pause control. */
+  @media (width >= 48em) {
+    .ticker {
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: 'kicker window pause';
+    }
+
+    .ticker-window {
+      border-top: 0;
+    }
+  }
+
   @media (width >= 64em) {
+    .ticker {
+      grid-template-columns: auto 1fr;
+      grid-template-areas: 'kicker window';
+    }
+
+    .ticker-pause,
+    .ticker-label {
+      display: none;
+    }
+
     .ticker-track {
       padding-inline-start: 0;
       white-space: normal;
       animation: none;
-    }
-
-    .ticker-pause,
-    .ticker label {
-      display: none;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .ticker {
+      grid-template-columns: auto 1fr;
+      grid-template-areas: 'kicker window';
+    }
+
+    .ticker-pause,
+    .ticker-label {
+      display: none;
+    }
+
+    .ticker-window {
+      border-top: 0;
+    }
+
     .ticker-track {
       padding-inline-start: 0;
       white-space: normal;
       animation: none;
-    }
-
-    .ticker-pause,
-    .ticker label {
-      display: none;
     }
   }
 </style>

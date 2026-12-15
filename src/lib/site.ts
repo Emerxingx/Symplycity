@@ -17,6 +17,9 @@ function salesDate(key: 'booking_opens' | 'booking_deadline' | 'artwork_deadline
 export const site = {
   name: settings.series_name,
   title: city.display_title,
+  /** The city's own name ("Maple Meadows") and its hub path, for city-context headers (P13). */
+  cityName: city.title_name,
+  cityPath: `/${city.id}/`,
   placeLabel: city.seo_place_label,
   tagline: settings.tagline,
   publisherLine: settings.publisher_line,

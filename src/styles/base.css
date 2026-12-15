@@ -154,6 +154,39 @@ hr {
   margin: var(--space-6) 0;
 }
 
+/* --- Icons (src/components/Icon.astro) --------------------------------------------------------- */
+.icon {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Icon swaps in the shell. Global because the <svg> is rendered by Icon.astro, outside the scoped
+   styles of EditionTicker and SiteHeader. */
+.ticker-label .icon-play,
+.ticker-pause:checked + .ticker-label .icon-pause,
+.menu .icon-close,
+.menu[open] .icon-open {
+  display: none;
+}
+
+.ticker-pause:checked + .ticker-label .icon-play,
+.menu[open] .icon-close {
+  display: block;
+}
+
+/* Below 360 px the Pause label drops its icons so the first banner row fits beside the kicker. */
+@media (width < 22.5em) {
+  .ticker-label .icon {
+    display: none !important;
+  }
+}
+
 /* --- Links and focus ---------------------------------------------------------------------------- */
 a {
   color: var(--color-link);

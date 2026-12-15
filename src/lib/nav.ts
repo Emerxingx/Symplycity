@@ -46,6 +46,18 @@ export const FOOTER_COLUMNS: { heading: string; items: NavItem[] }[] = [
   },
 ];
 
+/**
+ * The city named in the header lockup (ux-spec 04 §11.1, P13): on city pages, the Albion Life
+ * archive, and Home while only one city is live. National pages show the series name alone.
+ */
+export function headerCity(pagePath: string): string | undefined {
+  const cityContext =
+    pagePath === '/' ||
+    pagePath.startsWith(site.cityPath) ||
+    pagePath.startsWith(PAGES.albionLife.path);
+  return cityContext ? site.cityName : undefined;
+}
+
 /** aria-current for a nav item: exact page match; anchors (#nominate) are never "current". */
 export function isCurrent(itemHref: string, pagePath: string): boolean {
   return !itemHref.includes('#') && itemHref === pagePath;

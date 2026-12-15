@@ -3,6 +3,7 @@
 // booking page. Links to pages that don't exist yet (standards, privacy, publisher) are added by the
 // rows that build them, so nothing here 404s.
 import { site } from '../../lib/site';
+import seal from '../../assets/brand/symplycity-seal.svg';
 import { now } from '../../lib/now';
 import { BOOK_HREF, FOOTER_COLUMNS, NOMINATE_HREF } from '../../lib/nav';
 
@@ -13,36 +14,36 @@ const { path } = Astro.props;
 const onCityPage = path.startsWith('/maple-meadows/');
 const showCtaPair = !path.startsWith('/book/');
 const year = now().getUTCFullYear();
-// Tagline lockup: each "Y" of "Your" takes the colourway accent (brand book); the text stays plain.
-const taglineParts = site.tagline.split(/(Y)/);
+// The full seal (brand pack) carries the name and tagline, so its alt text says both.
+const sealAlt = `${site.name}: ${site.tagline}`;
 ---
 
 <footer class="site-footer">
   {showCtaPair && (
-    <div class="cta-pair">
-      <section class="cta-card" aria-labelledby="cta-story">
-        <h2 id="cta-story">Know a story?</h2>
-        <p>Tell us about a neighbour, family, business or group worth featuring.</p>
-        <a class="cta" href={NOMINATE_HREF}>
-          Nominate a story
-        </a>
-      </section>
-      <section class="cta-card" aria-labelledby="cta-business">
-        <h2 id="cta-business">Local business?</h2>
-        <p>Be known across Maple Ridge and Pitt Meadows, one business per category.</p>
-        <a class="cta" href={BOOK_HREF}>
-          Book a call
-        </a>
-      </section>
+    <div class="cta-band">
+      <div class="cta-pair">
+        <section class="cta-card" aria-labelledby="cta-story">
+          <h2 id="cta-story">Know a story?</h2>
+          <p>Tell us about a neighbour, family, business or group worth featuring.</p>
+          <a class="cta" href={NOMINATE_HREF}>
+            Nominate a story
+          </a>
+        </section>
+        <section class="cta-card" aria-labelledby="cta-business">
+          <h2 id="cta-business">Local business?</h2>
+          <p>Be known across Maple Ridge and Pitt Meadows, one business per category.</p>
+          <a class="cta" href={BOOK_HREF}>
+            Book a call
+          </a>
+        </section>
+      </div>
     </div>
   )}
 
   <div class="inverse">
     <div class="columns">
       <div class="brand">
-        <p class="tagline">
-          {taglineParts.map((part) => (part === 'Y' ? <span class="y">Y</span> : part))}
-        </p>
+        <img class="seal" src={seal.src} width="128" height="128" alt={sealAlt} />
         <p>{site.publisherLine}</p>
       </div>
       {FOOTER_COLUMNS.map((col) => (
@@ -82,6 +83,11 @@ const taglineParts = site.tagline.split(/(Y)/);
 </footer>
 
 <style>
+  .cta-band {
+    border-top: 1px solid var(--color-rule);
+    background: var(--color-bg-alt);
+  }
+
   .cta-pair {
     display: grid;
     gap: var(--gutter);
@@ -91,9 +97,22 @@ const taglineParts = site.tagline.split(/(Y)/);
   }
 
   .cta-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     padding: var(--space-6);
+    border: 1px solid var(--color-rule);
     border-radius: var(--radius-md);
-    background: var(--color-bg-alt);
+    background: var(--color-surface-raised);
+    box-shadow: var(--shadow-card);
+  }
+
+  .cta-card p {
+    color: var(--color-text-muted);
+  }
+
+  .cta-card .cta {
+    margin-top: auto;
   }
 
   .cta-card h2 {
@@ -130,8 +149,16 @@ const taglineParts = site.tagline.split(/(Y)/);
     color: var(--color-text-inverse-muted);
   }
 
+  /* Dark mode: navy equals the alternate band colour, so the band gets a hairline edge (P10). */
+  @media (prefers-color-scheme: dark) {
+    .inverse {
+      border-top: 1px solid var(--color-rule);
+    }
+  }
+
   .inverse h2 {
     margin: 0 0 var(--space-3);
+    color: var(--color-accent-inverse);
     font-size: var(--text-kicker);
     letter-spacing: var(--tracking-kicker);
     text-transform: uppercase;
@@ -155,16 +182,12 @@ const taglineParts = site.tagline.split(/(Y)/);
     text-decoration-color: currentcolor;
   }
 
-  .tagline {
-    font-family: var(--font-heading);
-    font-size: var(--text-body);
-    font-weight: 500;
-    letter-spacing: 0.015em;
-  }
-
-  /* Gold on navy is 10.3:1 (ux-spec 04 §2.3); in dark mode the focus token is the same warm yellow. */
-  .y {
-    color: var(--color-focus-inverse);
+  /* The seal has its own white disc, so it reads on navy (128 px, ux-spec 04 §11.1). */
+  .seal {
+    display: block;
+    width: var(--space-10);
+    height: var(--space-10);
+    margin-bottom: var(--space-4);
   }
 
   .legal p {

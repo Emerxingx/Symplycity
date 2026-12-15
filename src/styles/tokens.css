@@ -57,6 +57,11 @@
   --color-rule: var(--line-200);
   --color-focus: var(--red-600);
   --color-focus-inverse: var(--gold-400);
+
+  /* Gold-role text on navy (kickers, footer headings, the Y's) and the hover fill for outlined buttons
+     on navy (ux-spec 04 §11, P7). */
+  --color-accent-inverse: var(--gold-400);
+  --color-inverse-hover: var(--night-900);
   --color-paid-bg: var(--paid-50);
   --color-paid-text: var(--navy-900);
   --color-success: var(--success-700);
@@ -161,6 +166,8 @@
     --color-rule: var(--night-rule);
     --color-focus: var(--night-focus);
     --color-focus-inverse: var(--night-focus);
+    --color-accent-inverse: var(--night-focus);
+    --color-inverse-hover: var(--night-raised);
     --color-paid-bg: var(--night-900);
     --color-paid-text: var(--night-text);
     --color-success: var(--night-success);
