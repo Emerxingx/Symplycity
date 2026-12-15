@@ -56,6 +56,47 @@ export const colourwaySchema = z
   })
   .strict();
 
+// --- Where a city sells, and who takes its leads (decision D20, advertiser-model §6) -------------------
+/** Provinces and territories, with the first letter(s) of their postal codes (Canada Post FSA). */
+export const CA_REGIONS: Record<string, string> = {
+  AB: 'T',
+  BC: 'V',
+  MB: 'R',
+  NB: 'E',
+  NL: 'A',
+  NS: 'B',
+  NT: 'X',
+  NU: 'X',
+  ON: 'KLMNP',
+  PE: 'C',
+  QC: 'GHJ',
+  SK: 'S',
+  YT: 'Y',
+};
+/** The 50 states and DC (USPS). */
+export const US_REGIONS = new Set(
+  (
+    'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM ' +
+    'NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'
+  ).split(' '),
+);
+/** A Canadian forward sortation area (A1A; D, F, I, O, Q, U never appear, W and Z not first). */
+export const CA_PREFIX = /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]$/;
+/** A US ZIP (12345) or a 3-digit ZIP prefix (123). */
+export const US_PREFIX = /^\d{3}(?:\d{2})?$/;
+
+/**
+ * The city's publisher, as advertisers see them. Business contact only: a lead inbox, never a home
+ * address or personal phone (rule 6). Absent = leads and bookings go to HQ (settings).
+ */
+const publisherSchema = z
+  .object({
+    display_name: z.string().trim().min(2).max(80),
+    lead_email: z.string().trim().toLowerCase().email().max(120),
+    booking_url: https,
+  })
+  .strict();
+
 export const citySchema = z
   .object({
     id: slug,
@@ -89,8 +130,37 @@ export const citySchema = z
       .optional(),
     legacy_hosts: z.array(z.string()).default([]),
     disclaimer: z.string().optional(),
+    // Advertiser routing (D20). Editable by HQ and this city's publisher only (cms-scope).
+    service_area: z
+      .object({ postal_prefixes: z.array(z.string().trim().toUpperCase()).min(1).max(200) })
+      .strict()
+      .optional(),
+    publisher: publisherSchema.optional(),
+    advertise_intro: z.string().trim().min(1).max(600).optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((c, ctx) => {
+    const issue = (path: (string | number)[], message: string) =>
+      ctx.addIssue({ code: 'custom', path, message });
+    const ca = c.country === 'CA';
+    if (ca ? !(c.region in CA_REGIONS) : !US_REGIONS.has(c.region))
+      issue(['region'], `"${c.region}" is not a ${ca ? 'province or territory' : 'US state'} code`);
+    if ((c.locale === 'en-CA') !== ca || (c.currency === 'CAD') !== ca)
+      issue(['country'], 'locale and currency must match the country');
+    const first = CA_REGIONS[c.region] ?? '';
+    for (const [i, p] of (c.service_area?.postal_prefixes ?? []).entries()) {
+      if (ca && !(CA_PREFIX.test(p) && first.includes(p[0]!)))
+        issue(
+          ['service_area', 'postal_prefixes', i],
+          `"${p}" is not a ${c.region} postal prefix (A1A, starting ${[...first].join('/')})`,
+        );
+      if (!ca && !US_PREFIX.test(p))
+        issue(['service_area', 'postal_prefixes', i], `"${p}" is not a ZIP or 3-digit ZIP prefix`);
+    }
+    if (c.status === 'selling' || c.status === 'live')
+      if (!c.service_area)
+        issue(['service_area'], 'a selling city needs the postal prefixes it serves');
+  });
 
 export const adPositionsSchema = z
   .object({

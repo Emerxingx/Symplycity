@@ -1,0 +1,17 @@
+{
+  "why": "A publisher's booking link points somewhere other than Calendly",
+  "patch": {
+    "cities": [
+      {
+        "id": "maple-meadows",
+        "data": {
+          "publisher": {
+            "display_name": "Test Publisher Media",
+            "lead_email": "ads@test-publisher.example",
+            "booking_url": "https://bookings.evil.example/test-publisher"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -27,6 +27,7 @@ const EXTRA = [
   'g5-banner-claim',
   'g7-page-link',
   'g7-text-link',
+  'g7-city-booking',
 ];
 const gateOf = (dir: string) => dir.split('-')[0]!.toUpperCase();
 
