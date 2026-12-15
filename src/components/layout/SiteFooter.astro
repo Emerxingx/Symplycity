@@ -3,7 +3,8 @@
 // booking page. Links to pages that don't exist yet (standards, privacy, publisher) are added by the
 // rows that build them, so nothing here 404s.
 import { site } from '../../lib/site';
-import seal from '../../assets/brand/symplycity-seal.svg';
+import lockup from '../../assets/brand/symplycity-lockup-inverse.svg';
+import Tagline from '../Tagline.astro';
 import { now } from '../../lib/now';
 import { BOOK_HREF, FOOTER_COLUMNS, NOMINATE_HREF } from '../../lib/nav';
 
@@ -14,8 +15,8 @@ const { path } = Astro.props;
 const onCityPage = path.startsWith('/maple-meadows/');
 const showCtaPair = !path.startsWith('/book/');
 const year = now().getUTCFullYear();
-// The full seal (brand pack) carries the name and tagline, so its alt text says both.
-const sealAlt = `${site.name}: ${site.tagline}`;
+// D21 footer brand: the inverse lockup (medallion and wordmark), then the tagline artwork.
+const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
 ---
 
 <footer class="site-footer">
@@ -43,7 +44,8 @@ const sealAlt = `${site.name}: ${site.tagline}`;
   <div class="inverse">
     <div class="columns">
       <div class="brand">
-        <img class="seal" src={seal.src} width="128" height="128" alt={sealAlt} />
+        <img class="lockup" src={lockup.src} width={lockupWidth} height="48" alt={site.brandName} />
+        <Tagline variant="inverse" />
         <p>{site.publisherLine}</p>
       </div>
       {FOOTER_COLUMNS.map((col) => (
@@ -77,7 +79,9 @@ const sealAlt = `${site.name}: ${site.tagline}`;
           affiliated with, the City of Maple Ridge or the City of Pitt Meadows.
         </p>
       )}
-      <p>© {year} EmerXing Media</p>
+      <p>
+        © {year} {site.brandName}, published by EmerXing Media
+      </p>
     </div>
   </div>
 </footer>
@@ -175,12 +179,11 @@ const sealAlt = `${site.name}: ${site.tagline}`;
     text-decoration-color: currentcolor;
   }
 
-  /* The seal has its own white disc, so it reads on navy (128 px, ux-spec 04 §11.1). */
-  .seal {
-    display: block;
-    width: calc(var(--space-8) * 2);
-    height: calc(var(--space-8) * 2);
-    margin-bottom: var(--space-4);
+  /* The lockup's medallion has its own white disc; the wordmark is all white (D21 BRAND §4). */
+  .lockup {
+    max-width: 100%;
+    height: auto;
+    margin-bottom: var(--space-3);
   }
 
   .legal p {

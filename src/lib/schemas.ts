@@ -15,6 +15,10 @@ const https = z.string().url().startsWith('https://');
 export const settingsSchema = z
   .object({
     series_name: z.string(),
+    // D21 brand rule (copy-deck v4): the brand itself is "SymplyCity.com" (titles, OG, schema, wordmark,
+    // footer); prose and attributive uses say "SymplyCity".
+    brand_name: z.string().min(1),
+    brand_noun: z.string().min(1),
     name_style: z.enum(['SymplyCity', 'SYMPLYCITY', 'SYMPLY CITY']), // decision 14 (B5)
     tagline: z.literal('Your City. Your Community. Your Story.'),
     partner_promise: z.string(),

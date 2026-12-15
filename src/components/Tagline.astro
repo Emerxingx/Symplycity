@@ -1,0 +1,25 @@
+---
+// The tagline as placed artwork (D21 BRAND-GUIDELINES): "Your City. Your Community. Your Story."
+// The alt text is the tagline itself, read from Settings. Inverse is for #111 grounds.
+import { site } from '../lib/site';
+import tagline from '../assets/brand/symplycity-tagline.svg';
+import inverse from '../assets/brand/symplycity-tagline-inverse.svg';
+
+interface Props {
+  variant?: 'default' | 'inverse';
+}
+const { variant = 'default' } = Astro.props;
+const art = variant === 'inverse' ? inverse : tagline;
+// Drawn 20 px tall; width from the artwork's aspect (18991 × 1199).
+const width = Math.round((art.width / art.height) * 20);
+---
+
+<img class="tagline" src={art.src} width={width} height="20" alt={site.tagline} />
+
+<style>
+  /* Natural size from the width and height attributes; scales down, in proportion, on narrow screens. */
+  .tagline {
+    max-width: 100%;
+    height: auto;
+  }
+</style>
