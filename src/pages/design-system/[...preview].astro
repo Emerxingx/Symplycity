@@ -1,0 +1,137 @@
+---
+// /design-system/: a dev-only preview of every R1 block and the button and link states, for the
+// designer's and architect's rendered reviews (D21 phase 7). Built outside production only (like the
+// sitemap in reverse): getStaticPaths returns nothing for a production build, so it is never in the
+// production dist. noindex always. Sample text is review filler, not site copy.
+import Base from '../../layouts/Base.astro';
+import BlockRenderer from '../../components/blocks/BlockRenderer.astro';
+import { blockSchema } from '../../lib/blocks';
+import { deployTarget } from '../../lib/deploy-target';
+
+export function getStaticPaths() {
+  return deployTarget() === 'production' ? [] : [{ params: { preview: undefined } }];
+}
+
+const page = {
+  path: '/design-system/',
+  title: 'Design system preview | SymplyCity.com',
+  description: 'Every page block and control state, for design review. Not part of the site.',
+};
+
+const card = (title: string, text: string) => ({ title, text });
+const blocks = [
+  {
+    type: 'hero',
+    heading: 'Design system preview',
+    lede: 'Every block the CMS offers, in each tone, with its buttons and links. Hover, focus and tab through to check each state.',
+    cta: { label: 'Primary on #111', target: { kind: 'internal', path: '/design-system/#cards' } },
+    cta_secondary: { label: 'Secondary on #111', target: { kind: 'book' } },
+    tone: 'inverse',
+  },
+  {
+    type: 'section-heading',
+    heading: 'Section heading',
+    intro: 'An optional intro line sits under the heading at the reading measure.',
+  },
+  {
+    type: 'rich-text',
+    body: '### A third-level heading\n\nBody text with **bold**, *italic* and a [link to the about page](/about/).\n\n- A list item\n- Another list item\n\n> A quotation from a local person.',
+  },
+  {
+    type: 'image',
+    image: { src: 'brand/symplycity-seal.svg', alt: 'The SymplyCity.com seal in brand red' },
+    caption: 'An image block with a caption.',
+  },
+  {
+    type: 'card-grid',
+    heading: 'Cards, one of them linked',
+    cards: [
+      card('A plain card.', 'Ruled, no shadow, with the card title size.'),
+      {
+        ...card('A linked card.', 'The whole card is the link; its edge darkens on hover.'),
+        target: { kind: 'internal', path: '/about/' },
+      },
+      card('A third card.', 'Three to a row on wide screens.'),
+    ],
+  },
+  {
+    type: 'card-grid',
+    heading: 'Numbered steps',
+    style: 'numbered',
+    cards: [
+      card('First step.', 'Numbers are brand red on light.'),
+      card('Second step.', 'Each step is a card.'),
+      card('Third step.', 'Up to six.'),
+    ],
+  },
+  { type: 'banner', tone: 'info', text: 'An info banner: plain text on the alternate ground.' },
+  {
+    type: 'banner',
+    tone: 'notice',
+    text: 'A notice banner with a link: it adds the brand-red edge.',
+    target: { kind: 'internal', path: '/contact/' },
+  },
+  {
+    type: 'cta-band',
+    heading: 'A closing band on light',
+    text: 'Primary and secondary buttons on the alternate ground.',
+    cta: { label: 'Primary', target: { kind: 'book' } },
+    cta_secondary: { label: 'Secondary', target: { kind: 'internal', path: '/contact/' } },
+  },
+  {
+    type: 'card-grid',
+    heading: 'Numbered steps on light, before the inverse band',
+    style: 'numbered',
+    cards: [
+      card('One.', 'Compare these numbers with the band below.'),
+      card('Two.', 'Red on white, muted on #111.'),
+    ],
+  },
+  {
+    type: 'cta-band',
+    heading: 'A closing band on #111',
+    text: 'White primary and white outline secondary. Text links on #111 are in the last section.',
+    cta: { label: 'Primary on #111', target: { kind: 'book' } },
+    cta_secondary: { label: 'Secondary on #111', target: { kind: 'internal', path: '/contact/' } },
+    tone: 'inverse',
+  },
+].map((b) => blockSchema.parse(b));
+---
+
+<Base page={page} graph={[]} noindex wide>
+  <BlockRenderer blocks={blocks} file="src/pages/design-system/[...preview].astro" />
+
+  <section class="block" id="cards" aria-labelledby="controls-light">
+    <div class="block-inner measure">
+      <h2 id="controls-light">Buttons and links on light</h2>
+      <div class="cta-row">
+        <a class="cta" href="/design-system/">
+          Primary
+        </a>
+        <a class="cta secondary" href="/design-system/">
+          Secondary
+        </a>
+      </div>
+      <p>
+        A sentence with an <a href="/about/">inline text link</a> in it.
+      </p>
+    </div>
+  </section>
+
+  <section class="block tone-inverse" aria-labelledby="controls-inverse">
+    <div class="block-inner measure">
+      <h2 id="controls-inverse">Buttons and links on #111</h2>
+      <div class="cta-row">
+        <a class="cta" href="/design-system/">
+          Primary
+        </a>
+        <a class="cta secondary" href="/design-system/">
+          Secondary
+        </a>
+      </div>
+      <p>
+        A sentence with an <a href="/about/">inline text link</a> in it.
+      </p>
+    </div>
+  </section>
+</Base>
