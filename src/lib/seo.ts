@@ -26,8 +26,7 @@ export const PAGES = {
   city: {
     path: '/maple-meadows/',
     title: `Maple Ridge & Pitt Meadows Magazine | ${site.brandName}`,
-    description:
-      'SymplyCity : Maple Meadows tells the stories of Maple Ridge & Pitt Meadows, BC. Meet local people and businesses, or nominate a story.',
+    description: `${site.title} tells the stories of Maple Ridge & Pitt Meadows, BC. Meet local people and businesses, or nominate a story.`,
   },
   advertiseNational: {
     path: '/advertise/',
@@ -38,8 +37,7 @@ export const PAGES = {
   advertise: {
     path: '/maple-meadows/advertise/',
     title: `Advertise in Maple Ridge & Pitt Meadows | ${site.brandName}`,
-    description:
-      'Become a Founding Partner of SymplyCity : Maple Meadows, one business per category. Book a call and ask us about rates for your business.',
+    description: `Become a Founding Partner of ${site.title}, one business per category. Book a call and ask us about rates for your business.`,
   },
   about: {
     path: '/about/',
@@ -56,8 +54,7 @@ export const PAGES = {
   contact: {
     path: '/contact/',
     title: `Contact ${site.brandName} | Book a Call or Share a Story`,
-    description:
-      'Call or email SymplyCity : Maple Meadows, book a call about the Founding Partner program, or tell us about a local story worth sharing.',
+    description: `Call or email ${site.title}, book a call about the Founding Partner program, or tell us about a local story worth sharing.`,
   },
 } as const satisfies Record<string, PageSeo>;
 
