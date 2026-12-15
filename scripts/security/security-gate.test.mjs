@@ -316,4 +316,195 @@ describe('S1 signatures fallback', () => {
       { name: '@a/b', version: '1.0.0', integrity: 'sha512-x' },
     ]);
   });
+  test("keeps npm's whole verdict, so a bad signature and a bad attestation read differently", async () => {
+    const { npmSignatureSummary } = await import('./registry-signatures.mjs');
+    const att = [
+      'audited 581 packages in 9s',
+      '',
+      '580 packages have verified registry signatures',
+      '',
+      '\x1b[31m1 package has an invalid attestation:\x1b[39m',
+      '',
+      '@fontsource-variable/source-serif-4@5.3.2 (https://registry.npmjs.org/)',
+      '',
+      'Someone might have tampered with this package since it was published on the registry!',
+      '',
+    ].join('\n');
+    assert.equal(
+      npmSignatureSummary(att),
+      '1 package has an invalid attestation: | @fontsource-variable/source-serif-4@5.3.2 (https://registry.npmjs.org/) | Someone might have tampered with this package since it was published on the registry!',
+    );
+    const sig = att.replace(
+      '1 package has an invalid attestation:',
+      '1 package has an invalid registry signature:',
+    );
+    assert.match(
+      npmSignatureSummary(sig),
+      /^1 package has an invalid registry signature: \| @fontsource/,
+    );
+    assert.equal(
+      npmSignatureSummary('a\nb\nnpm error x\nnpm error y\nnpm error z'),
+      'npm error x | npm error y | npm error z',
+    );
+  });
+  test('finds the sigstore library inside npm', async () => {
+    const { npmSigstore } = await import('./registry-signatures.mjs');
+    assert.equal(typeof npmSigstore()?.verify, 'function');
+    assert.equal(npmSigstore('/nowhere/bin/node'), null);
+  });
+  test('S1 names an npm run that failed with no output', async () => {
+    const { s1FailureDetail } = await import('./registry-signatures.mjs');
+    assert.equal(s1FailureDetail('', 1), 'npm audit signatures exited 1 with no output; re-run it');
+    assert.equal(
+      s1FailureDetail('  \n', -1, 'spawn npm ENOENT'),
+      'npm audit signatures exited -1 with no output (spawn npm ENOENT); re-run it',
+    );
+    assert.match(
+      s1FailureDetail('1 package has an invalid attestation:\nx@1 (r)', 1),
+      /^1 package/,
+    );
+  });
+  test('the fallback refuses to run without sigstore, before any network call', async () => {
+    const { verifyRegistrySignatures } = await import('./registry-signatures.mjs');
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = () => assert.fail('no network call expected');
+    try {
+      await assert.rejects(
+        verifyRegistrySignatures({ packages: {} }, { sigstore: null }),
+        /sigstore not found inside npm/,
+      );
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+  test('the fallback: signatures, waiver, and attestations listed but none served', async () => {
+    const { generateKeyPairSync, sign } = await import('node:crypto');
+    const { verifyRegistrySignatures } = await import('./registry-signatures.mjs');
+    const { publicKey, privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+    const key = publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
+    const integrity = `sha512-${Buffer.from('d').toString('base64')}`;
+    const signed = (id) =>
+      sign('sha256', Buffer.from(`${id}:${integrity}`), privateKey).toString('base64');
+    const pkg = (name) => ({
+      version: '1.0.0',
+      resolved: `https://registry.npmjs.org/${name}/-/${name}-1.0.0.tgz`,
+      integrity,
+    });
+    const lock = {
+      packages: {
+        'node_modules/good': pkg('good'),
+        'node_modules/empty': pkg('empty'),
+        'node_modules/waived': pkg('waived'),
+        'node_modules/forged': pkg('forged'),
+      },
+    };
+    const att = (n) => ({ url: `https://registry.npmjs.org/-/npm/v1/attestations/${n}@1.0.0` });
+    const docs = {
+      good: { signatures: [{ keyid: 'k', sig: signed('good@1.0.0') }] },
+      empty: {
+        signatures: [{ keyid: 'k', sig: signed('empty@1.0.0') }],
+        attestations: att('empty'),
+      },
+      waived: {
+        signatures: [{ keyid: 'k', sig: signed('waived@1.0.0') }],
+        attestations: att('waived'),
+      },
+      forged: { signatures: [{ keyid: 'k', sig: signed('other@1.0.0') }] },
+    };
+    const realFetch = globalThis.fetch;
+    const fetched = [];
+    globalThis.fetch = async (url) => {
+      fetched.push(String(url));
+      const body = String(url).endsWith('/-/npm/v1/keys')
+        ? { keys: [{ keyid: 'k', key, expires: null }] }
+        : String(url).includes('/attestations/')
+          ? { attestations: [] }
+          : { dist: { integrity, ...docs[String(url).split('/').at(-2)] } };
+      return new Response(JSON.stringify(body), { status: 200 });
+    };
+    try {
+      const r = await verifyRegistrySignatures(lock, {
+        waived: 'waived@1.0.0',
+        sigstore: { verify: async () => {} },
+      });
+      assert.deepEqual(r.findings.sort(), [
+        'empty@1.0.0: the registry lists attestations but served none',
+        'forged@1.0.0: invalid registry signature (keyid k)',
+      ]);
+      assert.equal(r.checked, 4);
+      assert.equal(r.attested, 0);
+      assert.ok(
+        !fetched.some((u) => u.includes('/attestations/waived')),
+        'waived attestations skipped',
+      );
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+  test('checks each attestation the way pacote does, before and through sigstore', async () => {
+    const { checkAttestations } = await import('./registry-signatures.mjs');
+    const pkg = {
+      name: '@a/b',
+      version: '1.0.0',
+      integrity: `sha512-${Buffer.from('digest').toString('base64')}`,
+    };
+    const hex = Buffer.from('digest').toString('hex');
+    const bundle = ({
+      name = 'pkg:npm/%40a/b@1.0.0',
+      sha512 = hex,
+      keyid = 'k1',
+      t = 1700000000,
+    } = {}) => ({
+      dsseEnvelope: {
+        payload: Buffer.from(JSON.stringify({ subject: [{ name, digest: { sha512 } }] })).toString(
+          'base64',
+        ),
+        signatures: [{ keyid, sig: 'x' }],
+      },
+      verificationMaterial: { tlogEntries: [{ integratedTime: String(t) }] },
+    });
+    const att = (b, type = 'https://github.com/npm/attestation/tree/main/specs/publish/v0.1') => [
+      { predicateType: type, bundle: b },
+    ];
+    const keys = new Map([
+      ['k1', { keyid: 'k1', pemkey: 'PEM', expires: null }],
+      ['old', { keyid: 'old', pemkey: 'PEM', expires: '2020-01-01T00:00:00Z' }],
+    ]);
+    const seen = [];
+    const ok = { verify: async (b, o) => seen.push(o.keySelector?.()) };
+    const ctx = { keys, sigstore: ok, tufCachePath: 'x' };
+    assert.deepEqual(await checkAttestations(pkg, att(bundle()), ctx), []);
+    assert.deepEqual(seen, ['PEM']); // the publish attestation is checked against npm's key
+    assert.deepEqual(
+      await checkAttestations(
+        pkg,
+        att(bundle({ keyid: '' }), 'https://slsa.dev/provenance/v1'),
+        ctx,
+      ),
+      [],
+    );
+    const one = async (b, c = ctx) => (await checkAttestations(pkg, att(b), c)).join();
+    assert.match(
+      await one(bundle({ name: 'pkg:npm/%40a/b@2.0.0' })),
+      /publish\/v0.1 attestation: signed for pkg:npm\/%40a\/b@2.0.0/,
+    );
+    assert.match(
+      await one(bundle({ sha512: 'ff' })),
+      /signed digest differs from the lockfile integrity/,
+    );
+    assert.match(await one(bundle({ keyid: 'nope' })), /no registry key nope/);
+    assert.match(await one(bundle({ keyid: 'old' })), /key old expired/);
+    const failing = {
+      ...ctx,
+      sigstore: {
+        verify: async () => {
+          throw new Error('signature mismatch');
+        },
+      },
+    };
+    assert.match(
+      await one(bundle(), failing),
+      /@a\/b@1.0.0 publish\/v0.1 attestation: does not verify \(signature mismatch\)/,
+    );
+  });
 });
