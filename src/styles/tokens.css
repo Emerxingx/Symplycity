@@ -112,7 +112,7 @@
   --tracking-heading: -0.01em; /* new (D21) */
   --tracking-kicker: 0.06em;
   --paragraph-space: 1.2em; /* new (D21) */
-  --measure: 68ch;
+  --measure: 35.97em; /* = 68ch of Source Serif 4 at 400 (68 x 0.529em); em, not ch, so the fallback font has the same column (no CLS on font swap) */
   --measure-article: 46.25rem; /* new (D21): 740 px article column */
 
   /* --- Spacing (Avi's scale: 4 8 12 16 20 24 32 40 48 64 80 96) and layout ----------------- */
