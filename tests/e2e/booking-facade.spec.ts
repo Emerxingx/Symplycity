@@ -8,7 +8,7 @@ import { visit } from './support';
 
 const BOOK = '/book/';
 
-type Shift = { value: number; recent: boolean };
+type Shift = { t: number; value: number; recent: boolean };
 
 async function stubThirdParties(page: Page) {
   await page.route(
@@ -26,8 +26,12 @@ async function stubThirdParties(page: Page) {
     const w = window as unknown as { __shifts: Shift[] };
     w.__shifts = [];
     new PerformanceObserver((list) => {
-      for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[])
-        w.__shifts.push({ value: e.value, recent: e.hadRecentInput });
+      for (const e of list.getEntries() as unknown as {
+        startTime: number;
+        value: number;
+        hadRecentInput: boolean;
+      }[])
+        w.__shifts.push({ t: e.startTime, value: e.value, recent: e.hadRecentInput });
     }).observe({ type: 'layout-shift', buffered: true });
   });
 }
@@ -51,11 +55,8 @@ test.describe('D24: the booking calendar loads only on click', () => {
     expect(src).toMatch(
       /^https:\/\/calendly\.com\/[^?]+\?embed_domain=www\.symplycity\.com&embed_type=Inline$/,
     );
+    // Shifts before the click are checked in the next test, apart from the web-font swap every page has.
     const before = await shifts(page);
-    expect(
-      before.reduce((s, e) => s + e.value, 0),
-      'layout shift before the click',
-    ).toBe(0);
 
     const requested: string[] = [];
     page.on('request', (r) => {
@@ -80,6 +81,42 @@ test.describe('D24: the booking calendar loads only on click', () => {
       after.filter((e) => !e.recent),
       'layout shifts not caused by the click',
     ).toEqual([]);
+  });
+
+  // Showing the box must move nothing, even on a device where /js/book.js runs after the first paint
+  // (CI's: 0.045 there, 0 on a fast desktop where the script beats the paint). The test holds book.js
+  // until the web fonts are in and the page has painted, so the only change left is D24's own reveal:
+  // a font-swap shift, which every page has and D24 doesn't own, can't land in the measured window.
+  test('showing the calendar box shifts nothing, even when its script runs after the first paint', async ({
+    page,
+  }) => {
+    await stubThirdParties(page);
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route('**/js/book.js', async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto(BOOK, { waitUntil: 'commit' });
+    const t0 = await page.evaluate(async () => {
+      const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
+      await new Promise((r) =>
+        document.readyState === 'loading'
+          ? document.addEventListener('readystatechange', r, { once: true })
+          : r(null),
+      );
+      await frame();
+      await document.fonts.ready;
+      await frame();
+      await frame();
+      return performance.now();
+    });
+    release();
+    await page.waitForLoadState('load');
+    await expect(page.locator('#booking-frame')).toBeVisible();
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 500)));
+    const reveal = (await shifts(page)).filter((e) => e.t >= t0);
+    expect(reveal, 'layout shifts after book.js ran (before any click)').toEqual([]);
   });
 
   test("the session's first-touch UTMs follow the booking", async ({ page }) => {
