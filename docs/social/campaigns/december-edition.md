@@ -27,7 +27,7 @@ exact post, and some need a permission first (column "Gate").
 | "Brain Freeze" crossword | Puzzle | E8, only after the print fix below | none |
 | Sports column (Ali–Inoki, MMA), by Sudip Tewari | Column | Not on social yet | Uses a UFC promo poster and a UFC 1 photo: rights unclear; never reuse on social |
 | Ads: Masala Boyz, Kin & Kith, Maple Ridge Orthodontics, Gennady Krivoy (Royal LePage), Noby Basra (Legacy Mortgage Group), Mona Pizza, Mucho Burrito | Paid ads | Partner spotlights (F7 template) | Each needs the partner's opt-in and written OK of the post; owner photos need their consent |
-| "The Stars This Month" | Horoscope, 12 signs | **E9** (one card per sign, or a carousel) | none; light entertainment, no claims |
+| "The Stars This Month" | Horoscope, 12 signs | ~~E9~~ **dropped Dec 15** ("Drop e9", the user, in the designer chat) | none |
 | "Local Flavour: Bruce's Country Market", Greg Murray's crab benny | Feature with a recipe | **E10** recipe card | Greg Murray (photo, quote); ask whether this is a paid feature (C6 label) |
 | Marigold Dental, labelled "Advertorial" | Paid advertorial | Partner spotlight only, keep "#ad" | Dr. Owais Iqbal; health claims stay in his approved words |
 | DriveTime Motors, "Trusted Advisor" | Paid ad | Partner spotlight only | Chas Thomson; the CFIB 66¢/11¢ figure and "33,000 households" are his, not ours: don't restate them |
@@ -46,7 +46,7 @@ exact post, and some need a permission first (column "Gate").
 | E3 | Sat Jan 2, 10:00 | Albion & Kanaka, then and now | Text card or a cleared photo without the house number or person |
 | E6 | Tue Jan 5, 12:00 | Curb appeal for the quiet season | Photo source; AI label if AI-made |
 | E7 | Thu Jan 7, 12:00 | "The practice belongs to its community" (cover story quote) | Dr. Jiang's OK of quote and photo on social |
-| E9 | Tue Dec 22, 18:00 | The Stars This Month (before the Dec 23 full moon) | none beyond approval |
+| ~~E9~~ | ~~Tue Dec 22, 18:00~~ | Dropped Dec 15; slot free | — |
 | E10 | Wed Dec 23, 10:00 | Crab benny, the way Greg Murray likes it | Greg Murray's OK of quote, recipe and photo on social |
 | E8 | After reprint/fix | Brain Freeze crossword | Print fix (see below) |
 | P1–P7 | Weekly from Jan 8 | Partner spotlights, one advertiser each, `#ad · Partner Spotlight` first line | Signed partner, `public_name_opt_in`, written OK of post and photo |
@@ -102,7 +102,7 @@ page's "Check for recalls" box, first batch.)*
 > "The practice belongs to its community." Dr. Jiang, Maple Ridge Orthodontics, in the December cover story of
 > SymplyCity: Maple Meadows.
 
-**E9. The Stars This Month**
+**E9. The Stars This Month** (DROPPED Dec 15: "Drop e9", the user, in the designer chat. Kept for the record; do not post.)
 > What do the stars say about your holidays? Capricorn, your birthday season starts Dec. 22. Cancer, the full moon
 > rises in your sign on Dec. 23. All 12 signs, and a word on 2027 for each, in the December edition
 > of SymplyCity: Maple Meadows. Which sign are you?
