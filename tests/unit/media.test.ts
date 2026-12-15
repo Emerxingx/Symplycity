@@ -1,0 +1,146 @@
+import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, relative, sep } from 'node:path';
+import sharp from 'sharp';
+import { describe, expect, it } from 'vitest';
+import { metadataProblems, nameProblems, prepareImage } from '../../scripts/media/prepare.mjs';
+import { imageHasGps } from '../../scripts/security/static-checks.mjs';
+
+// The media register (docs/media/README.md): one row per image in the repo, with its source,
+// licence and release references, and never a private person's contact details.
+const HEADER =
+  'file,kind,source,creator,licence,licence_ref,people,release_refs,release_scope,minors,ai_generated,status,added,notes';
+const IMAGE = /\.(jpe?g|png|webp|avif|gif|svg|ico|heic|tiff?)$/i;
+const MEDIA_DIRS = ['src/assets', 'public/og', 'public'];
+
+/** Minimal CSV: commas separate fields; a field in double quotes may hold commas and "" escapes. */
+function parseCsv(text: string): string[][] {
+  return text
+    .split(/\r?\n/)
+    .filter((l) => l.trim())
+    .map((line) => {
+      const out: string[] = [];
+      let cur = '';
+      let quoted = false;
+      for (let i = 0; i < line.length; i++) {
+        const c = line[i];
+        if (quoted && c === '"' && line[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else if (c === '"') {
+          quoted = !quoted;
+        } else if (c === ',' && !quoted) {
+          out.push(cur);
+          cur = '';
+        } else {
+          cur += c;
+        }
+      }
+      out.push(cur);
+      return out;
+    });
+}
+
+function walk(dir: string, top = true): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    // public/ itself: only its top-level files (favicons); public/og is walked on its own.
+    if (statSync(path).isDirectory()) return top && dir === 'public' ? [] : walk(path, false);
+    return [path];
+  });
+}
+
+const [header, ...rows] = parseCsv(readFileSync('docs/media/register.csv', 'utf8'));
+const cols = (header ?? []).join(',') === HEADER ? HEADER.split(',') : [];
+const records = rows.map((r) => Object.fromEntries(cols.map((c, i) => [c, (r[i] ?? '').trim()])));
+const files = [...new Set(MEDIA_DIRS.flatMap((d) => walk(d)))]
+  .filter((f) => IMAGE.test(f))
+  .map((f) => relative('.', f).split(sep).join('/'));
+
+describe('media register', () => {
+  it('has the agreed header', () => expect((header ?? []).join(',')).toBe(HEADER));
+
+  it('lists every image in src/assets, public/og and public/', () => {
+    const listed = new Set(records.map((r) => r.file));
+    expect(files.filter((f) => !listed.has(f))).toEqual([]);
+  });
+
+  it('names files by the convention', () => {
+    expect(files.flatMap((f) => nameProblems(f))).toEqual([]);
+  });
+
+  for (const r of records) {
+    describe(r.file ?? '(blank)', () => {
+      it('is a complete, valid row', () => {
+        expect(r.kind).toMatch(/^(photo|illustration|graphic|og|icon)$/);
+        // D9: no stock photography; heroes stay typographic until real photos arrive.
+        expect(r.source).toMatch(/^(owned|commissioned|archive|business|ai|made)$/);
+        expect(r.status).toMatch(/^(active|withdrawn)$/);
+        for (const yn of ['people', 'minors', 'ai_generated']) expect(r[yn]).toMatch(/^[yn]$/);
+        expect(r.added).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(r.licence, 'licence').not.toBe('');
+      });
+
+      it('exists while active, and is gone once withdrawn', () => {
+        expect(existsSync(r.file!)).toBe(r.status === 'active');
+      });
+
+      it('has release references and a web scope for any person (G1)', () => {
+        if (r.people === 'y' || r.minors === 'y') {
+          expect(r.release_refs, 'release_refs').not.toBe('');
+          expect(r.release_scope).toMatch(/\bweb\b/);
+        }
+        if (r.minors === 'y') expect(r.people).toBe('y');
+      });
+
+      it('marks AI images in the name and never shows people in them', () => {
+        expect(r.ai_generated === 'y').toBe(r.source === 'ai');
+        if (r.ai_generated === 'y') {
+          expect(r.file!.split('/').pop()).toMatch(/^ai-/);
+          expect(r.people).toBe('n');
+        }
+      });
+
+      it('holds no contact details', () => {
+        const text = Object.values(r).join(' ');
+        expect(text).not.toMatch(/@|\b\d{3}[-. ]\d{3}[-. ]\d{4}\b|\b[A-Z]\d[A-Z] ?\d[A-Z]\d\b/i);
+      });
+    });
+  }
+});
+
+describe('prepare (scripts/media/prepare.mjs)', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'media-'));
+
+  it('strips GPS, EXIF and XMP, and fits the long edge in 2400 px', async () => {
+    const input = join(tmp, 'in.jpg');
+    await sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#1e6b4a' } })
+      .withExif({ IFD0: { Artist: 'someone' }, IFD3: { GPSLatitudeRef: 'N' } })
+      .jpeg()
+      .toFile(input);
+    expect(imageHasGps(readFileSync(input))).toBe(true);
+
+    const out = join(tmp, 'mm-scenery-test-01.jpg');
+    const r = await prepareImage(input, out);
+    expect([r.width, r.height]).toEqual([2400, 1600]);
+    expect(await metadataProblems(readFileSync(out))).toEqual([]);
+  });
+
+  it('never enlarges a small image', async () => {
+    const input = join(tmp, 'small.png');
+    await sharp({ create: { width: 800, height: 800, channels: 3, background: '#0e1b2e' } })
+      .png()
+      .toFile(input);
+    const r = await prepareImage(input, join(tmp, 'team-test.png'));
+    expect([r.width, r.height]).toEqual([800, 800]);
+  });
+
+  it('refuses camera-style and non-kebab names', async () => {
+    await expect(prepareImage(join(tmp, 'small.png'), join(tmp, 'IMG_4031.jpg'))).rejects.toThrow(
+      /kebab-case|camera-style/,
+    );
+    expect(nameProblems('dsc-0042.jpg')).not.toEqual([]);
+    expect(nameProblems('mm-hero-city-16x9.jpg')).toEqual([]);
+  });
+});

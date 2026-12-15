@@ -247,6 +247,11 @@ describe('gaps found in review', () => {
       (r) => write(r, 'public/p.png', '\x89PNG....<exif:GPSLatitude>49</exif:GPSLatitude>'),
       /p\.png has GPS/,
     ],
+    'GPS in a src/assets original': [
+      'S4',
+      (r) => write(r, 'src/assets/team/someone.jpg', gpsJpeg),
+      /someone\.jpg has GPS EXIF/,
+    ],
     'srcset origin': [
       'S4',
       (r) =>
