@@ -71,7 +71,7 @@ export function scaffold(opts, root = '.') {
   const city = {
     id,
     title_name: name,
-    display_title: `SymplyCity : ${name}`,
+    display_title: `SymplyCity: ${name}`,
     seo_place_label: place,
     status: 'planned',
     country,
