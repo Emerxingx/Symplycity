@@ -125,6 +125,17 @@ describe('CMS workflow and admin build', () => {
     const text = configYaml(config);
     expect(JSON.parse(text.slice(text.indexOf('\n') + 1))).toEqual(config);
   });
+  it('names no third-party origin: the only other origin is the GitHub API backend', () => {
+    const origins = (s: string) => [...new Set(s.match(/https?:\/\/[^\s;"'<>]+/g) ?? [])];
+    expect(origins(INDEX_HTML)).toEqual([]);
+    expect(origins(CMS_CSP)).toEqual(['https://api.github.com']);
+    const directive = CMS_CSP.split('; ').find((d) => d.includes('api.github.com'));
+    expect(directive).toMatch(/^connect-src /);
+    expect(origins(HTACCESS)).toEqual([
+      'https://api.github.com',
+      'https://%{HTTP_HOST}%{REQUEST_URI}',
+    ]);
+  });
   it('keeps the admin off search engines, off CDNs and in its own CSP', () => {
     expect(INDEX_HTML).toContain('noindex');
     expect(INDEX_HTML).not.toMatch(/unpkg|jsdelivr|https:\/\//);
@@ -139,7 +150,13 @@ describe('CMS workflow and admin build', () => {
   it('pins one version, its registry tarball and a sha512 in cms/sveltia.lock.json', () => {
     const lock = JSON.parse(readFileSync('cms/sveltia.lock.json', 'utf8'));
     expect(lock).toEqual(SVELTIA);
-    expect(Object.keys(lock).sort()).toEqual(['integrity', 'url', 'version']);
+    expect(Object.keys(lock).sort()).toEqual(['fonts', 'integrity', 'url', 'version']);
+    for (const font of lock.fonts) {
+      expect(font.url).toBe(
+        `https://registry.npmjs.org/${font.package}/-/${font.package.split('/')[1]}-${font.version}.tgz`,
+      );
+      expect(font.integrity).toMatch(/^sha512-[A-Za-z0-9+/]{86}==$/);
+    }
     expect(lock.url).toBe(`https://registry.npmjs.org/@sveltia/cms/-/cms-${lock.version}.tgz`);
     expect(lock.integrity).toMatch(/^sha512-[A-Za-z0-9+/]{86}==$/);
   });
