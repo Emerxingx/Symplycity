@@ -7,6 +7,13 @@ import { citySchema, settingsSchema } from './schemas';
 const settings = settingsSchema.parse(settingsJson);
 const city = citySchema.parse(cityJson);
 
+/** A sales date the launch pages print; missing data stops the build instead of a blank date. */
+function salesDate(key: 'booking_opens' | 'booking_deadline' | 'artwork_deadline'): string {
+  const value = city.sales?.[key];
+  if (!value) throw new Error(`cities/${city.id}.json: sales.${key} is required by the site pages`);
+  return value;
+}
+
 export const site = {
   name: settings.series_name,
   title: city.display_title,
@@ -19,4 +26,9 @@ export const site = {
     phoneHref: settings.contact.phone_href,
   },
   booking: { url: settings.booking.calendly_url },
+  sales: {
+    booking_opens: salesDate('booking_opens'),
+    booking_deadline: salesDate('booking_deadline'),
+    artwork_deadline: salesDate('artwork_deadline'),
+  },
 } as const;

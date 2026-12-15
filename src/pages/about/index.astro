@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/site';
+import { organization, ORG_ID, PAGES, webPage, website } from '../../lib/seo';
+
+const page = PAGES.about;
+const graph = [organization(), website(), webPage(page, 'AboutPage', ORG_ID)];
+const team = (await getCollection('team')).map((t) => t.data).sort((a, b) => a.order - b.order);
+---
+
+<Base page={page} graph={graph}>
+  <h1>About {site.name}</h1>
+  <p class="lede">{site.tagline}</p>
+
+  <h2>What {site.name} is</h2>
+  <p>
+    {site.name} is a series of community city magazines by EmerXing Media. Our first title,
+    <a href={PAGES.city.path}>{site.title}</a>, covers Maple Ridge and Pitt Meadows, BC. It grew out
+    of Albion Life, after neighbouring communities asked to be included.
+  </p>
+
+  <h2>How we tell stories</h2>
+  <ul>
+    <li>
+      Every cover and centre story features a local family, person, business or organization, in
+      their own words.
+    </li>
+    <li>Paid content is always labelled.</li>
+    <li>Everyone we feature signs a story and photo release.</li>
+    <li>Children appear only with a parent's or guardian's consent.</li>
+    <li>We never print home addresses.</li>
+  </ul>
+
+  <h2>The team</h2>
+  <ul>
+    {team.map((person) => (
+      <li>
+        <strong>{person.name}</strong>, {person.role}
+      </li>
+    ))}
+  </ul>
+
+  <h2>Get in touch</h2>
+  <p>
+    <a href={PAGES.contact.path}>Contact us</a> to share a story, or
+    <a href={PAGES.advertise.path}>advertise in Maple Ridge &amp; Pitt Meadows</a>.
+  </p>
+</Base>

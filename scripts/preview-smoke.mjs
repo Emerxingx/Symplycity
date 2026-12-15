@@ -11,6 +11,11 @@ const PID_FILE = '.run/preview.pid';
 const ROUTES = [
   { path: '/', status: 200, contains: 'Book a Founding Partner call' },
   { path: '/version.json', status: 200, contains: '"sha"' },
+  { path: '/maple-meadows/', status: 200, contains: '<h1>Maple Ridge &amp; Pitt Meadows</h1>' },
+  { path: '/maple-meadows/advertise/', status: 200, contains: 'Ask us' },
+  { path: '/about/', status: 200, contains: 'application/ld+json' },
+  { path: '/contact/', status: 200, contains: 'rel="canonical"' },
+  { path: '/robots.txt', status: 200, contains: 'Disallow: /' },
   { path: '/this-page-does-not-exist/', status: 404 },
 ];
 

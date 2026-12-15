@@ -1,0 +1,134 @@
+---
+// Page shell for the launch pages: head SEO (title, description, canonical, OG, JSON-LD, the
+// non-production noindex guard), header nav and footer. P-07 replaces the styling.
+import { deployTarget } from '../lib/deploy-target';
+import { site } from '../lib/site';
+import { canonical, jsonLd, PAGES, type PageSeo } from '../lib/seo';
+
+interface Props {
+  page: PageSeo;
+  graph: object[];
+}
+
+const { page, graph } = Astro.props;
+const noindex = deployTarget() !== 'production';
+const url = canonical(page.path);
+const nav = [
+  { href: PAGES.home.path, label: 'Home' },
+  { href: PAGES.city.path, label: 'Maple Ridge & Pitt Meadows' },
+  { href: PAGES.advertise.path, label: 'Advertise' },
+  { href: PAGES.about.path, label: 'About' },
+  { href: PAGES.contact.path, label: 'Contact' },
+];
+---
+
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <title>{page.title}</title>
+    <meta name="description" content={page.description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_CA" />
+    <meta property="og:title" content={page.title} />
+    <meta property="og:description" content={page.description} />
+    <meta property="og:url" content={url} />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json" set:html={jsonLd(graph)} />
+    <style is:global>
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      header,
+      main,
+      footer {
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: 0 1.25rem;
+      }
+
+      header nav ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+        margin: 0;
+        padding: 1.5rem 0 0;
+        list-style: none;
+      }
+
+      main {
+        padding-block: 2rem 3rem;
+      }
+
+      h1 {
+        font-size: 2rem;
+        line-height: 1.2;
+        margin: 0 0 0.5rem;
+      }
+
+      h2 {
+        margin-top: 2rem;
+      }
+
+      a {
+        color: inherit;
+        text-underline-offset: 0.2em;
+      }
+
+      a:focus-visible {
+        outline: 3px solid currentcolor;
+        outline-offset: 3px;
+      }
+
+      .lede {
+        font-size: 1.125rem;
+      }
+
+      .cta {
+        display: inline-block;
+        padding: 0.75rem 1.25rem;
+        border: 2px solid currentcolor;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      footer {
+        padding-bottom: 3rem;
+        font-size: 0.875rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Main">
+        <ul>
+          {nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={item.href === page.path ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <p>{site.publisherLine}</p>
+    </footer>
+  </body>
+</html>

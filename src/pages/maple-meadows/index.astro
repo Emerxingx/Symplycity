@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/site';
+import { longDate, organization, PAGES, PERIODICAL_ID, periodical, webPage } from '../../lib/seo';
+
+const page = PAGES.city;
+const graph = [organization(), periodical(), webPage(page, 'CollectionPage', PERIODICAL_ID)];
+---
+
+<Base page={page} graph={graph}>
+  <h1>Maple Ridge &amp; Pitt Meadows</h1>
+  <p class="lede">
+    {site.title} is the community magazine for Maple Ridge and Pitt Meadows, British Columbia.
+  </p>
+
+  <h2>Stories from your community</h2>
+  <p>
+    Each edition puts local people at its centre: a family, a person, a business or an organization,
+    telling their story in their own words. Stories, the people behind local businesses and the
+    groups that keep Maple Ridge and Pitt Meadows connected all have a place here. Our website opens{' '}
+    <strong>{longDate(site.sales.booking_opens)}</strong>.
+  </p>
+
+  <h2>How we tell stories</h2>
+  <ul>
+    <li>Everyone we feature signs a story and photo release before anything is published.</li>
+    <li>Children appear only with a parent's or guardian's consent.</li>
+    <li>We never print home addresses.</li>
+    <li>Paid content is always labelled.</li>
+  </ul>
+
+  <h2>Nominate a story</h2>
+  <p>
+    Know someone in Maple Ridge or Pitt Meadows whose story should be told? Email
+    <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> with who they are and why.
+    Please leave out home addresses, children's names and health details.
+  </p>
+
+  <h2>Advertise in the magazine</h2>
+  <p>
+    Local businesses can join as Founding Partners, one business per category.
+    <a href={PAGES.advertise.path}>Advertise in Maple Ridge &amp; Pitt Meadows</a>.
+  </p>
+
+  <p>
+    <small>
+      {site.title} is an independent publication by EmerXing Media. It is not published by, or
+      affiliated with, the City of Maple Ridge or the City of Pitt Meadows.
+    </small>
+  </p>
+</Base>

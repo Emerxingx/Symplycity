@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/site';
+import { organization, ORG_ID, PAGES, webPage } from '../../lib/seo';
+
+const page = PAGES.contact;
+const graph = [organization(), webPage(page, 'ContactPage', ORG_ID)];
+---
+
+<Base page={page} graph={graph}>
+  <h1>Contact {site.name}</h1>
+  <p class="lede">
+    Questions about {site.title}, a story to share, or a business to promote? Here is how to reach
+    us.
+  </p>
+
+  <h2>Phone and email</h2>
+  <p>
+    Phone <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a>
+    <br />
+    Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+  </p>
+
+  <h2>Book a call</h2>
+  <p>
+    Local business in Maple Ridge or Pitt Meadows? Book a call to talk about the Founding Partner
+    program.
+  </p>
+  <p>
+    <a class="cta" href={site.booking.url}>
+      Book a Founding Partner call
+    </a>
+  </p>
+
+  <h2>Share a story</h2>
+  <p>
+    Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> with who the story is
+    about and why it matters. Please leave out home addresses, children's names and health details.
+  </p>
+
+  <p>{site.publisherLine}</p>
+</Base>
