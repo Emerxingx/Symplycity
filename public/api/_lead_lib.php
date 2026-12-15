@@ -196,52 +196,120 @@ function lead_expired_files(array $names, int $now): array
     ));
 }
 
-/** The notification email: [to, subject, body, headers]. Recipients come only from the route table. */
+/** HTML-escapes one value for the email body. */
+function lead_h(string $v): string
+{
+    return htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
+}
+
+/**
+ * The branded HTML part (D21): plain table layout, inline styles only, no images, no external fonts.
+ * DM Sans for the interface and Source Serif 4 for headings when the reader has them installed,
+ * otherwise Arial and Georgia. Every visitor value is escaped.
+ */
+function lead_html(array $rows, string $message, string $where, string $email, string $name, array $meta): string
+{
+    $sans = "'DM Sans', Arial, Helvetica, sans-serif";
+    $serif = "'Source Serif 4', Georgia, 'Times New Roman', serif";
+    $red = '<span style="color:#BC0000">y</span>';
+    $mark = "S{$red}mpl{$red}Cit{$red}.com";
+    $cells = '';
+    foreach ($rows as $label => $value) {
+        $cells .= '<tr><td style="padding:8px 12px 8px 0;border-bottom:1px solid #E2E2E2;color:#6F6F6F;'
+            . "font:14px/1.4 $sans;white-space:nowrap;vertical-align:top\">" . lead_h($label) . '</td>'
+            . '<td style="padding:8px 0;border-bottom:1px solid #E2E2E2;color:#000000;'
+            . "font:15px/1.4 $sans\">" . lead_h($value) . "</td></tr>\n";
+    }
+    $metaHtml = '';
+    foreach ($meta as $label => $value) {
+        $metaHtml .= "<p style=\"margin:0 0 4px;color:#6F6F6F;font:13px/1.4 $sans\">" . lead_h($label) . ': ' . lead_h($value) . "</p>\n";
+    }
+    $mailto = 'mailto:' . rawurlencode($email);
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        . '<meta name="viewport" content="width=device-width, initial-scale=1"><title>New advertiser enquiry</title></head>'
+        . "\n<body style=\"margin:0;padding:0;background:#F5F5F5\">\n"
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F5F5"><tr><td align="center" style="padding:24px 12px">' . "\n"
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border-top:4px solid #BC0000">' . "\n"
+        . "<tr><td style=\"padding:20px 24px;border-bottom:1px solid #E2E2E2;font:700 22px/1.2 $sans;color:#000000;letter-spacing:-0.01em\">$mark</td></tr>\n"
+        . "<tr><td style=\"padding:24px\">\n"
+        . "<p style=\"margin:0 0 4px;color:#BC0000;font:700 12px/1.4 $sans;letter-spacing:0.08em;text-transform:uppercase\">New advertiser enquiry</p>\n"
+        . "<h1 style=\"margin:0 0 16px;color:#000000;font:700 26px/1.15 $serif;letter-spacing:-0.01em\">" . lead_h($name) . "</h1>\n"
+        . "<p style=\"margin:0 0 16px;color:#333333;font:16px/1.55 $serif\">Routed to " . lead_h($where) . ".</p>\n"
+        . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n$cells</table>\n"
+        . "<h2 style=\"margin:24px 0 8px;color:#000000;font:700 18px/1.2 $serif\">Message</h2>\n"
+        . "<p style=\"margin:0 0 24px;color:#333333;font:16px/1.55 $serif\">" . nl2br(lead_h($message), false) . "</p>\n"
+        . "<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\"><tr><td style=\"background:#BC0000\">"
+        . "<a href=\"" . lead_h($mailto) . "\" style=\"display:inline-block;padding:12px 20px;color:#FFFFFF;font:700 15px/1 $sans;text-decoration:none\">Reply to " . lead_h($name) . "</a>"
+        . "</td></tr></table>\n"
+        . ($metaHtml !== '' ? "<div style=\"margin-top:24px\">\n$metaHtml</div>\n" : '')
+        . "</td></tr>\n"
+        . "<tr><td style=\"padding:16px 24px;background:#111111;color:#FFFFFF;font:13px/1.5 $sans\">SymplyCity.com lead notification. Replying answers the enquirer directly.</td></tr>\n"
+        . "</table>\n</td></tr></table>\n</body></html>\n";
+}
+
+/**
+ * The notification email: [to, subject, body, headers, text, html]. multipart/alternative with a
+ * plain-text part and the branded HTML part, both base64 (no line-length limits from the message).
+ * Recipients come only from the route table.
+ */
 function lead_mail(array $clean, array $route, array $tags, bool $staging, string $hq = LEAD_HQ_EMAIL): array
 {
     $to = $staging ? $hq : $route['email'];
     $where = $route['slug'] === null ? 'new market' : $route['name'];
     $subject = ($staging ? '[STAGING] ' : '') . ($route['slug'] === null ? '[new market] ' : '')
         . 'New advertiser enquiry: ' . lead_header_value($clean['business']) . " ($where)";
-    $lines = [
-        "A business asked about advertising with SymplyCity.",
-        '',
-        "Name:      {$clean['name']}",
-        "Business:  {$clean['business']}",
-        "Email:     {$clean['email']}",
-        "Phone:     {$clean['phone']}",
-        "Postal:    {$clean['postal']}",
-        "City:      " . ($clean['city'] === 'other' ? 'Other' : $clean['city']) . " (routed to: $where)",
-        "Marketing consent: {$clean['consent']}" . ($clean['consent_v'] !== '' ? " (text {$clean['consent_v']})" : ''),
-        '',
-        'Message:',
-        $clean['message'] !== '' ? $clean['message'] : '(none)',
-        '',
+    $city = ($clean['city'] === 'other' ? 'Other' : $clean['city']) . " (routed to: $where)";
+    $consent = $clean['consent'] . ($clean['consent_v'] !== '' ? " (text {$clean['consent_v']})" : '');
+    $rows = [
+        'Name' => $clean['name'],
+        'Business' => $clean['business'],
+        'Email' => $clean['email'],
+        'Phone' => $clean['phone'],
+        'Postal' => $clean['postal'],
+        'City' => $city,
+        'Marketing consent' => $consent,
     ];
+    $message = $clean['message'] !== '' ? $clean['message'] : '(none)';
     $utm = array_filter([
         'source' => $clean['utm_source'],
         'medium' => $clean['utm_medium'],
         'campaign' => $clean['utm_campaign'],
         'content' => $clean['utm_content'],
     ]);
+    $meta = [];
     if ($utm) {
-        $lines[] = 'Campaign: ' . implode(', ', array_map(fn($k, $v) => "$k=$v", array_keys($utm), $utm));
+        $meta['Campaign'] = implode(', ', array_map(fn($k, $v) => "$k=$v", array_keys($utm), $utm));
     }
     if ($tags) {
-        $lines[] = 'Tags: ' . implode(', ', $tags);
+        $meta['Tags'] = implode(', ', $tags);
+    }
+    $lines = ['A business asked about advertising with SymplyCity.com.', ''];
+    foreach ($rows as $label => $value) {
+        $lines[] = str_pad("$label:", 19) . $value;
+    }
+    array_push($lines, '', 'Message:', $message, '');
+    foreach ($meta as $label => $value) {
+        $lines[] = "$label: $value";
     }
     $lines[] = 'Reply to this email to answer them directly.';
+    $text = implode("\r\n", $lines) . "\r\n";
+    $html = lead_html($rows, $message, $where, $clean['email'], $clean['name'], $meta);
+
+    $boundary = 'lead-' . bin2hex(random_bytes(12));
+    $part = fn(string $type, string $content) => "--$boundary\r\n"
+        . "Content-Type: $type; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+        . chunk_split(base64_encode($content), 76, "\r\n");
+    $body = $part('text/plain', $text) . $part('text/html', $html) . "--$boundary--\r\n";
     $headers = [
         'From' => LEAD_FROM,
         'Reply-To' => lead_header_value($clean['email']),
         'MIME-Version' => '1.0',
-        'Content-Type' => 'text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding' => '8bit',
+        'Content-Type' => "multipart/alternative; boundary=\"$boundary\"",
     ];
     if (!$staging && $route['email'] !== $hq) {
         $headers['Cc'] = $hq;
     }
-    return [$to, mb_encode_mimeheader($subject, 'UTF-8'), implode("\r\n", $lines) . "\r\n", $headers];
+    return [$to, mb_encode_mimeheader($subject, 'UTF-8'), $body, $headers, $text, $html];
 }
 
 /** The stored record: form fields, UTC time, routing and tags. No IP, no user agent. */

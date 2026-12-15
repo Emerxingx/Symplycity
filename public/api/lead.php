@@ -62,7 +62,9 @@ function lead_throttled(?string $dir, string $salt, string $email, string $messa
     $hits = array_values(array_filter($state['hits'] ?? [], fn($t) => $t > $now - 3600));
     $sig = hash('sha256', $salt . '|' . strtolower($email) . '|' . $message);
     $dupes = array_filter($state['sigs'] ?? [], fn($t, $s) => $s === $sig && $t > $now - 600, ARRAY_FILTER_USE_BOTH);
-    $blocked = count($hits) >= 5 || count($dupes) > 0;
+    // 5 an hour; tests (SYMPLY_LEAD_TEST only) may raise it so one test server can take many leads.
+    $limit = getenv('SYMPLY_LEAD_TEST') && ctype_digit((string) getenv('SYMPLY_RATE_LIMIT')) ? (int) getenv('SYMPLY_RATE_LIMIT') : 5;
+    $blocked = count($hits) >= $limit || count($dupes) > 0;
     if (!$blocked) {
         $hits[] = $now;
         $sigs = array_filter($state['sigs'] ?? [], fn($t) => $t > $now - 600);
@@ -139,10 +141,10 @@ if (!$stored) {
     error_log('symplycity lead: not stored (private dir missing or not writable)');
 }
 
-[$to, $subject, $body, $headers] = lead_mail($clean, $route, $stored ? $tags : [...$tags, 'not-stored'], $staging, lead_hq($routes));
+[$to, $subject, $body, $headers, $text, $html] = lead_mail($clean, $route, $stored ? $tags : [...$tags, 'not-stored'], $staging, lead_hq($routes));
 $spool = getenv('SYMPLY_MAIL_SPOOL');
 if ($spool) {
-    $sent = file_put_contents($spool, json_encode(compact('to', 'subject', 'body', 'headers')) . "\n", FILE_APPEND) !== false;
+    $sent = file_put_contents($spool, json_encode(compact('to', 'subject', 'body', 'headers', 'text', 'html')) . "\n", FILE_APPEND) !== false;
 } else {
     $sent = mail($to, $subject, $body, $headers, '-f' . LEAD_ENVELOPE);
 }

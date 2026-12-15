@@ -104,7 +104,7 @@ const freePort = () =>
   });
 
 /** Starts the handler under `php -S` in its own temp tree; returns helpers. */
-async function startHandler(table) {
+async function startHandler(table, rateLimit = 5) {
   const root = mkdtempSync(join(tmpdir(), 'lead-'));
   const web = join(root, 'web');
   const priv = join(root, 'private');
@@ -119,6 +119,7 @@ async function startHandler(table) {
     env: {
       ...process.env,
       SYMPLY_LEAD_TEST: '1',
+      SYMPLY_RATE_LIMIT: String(rateLimit),
       SYMPLY_PRIVATE_DIR: priv,
       SYMPLY_MAIL_SPOOL: spool,
     },
@@ -183,7 +184,7 @@ const lead = (extra = {}) => ({
 
 describe('lead.php', { skip }, () => {
   let h;
-  before(async () => (h = await startHandler(table('production'))));
+  before(async () => (h = await startHandler(table('production'), 100)));
   after(() => h?.stop());
 
   test('GET is 405; cross-origin is 403; unknown field is 400; big body is 413', async () => {
@@ -216,9 +217,18 @@ describe('lead.php', { skip }, () => {
     assert.equal(m.headers.Cc, 'info@emerxing.com');
     assert.equal(m.headers.From, 'SymplyCity leads <leads@symplycity.com>');
     assert.equal(m.headers['Reply-To'], 'qa@example.com');
-    assert.match(m.body, /Postal: {4}V2X 1A1/);
-    assert.match(m.body, /Marketing consent: yes \(text c1\)/);
-    assert.match(m.body, /source=postcard/);
+    assert.match(m.text, /Postal: {12}V2X 1A1/);
+    assert.match(m.text, /Marketing consent: yes \(text c1\)/);
+    assert.match(m.text, /source=postcard/);
+    assert.match(
+      m.headers['Content-Type'],
+      /^multipart\/alternative; boundary="lead-[0-9a-f]{24}"$/,
+    );
+    assert.match(m.body, /Content-Transfer-Encoding: base64/);
+    assert.match(m.html, /S<span style="color:#BC0000">y<\/span>mpl/);
+    assert.match(m.html, /'DM Sans', Arial/);
+    assert.match(m.html, /'Source Serif 4', Georgia/);
+    assert.doesNotMatch(m.html, /<img|<link|@import|https?:\/\/(?!calendly)/i);
     const rec = h.leads().at(-1);
     assert.equal(rec.routed, 'maple-meadows');
     assert.equal(rec.consent, 'yes');
@@ -245,10 +255,17 @@ describe('lead.php', { skip }, () => {
     let m = h.mails().at(-1);
     assert.doesNotMatch(m.subject, /[\r\n]/);
     assert.ok(!('Bcc' in m.headers));
-    assert.match(m.body, /Tags: fast/);
+    await h.post(
+      lead({ name: '<script>alert(1)</script>', message: '<b onclick="x">hi</b>\nline 2' }),
+    );
+    const x = h.mails().at(-1).html;
+    assert.doesNotMatch(x, /<script>|<b onclick/);
+    assert.match(x, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+    assert.match(x, /&lt;b onclick=&quot;x&quot;&gt;hi&lt;\/b&gt;<br>/);
+    assert.match(m.text, /Tags: fast/);
     await h.post(lead({ t: '' }));
     m = h.mails().at(-1);
-    assert.match(m.body, /Tags: nojs/);
+    assert.match(m.text, /Tags: nojs/);
   });
   test('more than 3 links is dropped silently, like the honeypot', async () => {
     const before = h.mails().length;
