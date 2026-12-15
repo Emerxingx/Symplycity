@@ -5,18 +5,20 @@ import type { z } from 'astro/zod';
 import type { targetSchema } from './blocks';
 import { linkTarget } from './derive';
 import { BOOK_HREF } from './nav';
-import type { Link } from './schemas';
+import { bookingPath } from './cities';
+import type { City, Link } from './schemas';
 import { ORIGIN } from './seo';
 import { site } from './site';
 
 export type Target = z.infer<typeof targetSchema>;
 
-export function targetHref(target: Target, links: readonly Link[]): string {
+/** `city`: the page's city, so `book` reaches its publisher's /<city>/book/ when there is one (D22). */
+export function targetHref(target: Target, links: readonly Link[], city?: City): string {
   switch (target.kind) {
     case 'internal':
       return target.path!;
     case 'book':
-      return BOOK_HREF;
+      return city ? bookingPath(city) : BOOK_HREF;
     case 'phone':
       return site.contact.phoneHref;
     case 'email':
