@@ -15,8 +15,17 @@ describe('city routing fields', () => {
   it('accepts real province and state codes only', () => {
     expect(ok({ region: 'ON', service_area: { postal_prefixes: ['M5V'] } })).toBe(true);
     expect(ok({ region: 'XX' })).toBe(false);
-    expect(ok({ ...us, service_area: { postal_prefixes: ['98101', '981'] } })).toBe(true);
+    expect(ok({ ...us, service_area: { postal_prefixes: ['98101', '982'] } })).toBe(true);
     expect(ok({ ...us, region: 'BC', service_area: { postal_prefixes: ['98101'] } })).toBe(false);
+  });
+  it('lists each code once per city, not inside its own wider prefix (QA)', () => {
+    const area = (p: string[]) => ok({ ...us, service_area: { postal_prefixes: p } });
+    expect(area(['981', '982'])).toBe(true);
+    expect(area(['981', '981'])).toBe(false);
+    expect(area(['981', '98101'])).toBe(false);
+    expect(area(['98101', '981'])).toBe(false);
+    expect(area(['98101', '98102'])).toBe(true);
+    expect(ok({ service_area: { postal_prefixes: ['V2W', 'v2w'] } })).toBe(false); // case-folded
   });
   it('checks postal prefixes against the country and province', () => {
     const area = (p: string[], extra: object = {}) =>
@@ -63,6 +72,20 @@ describe('city routing gates', () => {
   it('fails a postal prefix claimed by two cities', () => {
     const out = run([base, { ...base, id: 'other' }]);
     expect(out.some((v) => v.message.includes('already served'))).toBe(true);
+  });
+  it("fails a ZIP inside another city's 3-digit prefix, either way round (QA)", () => {
+    const city = (id: string, p: string[]) => ({
+      ...base,
+      ...us,
+      id,
+      service_area: { postal_prefixes: p },
+    });
+    const overlaps = (out: { message: string; severity: string }[]) =>
+      out.filter((v) => v.severity === 'error' && v.message.includes('two homes'));
+    expect(overlaps(run([city('a', ['981']), city('b', ['98101'])]))).toHaveLength(1);
+    expect(overlaps(run([city('a', ['98101']), city('b', ['981'])]))).toHaveLength(1);
+    expect(overlaps(run([city('a', ['981']), city('b', ['982', '98299'])]))).toHaveLength(0);
+    expect(overlaps(run([city('a', ['98101']), city('b', ['98102'])]))).toHaveLength(0);
   });
   it('warns when the lead inbox looks personal', () => {
     const publisher = {
