@@ -1,0 +1,31 @@
+route,template,status,source,indexable,d21_scope,notes
+/,home,live on main fa923d2,src/pages/index.astro,yes,re-theme,Hero + city cards; header lockup with city line while one city (P13)
+/maple-meadows/,city-home,live on main,src/pages/maple-meadows/index.astro,yes,re-theme,
+/maple-meadows/advertise/,city-advertise,live on main,src/pages/maple-meadows/advertise/index.astro,yes,re-theme,D20 P4b: lead form in hero
+/maple-meadows/advertise/thanks/,lead-thanks,in flight (feat/0-lead-handler),public/api/lead.php redirect target,no (noindex),re-theme,Routed-city thanks
+/advertise/,national-advertise,planned R1 (spec 03 P4a),not built,yes,re-theme,D20 national page + locator + lead form
+/advertise/thanks/,lead-thanks,in flight (feat/0-lead-handler),public/api/lead.php redirect target,no (noindex),re-theme,HQ / Other thanks variant
+/about/,about,live on main,src/pages/about/index.astro,yes,re-theme,
+/albion-life/,publication,live on main (past editions in feat/19-past-editions),src/pages/albion-life/index.astro,yes,re-theme,Cover tiles (P2)
+/contact/,contact,live on main,src/pages/contact/index.astro,yes,re-theme,
+/become-a-publisher/,publisher,planned R1 (spec 09 A2),not built,yes,re-theme,
+/book/,booking,planned R1 (spec 01),not built,yes,re-theme,Calendly iframe; frame chrome stays Calendly's
+/nominate/,redirect,planned R1 (spec 01),not built,n/a,none,Redirect to /maple-meadows/#nominate
+/privacy/ and legal pages,legal,planned R1 (spec 01),not built,yes,re-theme,
+/{city}/{slug}/ and /{slug}/,cms-page,in flight (feat/0-blocks),src/pages/[...cmsPage].astro,yes,re-theme,All 23 v1 blocks (src/lib/blocks.ts) inherit tokens
+/404.html,404,live on main,src/pages/404.astro,no,re-theme,
+/sitemap.xml,machine,live on main,src/pages/[sitemap].xml.ts,n/a,none,
+/robots.txt,machine,live on main,src/pages/robots.txt.ts,n/a,none,
+/version.json,machine,live on main,src/pages/version.json.ts,n/a,none,
+/api/lead.php,form handler,in flight (feat/0-lead-handler),public/api/lead.php,no,lead email text only,Plain-text email: no colours; brand name SymplyCity.com in subject/signature
+(OG images),og-card,live on main,build-time images,n/a,re-theme,1200x630: white ground; black type; red accent
+(favicon set),favicon,in flight (feat/0-brand-favicons),public/favicon.*,n/a,open for Avi,Seal gold vs #BC0000 is Avi's open question (D21 §2)
+/admin/ (CMS),cms-admin,in flight (feat/0-cms-admin),dist-cms/ separate upload,no,editor chrome only,Sveltia UI is vendor; only our preview styles and the admin login page colour adopt D21
+/design-system/,dev preview,planned (D21 §6),not built,no (dev/staging only),new,Never in production dist
+portal (publisher),portal,phase 4 (spec 09),not built,no,N/A,Laravel+Filament not started
+search,feature,does not exist,—,—,N/A,Do not build (D21 §5)
+user accounts / login (public),feature,does not exist,—,—,N/A,Do not build
+reader dashboards,feature,does not exist,—,—,N/A,Do not build
+business directory,feature,does not exist,—,—,N/A,Do not build
+newsletter signup,feature,does not exist,—,—,N/A,Do not build
+comments,feature,does not exist,—,—,N/A,Do not build
