@@ -222,5 +222,6 @@ describe('cms-scope across everyone in a PR (QA Sev-2)', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-  });
+    // Real git and node processes: seconds on CI, longer on a busy machine.
+  }, 60_000);
 });
