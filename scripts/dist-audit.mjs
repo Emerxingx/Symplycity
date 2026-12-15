@@ -174,10 +174,12 @@ for (const [path, file] of built) {
     const url = attr(tag[0], 'src') ?? attr(tag[0], 'href') ?? attr(tag[0], 'action');
     if (
       url &&
-      /^https?:/i.test(url) &&
+      // Absolute and protocol-relative (//host/...) URLs both load from another origin.
+      /^(https?:)?\/\//i.test(url) &&
       !(tag[1].toLowerCase() === 'link' && /rel="canonical"/i.test(tag[0]))
     ) {
-      if (!allowed.includes(new URL(url).origin)) report('third-party', path, `${tag[1]} → ${url}`);
+      if (!allowed.includes(new URL(url, ORIGIN).origin))
+        report('third-party', path, `${tag[1]} → ${url}`);
     }
   }
   for (const a of html.matchAll(/<a\b[^>]*>/gi)) {

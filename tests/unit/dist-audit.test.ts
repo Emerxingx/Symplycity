@@ -86,6 +86,24 @@ describe('dist audit', () => {
     });
   }
 
+  it('fails [third-party] for a protocol-relative URL', () => {
+    const opts = { head: '<script src="//www.googletagmanager.com/gtag/js"></script>' };
+    const r = audit('broken-protocol-relative', { 'index.html': page('/', opts), ...notFound }, [
+      '/',
+    ]);
+    expect(r.out).toContain('[third-party]');
+    expect(r.out).toContain('//www.googletagmanager.com/gtag/js');
+    expect(r.code).toBe(1);
+  });
+
+  it('passes a protocol-relative URL to an allowed origin', () => {
+    const opts = {
+      body: '<iframe src="//www.youtube-nocookie.com/embed/x" title="Video"></iframe>',
+    };
+    const r = audit('ok-protocol-relative', { 'index.html': page('/', opts), ...notFound }, ['/']);
+    expect(r.out).not.toContain('[third-party]');
+  });
+
   it('fails a built page missing from urls.json', () => {
     const files = { 'index.html': page('/'), 'about/index.html': page('/about/'), ...notFound };
     const r = audit('unlisted', files, ['/']);
