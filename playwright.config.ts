@@ -6,8 +6,8 @@
 // Locally the default is the Microsoft Edge already on Windows (no browser download); set
 // PW_CHANNEL=chromium after installing Playwright's Chromium, or another channel, to change it.
 import { defineConfig, devices } from '@playwright/test';
+import { OWN_ORIGIN, PORT } from './tests/e2e/origin';
 
-const PORT = 4323;
 const channel = process.env.PW_CHANNEL ?? (process.env.CI ? undefined : 'msedge');
 
 export default defineConfig({
@@ -21,7 +21,7 @@ export default defineConfig({
   timeout: 60_000,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: `http://127.0.0.1:${PORT}`,
+    baseURL: OWN_ORIGIN,
     trace: 'retain-on-failure',
   },
   projects: [
@@ -35,7 +35,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `node node_modules/astro/bin/astro.mjs preview --host 127.0.0.1 --port ${PORT}`,
-    url: `http://127.0.0.1:${PORT}/`,
+    url: `${OWN_ORIGIN}/`,
     // Never reuse: a stray server on the port would answer instead of this build.
     reuseExistingServer: false,
     timeout: 60_000,
