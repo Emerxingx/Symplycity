@@ -87,7 +87,9 @@
   --leading-dek: 1.4;
   --leading-body: 1.6;
   --leading-story: 1.65;
+  --leading-lead: 1.55;
   --tracking-kicker: 0.12em;
+  --tracking-display: -0.01em;
   --measure: 68ch;
 
   /* --- Spacing (4 px base, rem) and layout (04 §4) ------------------------------------------ */
