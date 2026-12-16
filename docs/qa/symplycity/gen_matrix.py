@@ -94,18 +94,21 @@ for rid, pat, url, exp, status, note, owner in [
         evidence="architect review message, Dec 15" if status == "passed" else "")
 
 # Defects found by code reading (architect, Dec 15)
-add(id="sitemap-pr87", route_pattern="/sitemap.xml", test_url="/sitemap.xml (production build of PR #87 86514a5)", template="machine", role="any",
+add(id="sitemap-pr87", route_pattern="/sitemap.xml", test_url="/sitemap.xml (production-target build of the RC)", template="machine", role="any",
     state="CMS pages published", viewport="n/a", engine="build", owner="web-dev", baseline="n/a",
-    expected="/about/standards/ and /accessibility/ listed (indexable in urls.json)",
-    actual="sitemap built only from PAGES + bookingCities(); published CMS pages are never listed",
-    evidence="src/pages/[sitemap].xml.ts:14-20 on 86514a5", status="failed",
-    notes="DEF-ARCH-1: add published CMS pages (non-noindex) to the sitemap input; add a dist-audit check that every indexable urls.json page is in sitemap.xml")
+    expected="production-target build of the RC: sitemap.xml lists /about/standards/ and /accessibility/; not /become-a-publisher/ (draft); non-production builds have no sitemap.xml (G9)",
+    status="untested",
+    notes="DEF-ARCH-1 fixed in code by #90 (cmsPageInSitemap, cms-pages.ts:13) and #87 (pages published), main aeb17e2; needs proof on the RC production-target build (CI builds are non-production, so no sitemap there)")
 add(id="footer-legal-links", route_pattern="every page (footer)", test_url="/", template="shell (footer)", role="reader",
     state="default", viewport="all", engine="chromium", owner="web-dev", baseline="n/a",
-    expected="footer links to /about/standards/ (ux-spec 01 internal links: every page) and /accessibility/ once published; /legal/privacy/ when approved",
-    actual="footer groups in src/lib/nav.ts have no standards, accessibility or privacy link",
-    evidence="src/lib/nav.ts:26-49 on 3230ee4 and 86514a5", status="failed",
-    notes="DEF-ARCH-2: land with PR #87 (web-dev owns footer links)")
+    expected="footer About column: About us, Contact, Editorial standards -> /about/standards/, Accessibility -> /accessibility/ on every launch page; no /legal/privacy/ link until Avi approves; /advertise/ 'Clear, honest labels.' card and /maple-meadows/advertise/ 'Our editorial standards' link go to /about/standards/",
+    status="untested",
+    notes="DEF-ARCH-2: PR #98 da7cbb6 (architect PASS on code); untested until RC CI evidence; R1-pair with #87 (merged aeb17e2)")
+add(id="footer-address", route_pattern="every page (footer)", test_url="dist/**", template="shell (footer)", role="any",
+    state="build", viewport="n/a", engine="build", owner="release-eng", baseline="n/a",
+    expected="C1 (Avi: footer only): footer .legal shows <address class=mailing-address> after the copyright line, exactly the site.json contact.mailing_address lines ('EmerXing Media. Vancouver, BC, Canada' per #99), on every page; when unset, no <address> on any page; no other page shows a mailing address",
+    status="untested",
+    notes="PR #100 7de49e9 (architect PASS on code) plus #99; proof is the dist-audit 'address' check passing on the RC build (CI run URL @ SHA)")
 
 # Round 2 (UI/UX review of f11994e): roles, journeys, a11y states, missing surfaces, D7 guards
 SHELLS = [("home","/"),("city","/maple-meadows/"),("adv","/advertise/"),("cadv","/maple-meadows/advertise/"),("book","/book/"),
@@ -148,7 +151,7 @@ for did, exp in [
  ("d7-03", "Advertise href: /maple-meadows/advertise/ on city-context pages (/maple-meadows/*; /albion-life/ always, as the launch city; Home while exactly one city is launched); /advertise/ on /about/, /contact/, /book/; two-city fixture: Home -> /advertise/ and /albion-life/ -> /maple-meadows/advertise/ (P13, d7-ia-spec r4)"),
  ("d7-01", "exactly one footer link to /become-a-publisher/ once built; none while draft; header never links it"),
  ("d7-08", "menu panel hrefs include every desktop header href (Book a call + 5 items)"),
- ("d7-09", "every link named Nominate / Nominate a story has href /maple-meadows/#nominate (NOMINATE_HREF); none links /nominate/ (off-site only); 404 currently links /contact/"),
+ ("d7-09", "every link named Nominate / Nominate a story has href /maple-meadows/#nominate (NOMINATE_HREF); none links /nominate/ (off-site only)"),
  ("d7-10", "no dialog, role=dialog or aria-haspopup=dialog; no a.cta with href # or javascript:"),
  ("d7-13", "no position sticky/fixed element inside main on advertise pages"),
  ("d7-04", "LeadForm has exactly one select (#city: launched cities + Other, not listed); no field name contains service, interest or heard"),
