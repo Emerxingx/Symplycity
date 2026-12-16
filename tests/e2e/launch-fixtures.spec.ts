@@ -105,7 +105,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920])
     const card = await page.evaluate(() => {
       const f = document.getElementById('lead-form');
       return {
-        inHero: !!f?.closest('.hero-grid'),
+        inHero: !!f?.closest('.hero-grid, .advertise-hero'),
         bg: f ? getComputedStyle(f).backgroundColor : '',
       };
     });
