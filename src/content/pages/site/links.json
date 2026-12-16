@@ -1,0 +1,43 @@
+{
+  "title": "Links (draft until the noindex field lands)",
+  "city": "site",
+  "status": "draft",
+  "seo": {
+    "title": "Links | SymplyCity.com",
+    "description": "Quick links from SymplyCity.com: read local stories from Maple Ridge & Pitt Meadows, nominate a story, see Albion Life, or advertise your business."
+  },
+  "blocks": [
+    {
+      "type": "hero",
+      "heading": "SymplyCity.com links",
+      "lede": "Local stories from Maple Ridge and Pitt Meadows, and ways to take part."
+    },
+    {
+      "type": "card-grid",
+      "heading": "Where to start",
+      "style": "cards",
+      "cards": [
+        {
+          "title": "Read local stories",
+          "text": "The people, families and businesses of Maple Ridge and Pitt Meadows, in SymplyCity: Maple Meadows.",
+          "target": { "kind": "internal", "path": "/maple-meadows/" }
+        },
+        {
+          "title": "Nominate a story",
+          "text": "Know someone whose story should be told? Tell us, and we'll contact them before anything is published.",
+          "target": { "kind": "internal", "path": "/maple-meadows/#nominate" }
+        },
+        {
+          "title": "Read Albion Life",
+          "text": "The October and November 2026 editions of Albion Life, the Maple Ridge magazine that came before SymplyCity.",
+          "target": { "kind": "internal", "path": "/albion-life/" }
+        },
+        {
+          "title": "Advertise your business",
+          "text": "Become a Founding Partner of SymplyCity: Maple Meadows, one business per category.",
+          "target": { "kind": "internal", "path": "/maple-meadows/advertise/" }
+        }
+      ]
+    }
+  ]
+}
