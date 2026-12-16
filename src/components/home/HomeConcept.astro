@@ -1,0 +1,270 @@
+---
+// Homepage concepts A–D (master directive §09–10). One component, four compositions of the same
+// approved content: the variant sets the hero and the order of the sections. Only real content: the
+// Albion Life editions (src/lib/past-editions.ts), the Founding Partner dates and the contact email.
+// No photography or covers are in the repo yet (releases pending, media register), so the layouts
+// are type- and rule-led and carry no image slots. Concept D is the recommended homepage (index.astro).
+import { ALBION_LIFE } from '../../lib/past-editions';
+import { headerBookHref } from '../../lib/nav';
+import { longDate, PAGES } from '../../lib/seo';
+import { site } from '../../lib/site';
+import '../../styles/home.css';
+
+type Variant = 'a' | 'b' | 'c' | 'd';
+interface Props {
+  variant: Variant;
+}
+const { variant } = Astro.props;
+
+const order: Record<Variant, string[]> = {
+  a: ['stories', 'magazines', 'featured', 'audiences', 'advertise', 'publisher', 'participate'],
+  b: ['magazines', 'advertise', 'featured', 'stories', 'audiences', 'participate', 'publisher'],
+  c: ['audiences', 'featured', 'publisher', 'advertise', 'magazines', 'stories', 'participate'],
+  d: ['magazines', 'audiences', 'featured', 'stories', 'advertise', 'publisher', 'participate'],
+};
+
+const monthName = (m: string) =>
+  new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en-CA', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+const editions = ALBION_LIFE.editions;
+const mail = (subject: string) =>
+  `mailto:${site.contact.email}?subject=${encodeURIComponent(subject)}`;
+const book = headerBookHref('/');
+const stories = editions.flatMap((e) =>
+  e.topics.slice(0, 4).map((t) => ({ topic: t, month: e.month })),
+);
+const [lead, ...rest] = stories;
+const label = (t: string) => t.split(':')[0];
+const body = (t: string) => {
+  const b = t.split(':').slice(1).join(':').trim() || t;
+  return b.charAt(0).toUpperCase() + b.slice(1);
+};
+---
+
+<div class={`home home-${variant}`}>
+  <section class="hc-hero" aria-labelledby="hc-h1">
+    <div class="hc-wrap">
+      <div class="hc-hero-text">
+        <p class="kicker">Maple Ridge &amp; Pitt Meadows, British Columbia</p>
+        <h1 id="hc-h1">Bringing communities closer.</h1>
+        <p class="hc-tagline">
+          <span class="hc-y">Y</span>our City. <span class="hc-y">Y</span>our Community.{' '}
+          <span class="hc-y">Y</span>our Story.
+        </p>
+        <p class="hc-support">
+          Discover the people, places and local businesses that make your community extraordinary.
+        </p>
+        <p class="hc-actions">
+          <a class="cta" href={PAGES.city.path}>
+            Explore our magazines
+          </a>
+          <a class="cta secondary" href={PAGES.advertise.path}>
+            Advertise with us
+          </a>
+        </p>
+      </div>
+      <aside class="hc-hero-side" aria-label="Latest edition">
+        <p class="kicker">Latest edition</p>
+        <p class="hc-edition-name">{editions[0]!.name}</p>
+        <p class="meta">
+          {monthName(editions[0]!.month)} · {ALBION_LIFE.publisher}
+        </p>
+        <p>
+          <a href={PAGES.albionLife.path}>Read about this edition</a>
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  {order[variant].map((key) => (
+    <>
+      {key === 'magazines' && (
+        <section class="hc-section hc-magazines" aria-labelledby="hc-mag">
+          <div class="hc-wrap">
+            <h2 id="hc-mag">Discover our magazines</h2>
+            <ul class="hc-rail">
+              <li class="hc-tile hc-tile-lead">
+                <p class="kicker">Maple Ridge &amp; Pitt Meadows</p>
+                <p class="hc-tile-title">{site.title}</p>
+                <p class="meta">First edition: January 2027</p>
+                <a href={PAGES.city.path}>About the magazine</a>
+              </li>
+              {editions.map((e) => (
+                <li class="hc-tile">
+                  <p class="kicker">Albion Life archive</p>
+                  <p class="hc-tile-title">{monthName(e.month)}</p>
+                  <p class="meta">{ALBION_LIFE.publisher}</p>
+                  <a href={PAGES.albionLife.path}>Read about this edition</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {key === 'audiences' && (
+        <section class="hc-section hc-audiences" aria-labelledby="hc-aud">
+          <div class="hc-wrap">
+            <h2 id="hc-aud" class="visually-hidden">
+              Who it is for
+            </h2>
+            <div class="hc-panels">
+              <article class="hc-panel">
+                <p class="kicker">For readers</p>
+                <h3>Discover the stories around you.</h3>
+                <a class="cta secondary" href={PAGES.city.path}>
+                  Explore magazines
+                </a>
+              </article>
+              <article class="hc-panel">
+                <p class="kicker">For businesses</p>
+                <h3>Become a familiar name in your neighbourhood.</h3>
+                <a class="cta secondary" href={PAGES.advertise.path}>
+                  Advertise with us
+                </a>
+              </article>
+              <article class="hc-panel">
+                <p class="kicker">For publishers</p>
+                <h3>Bring your community's stories to life.</h3>
+                <a class="cta secondary" href={PAGES.contact.path}>
+                  Talk to us about publishing
+                </a>
+              </article>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {key === 'featured' && (
+        <section class="hc-section hc-featured" aria-labelledby="hc-feat">
+          <div class="hc-wrap hc-split">
+            <div>
+              <p class="kicker">Our first city magazine</p>
+              <h2 id="hc-feat">Introducing Maple Meadows</h2>
+              <p class="hc-dek">Two communities. One shared story.</p>
+            </div>
+            <div>
+              <p>
+                {site.title} is the free community magazine for Maple Ridge and Pitt Meadows. Every
+                cover and centre story features a local family, person, business or organization, in
+                their own words. Paid content is always labelled, and we never print a home address.
+              </p>
+              <p>
+                <a class="cta" href={PAGES.city.path}>
+                  Discover Maple Meadows
+                </a>
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {key === 'stories' && (
+        <section class="hc-section hc-stories" aria-labelledby="hc-stories">
+          <div class="hc-wrap">
+            <h2 id="hc-stories">Stories worth sharing</h2>
+            <div class="hc-grid">
+              <article class="hc-lead">
+                <p class="kicker">{label(lead!.topic)}</p>
+                <h3>{body(lead!.topic)}</h3>
+                <p class="meta">
+                  <time datetime={lead!.month}>{monthName(lead!.month)}</time> ·{' '}
+                  {editions.find((e) => e.month === lead!.month)!.name}
+                </p>
+              </article>
+              {rest.slice(0, 4).map((s) => (
+                <article class="hc-story">
+                  <p class="kicker">{label(s.topic)}</p>
+                  <h3>{body(s.topic)}</h3>
+                  <p class="meta">
+                    <time datetime={s.month}>{monthName(s.month)}</time>
+                  </p>
+                </article>
+              ))}
+            </div>
+            <p>
+              <a href={PAGES.albionLife.path}>All editions in the archive</a>
+            </p>
+          </div>
+        </section>
+      )}
+
+      {key === 'advertise' && (
+        <section class="hc-section hc-advertise tone" aria-labelledby="hc-adv">
+          <div class="hc-wrap hc-split">
+            <div>
+              <p class="kicker">For local businesses</p>
+              <h2 id="hc-adv">Become part of the community.</h2>
+            </div>
+            <div>
+              <p>
+                The Founding Partner programme gives one business in each category a place in the
+                magazine, beside local stories. Bookings open
+                <strong> {longDate(site.sales.booking_opens)}</strong>. Rates: Ask us.
+              </p>
+              <p class="hc-actions">
+                <a class="cta cta-inverse" href={PAGES.advertise.path}>
+                  Explore advertising opportunities
+                </a>
+                <a class="hc-link-inverse" href={book}>
+                  Book a call
+                </a>
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {key === 'publisher' && (
+        <section class="hc-section hc-publisher" aria-labelledby="hc-pub">
+          <div class="hc-wrap hc-split">
+            <div>
+              <p class="kicker">For publishers</p>
+              <h2 id="hc-pub">Build something meaningful in your community.</h2>
+            </div>
+            <div>
+              <p>
+                Each city magazine is run by a publisher who lives there. If you would like to bring
+                a magazine to your city, we would like to hear from you.
+              </p>
+              <p>
+                <a class="cta secondary" href={PAGES.contact.path}>
+                  Talk to us about publishing
+                </a>
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {key === 'participate' && (
+        <section class="hc-section hc-participate" aria-labelledby="hc-part">
+          <div class="hc-wrap">
+            <h2 id="hc-part">Every community has a story.</h2>
+            <ul class="hc-links">
+              <li>
+                <a href={mail('Nominate a family')}>Nominate a family</a>
+              </li>
+              <li>
+                <a href={mail('Submit a story')}>Submit a story</a>
+              </li>
+              <li>
+                <a href={mail('Suggest a local business')}>Suggest a local business</a>
+              </li>
+              <li>
+                <a href={PAGES.contact.path}>Contact the editorial team</a>
+              </li>
+            </ul>
+            <p class="meta">
+              Please leave out home addresses, children's names and health details. We contact the
+              person first.
+            </p>
+          </div>
+        </section>
+      )}
+    </>
+  ))}
+</div>

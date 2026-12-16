@@ -1,0 +1,348 @@
+/* Homepage concepts A–D (directive §09). Tokens only; regular-weight Broadsheet-style headings. */
+.home {
+  --hc-pad: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+}
+
+.hc-wrap {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--page-margin);
+}
+
+.hc-section {
+  padding-block: var(--hc-pad);
+  border-top: var(--rule-width) solid var(--color-rule);
+}
+
+.home h1,
+.home h2,
+.home h3 {
+  font-weight: 400;
+  letter-spacing: var(--tracking-heading);
+}
+
+.home h2 {
+  margin-top: 0;
+}
+
+.home h3 {
+  margin-top: var(--space-3);
+  font-size: var(--text-card);
+  line-height: var(--leading-card);
+}
+
+.home .kicker {
+  margin: 0 0 var(--space-3);
+}
+
+.hc-y {
+  color: var(--color-brand);
+}
+
+/* Hero */
+.hc-hero {
+  padding-block: var(--hc-pad);
+}
+
+.hc-hero .hc-wrap {
+  display: grid;
+  gap: var(--space-7);
+}
+
+.hc-hero h1 {
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  max-width: 14em;
+}
+
+.hc-tagline {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-dek);
+  color: var(--color-heading);
+}
+
+.hc-support {
+  max-width: 32em;
+  font-size: var(--text-body);
+}
+
+.hc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.hc-hero-side {
+  align-self: end;
+  padding-top: var(--space-4);
+  border-top: var(--rule-width) solid var(--color-heading);
+}
+
+.hc-edition-name {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-card-featured);
+  line-height: var(--leading-card);
+  color: var(--color-heading);
+}
+
+/* Magazine rail: static tiles (no covers yet; no duplicated inventory). */
+.hc-rail {
+  display: grid;
+  gap: var(--gutter);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hc-tile {
+  margin: 0;
+  padding: var(--space-5);
+  border: var(--rule-width) solid var(--color-rule);
+  background: var(--color-bg);
+}
+
+.hc-tile-lead {
+  border-color: var(--color-heading);
+}
+
+.hc-tile-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-card-featured);
+  line-height: var(--leading-card);
+  color: var(--color-heading);
+}
+
+/* Audience panels */
+.hc-panels {
+  display: grid;
+  gap: var(--gutter);
+}
+
+.hc-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: 16rem;
+  padding: var(--space-5);
+  background: var(--color-bg-alt);
+}
+
+.hc-panel h3 {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+}
+
+.hc-panel .cta {
+  align-self: flex-start;
+}
+
+/* Split sections */
+.hc-split {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.hc-dek {
+  font-size: var(--text-dek);
+  line-height: var(--leading-dek);
+  color: var(--color-heading);
+}
+
+/* Story grid */
+.hc-grid {
+  display: grid;
+  gap: var(--space-6) var(--gutter);
+  margin-block: var(--space-6);
+}
+
+.hc-lead h3 {
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+}
+
+.hc-story {
+  padding-top: var(--space-4);
+  border-top: var(--rule-width) solid var(--color-rule);
+}
+
+/* Inverse band (advertising) */
+.hc-advertise.tone {
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+}
+
+.hc-advertise.tone h2,
+.hc-advertise.tone .kicker {
+  color: var(--color-text-inverse);
+}
+
+.cta.cta-inverse {
+  background: var(--color-action-inverse);
+  color: var(--color-on-action-inverse);
+}
+
+.cta.cta-inverse:hover {
+  background: var(--color-action-inverse-hover);
+  color: var(--color-on-action-inverse);
+}
+
+.hc-link-inverse,
+.hc-link-inverse:hover {
+  color: var(--color-text-inverse);
+}
+
+/* Participation */
+.hc-links {
+  display: grid;
+  gap: 0;
+  margin: var(--space-6) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hc-links li {
+  margin: 0;
+  border-top: var(--rule-width) solid var(--color-rule);
+}
+
+.hc-links a {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding-block: var(--space-4);
+  font-size: var(--text-card);
+  color: var(--color-heading);
+  text-decoration: none;
+}
+
+.hc-links a:hover {
+  color: var(--color-link-hover);
+}
+
+@media (width >= 48em) {
+  .hc-rail {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .hc-panels {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .hc-links {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: var(--gutter);
+  }
+}
+
+@media (width >= 64em) {
+  .hc-hero .hc-wrap {
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: var(--gutter);
+  }
+
+  .hc-hero-text {
+    grid-column: 1 / span 8;
+  }
+
+  .hc-hero-side {
+    grid-column: 10 / span 3;
+  }
+
+  .hc-split {
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: var(--gutter);
+  }
+
+  .hc-split > :first-child {
+    grid-column: 1 / span 5;
+  }
+
+  .hc-split > :last-child {
+    grid-column: 7 / span 6;
+  }
+
+  .hc-grid {
+    grid-template-columns: repeat(12, 1fr);
+  }
+
+  .hc-lead {
+    grid-column: 1 / span 6;
+    grid-row: span 2;
+  }
+
+  .hc-story {
+    grid-column: span 3;
+  }
+}
+
+/* --- Variant treatments ------------------------------------------------------------------- */
+
+/* A: Premium editorial, light, centred on stories; hero ruled in black. */
+.home-a .hc-hero {
+  border-bottom: 0.25rem solid var(--color-heading);
+}
+
+/* B: Community media, publication showcase first; warm panel hero. */
+.home-b .hc-hero {
+  background: var(--color-bg-alt);
+}
+
+.home-b .hc-tile {
+  background: var(--color-bg);
+  min-height: 11rem;
+}
+
+/* C: Publishing network, corporate; inverse hero. */
+.home-c .hc-hero {
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+}
+
+.home-c .hc-hero h1,
+.home-c .hc-hero .kicker,
+.home-c .hc-tagline,
+.home-c .hc-edition-name {
+  color: var(--color-text-inverse);
+}
+
+.home-c .hc-hero .meta,
+.home-c .hc-hero-side {
+  color: var(--color-text-inverse-muted);
+  border-color: var(--color-text-inverse-muted);
+}
+
+.home-c .hc-hero a:not(.cta) {
+  color: var(--color-text-inverse);
+}
+
+.home-c .hc-hero .cta {
+  background: var(--color-action-inverse);
+  color: var(--color-on-action-inverse);
+}
+
+.home-c .hc-hero .cta.secondary {
+  background: transparent;
+  border-color: var(--color-text-inverse);
+  color: var(--color-text-inverse);
+}
+
+.home-c .hc-hero .hc-y {
+  color: var(--color-text-inverse);
+}
+
+.home-c .hc-panel {
+  min-height: 22rem;
+}
+
+/* D: Recommended: ruled editorial hero, showcase then audiences. */
+.home-d .hc-hero {
+  border-bottom: var(--rule-width) solid var(--color-heading);
+}
+
+.home-d .hc-magazines {
+  background: var(--color-bg-alt);
+  border-top: 0;
+}

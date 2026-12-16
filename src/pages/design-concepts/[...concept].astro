@@ -1,0 +1,40 @@
+---
+// /design-concepts/, /design-concepts/a/ … /d/: the four homepage concepts for review (directive §09).
+// Built outside production only (like /design-system/); noindex always (Base noindexes non-production).
+import HomeConcept from '../../components/home/HomeConcept.astro';
+import Base from '../../layouts/Base.astro';
+import { deployTarget } from '../../lib/deploy-target';
+import { PAGES } from '../../lib/seo';
+
+export function getStaticPaths() {
+  if (deployTarget() === 'production') return [];
+  return [undefined, 'a', 'b', 'c', 'd'].map((concept) => ({ params: { concept } }));
+}
+const { concept } = Astro.params;
+const page = { ...PAGES.home, path: `/design-concepts/${concept ? concept + '/' : ''}` };
+const names = {
+  a: 'Premium editorial (Broadsheet)',
+  b: 'Community media (Best Version Media)',
+  c: 'Publishing network (N2 Company)',
+  d: 'Recommended SymplyCity experience',
+} as const;
+---
+
+<Base page={page} graph={[]} wide noindex>
+  {concept ? (
+    <HomeConcept variant={concept as 'a' | 'b' | 'c' | 'd'} />
+  ) : (
+    <div style="max-width:60rem;margin:0 auto;padding:2rem 1.5rem">
+      <h1>Homepage concepts</h1>
+      <ul>
+        {Object.entries(names).map(([k, n]) => (
+          <li>
+            <a href={`/design-concepts/${k}/`}>
+              Concept {k.toUpperCase()}: {n}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+</Base>
