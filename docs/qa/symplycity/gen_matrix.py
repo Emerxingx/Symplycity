@@ -170,10 +170,10 @@ for eng in ENGINES_ALL:
 
 add(id="brand-tagline", route_pattern="/ and /about/ (lede)", test_url="/", template="brand", role="reader", state="default", viewport="all", engine="chromium",
     owner="designer (treatment) + web-dev", baseline="n/a",
-    expected="BRAND-GUIDELINES section 4 / directive section 1: on light-ground display lines, Your City. Your Community. Your Story. in black with each initial Y of Your in #BC0000 (and SymplyCity.com with red y's); text and accessible name unchanged",
+    expected="Lede carrying the tagline on / and /about/ is rgb(0, 0, 0) (whole display line, designer ruling Dec 15 night), the 3 .tagline-y are rgb(188, 0, 0), accessible text unchanged; dark grounds all white. BRAND-GUIDELINES section 4 / directive section 1: on light-ground display lines, Your City. Your Community. Your Story. in black with each initial Y of Your in #BC0000 (and SymplyCity.com with red y's); text and accessible name unchanged",
     actual="p.lede on / and /about/ renders the tagline plain rgb(51,51,51), no red Y; 'SymplyCity: Maple Meadows' in running text has no red y's",
     evidence="architect rendered pass, main 3230ee4, Dec 15", status="failed",
-    notes="Defect DEF-WEB-1. Ruling: BRAND-GUIDELINES section 4 (docs/0-brand-letters-running-text ecb3885): red Ys on display lines only (home hero tagline, About lede); .tagline-y class guarded by a dist-audit rule; fix in PR #90 (b671b0b), retest after merge")
+    notes="Defect DEF-WEB-1. Ruling: BRAND-GUIDELINES section 4 (docs/0-brand-letters-running-text ecb3885): red Ys on display lines only (home hero tagline, About lede); .tagline-y class guarded by a dist-audit rule; red Ys fixed in PR #90; the line colour (#333 -> #000) is DEF-ARCH-5 for web-dev (.lede:has(.tagline) { color: var(--color-heading) } or a modifier); row fails until both land")
 
 # Exclusions
 for name, why in [
