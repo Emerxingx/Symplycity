@@ -346,6 +346,12 @@ a:hover {
   max-width: 31.75em;
 }
 
+/* The tagline as a display line is black lettering (directive section 1; BRAND-GUIDELINES section 4),
+   with only its Ys red; other ledes stay text grey. --color-heading is white on .tone-inverse. */
+.lede:has(.tagline) {
+  color: var(--color-heading);
+}
+
 .cta {
   display: inline-flex;
   align-items: center;
