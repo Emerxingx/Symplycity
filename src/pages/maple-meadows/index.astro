@@ -16,9 +16,8 @@ const graph = [organization(), periodical(), webPage(page, 'CollectionPage', PER
   <h2>Stories from your community</h2>
   <p>
     Each edition puts local people at its centre: a family, a person, a business or an organization,
-    telling their story in their own words. Stories, the people behind local businesses and the
-    groups that keep Maple Ridge and Pitt Meadows connected all have a place here. Our website opens{' '}
-    <strong>{longDate(site.sales.booking_opens)}</strong>.
+    telling their story in their own words. The people behind local businesses and the groups that
+    keep Maple Ridge and Pitt Meadows connected all have a place here.
   </p>
 
   <h2>How we tell stories</h2>
@@ -33,12 +32,14 @@ const graph = [organization(), periodical(), webPage(page, 'CollectionPage', PER
   <p>
     Know someone in Maple Ridge or Pitt Meadows whose story should be told? Email{' '}
     <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> with who they are and why.
-    Please leave out home addresses, children's names and health details.
+    Please leave out home addresses, children's names and health details. We contact them before
+    anything is published.
   </p>
 
   <h2>Advertise in the magazine</h2>
   <p>
-    Local businesses can join as Founding Partners, one business per category.{' '}
+    Local businesses can join as Founding Partners, one business per category. Bookings open{' '}
+    <strong>{longDate(site.sales.booking_opens)}</strong>.{' '}
     <a href={PAGES.advertise.path}>Advertise in Maple Ridge &amp; Pitt Meadows</a>.
   </p>
 
