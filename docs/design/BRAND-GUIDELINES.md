@@ -68,6 +68,25 @@
 
 **As live text** (in a hero, for example): `<span class="tagline">` with each "Y" wrapped in `<span class="tagline__y">`, which sets `color: var(--color-brand)` on light grounds only. Screen readers read it as plain text.
 
+### Brand letters in running text (designer ruling, 15 Dec 2026)
+
+Avi's directive §1 reads: "On light backgrounds use black lettering with the three lowercase y characters and each initial Y in Your highlighted in #BC0000." Ruling on where that applies:
+
+- **Red letters: only where a mark stands as a mark.** That covers the wordmark and lockup artwork (§2, §5), and the tagline when it is its own display line. That includes the tagline artwork, or live text set as above: a hero line, a lede that is only the tagline, an OG card title, or a video end card.
+- **One colour everywhere else.** "SymplyCity.com", "SymplyCity: {City}" and the tagline stay one colour inside a sentence, page `<title>`, meta description, alt text, `aria-label`, link text, button, caption or body copy. Colouring letters inside prose breaks reading rhythm, and the name is exact either way. "Lettering" in the directive describes the mark.
+- **A display line that contains the tagline:** only the tagline's three "Y"s are red. Example: the home hero `{site.title}. {site.tagline}`. The name before it is not the wordmark, so its "y"s stay `#000`.
+- **Not the tagline:** `partner_promise` ("Your City. Your Business. Your Story.") and other "Your …" lines stay one colour.
+- **Dark grounds:** all white, as in §2 and §4.
+
+If Avi wants the red letters wider than this, change this rule, not the components.
+
+### Warm Ivory and Champagne Gold (designer ruling, 15 Dec 2026)
+
+The reels directive §9 suggests Warm Ivory `#FAF8F4` and Champagne Gold `#C6A66B`, "only where compatible with approved brand assets".
+
+- **Champagne Gold `#C6A66B`: not compatible.** Avi retired gold on 15 Dec 2026 (§5: the seal's gold became `#BC0000`). No approved asset uses gold, and gold beside the red "y"s would make two accent colours where D21 has one. Don't use it for type, rules, end cards, thumbnails or overlays.
+- **Warm Ivory `#FAF8F4`: not a brand colour.** The wordmark and tagline files are approved on white and `#F5F5F5` (§2), and D21's surfaces are `#FFFFFF`, `#FAFAFA` and `#F5F5F5`. End cards, thumbnails and overlay plates use those. A warm colour grade on footage is a grading choice for the media producer, not a brand surface, and the marks never sit on an ivory plate.
+
 ## 5. The seal and medallion (Avi's round logo)
 
 - **Avi decided (15 Dec 2026): the seal's gold becomes the brand red #BC0000.** The ink, lens and white colours are unchanged. Gold is retired, and D18's "gold only inside the logo" rule is superseded by D21. The gold file is kept as `brand/symplycity-seal-gold-original.svg`, for history only.
