@@ -124,7 +124,15 @@ const expectCadv = async (page: Page) => {
   });
   expect.soft(card.inHero, 'form in the hero').toBe(true);
   expect.soft(card.bg, 'form card is white').toBe('rgb(255, 255, 255)');
-  await expect.soft(page.locator('select#city'), 'city preselected').toHaveValue('maple-meadows');
+  // Preselected in the HTML (an error state may refill the visitor's own choice over it).
+  expect
+    .soft(
+      await page
+        .locator('select#city option[value="maple-meadows"]')
+        .evaluate((o) => (o as HTMLOptionElement).defaultSelected),
+      'city preselected',
+    )
+    .toBe(true);
   const deadline = findDeadline(CITY);
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Vancouver' }).format(
     new Date(),
@@ -138,6 +146,15 @@ const expectCadv = async (page: Page) => {
     .toHaveCount(open ? 1 : 0);
   note(`booking deadline ${deadline}, today ${today}: ${open ? 'open' : 'closed'}`);
 };
+
+/** The focused element, for the row's actual: tag#id.class. */
+const focused = (page: Page) =>
+  page.evaluate(() => {
+    const e = document.activeElement;
+    return e
+      ? `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${e.className ? '.' + String(e.className).split(' ')[0] : ''}`
+      : 'none';
+  });
 
 const presetSaved = (page: Page) =>
   page.addInitScript((saved) => {
@@ -413,11 +430,12 @@ for (const [prefix, url, expectPage] of [
     await expectPage(page);
     const summary = page.locator('#lead-errors');
     await expect.soft(summary, 'error summary shown').toBeVisible();
+    note(`focus after load: ${await focused(page)}`);
     await expect.soft(summary, 'error summary focused').toBeFocused();
-    await expect
-      .soft(summary.locator('a'), 'summary links to each field')
-      .toHaveAttribute('href', /^#(name|email)$/);
-    expect.soft(await summary.locator('a').count(), 'two summary links').toBe(2);
+    const links = await summary
+      .locator('a')
+      .evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
+    expect.soft(links.sort(), 'summary links to each field').toEqual(['#email', '#name']);
     for (const n of ['name', 'email']) {
       await expect
         .soft(page.locator(`#${n}`), `${n} invalid`)
@@ -454,6 +472,7 @@ for (const [prefix, url, expectPage] of [
     const v = await load(page, width, `${url}?errors=send#lead-form`);
     await expectPage(page);
     await expect.soft(page.locator('#send-error'), 'send error shown').toBeVisible();
+    note(`focus after load: ${await focused(page)}`);
     await expect.soft(page.locator('#send-error'), 'send error focused').toBeFocused();
     await expect
       .soft(page.locator('#send-error a[href^="mailto:"]'), 'email fallback')
