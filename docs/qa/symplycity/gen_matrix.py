@@ -160,6 +160,12 @@ for did, exp in [
         evidence="404.astro on 3230ee4 (UI/UX D7-09)" if did == "d7-09" else "", notes="docs/qa/symplycity/d7-ia-spec.md " + did.upper() + ("; defect DEF-WEB-2 (QA defects.csv)" if did == "d7-09" else ""))
 
 # Surfaces raised by review
+add(id="d7-02", route_pattern="/book/", test_url="/book/", template="guard", role="any", state="build", viewport="390 and 1440", engine="chromium",
+    owner="QA", baseline="n/a", expected="neutral /book/: h1 is 'Book a call with SymplyCity.com' (book/index.astro:16), no city name in the h1 or the header city line; Book a call in every header goes to /book/ unless the context city has its own booking_url (D22)",
+    notes="D7-02 /book/ half (orchestrator ruling Dec 15 night); needs RC CI evidence")
+add(id="d7-02-publisher", route_pattern="/become-a-publisher/ -> /book/", test_url="-", template="guard", role="publisher-prospect", state="build", viewport="390 and 1440", engine="chromium",
+    owner="QA", baseline="n/a", expected="from /become-a-publisher/ the CTA reaches /book/, never /{city}/book/", status="excluded",
+    notes="Out at launch: publisher page not in R1. Avi's 4 publisher facts aren't in (D4); LAUNCH-PLAN-DEC16 section 1 lists the Publisher page as out at launch; #87 ships become-a-publisher.json as a draft, and drafts aren't built")
 add(id="links", route_pattern="/links/", test_url="/links/", template="links (noindex)", role="reader", state="default", viewport="390", engine="chromium",
     owner="writer + web-dev", baseline="none", expected="noindex (meta robots + absent from sitemap); 4 links to existing pages only: /maple-meadows/, /maple-meadows/#nominate, /albion-life/, /maple-meadows/advertise/; site header and footer; no nav item links to it",
     notes="R1 item 6 (R1-BUILD-ORDER.md), scheduled by orchestrator Dec 15; CMS block page site/links")
