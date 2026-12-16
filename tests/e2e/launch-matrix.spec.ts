@@ -46,9 +46,17 @@ async function load(page: Page, width: number, path: string) {
   return v;
 }
 
+/** The header menu and the moving banner switch at 64em: those states exist below 1024 px only
+ * (matrix 0c20e82 excludes them at 1024 and up, so no test is generated there). */
+const NARROW = WIDTHS.filter((w) => w < 1024);
+
 /** One test per width; the title is the matrix id without the engine. */
-function rows(base: string, fn: (page: Page, width: number) => Promise<void>) {
-  for (const width of WIDTHS)
+function rows(
+  base: string,
+  fn: (page: Page, width: number) => Promise<void>,
+  widths: readonly number[] = WIDTHS,
+) {
+  for (const width of widths)
     test(`${base}-${width}`, LAUNCH, async ({ page }) => {
       test.info().annotations.push({ type: 'matrix-row', description: `${base}-${width}` });
       await fn(page, width);
@@ -175,21 +183,50 @@ const SIMPLE: Page_[] = [
   {
     key: 'albion-default',
     url: '/albion-life/',
+    // R1: the built list of editions (covers wait on Avi's Q4; PDFs are R2). Architect, matrix 0c20e82.
     check: async (page) => {
-      await expect.soft(page.locator('.cover-tile').first(), 'cover tiles').toBeVisible();
-      const pdfs = await page
-        .locator('main a[href$=".pdf"]')
-        .evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
-      expect.soft(pdfs.length, 'edition PDF links').toBeGreaterThan(0);
-      for (const href of pdfs) {
-        const r = await page.request.get(href);
-        expect.soft(r.status(), `${href} opens`).toBe(200);
-        expect.soft(r.headers()['content-type'] ?? '', `${href} is a PDF`).toContain('pdf');
+      const eds = await page.evaluate(() =>
+        [...document.querySelectorAll('main section[id]')].map((s) => ({
+          id: s.id,
+          h2: !!s.querySelector('h2')?.textContent?.trim(),
+          published: /Published:/.test(s.textContent ?? ''),
+          summary: [...s.querySelectorAll('p')].some(
+            (p) => !/Published:/.test(p.textContent ?? '') && !!p.textContent?.trim(),
+          ),
+          list: s.querySelectorAll('ul li').length,
+        })),
+      );
+      expect.soft(eds.length, 'at least two editions').toBeGreaterThanOrEqual(2);
+      for (const e of eds) {
+        expect.soft(e.h2, `${e.id}: heading`).toBe(true);
+        expect.soft(e.published, `${e.id}: Published line`).toBe(true);
+        expect.soft(e.summary, `${e.id}: summary`).toBe(true);
+        expect.soft(e.list, `${e.id}: Inside this edition list`).toBeGreaterThan(0);
       }
+      await expect
+        .soft(page.locator('main a[href="/advertise/"]'), 'How advertising works link')
+        .not.toHaveCount(0);
+      const book = page.locator('main a.cta', { hasText: 'Book a Founding Partner call' });
+      await expect.soft(book, 'Book a Founding Partner call').toHaveCount(1);
+      const href = await book
+        .first()
+        .getAttribute('href')
+        .catch(() => null);
+      if (href) expect.soft((await page.request.get(href)).status(), `${href} opens`).toBe(200);
+      note(`${eds.length} editions: ${eds.map((e) => e.id).join(', ')}`);
     },
   },
   { key: 'standards', url: '/about/standards/', check: async () => {} },
-  { key: 'a11y', url: '/accessibility/', check: async () => {} },
+  {
+    key: 'a11y',
+    url: '/accessibility/',
+    // D21a: the site is light-only, so the statement must not claim a dark mode.
+    check: async (page) => {
+      expect
+        .soft(await page.locator('main').innerText(), 'no dark-mode claim')
+        .not.toMatch(/dark mode/i);
+    },
+  },
   { key: 'links', url: '/links/', check: async () => {} },
 ];
 
@@ -230,48 +267,61 @@ for (const [key, url, expectPage] of [
   rows(`${key}-default`, async (page, width) => {
     const v = await load(page, width, url);
     await expectPage(page);
-    await common(page, width, v);
-  });
-
-  rows(`${key}-menu-open`, async (page, width) => {
-    const v = await load(page, width, url);
-    await expectPage(page);
+    // The menu control below 64em, the desktop nav from 64em (1024 px) up.
+    const narrow = width < 1024;
     const summary = page.locator('header details.menu > summary');
-    if (await summary.isVisible()) {
-      await summary.click();
-      await expect
-        .soft(page.locator('header details.menu'), 'menu open')
-        .toHaveAttribute('open', '');
-      const m = await page.evaluate(() => {
-        const s = document.querySelector('header details.menu > summary')!;
-        const panel = document.querySelector('header .menu-panel')!;
-        const r = panel.getBoundingClientRect();
-        const hrefs = (q: string) =>
-          [...document.querySelectorAll(q)].map((a) => a.getAttribute('href') ?? '');
-        const small = [...panel.querySelectorAll('a')].filter(
-          (a) => a.getBoundingClientRect().height < 24,
-        ).length;
-        return {
-          summaryH: s.getBoundingClientRect().height,
-          name: s.textContent?.trim() ?? '',
-          fits: r.left >= -0.5 && r.right <= document.documentElement.clientWidth + 0.5,
-          panel: hrefs('header .menu-panel a'),
-          desktop: hrefs('header .nav-desktop a, header a.cta.book-top'),
-          small,
-        };
-      });
-      expect.soft(m.summaryH, 'Menu summary height').toBeGreaterThanOrEqual(44);
-      expect.soft(m.name, 'summary named Menu').toContain('Menu');
-      expect.soft(m.fits, 'panel fits the width').toBe(true);
-      for (const h of m.desktop) expect.soft(m.panel, `panel has ${h}`).toContain(h);
-      expect.soft(m.small, 'panel links under 24 px').toBe(0);
-      note(`menu open: summary ${m.summaryH}px; panel ${m.panel.length} links`);
+    const desktop = page.locator('header .nav-desktop');
+    if (narrow) {
+      await expect.soft(summary, 'menu control below 1024').toBeVisible();
+      await expect.soft(desktop, 'no desktop nav below 1024').toBeHidden();
     } else {
-      await expect.soft(page.locator('header .nav-desktop'), 'desktop nav instead').toBeVisible();
-      note('no menu control at this width: desktop nav shown (state does not apply)');
+      await expect.soft(summary, 'no menu control from 1024').toBeHidden();
+      await expect.soft(desktop, 'desktop nav from 1024').toBeVisible();
     }
     await common(page, width, v);
   });
+
+  rows(
+    `${key}-menu-open`,
+    async (page, width) => {
+      const v = await load(page, width, url);
+      await expectPage(page);
+      const summary = page.locator('header details.menu > summary');
+      await expect.soft(summary, 'menu control shown').toBeVisible();
+      if (await summary.isVisible()) {
+        await summary.click();
+        await expect
+          .soft(page.locator('header details.menu'), 'menu open')
+          .toHaveAttribute('open', '');
+        const m = await page.evaluate(() => {
+          const s = document.querySelector('header details.menu > summary')!;
+          const panel = document.querySelector('header .menu-panel')!;
+          const r = panel.getBoundingClientRect();
+          const hrefs = (q: string) =>
+            [...document.querySelectorAll(q)].map((a) => a.getAttribute('href') ?? '');
+          const small = [...panel.querySelectorAll('a')].filter(
+            (a) => a.getBoundingClientRect().height < 24,
+          ).length;
+          return {
+            summaryH: s.getBoundingClientRect().height,
+            name: s.textContent?.trim() ?? '',
+            fits: r.left >= -0.5 && r.right <= document.documentElement.clientWidth + 0.5,
+            panel: hrefs('header .menu-panel a'),
+            desktop: hrefs('header .nav-desktop a, header a.cta.book-top'),
+            small,
+          };
+        });
+        expect.soft(m.summaryH, 'Menu summary height').toBeGreaterThanOrEqual(44);
+        expect.soft(m.name, 'summary named Menu').toContain('Menu');
+        expect.soft(m.fits, 'panel fits the width').toBe(true);
+        for (const h of m.desktop) expect.soft(m.panel, `panel has ${h}`).toContain(h);
+        expect.soft(m.small, 'panel links under 24 px').toBe(0);
+        note(`menu open: summary ${m.summaryH}px; panel ${m.panel.length} links`);
+      }
+      await common(page, width, v);
+    },
+    NARROW,
+  );
 
   rows(`${key}-reduced-motion`, async (page, width) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -293,32 +343,36 @@ for (const [key, url, expectPage] of [
   });
 }
 
-rows('home-banner-paused', async (page, width) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  const v = await load(page, width, '/');
-  await expectHome(page);
-  const banner = page.locator('aside[aria-label]').first();
-  await expect.soft(banner, 'running banner').toBeVisible();
-  const anim = () =>
-    banner
-      .locator('a')
-      .first()
-      .evaluate((a) => getComputedStyle(a.parentElement!).animationName);
-  const label = banner.locator('label').first();
-  if (await label.isVisible()) {
-    await label.click();
-    expect.soft(await anim(), 'paused').toBe('none');
-    const box = await label.boundingBox();
-    expect
-      .soft(Math.min(box?.width ?? 0, box?.height ?? 0), 'pause target')
-      .toBeGreaterThanOrEqual(44);
-    note('banner paused with its visible control');
-  } else {
-    expect.soft(await anim(), 'no motion without a pause control').toBe('none');
-    note('banner does not move at this width; no pause control');
-  }
-  await common(page, width, v);
-});
+rows(
+  'home-banner-paused',
+  async (page, width) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const v = await load(page, width, '/');
+    await expectHome(page);
+    const banner = page.locator('aside[aria-label]').first();
+    await expect.soft(banner, 'running banner').toBeVisible();
+    const anim = () =>
+      banner
+        .locator('a')
+        .first()
+        .evaluate((a) => getComputedStyle(a.parentElement!).animationName);
+    const label = banner.locator('label').first();
+    if (await label.isVisible()) {
+      await label.click();
+      expect.soft(await anim(), 'paused').toBe('none');
+      const box = await label.boundingBox();
+      expect
+        .soft(Math.min(box?.width ?? 0, box?.height ?? 0), 'pause target')
+        .toBeGreaterThanOrEqual(44);
+      note('banner paused with its visible control');
+    } else {
+      expect.soft(await anim(), 'no motion without a pause control').toBe('none');
+      note('banner does not move at this width; no pause control');
+    }
+    await common(page, width, v);
+  },
+  NARROW,
+);
 
 rows('city-nominate', async (page, width) => {
   const v = await load(page, width, NOMINATE_HREF);
