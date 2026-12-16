@@ -10,3 +10,6 @@ test-results/
 !.env.example
 Claude outputs/
 dist-cms/
+matrix-results/
+.fixture-build/
+.fixture-closed/

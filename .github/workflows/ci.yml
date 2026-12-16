@@ -34,7 +34,113 @@ jobs:
       # L3 page audit + L4 axe (HANDOFF §8.8, Q-01) on the build verify just made. Playwright's own
       # Chromium from its CDN, version pinned by the locked @playwright/test; no secrets involved.
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      # The launch matrix (@launch) runs per engine in e2e-engines, Chromium included.
+      - run: npm run test:e2e -- --project chromium --grep-invert @launch
+      # The test-only fixture content (scripts/build-fixtures.mjs) must never reach a real build.
+      - run: node scripts/check-no-fixtures.mjs dist
+      - run: npm run check:servers
+
+  # Launch gate (LAUNCH-PLAN-DEC16 §0): the launch matrix (@launch) in all three engines, and the rest
+  # of the e2e suite in Firefox and WebKit (verify runs it in Chromium). One job per engine, side by
+  # side, each reporting on its own. Playwright's own browsers from its CDN, version pinned by the
+  # locked @playwright/test; no secrets involved. Row results: matrix-results/<engine>.json, printed
+  # to the log and the job summary for gen_matrix.py.
+  e2e-engines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: chromium
+            only: '@launch'
+          - engine: firefox
+            only: ''
+          - engine: webkit
+            only: ''
+    name: e2e (${{ matrix.engine }})
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run rebuild:allowed
+      - run: npm run build
+      - run: npx playwright install --with-deps "${ENGINE}"
+        env:
+          ENGINE: ${{ matrix.engine }}
+      - name: e2e
+        run: npm run test:e2e -- --project="${ENGINE}" ${ONLY:+--grep "$ONLY"}
+        env:
+          ENGINE: ${{ matrix.engine }}
+          ONLY: ${{ matrix.only }}
+          MATRIX_EVIDENCE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} @ ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Matrix rows
+        if: always()
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          f="matrix-results/${ENGINE}.json"
+          if [ -f "$f" ]; then
+            { echo "### Launch matrix rows (${ENGINE})"; node scripts/matrix-failures.mjs "$f"; echo; echo '<details><summary>All rows (JSON)</summary>'; echo; echo '```json'; cat "$f"; echo '```'; echo '</details>'; } >> "$GITHUB_STEP_SUMMARY"
+            node scripts/matrix-failures.mjs "$f"
+            echo "::group::$f"; cat "$f"; echo "::endgroup::"
+          else
+            echo "no matrix rows written"
+          fi
+      - run: npm run check:servers
+
+  # Launch rows that need test-only builds (scripts/build-fixtures.mjs, never dist/): the fixture content
+  # (CMS states, two cities) and the one-city site dated the day after the booking deadline. Its own job,
+  # so a fixture build problem can't stop the other launch rows. Served on 4324/4325 (FIXTURES=1).
+  launch-fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    name: launch fixtures (${{ matrix.engine }})
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run rebuild:allowed
+      - run: npm run build
+      - run: node scripts/build-fixtures.mjs
+      - run: node scripts/build-fixtures.mjs --root .fixture-closed --now after:maple-meadows --no-overlay
+      - run: node scripts/check-no-fixtures.mjs dist
+      - run: npx playwright install --with-deps "${ENGINE}"
+        env:
+          ENGINE: ${{ matrix.engine }}
+      - name: e2e
+        run: npm run test:e2e -- --project="${ENGINE}" tests/e2e/launch-fixtures.spec.ts
+        env:
+          ENGINE: ${{ matrix.engine }}
+          FIXTURES: '1'
+          MATRIX_EVIDENCE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} @ ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Matrix rows
+        if: always()
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          f="matrix-results/${ENGINE}.json"
+          if [ -f "$f" ]; then
+            { echo "### Launch fixture rows (${ENGINE})"; node scripts/matrix-failures.mjs "$f"; echo; echo '<details><summary>All rows (JSON)</summary>'; echo; echo '```json'; cat "$f"; echo '```'; echo '</details>'; } >> "$GITHUB_STEP_SUMMARY"
+            node scripts/matrix-failures.mjs "$f"
+            echo "::group::$f"; cat "$f"; echo "::endgroup::"
+          else
+            echo "no matrix rows written"
+          fi
       - run: npm run check:servers
 
   # ADR-0004 §7d: GitHub can't limit write access to a folder, so publishers and editors are held
