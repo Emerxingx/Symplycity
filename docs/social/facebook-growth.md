@@ -37,6 +37,34 @@ never buy followers or likes, never join engagement pods, and never run "like/sh
 | Reels | 15–30 s vertical clips from magazine stories (media producer), the format Facebook shows non-followers most | From January |
 | Replies | Answer every comment and message within 24 h; thank first-time commenters | Daily |
 
+### Growth posts G1–G3 (approved Dec 15)
+
+Avi asked: "Create and post content, to create followers and likes for SymplyCity page on fb", then approved the three
+drafts as shown: "Approve G1–G3". Text only, no links, no boost, no contests or "tag a friend" asks.
+
+| # | What | When (PT) | Status |
+|---|---|---|---|
+| G1 | Welcome: what SymplyCity: Maple Meadows is, why follow | Tue Dec 15, ~7:15 p.m. | **Live and pinned** (Featured). Post id 122101849317581049; `https://www.facebook.com/61597431488907/posts/122101849317581049` |
+| G2 | Question: favourite winter walk in Maple Ridge or Pitt Meadows | Fri Dec 18, 12:00 p.m. | **Scheduled** in Business Suite |
+| G3 | Shop local: which business deserves a shout-out | Sun Dec 20, 12:00 p.m. | **Scheduled** in Business Suite |
+
+Exact texts:
+
+- **G1:** "Hello, Maple Ridge and Pitt Meadows! 👋 / SymplyCity: Maple Meadows is a free local magazine of stories by and
+  about our neighbours: the people, places, history and small businesses that make these two cities home. / Follow this
+  Page for weekly local events, then-and-now history, practical tips and the stories behind the faces you see around
+  town. / Your City. Your Community. Your Story. / #MapleRidge #PittMeadows #MapleMeadows"
+- **G2:** "Winter walk question: where's your favourite place to walk in Maple Ridge or Pitt Meadows this time of year?
+  Dike trail, Kanaka Creek, Golden Ears, somewhere only locals know? / Tell us in the comments. We may feature a few in a
+  future edition (we'll ask you first). / #MapleRidge #PittMeadows"
+- **G3:** "Shop local this week: which Maple Ridge or Pitt Meadows business deserves a shout-out? The bakery, the
+  mechanic, the shop that always remembers your name. / Name them in the comments and tell us why. We read every one. /
+  #ShopLocal #MapleRidge #PittMeadows"
+
+Replies: answer every G2/G3 comment within 24 h. Naming a business or a walk in a comment is not permission to feature
+it: ask first. Cards for G1–G3 and a "Follow us" card are with the visual designer (`social/fb-growth/`); a card goes on
+a post only with Avi's fresh OK of the post with that card.
+
 ## 4. Measure
 
 Baseline, Dec 15: **0 followers, 0 following**; 4 photos on the Page; no posts, no reels.
