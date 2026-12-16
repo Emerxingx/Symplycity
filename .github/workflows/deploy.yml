@@ -74,8 +74,9 @@ jobs:
       - name: Check out the rollback commit (must already be on main)
         if: env.ROLLBACK_SHA != ''
         run: |
-          # Keep main's smoke check: an older commit may not have it.
+          # Keep main's smoke check and fixture guard: an older commit may not have them.
           git show "$GITHUB_SHA:scripts/smoke-live.mjs" > "$RUNNER_TEMP/smoke-live.mjs"
+          git show "$GITHUB_SHA:scripts/check-no-fixtures.mjs" > "$RUNNER_TEMP/check-no-fixtures.mjs"
           git merge-base --is-ancestor "$ROLLBACK_SHA" "$GITHUB_SHA" \
             || { echo "::error::$ROLLBACK_SHA is not an earlier commit of main"; exit 1; }
           git checkout --detach "$ROLLBACK_SHA"
@@ -87,6 +88,12 @@ jobs:
       - run: npm run rebuild:allowed
       - name: Build (gates G1-G9 run inside)
         run: npm run build
+      - name: No test fixture content in the build
+        # e2e fixture pages ("Fixture City", fixture slugs, the stub Calendly URL) must never ship.
+        run: |
+          guard=scripts/check-no-fixtures.mjs
+          if [ -n "$ROLLBACK_SHA" ]; then guard="$RUNNER_TEMP/check-no-fixtures.mjs"; fi
+          node "$guard" dist
       - name: Write .htaccess
         env:
           AUTH_USER_FILE: ${{ vars.STAGING_AUTH_USER_FILE }}
