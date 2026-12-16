@@ -34,19 +34,28 @@ jobs:
       # L3 page audit + L4 axe (HANDOFF §8.8, Q-01) on the build verify just made. Playwright's own
       # Chromium from its CDN, version pinned by the locked @playwright/test; no secrets involved.
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e -- --project chromium
+      # The launch matrix (@launch) runs per engine in e2e-engines, Chromium included.
+      - run: npm run test:e2e -- --project chromium --grep-invert @launch
       - run: npm run check:servers
 
-  # The same e2e suite in Firefox and WebKit (launch gate: all three engines), one job per engine so
-  # they run side by side and each reports on its own. Playwright's own browsers from its CDN, version
-  # pinned by the locked @playwright/test; no secrets involved.
+  # Launch gate (LAUNCH-PLAN-DEC16 §0): the launch matrix (@launch) in all three engines, and the rest
+  # of the e2e suite in Firefox and WebKit (verify runs it in Chromium). One job per engine, side by
+  # side, each reporting on its own. Playwright's own browsers from its CDN, version pinned by the
+  # locked @playwright/test; no secrets involved. Row results: matrix-results/<engine>.json, printed
+  # to the log and the job summary for gen_matrix.py.
   e2e-engines:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        engine: [firefox, webkit]
+        include:
+          - engine: chromium
+            only: '@launch'
+          - engine: firefox
+            only: ''
+          - engine: webkit
+            only: ''
     name: e2e (${{ matrix.engine }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -62,9 +71,24 @@ jobs:
       - run: npx playwright install --with-deps "${ENGINE}"
         env:
           ENGINE: ${{ matrix.engine }}
-      - run: npm run test:e2e -- --project "${ENGINE}"
+      - name: e2e
+        run: npm run test:e2e -- --project "${ENGINE}" ${ONLY:+--grep "$ONLY"}
         env:
           ENGINE: ${{ matrix.engine }}
+          ONLY: ${{ matrix.only }}
+          MATRIX_EVIDENCE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} @ ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Matrix rows
+        if: always()
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          f="matrix-results/${ENGINE}.json"
+          if [ -f "$f" ]; then
+            { echo "### Launch matrix rows (${ENGINE})"; echo '```json'; cat "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::group::$f"; cat "$f"; echo "::endgroup::"
+          else
+            echo "no matrix rows written"
+          fi
       - run: npm run check:servers
 
   # ADR-0004 §7d: GitHub can't limit write access to a folder, so publishers and editors are held

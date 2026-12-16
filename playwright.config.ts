@@ -23,7 +23,10 @@ export default defineConfig({
   // Edge on a busy dev machine timed out at 4 workers; 2 keeps local runs steady.
   workers: 2,
   timeout: 60_000,
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  // The matrix reporter writes matrix-results/<project>.json for the launch matrix (launch-matrix.spec).
+  reporter: process.env.CI
+    ? [['list'], ['html', { open: 'never' }], ['./tests/e2e/launch/matrix-reporter.ts']]
+    : [['list'], ['./tests/e2e/launch/matrix-reporter.ts']],
   use: {
     baseURL: OWN_ORIGIN,
     trace: 'retain-on-failure',
