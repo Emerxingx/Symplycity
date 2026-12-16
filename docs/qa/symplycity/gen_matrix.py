@@ -10,16 +10,16 @@ EXP_VIS = "d21-expected-values.json roles; no overflow; no clipped heading; tap 
 
 # (key, route_pattern, test_url, template, role, states, critical, owner, expected_extra, source)
 S = [
- ("home", "/", "/", "home", "reader", ["default", "menu-open", "banner-paused"], True, "web-dev", "Find your magazine primary; header city line (P13)", "src/pages/index.astro"),
- ("city", "/{city}/", "/maple-meadows/", "city-home", "reader", ["default", "menu-open", "#nominate anchor"], True, "web-dev", "Book a call primary; city line; nominate section reachable", "src/pages/maple-meadows/index.astro"),
- ("adv", "/advertise/", "/advertise/", "advertise-national", "advertiser", ["default", "validation-errors (?errors=)", "noscript"], True, "web-dev", "locator + lead form; Ask us (no prices); refill from sessionStorage", "src/pages/advertise/index.astro"),
- ("cadv", "/{city}/advertise/", "/maple-meadows/advertise/", "advertise-city", "advertiser", ["default", "validation-errors (?errors=)", "book-by-closed (deadline passed)", "noscript"], True, "web-dev", "form in hero as white card; Book by gated by bookingOpen()", "src/pages/maple-meadows/advertise/index.astro"),
- ("thx", "/advertise/thanks/", "/advertise/thanks/", "lead-thanks", "advertiser", ["default"], True, "web-dev", "noindex; clears stored form values", "src/pages/advertise/thanks/index.astro"),
- ("cthx", "/{city}/advertise/thanks/", "/maple-meadows/advertise/thanks/", "lead-thanks", "advertiser", ["default"], True, "web-dev", "noindex; city context header", "src/pages/[city]/advertise/thanks/index.astro"),
- ("book", "/book/", "/book/", "book", "advertiser; publisher-prospect", ["facade (before click)", "calendar loaded (after click)", "noscript"], True, "web-dev", "no third-party request before click (D24); fallback link above", "src/pages/book/index.astro"),
+ ("home", "/", "/", "home", "reader", ["default", "menu-open", "banner-paused", "reduced-motion"], True, "web-dev", "Read the stories link + Book a call button (ux-spec 01 row 1); header city line while one city launched (P13)", "src/pages/index.astro"),
+ ("city", "/{city}/", "/maple-meadows/", "city-home", "reader", ["default", "menu-open", "#nominate anchor", "reduced-motion"], True, "web-dev", "Nominate a story is the main action (ux-spec 01 row 2); Book a call is the header button; city line", "src/pages/maple-meadows/index.astro"),
+ ("adv", "/advertise/", "/advertise/", "advertise-national", "advertiser; reader", ["default", "validation-errors (?errors=)", "client-validation (JS, focus #lead-errors)", "send-error (#send-error)", "no-match (Tell us -> #lead-form, city Other)", "noscript"], True, "web-dev", "locator + lead form; Ask us (no prices); refill from sessionStorage", "src/pages/advertise/index.astro"),
+ ("cadv", "/{city}/advertise/", "/maple-meadows/advertise/", "advertise-city", "advertiser; reader", ["default", "validation-errors (?errors=)", "client-validation (JS, focus #lead-errors)", "send-error (#send-error)", "book-by-closed (deadline passed)", "noscript"], True, "web-dev", "form in hero as white card; Book by gated by bookingOpen()", "src/pages/maple-meadows/advertise/index.astro"),
+ ("thx", "/advertise/thanks/", "/advertise/thanks/", "lead-thanks", "advertiser; reader", ["default", "other-hq-variant"], True, "web-dev", "noindex; clears stored form values; Other/HQ variant copy (D21 advertise-thanks-other)", "src/pages/advertise/thanks/index.astro"),
+ ("cthx", "/{city}/advertise/thanks/", "/maple-meadows/advertise/thanks/", "lead-thanks", "advertiser; reader", ["default"], True, "web-dev", "noindex; city context header", "src/pages/[city]/advertise/thanks/index.astro"),
+ ("book", "/book/", "/book/", "book", "advertiser; publisher-prospect", ["facade (before click)", "calendar loaded (after click)", "script-not-ready (button disabled, PR #85)", "noscript"], True, "web-dev", "no third-party request before click (D24); fallback link above", "src/pages/book/index.astro"),
  ("albion", "/albion-life/", "/albion-life/", "publication", "reader", ["default"], False, "web-dev", "cover tiles; PDFs open", "src/pages/albion-life/index.astro"),
- ("about", "/about/", "/about/", "about", "reader", ["default"], False, "web-dev", "", "src/pages/about/index.astro"),
- ("contact", "/contact/", "/contact/", "contact", "reader; advertiser", ["default"], False, "web-dev", "phone, email, book, nominate", "src/pages/contact/index.astro"),
+ ("about", "/about/", "/about/", "about", "reader; publisher-prospect", ["default"], False, "web-dev", "", "src/pages/about/index.astro"),
+ ("contact", "/contact/", "/contact/", "contact", "reader; advertiser; publisher-prospect", ["default"], False, "web-dev", "phone, email, book, nominate", "src/pages/contact/index.astro"),
  ("404a", "/404", "/this-page-does-not-exist/", "404", "reader", ["not found"], False, "web-dev", "real 404 status; help links", "src/pages/404.astro"),
  ("404b", "/404", "/maple-meadows/no-such-story/", "404", "reader", ["not found (city path)"], False, "web-dev", "real 404 status", "src/pages/404.astro"),
 ]
@@ -106,6 +106,59 @@ add(id="footer-legal-links", route_pattern="every page (footer)", test_url="/", 
     evidence="src/lib/nav.ts:26-49 on 3230ee4 and 86514a5", status="failed",
     notes="DEF-ARCH-2: land with PR #87 (web-dev owns footer links)")
 
+# Round 2 (UI/UX review of f11994e): roles, journeys, a11y states, missing surfaces, D7 guards
+SHELLS = [("home","/"),("city","/maple-meadows/"),("adv","/advertise/"),("cadv","/maple-meadows/advertise/"),("book","/book/")]
+for key, url in SHELLS:
+    for st, vp, note in [("forced-colors", "1440", "automated where possible; manual check under E2"),
+                         ("zoom 200%", "1440", "manual, E2"), ("zoom 400% (reflow at 320 CSS px)", "1280", "manual, E2"),
+                         ("keyboard: tab order + focus-visible", "1440", "D7-05/D7-07; automated part QA, manual part E2"),
+                         ("keyboard: tab order + focus-visible", "390", "D7-05/D7-07/D7-08 (menu opens with Enter)")]:
+        sid = st.split(" ")[0].strip(":").replace("%","")
+        add(id=f"{key}-a11y-{sid}-{vp}-{st.split()[-1][:4].strip('%()')}", route_pattern=url, test_url=url, template="shell", role="reader",
+            state=st, viewport=vp, engine="chromium", owner="UI/UX + QA", baseline="none", expected="WCAG 2.2 AA: no loss of content or function; focus ring 2px #BC0000 (#FFF on #111) not obscured (2.4.11)",
+            notes=note)
+
+# CMS editor role
+for vp in ["320", "1440"]:
+    add(id=f"cms-login-{vp}-ch", route_pattern="/admin/ (login)", test_url="staging /admin/", template="cms-admin", role="cms-editor", state="signed out (login page)",
+        viewport=vp, engine="chromium", owner="cms-engineer", baseline="none", expected="login page in D21 colours and type; focus visible; vendor chrome untouched", notes="dist-cms separate upload; no sign-in needed for this state")
+add(id="cms-preview-1440-ch", route_pattern="/admin/ (editor preview pane)", test_url="staging /admin/ (signed in)", template="cms-admin", role="cms-editor", state="signed in: page preview",
+    viewport="1440", engine="chromium", owner="cms-engineer", baseline="none", expected="preview styles match the built page (tokens, fonts)", status="blocked",
+    notes="Needs an authorized non-production editor account; Claude never enters passwords: Avi or the CMS engineer signs in")
+
+# Multi-page journeys
+J = [
+ ("j-reader", "reader", "home -> Stories (/maple-meadows/) -> Magazines (/albion-life/) -> edition PDF", "untested", "Stories and Magazines reachable from every page; city persists in header"),
+ ("j-advertiser", "advertiser", "any page -> Advertise -> locator -> city advertise -> client validation", "untested", "D7-03 Advertise href per context; D7-06 focus to #lead-errors; no live lead"),
+ ("j-advertiser-submit", "advertiser", "city advertise -> valid submit -> thanks", "blocked", "Blocked on Avi's staging test lead (D2); never a live enquiry"),
+ ("j-publisher", "publisher-prospect", "footer -> /become-a-publisher/ -> /book/ (neutral H1) and email", "blocked", "Blocked on D4 (Avi's publisher facts); /book/ neutral H1 on web-dev's queued branch"),
+ ("j-nominate", "reader", "header Nominate -> /maple-meadows/#nominate (mailto); /nominate/ redirect", "untested", "Redirect part needs PR #86 on staging (S6.11)"),
+]
+for jid, role, path, status, note in J:
+    for eng in ENGINES_ALL:
+        for vp in ["390", "1440"]:
+            add(id=f"{jid}-{vp}-{eng[:2]}", route_pattern="journey", test_url=path, template="journey", role=role, state="journey",
+                viewport=vp, engine=eng, owner="QA + UI/UX", baseline="none", expected="each step reachable by link and keyboard; correct destination and city context", status=status, notes=note)
+
+# D7 guards (automated, all built pages)
+for did, exp in [
+ ("d7-03", "Advertise href: /maple-meadows/advertise/ on city-context pages (Home and /albion-life/ while one city launched, /maple-meadows/*); /advertise/ on /about/, /contact/, /book/; two-city fixture: Home -> /advertise/"),
+ ("d7-01", "exactly one footer link to /become-a-publisher/ once built; none while draft; header never links it"),
+ ("d7-08", "menu panel hrefs include every desktop header href (Book a call + 5 items)"),
+ ("d7-09", "every link named Nominate / Nominate a story has the same href (NOMINATE_HREF); 404 currently links /contact/"),
+ ("d7-10", "no dialog, role=dialog or aria-haspopup=dialog; no a.cta with href # or javascript:"),
+ ("d7-13", "no position sticky/fixed element inside main on advertise pages"),
+]:
+    add(id=did, route_pattern="all built pages", test_url="dist/**", template="guard", role="any", state="build", viewport="390 and 1440", engine="chromium",
+        owner="QA", baseline="n/a", expected=exp, status="failed" if did == "d7-09" else "untested",
+        actual="src/pages/404.astro links Nominate a story to /contact/" if did == "d7-09" else "",
+        evidence="404.astro on 3230ee4 (UI/UX D7-09)" if did == "d7-09" else "", notes="docs/qa/symplycity/d7-ia-spec.md " + did.upper())
+
+# Surfaces raised by review
+add(id="links", route_pattern="/links/", test_url="/links/", template="links (noindex)", role="reader", state="default", viewport="390", engine="chromium",
+    owner="web-dev", baseline="none", expected="noindex social bio page, top 4 links", status="blocked",
+    notes="ux-spec 01 row 20 says R1 (HANDOFF); not in src/pages and missing from the R1 build order: orchestrator to schedule or defer")
+
 # Exclusions
 for name, why in [
  ("advertiser portal", "Does not exist; not to be built (directive 3D; D21 5)"),
@@ -117,6 +170,8 @@ for name, why in [
  ("reader accounts, sign-in, password reset, account settings", "No public accounts exist; recorded missing"),
  ("comments", "Does not exist"),
  ("lead email (plain text)", "Not a web page: plain-text mail, no colours; checked by handler tests"),
+ ("story, guide and partner pages (+ related content)", "R2 templates, not built; recorded missing (reader journey stops at Magazines)"),
+ ("digital editions /{city}/editions/ and /{city}/editions/{yyyy-mm}/", "R2, not built; Albion Life PDFs are the R1 editions"),
  ("/legal/terms/, /security/", "R2 per ux-spec 01 row 19; not for launch"),
 ]:
     add(id="excl-" + name.split(" ")[0].strip(",/").lower(), route_pattern=name, test_url="-", template="-", role="-", state="-",

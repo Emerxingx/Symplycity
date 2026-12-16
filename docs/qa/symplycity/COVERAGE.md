@@ -37,8 +37,30 @@ Base: main `3230ee4`, open PRs #86 (`feat/0-nominate-redirect`) and #87 (`feat/0
 | city-home with two cities | none | n/a | **blocked:** needs a two-city fixture build (unit-tested in #82) |
 | shell (header, footer, menu, banner) | every page | menu-open and banner-paused states on home and city | footer links **failed** (DEF-ARCH-2) |
 
+## Round 2 (UI/UX review of f11994e, Dec 15)
+- **Expected values fixed:**
+  - Home: "Read the stories" link plus the Book a call button, per ux-spec 01 row 1 ("Find your magazine" was the national multi-city wording).
+  - City home: Nominate a story is the main action (01 row 2), and Book a call is the header button.
+- **Roles:**
+  - reader added on the advertise and thanks pages;
+  - publisher-prospect added on /about/ and /contact/;
+  - cms-editor rows: the login page at 320 and 1440, and the signed-in preview (blocked on an authorized account).
+- **Journeys:** reader, advertiser (to validation, and submit, which is blocked on Avi), publisher (blocked on D4) and nominate. Each runs on 3 engines at 390 and 1440.
+- **States added:**
+  - /advertise/: the no-match path;
+  - the thanks page: the Other/HQ variant;
+  - both advertise pages: client validation and send-error;
+  - /book/: script not ready;
+  - home and city: reduced motion;
+  - the 5 shells: forced colours, 200% and 400% zoom, keyboard at 1440 and 390 (the manual ones go under E2).
+- **Surfaces:**
+  - /links/ is blocked: R1 per ux-spec 01 row 20, but not built and missing from the R1 build order;
+  - story, guide and partner pages, and digital editions, are excluded (R2).
+- **D7 guards:** D7-01, 03, 08, 09, 10 and 13. D7-09 **failed**: the 404's "Nominate a story" links /contact/.
+
 ## Defects recorded (code reading, Dec 15)
 - **DEF-ARCH-1 (web-dev, PR #87):** published CMS pages never reach `sitemap.xml`. Its input is only PAGES plus booking cities.
+- **D7-09 (web-dev):** `src/pages/404.astro:17` links "Nominate a story" to /contact/, while every other Nominate link goes to /maple-meadows/#nominate.
 - **DEF-ARCH-2 (web-dev, PR #87):** the footer has no link to /about/standards/ or /accessibility/ (ux-spec 01 internal links).
 
 ## Exclusions
