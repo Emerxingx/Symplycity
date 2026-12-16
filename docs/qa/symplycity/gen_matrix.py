@@ -75,8 +75,8 @@ for rid, pat, url, exp, status, note, owner in [
  ("canon-apex", "https://symplycity.com/*", "https://symplycity.com/about/", "301 to https://www.symplycity.com/about/ in one hop", "untested", "src/lib/htaccess.ts", "release-eng"),
  ("dotfile", "/.*", "/.git/config", "404 (not 403)", "untested", "src/lib/htaccess.ts", "release-eng"),
  ("dirnoindex", "dir without index", "/_astro/", "404", "untested", "src/lib/htaccess.ts", "release-eng"),
- ("nominate", "/nominate/", "/nominate/", "302 to /maple-meadows/#nominate, same host", "untested", "PR #86 (4be8910+); proof is S6.11 after staging deploy", "release-eng"),
- ("nominate-q", "/nominate/?query", "/nominate/?utm_source=instagram&utm_medium=social", "302 to /maple-meadows/?utm_source=instagram&utm_medium=social#nominate", "untested", "PR #86; UTMs before the fragment", "release-eng"),
+ ("nominate", "/nominate/", "/nominate/", "302 to /maple-meadows/#nominate, same host", "untested", "merged in #86 (main 40e5edb); off-site short address only; proof is S6.11 after staging deploy", "release-eng"),
+ ("nominate-q", "/nominate/?query", "/nominate/?utm_source=instagram&utm_medium=social", "302 to /maple-meadows/?utm_source=instagram&utm_medium=social#nominate", "untested", "merged in #86 (main 40e5edb); UTMs before the fragment", "release-eng"),
  ("bridge", "maplemeadows.emerxingmedia.com/*", "https://maplemeadows.emerxingmedia.com/", "302 to calendly.com/emerxing with print UTMs", "untested", "bridge/maplemeadows (separate Netlify host); schedule changes Dec 23/Jan 4/Feb 13", "release-eng"),
  ("version", "/version.json", "/version.json", "200 JSON with SHA", "untested", "machine", "release-eng"),
  ("robots", "/robots.txt", "/robots.txt", "200; production allows, staging disallows", "untested", "machine", "release-eng"),
@@ -132,7 +132,7 @@ J = [
  ("j-advertiser", "advertiser", "any page -> Advertise -> locator -> city advertise -> client validation", "untested", "D7-03 Advertise href per context; D7-06 focus to #lead-errors; no live lead"),
  ("j-advertiser-submit", "advertiser", "city advertise -> valid submit -> thanks", "blocked", "Blocked on Avi's staging test lead (D2); never a live enquiry"),
  ("j-publisher", "publisher-prospect", "footer -> /become-a-publisher/ -> /book/ (neutral H1) and email", "blocked", "Blocked on D4 (Avi's publisher facts); /book/ neutral H1 on web-dev's queued branch"),
- ("j-nominate", "reader", "header Nominate -> /maple-meadows/#nominate (mailto); /nominate/ redirect", "untested", "Redirect part needs PR #86 on staging (S6.11)"),
+ ("j-nominate", "reader", "in-site: header Nominate -> /maple-meadows/#nominate (mailto); off-site entry: /nominate/ (302, print/social/QR only)", "untested", "In-site links never use /nominate/ (ruling Dec 15); redirect leg needs main 40e5edb on staging (S6.11)"),
 ]
 for jid, role, path, status, note in J:
     for eng in ENGINES_ALL:
@@ -145,7 +145,7 @@ for did, exp in [
  ("d7-03", "Advertise href: /maple-meadows/advertise/ on city-context pages (/maple-meadows/*; /albion-life/ always, as the launch city; Home while exactly one city is launched); /advertise/ on /about/, /contact/, /book/; two-city fixture: Home -> /advertise/ and /albion-life/ -> /maple-meadows/advertise/ (P13, d7-ia-spec r4)"),
  ("d7-01", "exactly one footer link to /become-a-publisher/ once built; none while draft; header never links it"),
  ("d7-08", "menu panel hrefs include every desktop header href (Book a call + 5 items)"),
- ("d7-09", "every link named Nominate / Nominate a story has the same href (NOMINATE_HREF); 404 currently links /contact/"),
+ ("d7-09", "every link named Nominate / Nominate a story has href /maple-meadows/#nominate (NOMINATE_HREF); none links /nominate/ (off-site only); 404 currently links /contact/"),
  ("d7-10", "no dialog, role=dialog or aria-haspopup=dialog; no a.cta with href # or javascript:"),
  ("d7-13", "no position sticky/fixed element inside main on advertise pages"),
  ("d7-04", "LeadForm has exactly one select (#city: launched cities + Other, not listed); no field name contains service, interest or heard"),
