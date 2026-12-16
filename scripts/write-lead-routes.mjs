@@ -17,10 +17,16 @@ const PREFIX = /^([A-Z]\d[A-Z]|\d{3}|\d{5})$/;
  */
 export function leadRoutes(cities, target, settings = {}) {
   const routes = {};
+  const hqCities = {};
   const owner = new Map();
   for (const c of cities) {
     const pub = c.publisher;
-    if (!['selling', 'live'].includes(c.status) || !pub) continue;
+    if (!['selling', 'live'].includes(c.status)) continue;
+    // The form offers every advertising city, including those managed directly by HQ.
+    if (!pub) {
+      hqCities[c.id] = c.title_name ?? c.id;
+      continue;
+    }
     if (!EMAIL.test(pub.lead_email ?? ''))
       throw new Error(`${c.id}: publisher.lead_email "${pub.lead_email}" is not an address`);
     if (!String(pub.booking_url ?? '').startsWith('https://'))
@@ -57,6 +63,7 @@ export function leadRoutes(cities, target, settings = {}) {
     staging: target !== 'production',
     hq: { email: hqEmail, booking_url: settings.booking?.calendly_url ?? '' },
     cities: routes,
+    hqCities,
   };
 }
 

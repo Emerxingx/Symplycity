@@ -55,6 +55,11 @@ function lead_postal(string $raw): ?string
     return null;
 }
 
+function lead_known_city(string $slug, array $routes): bool
+{
+    return isset($routes['cities'][$slug]) || isset($routes['hqCities'][$slug]);
+}
+
 /**
  * Validates a POST body. Returns [clean values, error codes]. Codes are field names, or
  * "<field>-format" / "<field>-length"; never input values.
@@ -94,7 +99,7 @@ function lead_validate(array $post, array $routes): array
             $clean['postal'] = $p;
         }
     }
-    if ($clean['city'] !== '' && $clean['city'] !== 'other' && !isset($routes['cities'][$clean['city']])) {
+    if ($clean['city'] !== '' && $clean['city'] !== 'other' && !lead_known_city($clean['city'], $routes)) {
         $errors[] = 'city-format';
     }
     $clean['consent'] = $clean['consent'] === 'yes' ? 'yes' : 'no';
@@ -116,6 +121,11 @@ function lead_route(array $clean, array $routes): array
 {
     $cities = $routes['cities'] ?? [];
     $slug = $clean['city'];
+    // An explicit HQ-managed city takes precedence over another city's postal match.
+    if (isset($routes['hqCities'][$slug])) {
+        return ['slug' => null, 'hq_city' => $slug, 'name' => 'HQ / ' . $routes['hqCities'][$slug],
+            'email' => lead_hq($routes), 'booking_url' => (string) ($routes['hq']['booking_url'] ?? '')];
+    }
     if ($slug === 'other' || !isset($cities[$slug])) {
         $slug = null;
         $p = str_replace(' ', '', $clean['postal']);
@@ -142,7 +152,7 @@ function lead_route(array $clean, array $routes): array
 function lead_tags(array $clean, array $route, int $now): array
 {
     $tags = [];
-    if ($route['slug'] === null) {
+    if ($route['slug'] === null && !isset($route['hq_city'])) {
         $tags[] = 'new-market';
     }
     if ($clean['t'] === '' || !ctype_digit($clean['t'])) {
@@ -162,7 +172,9 @@ function lead_header_value(string $v): string
 /** Where the visitor goes next. */
 function lead_thanks_path(array $route): string
 {
-    return $route['slug'] === null ? '/advertise/thanks/' : "/{$route['slug']}/advertise/thanks/";
+    // An HQ-managed city (no publisher yet) still has its own advertise and thanks pages.
+    $slug = $route['slug'] ?? ($route['hq_city'] ?? null);
+    return $slug === null ? '/advertise/thanks/' : "/$slug/advertise/thanks/";
 }
 
 /** True when the message carries more than 3 links: dropped silently, like the honeypot. */
@@ -180,10 +192,10 @@ function lead_form_path(string $return, string $city, array $routes): string
     if ($return === '/advertise/') {
         return $return;
     }
-    if (preg_match('#^/([a-z0-9-]{1,60})/advertise/$#', $return, $m) && isset($routes['cities'][$m[1]])) {
+    if (preg_match('#^/([a-z0-9-]{1,60})/advertise/$#', $return, $m) && lead_known_city($m[1], $routes)) {
         return $return;
     }
-    return isset($routes['cities'][$city]) ? "/$city/advertise/" : '/advertise/';
+    return lead_known_city($city, $routes) ? "/$city/advertise/" : '/advertise/';
 }
 
 /** Lead files older than LEAD_KEEP_MONTHS whole months, by their YYYY-MM name (purged by the handler). */
@@ -255,8 +267,9 @@ function lead_html(array $rows, string $message, string $where, string $email, s
 function lead_mail(array $clean, array $route, array $tags, bool $staging, string $hq = LEAD_HQ_EMAIL): array
 {
     $to = $staging ? $hq : $route['email'];
-    $where = $route['slug'] === null ? 'new market' : $route['name'];
-    $subject = ($staging ? '[STAGING] ' : '') . ($route['slug'] === null ? '[new market] ' : '')
+    $newMarket = $route['slug'] === null && !isset($route['hq_city']);
+    $where = $newMarket ? 'new market' : $route['name'];
+    $subject = ($staging ? '[STAGING] ' : '') . ($newMarket ? '[new market] ' : '')
         . 'New advertiser enquiry: ' . lead_header_value($clean['business']) . " ($where)";
     $city = ($clean['city'] === 'other' ? 'Other' : $clean['city']) . " (routed to: $where)";
     $consent = $clean['consent'] . ($clean['consent_v'] !== '' ? " (text {$clean['consent_v']})" : '');
