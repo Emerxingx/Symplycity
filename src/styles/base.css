@@ -71,7 +71,7 @@
 @font-face {
   font-family: 'DM Sans Fallback';
   font-weight: 100 450;
-  src: local('Arial'), local('ArialMT');
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
   size-adjust: 103.5%;
   ascent-override: 95.9%;
   descent-override: 30%;
@@ -81,7 +81,7 @@
 @font-face {
   font-family: 'DM Sans Fallback';
   font-weight: 500;
-  src: local('Arial'), local('ArialMT');
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
   size-adjust: 105.3%;
   ascent-override: 94.3%;
   descent-override: 29.5%;
@@ -91,7 +91,9 @@
 @font-face {
   font-family: 'DM Sans Fallback';
   font-weight: 600;
-  src: local('Arial Bold'), local('Arial-BoldMT');
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
   size-adjust: 100.1%;
   ascent-override: 99.1%;
   descent-override: 30.9%;
@@ -101,10 +103,196 @@
 @font-face {
   font-family: 'DM Sans Fallback';
   font-weight: 700 1000;
-  src: local('Arial Bold'), local('Arial-BoldMT');
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
   size-adjust: 101.7%;
   ascent-override: 97.6%;
   descent-override: 30.5%;
+  line-gap-override: 0%;
+}
+
+/* The same calibration for machines without Georgia or Arial, measured on the site's text against the
+   faces above: Liberation Sans has Arial's widths, so it joins the Arial faces; Noto Serif and DejaVu
+   Serif (Linux, Android) and Roboto, Noto Sans and DejaVu Sans get their own families, listed in the
+   --font-* stacks after the Georgia and Arial ones. All local(): no font is downloaded. */
+@font-face {
+  font-family: 'Source Serif Fallback Noto';
+  font-weight: 100 500;
+  src: local('Noto Serif'), local('NotoSerif-Regular');
+  size-adjust: 99.1%;
+  ascent-override: 104.5%;
+  descent-override: 33.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Source Serif Fallback Noto';
+  font-weight: 600;
+  src: local('Noto Serif Bold'), local('NotoSerif-Bold');
+  size-adjust: 94.8%;
+  ascent-override: 109.3%;
+  descent-override: 35.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Source Serif Fallback Noto';
+  font-weight: 700 900;
+  src: local('Noto Serif Bold'), local('NotoSerif-Bold');
+  size-adjust: 96.3%;
+  ascent-override: 107.6%;
+  descent-override: 34.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Source Serif Fallback DejaVu';
+  font-weight: 100 500;
+  src: local('DejaVu Serif'), local('DejaVuSerif');
+  size-adjust: 92%;
+  ascent-override: 112.6%;
+  descent-override: 36.4%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Source Serif Fallback DejaVu';
+  font-weight: 600;
+  src: local('DejaVu Serif Bold'), local('DejaVuSerif-Bold');
+  size-adjust: 84.7%;
+  ascent-override: 122.2%;
+  descent-override: 39.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Source Serif Fallback DejaVu';
+  font-weight: 700 900;
+  src: local('DejaVu Serif Bold'), local('DejaVuSerif-Bold');
+  size-adjust: 86.1%;
+  ascent-override: 120.3%;
+  descent-override: 38.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'DM Sans Fallback Roboto';
+  font-weight: 100 450;
+  src: local('Roboto'), local('Roboto-Regular');
+  size-adjust: 104.3%;
+  ascent-override: 95.2%;
+  descent-override: 29.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'DM Sans Fallback Roboto';
+  font-weight: 500;
+  src: local('Roboto'), local('Roboto-Regular');
+  size-adjust: 106.1%;
+  ascent-override: 93.6%;
+  descent-override: 29.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'DM Sans Fallback Roboto';
+  font-weight: 600;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 106.5%;
+  ascent-override: 93.2%;
+  descent-override: 29.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'DM Sans Fallback Roboto';
+  font-weight: 700 1000;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 108.2%;
+  ascent-override: 91.8%;
+  descent-override: 28.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'DM Sans Fallback Noto';
+  font-weight: 100 450;
+  src: local('Noto Sans'), local('NotoSans-Regular');
+  size-adjust: 98.5%;
+  ascent-override: 100.8%;
+  descent-override: 31.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'DM Sans Fallback Noto';
+  font-weight: 500;
+  src: local('Noto Sans'), local('NotoSans-Regular');
+  size-adjust: 100.2%;
+  ascent-override: 99.1%;
+  descent-override: 31%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'DM Sans Fallback Noto';
+  font-weight: 600;
+  src: local('Noto Sans Bold'), local('NotoSans-Bold');
+  size-adjust: 96.3%;
+  ascent-override: 103.1%;
+  descent-override: 32.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'DM Sans Fallback Noto';
+  font-weight: 700 1000;
+  src: local('Noto Sans Bold'), local('NotoSans-Bold');
+  size-adjust: 97.8%;
+  ascent-override: 101.5%;
+  descent-override: 31.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'DM Sans Fallback DejaVu';
+  font-weight: 100 450;
+  src: local('DejaVu Sans'), local('DejaVuSans');
+  size-adjust: 91.3%;
+  ascent-override: 108.7%;
+  descent-override: 34%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'DM Sans Fallback DejaVu';
+  font-weight: 500;
+  src: local('DejaVu Sans'), local('DejaVuSans');
+  size-adjust: 92.9%;
+  ascent-override: 106.9%;
+  descent-override: 33.4%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'DM Sans Fallback DejaVu';
+  font-weight: 600;
+  src: local('DejaVu Sans Bold'), local('DejaVuSans-Bold');
+  size-adjust: 84%;
+  ascent-override: 118.2%;
+  descent-override: 37%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'DM Sans Fallback DejaVu';
+  font-weight: 700 1000;
+  src: local('DejaVu Sans Bold'), local('DejaVuSans-Bold');
+  size-adjust: 85.3%;
+  ascent-override: 116.3%;
+  descent-override: 36.4%;
   line-gap-override: 0%;
 }
 
