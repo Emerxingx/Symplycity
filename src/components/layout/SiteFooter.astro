@@ -6,8 +6,14 @@ import { site } from '../../lib/site';
 import lockup from '../../assets/brand/symplycity-lockup-inverse.svg';
 import Tagline from '../Tagline.astro';
 import { now } from '../../lib/now';
-import { BOOK_HREF, FOOTER_COLUMNS, headerBookHref, NOMINATE_HREF } from '../../lib/nav';
-import { PAGES } from '../../lib/seo';
+import {
+  ADVERTISE_HREF,
+  BOOK_HREF,
+  FOOTER_COLUMNS,
+  headerBookHref,
+  navAdvertiseHref,
+  NOMINATE_HREF,
+} from '../../lib/nav';
 
 interface Props {
   path: string;
@@ -18,6 +24,7 @@ const onCityPage = path.startsWith('/maple-meadows/');
 const showCtaPair = !/^\/([a-z0-9-]+\/)?book\/$/.test(path);
 // Book a call follows the page's city, like the header (D22).
 const bookHref = headerBookHref(path);
+const advertiseHref = navAdvertiseHref(path);
 const year = now().getUTCFullYear();
 // D21 footer brand: the inverse lockup (medallion and wordmark), then the tagline artwork.
 const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
@@ -37,7 +44,7 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
         <section class="cta-card" aria-labelledby="cta-business">
           <h2 id="cta-business">Local business?</h2>
           <p>Be known across your city, in a free magazine built around local stories.</p>
-          <a class="cta" href={PAGES.advertiseNational.path}>
+          <a class="cta" href={advertiseHref}>
             Advertise with us
           </a>
         </section>
@@ -58,7 +65,17 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
           <ul>
             {col.items.map((item) => (
               <li>
-                <a href={item.href === BOOK_HREF ? bookHref : item.href}>{item.label}</a>
+                <a
+                  href={
+                    item.href === BOOK_HREF
+                      ? bookHref
+                      : item.href === ADVERTISE_HREF
+                        ? advertiseHref
+                        : item.href
+                  }
+                >
+                  {item.label}
+                </a>
               </li>
             ))}
           </ul>

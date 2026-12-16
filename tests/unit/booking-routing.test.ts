@@ -4,7 +4,13 @@
 import { describe, expect, it } from 'vitest';
 import cityJson from '../../src/content/cities/maple-meadows.json';
 import { bookingPath, cities, cityContact, cityForPath } from '../../src/lib/cities';
-import { BOOK_HREF, headerBookHref, headerCity } from '../../src/lib/nav';
+import {
+  ADVERTISE_HREF,
+  BOOK_HREF,
+  headerBookHref,
+  headerCity,
+  navAdvertiseHref,
+} from '../../src/lib/nav';
 import { citySchema } from '../../src/lib/schemas';
 import { cityBookPage, DESCRIPTION_MAX, PAGES, TITLE_MAX } from '../../src/lib/seo';
 import { targetHref } from '../../src/lib/targets';
@@ -55,6 +61,18 @@ describe('two cities (architect, ux-spec 07): the header follows the page city',
     expect(headerBookHref('/', fixture)).toBe(cityBook);
     const planned = citySchema.parse({ ...cityB, status: 'planned' });
     expect(headerCity('/', [withCalendar, planned])).toBe('Maple Meadows');
+  });
+
+  it('Advertise in the nav follows the page city where it has a page (D7-03, DEF-ARCH-6)', () => {
+    const mm = '/maple-meadows/advertise/';
+    for (const path of ['/maple-meadows/', '/maple-meadows/book/', '/albion-life/'])
+      expect(navAdvertiseHref(path, two), path).toBe(mm);
+    expect(navAdvertiseHref('/', fixture)).toBe(mm);
+    expect(navAdvertiseHref('/', two)).toBe(ADVERTISE_HREF);
+    for (const path of ['/about/', '/contact/', '/book/', '/advertise/'])
+      expect(navAdvertiseHref(path, two), path).toBe(ADVERTISE_HREF);
+    // City B has no Advertise page of its own yet: /advertise/ finds it, never a dead link.
+    expect(navAdvertiseHref('/city-b/', two)).toBe(ADVERTISE_HREF);
   });
 
   it('site pages keep /book/ and no city line', () => {
