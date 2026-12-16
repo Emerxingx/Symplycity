@@ -20,7 +20,7 @@ import { extname, join, resolve } from 'node:path';
 import { chromium, firefox, webkit } from '@playwright/test';
 
 const label = process.argv[2];
-if (!label || !/^[a-z0-9-]+$/.test(label)) {
+if (!label || label.startsWith('-') || !/^[a-z0-9-]+$/.test(label)) {
   console.error(
     'usage: node scripts/capture-screenshots.mjs <label> [--full] [--widths 359,767,...]',
   );
@@ -48,7 +48,7 @@ if (widthsAt > 0 && !/^\d+(,\d+)*$/.test(widthsArg ?? '')) {
   console.error('--widths takes a comma-separated list of CSS pixel widths, e.g. --widths 359,767');
   process.exit(2);
 }
-const customWidths = widthsArg?.split(',').map(Number);
+const customWidths = widthsArg && [...new Set(widthsArg.split(',').map(Number))];
 if (customWidths?.some((w) => w < 200 || w > 4000)) {
   console.error('--widths: each width must be between 200 and 4000 px');
   process.exit(2);
