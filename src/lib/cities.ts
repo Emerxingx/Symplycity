@@ -12,10 +12,12 @@ export const cities: City[] = Object.values(files)
   .map((f) => citySchema.parse(f.default))
   .sort((a, b) => a.title_name.localeCompare(b.title_name));
 
+/** A city that takes advertising now (selling or live). Also what "launched" means for Home's city
+ *  line (P13, nav.ts contextCity): one rule, so the two cannot drift apart. */
+export const takesAdvertising = (c: City): boolean => c.status === 'selling' || c.status === 'live';
+
 /** Cities that take advertising now. */
-export const advertisingCities = cities.filter(
-  (c) => c.status === 'selling' || c.status === 'live',
-);
+export const advertisingCities = cities.filter(takesAdvertising);
 
 const COUNTRY = { CA: 'Canada', US: 'United States' } as const;
 const REGION: Record<string, string> = {
