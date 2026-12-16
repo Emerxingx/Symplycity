@@ -178,8 +178,15 @@ export async function probe({ url, target, auth, expected, redirectHosts }) {
     check(`S6.7 POST ${path}`, postOk, `POST ${seen.POST.status}`);
   }
 
-  // S6.11 R1: /nominate/ is a 302 to this host's /maple-meadows/#nominate
-  for (const path of ['/nominate/', '/nominate']) {
+  // S6.11 R1: /nominate/ is a 302 to this host's /maple-meadows/#nominate, UTMs kept before the #
+  for (const [path, search] of [
+    ['/nominate/', ''],
+    ['/nominate', ''],
+    [
+      '/nominate/?utm_source=instagram&utm_medium=social',
+      '?utm_source=instagram&utm_medium=social',
+    ],
+  ]) {
     const r = await rawRequest(base, 'GET', path, headers);
     const to = r.location ? new URL(r.location, base) : null;
     check(
@@ -187,6 +194,7 @@ export async function probe({ url, target, auth, expected, redirectHosts }) {
       r.status === 302 &&
         to?.host === base.host &&
         to.pathname === '/maple-meadows/' &&
+        to.search === search &&
         to.hash === '#nominate',
       `-> ${r.status} ${r.location ?? ''}`,
     );

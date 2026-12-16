@@ -174,7 +174,12 @@ describe('security-gate --stage deployed', () => {
     'permissions-policy': 'camera=(), geolocation=(), microphone=()',
     'x-robots-tag': 'noindex, nofollow',
   };
-  async function fakePreview(drop = [], override = {}, nominate = '/maple-meadows/#nominate') {
+  async function fakePreview(
+    drop = [],
+    override = {},
+    nominate = '/maple-meadows/#nominate',
+    nominateQuery = 'beforeHash',
+  ) {
     const want = `Basic ${Buffer.from(`qa:${PASS}`).toString('base64')}`;
     const home = page('<script type="module" src="/_astro/app.js"></script>');
     const server = createHttpServer((req, res) => {
@@ -182,9 +187,20 @@ describe('security-gate --stage deployed', () => {
         Object.entries({ ...HEADERS, ...override }).filter(([k]) => !drop.includes(k)),
       );
       if (req.headers.authorization !== want) return res.writeHead(401, headers).end('auth');
-      if (/^\/nominate\/?$/.test(req.url))
+      const [path, query] = req.url.split('?');
+      if (/^\/nominate\/?$/.test(path))
         return nominate
-          ? res.writeHead(302, { ...headers, location: nominate }).end()
+          ? res
+              .writeHead(302, {
+                ...headers,
+                // `appendQuery` mimics Apache's default (query after the whole target, # included)
+                location: query
+                  ? nominateQuery === 'appendQuery'
+                    ? `${nominate}?${query}`
+                    : nominate.replace('#', `?${query}#`)
+                  : nominate,
+              })
+              .end()
           : res.writeHead(404, headers).end('Not found');
       res.writeHead(req.url === '/' ? 200 : 404, headers).end(req.url === '/' ? home : 'Not found');
     });
@@ -218,11 +234,17 @@ describe('security-gate --stage deployed', () => {
   });
 
   test('fails when /nominate/ is not redirected, or leaves the host (R1)', async () => {
-    for (const [nominate, want] of [
+    for (const [nominate, want, mode] of [
       [null, /FAIL\s+S6\.11 \/nominate\/\s+-> 404/],
       ['https://evil.example/maple-meadows/#nominate', /FAIL\s+S6\.7 GET \/nominate\//],
+      // UTMs inside the fragment, as Apache does by default with a # in the target
+      [
+        '/maple-meadows/#nominate',
+        /FAIL\s+S6\.11 \/nominate\/\?utm_source=instagram.*#nominate\?utm/,
+        'appendQuery',
+      ],
     ]) {
-      const server = await fakePreview([], {}, nominate);
+      const server = await fakePreview([], {}, nominate, mode);
       try {
         const r = await probe(server);
         assert.equal(r.code, 1, r.out);

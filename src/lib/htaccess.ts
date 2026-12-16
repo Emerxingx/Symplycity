@@ -128,7 +128,12 @@ export function buildHtaccess({ target, authUserFile }: HtaccessOptions): string
     `RewriteRule ^ https://${host}%{REQUEST_URI} [R=301,L]`,
     // R1 (ux-spec 01, HANDOFF C7): /nominate/ goes to the one city's nomination section. A 302,
     // not a 301, because it becomes a city picker once there is a second city. Same host; NE
-    // keeps the # as a fragment instead of escaping it to %23.
+    // keeps the # as a fragment instead of escaping it to %23 (and the query's own escapes as they
+    // came). Without a ? in the target, Apache would append the query after the fragment
+    // (#nominate?utm_source=…), where lead-form.js can't read the UTMs; so a query, when there is
+    // one, is written before the #.
+    'RewriteCond %{QUERY_STRING} .',
+    'RewriteRule ^nominate/?$ /maple-meadows/?%{QUERY_STRING}#nominate [R=302,NE,L]',
     'RewriteRule ^nominate/?$ /maple-meadows/#nominate [R=302,NE,L]',
     // Dotfiles and folders without an index answer 404 (not 403), so nothing hints they exist.
     'RewriteRule (^|/)\\. - [R=404,L]',
