@@ -62,7 +62,23 @@ async function keyboardFollow(page: Page, selector: string): Promise<boolean> {
       return 'other';
     }, selector);
     if (at === 'hit') {
-      await Promise.all([page.waitForLoadState('load'), page.keyboard.press('Enter')]);
+      // Wait for the navigation itself: waitForLoadState resolves at once on the page already loaded.
+      const before = page.url();
+      const where = await page.evaluate(() => {
+        const a = document.activeElement as HTMLAnchorElement;
+        const box = a.closest('.menu-panel')
+          ? 'menu'
+          : a.closest('header')
+            ? 'header'
+            : a.closest('main')
+              ? 'main'
+              : 'footer';
+        return `${a.getAttribute('href')} in ${box}`;
+      });
+      await page.keyboard.press('Enter');
+      await page.waitForURL((u) => u.href !== before, { timeout: 10_000 }).catch(() => {});
+      await page.waitForLoadState('load');
+      note(`Enter on ${where} → ${new URL(page.url()).pathname}`);
       return true;
     }
     if (at === 'menu') await page.keyboard.press('Enter');
