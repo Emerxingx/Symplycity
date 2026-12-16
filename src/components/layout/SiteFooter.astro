@@ -1,4 +1,5 @@
 ---
+import { devOnly } from '../../lib/dev-only';
 // Footer (ux-spec 01 §3.3, 03 G3/G4; copy-deck "G3 Footer CTA pair"). The CTA pair is hidden on the
 // booking page. Links to pages that don't exist yet (standards, privacy, publisher) are added by the
 // rows that build them, so nothing here 404s.
@@ -104,6 +105,12 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
       )}
       <p>
         © {year} {site.brandName}, published by EmerXing Media
+        {devOnly() && (
+          <span>
+            {' '}
+            · <a href="/media-credits/">Preview media credits</a>
+          </span>
+        )}
       </p>
       {site.contact.mailingAddress.length > 0 && (
         <address class="mailing-address">

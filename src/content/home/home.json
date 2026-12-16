@@ -18,26 +18,27 @@
       }
     },
     "image": {
-      "src": "dev-placeholder/dev-ph-hero-16x9.jpg",
-      "alt": "Development placeholder: soft layered hills under a pale sky",
+      "src": "stock-preview/stock-alouette-lake-peaks.jpg",
+      "alt": "Alouette Lake and snow-capped peaks, British Columbia",
       "decorative": false,
       "focus": "centre"
     },
     "image_mobile": {
-      "src": "dev-placeholder/dev-ph-hero-4x5.jpg",
-      "alt": "Development placeholder: soft layered hills under a pale sky",
+      "src": "stock-preview/stock-alouette-lake-peaks.jpg",
+      "alt": "Alouette Lake and snow-capped peaks, British Columbia",
       "decorative": false,
       "focus": "centre"
     },
     "video": {
-      "webm": "/media/video/dev-hero-loop.webm",
+      "mp4": "/media/video/stock-preview-hero.mp4",
+      "webm": "/media/video/stock-preview-hero.webm",
       "poster": {
-        "src": "dev-placeholder/dev-ph-hero-16x9.jpg",
-        "alt": "Development placeholder: soft layered hills under a pale sky",
+        "src": "stock-preview/stock-alouette-lake-peaks.jpg",
+        "alt": "Alouette Lake and snow-capped peaks, British Columbia",
         "decorative": false,
         "focus": "centre"
       },
-      "description": "Development placeholder loop: slow drifting light over hills",
+      "description": "Preview loop: autumn forest and river from the air, the Golden Ears, a market stall and a magazine",
       "approved": false
     }
   },
@@ -100,8 +101,8 @@
         }
       },
       "image": {
-        "src": "dev-placeholder/dev-ph-panel-readers-4x5.jpg",
-        "alt": "Development placeholder: pale hills at dawn",
+        "src": "stock-preview/stock-open-magazine.jpg",
+        "alt": "An open magazine showing a photo feature",
         "decorative": false,
         "focus": "centre"
       }
@@ -117,8 +118,8 @@
         }
       },
       "image": {
-        "src": "dev-placeholder/dev-ph-panel-business-4x5.jpg",
-        "alt": "Development placeholder: dark layered hills",
+        "src": "stock-preview/stock-market-produce.jpg",
+        "alt": "Vegetables on a farmers market stall",
         "decorative": false,
         "focus": "centre"
       }
@@ -134,8 +135,8 @@
         }
       },
       "image": {
-        "src": "dev-placeholder/dev-ph-panel-publishers-4x5.jpg",
-        "alt": "Development placeholder: cool blue hills",
+        "src": "stock-preview/stock-magazine-stack-held.jpg",
+        "alt": "A person holding a stack of independent magazines",
         "decorative": false,
         "focus": "centre"
       }
@@ -154,8 +155,8 @@
       }
     },
     "image": {
-      "src": "dev-placeholder/dev-ph-feature-split-4x5.jpg",
-      "alt": "Development placeholder: warm layered hills",
+      "src": "stock-preview/stock-golden-ears-winter.jpg",
+      "alt": "The Golden Ears in winter light, seen across bare shrubs",
       "decorative": false,
       "focus": "centre"
     }
@@ -168,8 +169,8 @@
       "source": "Albion Life, November 2026",
       "href": "/albion-life/",
       "image": {
-        "src": "dev-placeholder/dev-ph-story-lead-3x2.jpg",
-        "alt": "Development placeholder: sand-coloured hills",
+        "src": "stock-preview/stock-kanaka-creek-oxbow.jpg",
+        "alt": "An oxbow on Kanaka Creek in Maple Ridge",
         "decorative": false,
         "focus": "centre"
       }
@@ -181,8 +182,8 @@
       "source": "Albion Life, November 2026",
       "href": "/albion-life/",
       "image": {
-        "src": "dev-placeholder/dev-ph-story-a-3x2.jpg",
-        "alt": "Development placeholder: cool grey hills",
+        "src": "stock-preview/stock-golden-ears-meadow.jpg",
+        "alt": "Meadow grasses below the Golden Ears",
         "decorative": false,
         "focus": "centre"
       }
@@ -194,8 +195,8 @@
       "source": "Albion Life, November 2026",
       "href": "/albion-life/",
       "image": {
-        "src": "dev-placeholder/dev-ph-story-b-3x2.jpg",
-        "alt": "Development placeholder: warm grey hills",
+        "src": "stock-preview/stock-pumpkin-field.jpg",
+        "alt": "Pumpkins in a farm field in autumn",
         "decorative": false,
         "focus": "centre"
       }
@@ -207,8 +208,8 @@
       "source": "Albion Life, October 2026",
       "href": "/albion-life/",
       "image": {
-        "src": "dev-placeholder/dev-ph-story-c-3x2.jpg",
-        "alt": "Development placeholder: monochrome hills",
+        "src": "stock-preview/stock-pumpkin-rows.jpg",
+        "alt": "Rows of pumpkins set out at a farm",
         "decorative": false,
         "focus": "centre"
       }
@@ -220,8 +221,8 @@
       "source": "Albion Life, October 2026",
       "href": "/albion-life/",
       "image": {
-        "src": "dev-placeholder/dev-ph-story-d-3x2.jpg",
-        "alt": "Development placeholder: sand-coloured hills",
+        "src": "stock-preview/stock-albion-ferry.jpg",
+        "alt": "An Albion ferry moored on the Fraser River",
         "decorative": false,
         "focus": "centre"
       }
@@ -229,76 +230,76 @@
   ],
   "bands": {
     "maple_meadows": {
-      "src": "dev-placeholder/dev-ph-band-maple-meadows-21x9.jpg",
-      "alt": "Development placeholder: warm layered hills",
+      "src": "stock-preview/stock-golden-ears-fields.jpg",
+      "alt": "The Golden Ears peaks above fields and homes in the Fraser Valley",
       "decorative": false,
-      "focus": "top"
+      "focus": "centre"
     },
     "about": {
-      "src": "dev-placeholder/dev-ph-band-about-21x9.jpg",
-      "alt": "Development placeholder: monochrome hills",
+      "src": "stock-preview/stock-alouette-lake-canoes.jpg",
+      "alt": "Canoes on the shore of Alouette Lake",
       "decorative": false,
-      "focus": "top"
+      "focus": "centre"
     },
     "advertise": {
-      "src": "dev-placeholder/dev-ph-band-advertise-21x9.jpg",
-      "alt": "Development placeholder: sand-coloured hills",
+      "src": "stock-preview/stock-cafe-food-counter.jpg",
+      "alt": "Baking and drinks in a cafe counter display",
       "decorative": false,
-      "focus": "top"
+      "focus": "centre"
     },
     "contact": {
-      "src": "dev-placeholder/dev-ph-band-contact-21x9.jpg",
-      "alt": "Development placeholder: cool grey hills",
+      "src": "stock-preview/stock-golden-ears-bridge-dusk.jpg",
+      "alt": "The Golden Ears Bridge over the Fraser River at dusk",
       "decorative": false,
-      "focus": "top"
+      "focus": "centre"
     },
     "albion_life": {
-      "src": "dev-placeholder/dev-ph-band-albion-life-21x9.jpg",
-      "alt": "Development placeholder: warm grey hills",
+      "src": "stock-preview/stock-fraser-from-kanaka-park.jpg",
+      "alt": "The Fraser River seen from Kanaka Creek Regional Park",
       "decorative": false,
-      "focus": "top"
+      "focus": "centre"
     }
   },
   "figures": {
     "community": {
-      "src": "dev-placeholder/dev-ph-story-a-3x2.jpg",
-      "alt": "Development placeholder: cool grey hills",
+      "src": "stock-preview/stock-alouette-beach-path.jpg",
+      "alt": "A path beside the beach at Alouette Lake",
       "decorative": false,
       "focus": "centre"
     },
     "process": {
-      "src": "dev-placeholder/dev-ph-story-b-3x2.jpg",
-      "alt": "Development placeholder: warm grey hills",
+      "src": "stock-preview/stock-pitt-lake-docks.jpg",
+      "alt": "A boardwalk and docks on Pitt Lake",
       "decorative": false,
       "focus": "centre"
     },
     "team": {
-      "src": "dev-placeholder/dev-ph-story-c-3x2.jpg",
-      "alt": "Development placeholder: monochrome hills",
+      "src": "stock-preview/stock-camera-and-books.jpg",
+      "alt": "A camera resting on a stack of books",
       "decorative": false,
       "focus": "centre"
     },
     "nominate": {
-      "src": "dev-placeholder/dev-ph-story-d-3x2.jpg",
-      "alt": "Development placeholder: sand-coloured hills",
+      "src": "stock-preview/stock-alouette-picnic.jpg",
+      "alt": "Picnic tables beside Alouette Lake",
       "decorative": false,
       "focus": "centre"
     },
     "advertise": {
-      "src": "dev-placeholder/dev-ph-story-lead-3x2.jpg",
-      "alt": "Development placeholder: sand-coloured hills",
+      "src": "stock-preview/stock-alouette-kayak-rack.jpg",
+      "alt": "Kayaks racked beside Alouette Lake",
       "decorative": false,
       "focus": "centre"
     },
     "publisher": {
-      "src": "dev-placeholder/dev-ph-panel-publishers-4x5.jpg",
-      "alt": "Development placeholder: cool blue hills",
+      "src": "stock-preview/stock-pitt-river-valley.jpg",
+      "alt": "The forested Pitt River valley and mountains",
       "decorative": false,
       "focus": "centre"
     },
     "archive": {
-      "src": "dev-placeholder/dev-ph-story-a-3x2.jpg",
-      "alt": "Development placeholder: cool grey hills",
+      "src": "stock-preview/stock-alouette-lake-clouds.jpg",
+      "alt": "Cloud over the mountains around Alouette Lake",
       "decorative": false,
       "focus": "centre"
     }

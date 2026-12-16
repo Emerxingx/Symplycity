@@ -75,8 +75,14 @@ describe('media register', () => {
     describe(r.file ?? '(blank)', () => {
       it('is a complete, valid row', () => {
         expect(r.kind).toMatch(/^(photo|illustration|graphic|og|icon)$/);
-        // D9: no stock photography; heroes stay typographic until real photos arrive.
-        expect(r.source).toMatch(/^(owned|commissioned|archive|business|ai|made)$/);
+        // D9 barred stock. The owner's Dec 16 directive allows free, licensed stock for previews only:
+        // it lives in stock-preview/, records its source page, and blocks a production build.
+        expect(r.source).toMatch(/^(owned|commissioned|archive|business|ai|made|stock)$/);
+        if (r.source === 'stock') {
+          expect(r.file).toMatch(/stock-preview/);
+          expect(r.licence_ref).toMatch(/^https:\/\//);
+          expect(r.creator).not.toBe('');
+        }
         expect(r.status).toMatch(/^(active|withdrawn)$/);
         for (const yn of ['people', 'minors', 'ai_generated']) expect(r[yn]).toMatch(/^[yn]$/);
         expect(r.added).toMatch(/^\d{4}-\d{2}-\d{2}$/);

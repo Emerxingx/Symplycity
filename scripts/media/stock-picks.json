@@ -1,0 +1,138 @@
+{
+  "stock-alouette-lake-peaks": [
+    "ridge",
+    0,
+    "Alouette Lake and snow-capped peaks, British Columbia",
+    "hero.image,hero.image_mobile",
+    true
+  ],
+  "stock-golden-ears-fields": [
+    "golden",
+    2,
+    "The Golden Ears peaks above fields and homes in the Fraser Valley",
+    "bands.maple_meadows",
+    true
+  ],
+  "stock-alouette-lake-canoes": [
+    "ridge",
+    2,
+    "Canoes on the shore of Alouette Lake",
+    "bands.about",
+    true
+  ],
+  "stock-golden-ears-bridge-dusk": [
+    "bridge",
+    9,
+    "The Golden Ears Bridge over the Fraser River at dusk",
+    "bands.contact",
+    true
+  ],
+  "stock-fraser-from-kanaka-park": [
+    "kanaka",
+    1,
+    "The Fraser River seen from Kanaka Creek Regional Park",
+    "bands.albion_life",
+    true
+  ],
+  "stock-alouette-beach-path": [
+    "ridge",
+    7,
+    "A path beside the beach at Alouette Lake",
+    "figures.community",
+    true
+  ],
+  "stock-alouette-picnic": [
+    "ridge",
+    6,
+    "Picnic tables beside Alouette Lake",
+    "figures.nominate",
+    true
+  ],
+  "stock-pitt-river-valley": [
+    "pittlake",
+    2,
+    "The forested Pitt River valley and mountains",
+    "figures.publisher",
+    true
+  ],
+  "stock-alouette-lake-clouds": [
+    "ridge",
+    4,
+    "Cloud over the mountains around Alouette Lake",
+    "figures.archive",
+    true
+  ],
+  "stock-magazine-stack-held": [
+    "magazines",
+    4,
+    "A person holding a stack of independent magazines",
+    "panels.2",
+    false
+  ],
+  "stock-golden-ears-winter": [
+    "golden",
+    6,
+    "The Golden Ears in winter light, seen across bare shrubs",
+    "featured",
+    true
+  ],
+  "stock-kanaka-creek-oxbow": [
+    "kanaka",
+    0,
+    "An oxbow on Kanaka Creek in Maple Ridge",
+    "stories.0",
+    true
+  ],
+  "stock-golden-ears-meadow": [
+    "golden",
+    5,
+    "Meadow grasses below the Golden Ears",
+    "stories.1",
+    true
+  ],
+  "stock-pumpkin-field": ["pumpkins", 9, "Pumpkins in a farm field in autumn", "stories.2", false],
+  "stock-albion-ferry": [
+    "albion",
+    0,
+    "An Albion ferry moored on the Fraser River",
+    "stories.4",
+    true
+  ],
+  "stock-open-magazine": [
+    "magazines",
+    1,
+    "An open magazine showing a photo feature",
+    "panels.0",
+    false
+  ],
+  "stock-market-produce": ["market2", 0, "Vegetables on a farmers market stall", "panels.1", false],
+  "stock-cafe-food-counter": [
+    "cafe",
+    0,
+    "Baking and drinks in a cafe counter display",
+    "bands.advertise",
+    false
+  ],
+  "stock-camera-and-books": [
+    "magazines",
+    8,
+    "A camera resting on a stack of books",
+    "figures.team",
+    false
+  ],
+  "stock-pitt-lake-docks": [
+    "pittlake",
+    6,
+    "A boardwalk and docks on Pitt Lake",
+    "figures.process",
+    true
+  ],
+  "stock-alouette-kayak-rack": [
+    "ridge",
+    5,
+    "Kayaks racked beside Alouette Lake",
+    "figures.advertise",
+    true
+  ],
+  "stock-pumpkin-rows": ["pumpkins", 5, "Rows of pumpkins set out at a farm", "stories.3", false]
+}

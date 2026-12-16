@@ -6,6 +6,7 @@
 // build fails until it is replaced with cleared photography.
 import { headerBookHref } from '../../lib/nav';
 import { home } from '../../lib/home';
+import { isPlaceholder } from '../../lib/placeholder';
 import { longDate, PAGES } from '../../lib/seo';
 import { site } from '../../lib/site';
 import '../../styles/home.css';
@@ -154,6 +155,7 @@ const full = variant !== 'a';
                 </a>
                 <p class="meta">
                   <time datetime={lead!.month}>{monthName(lead!.month)}</time> · {lead!.source}
+                  {isPlaceholder(lead!.image.src) && <span> · Illustrative photo</span>}
                 </p>
               </article>
               {rest.map((s) => (
@@ -169,6 +171,7 @@ const full = variant !== 'a';
                   </a>
                   <p class="meta">
                     <time datetime={s.month}>{monthName(s.month)}</time>
+                    {isPlaceholder(s.image.src) && <span> · Illustrative photo</span>}
                   </p>
                 </article>
               ))}

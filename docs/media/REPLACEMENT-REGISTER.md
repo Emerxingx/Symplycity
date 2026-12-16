@@ -14,3 +14,8 @@ Every dev-only placeholder, and what replaces it. A production build fails while
 | dev-ph-feature-split-4x5.jpg | Introducing Maple Meadows | Maple Ridge or Pitt Meadows scene | 1200x1500 | IMG_9394 |
 | dev-ph-story-lead-3x2.jpg, dev-ph-story-a..d-3x2.jpg | Stories worth sharing | story photos, released | 1600x1067 / 1200x800 | creek set |
 | dev-ph-band-21x9.jpg | wide band for inner pages | scene | 2400x1030 | IMG_9022 |
+
+## Dec 16, 2026: preview media in place
+
+Photos, hero footage and inner-page imagery now use licensed preview media (`PREVIEW-MEDIA.md`). Still placeholders:
+the three magazine covers and the eight development reader pages.

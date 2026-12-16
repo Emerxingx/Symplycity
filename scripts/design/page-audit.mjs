@@ -54,6 +54,15 @@ const FONTS = [
 ];
 
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || 'msedge' });
+/** Forces lazy images to load and waits for each to decode, so screenshots show what a reader sees. */
+const loadImages = (page) =>
+  page.evaluate(async () => {
+    const imgs = [...document.querySelectorAll('img')];
+    for (const i of imgs) i.loading = 'eager';
+    const timeout = new Promise((r) => setTimeout(r, 30000));
+    await Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => {}))), timeout]);
+  });
+
 const results = [];
 for (const route of routes) {
   const row = { route, slug: slug(route), label: values.label };
@@ -63,6 +72,7 @@ for (const route of routes) {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(String(e.message)));
   const resp = await page.goto(base + route, { waitUntil: 'networkidle' });
+  await loadImages(page);
   row.status = resp?.status();
   await page.waitForTimeout(500);
   await page.evaluate(async () => {
@@ -132,8 +142,7 @@ for (const route of routes) {
         offPalette: [...offPalette],
         offFonts: [...badFonts],
         images: imgs.length,
-        brokenImages: imgs.filter((i) => i.complete && i.naturalWidth === 0 && i.loading !== 'lazy')
-          .length,
+        brokenImages: imgs.filter((i) => i.naturalWidth === 0).length,
         placeholderImages: imgs.filter((i) => /development placeholder/i.test(i.alt)).length,
         videos: videos.length,
         words: (main.innerText || '').split(/\s+/).filter(Boolean).length,
@@ -177,6 +186,7 @@ for (const route of routes) {
     const c = await browser.newContext({ viewport: { width: w, height: h } });
     const p = await c.newPage();
     await p.goto(base + route, { waitUntil: 'networkidle' });
+    await loadImages(p);
     await p.evaluate(async () => {
       for (let y = 0; y < document.body.scrollHeight; y += 500) {
         scrollTo(0, y);

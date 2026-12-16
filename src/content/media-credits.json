@@ -1,0 +1,262 @@
+[
+  {
+    "file": "stock-alouette-lake-peaks",
+    "alt": "Alouette Lake and snow-capped peaks, British Columbia",
+    "creator": "Dennis Sylvester Hurd",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Alouette_Lake_to_Stonerabbit.jpg",
+    "slot": "hero.image,hero.image_mobile",
+    "local": true
+  },
+  {
+    "file": "stock-golden-ears-fields",
+    "alt": "The Golden Ears peaks above fields and homes in the Fraser Valley",
+    "creator": "The High Fin Sperm Whale",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Ears_again.JPG",
+    "slot": "bands.maple_meadows",
+    "local": true
+  },
+  {
+    "file": "stock-alouette-lake-canoes",
+    "alt": "Canoes on the shore of Alouette Lake",
+    "creator": "Loneshieling",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Voyageur_canoes_Alouette_Lake.jpg",
+    "slot": "bands.about",
+    "local": true
+  },
+  {
+    "file": "stock-golden-ears-bridge-dusk",
+    "alt": "The Golden Ears Bridge over the Fraser River at dusk",
+    "creator": "Theodor",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Barnston_Island_Regional_Park.jpg",
+    "slot": "bands.contact",
+    "local": true
+  },
+  {
+    "file": "stock-fraser-from-kanaka-park",
+    "alt": "The Fraser River seen from Kanaka Creek Regional Park",
+    "creator": "Kiwibirdman",
+    "licence": "CC BY 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:View_of_the_Fraser_River_from_Kanaka_Creek_Park_-_panoramio.jpg",
+    "slot": "bands.albion_life",
+    "local": true
+  },
+  {
+    "file": "stock-alouette-beach-path",
+    "alt": "A path beside the beach at Alouette Lake",
+    "creator": "GoToVan",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Ears_Provincial_Park_-_Alouette_Lake_(7278092932).jpg",
+    "slot": "figures.community",
+    "local": true
+  },
+  {
+    "file": "stock-alouette-picnic",
+    "alt": "Picnic tables beside Alouette Lake",
+    "creator": "GoToVan",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Ears_Provincial_Park_-_Alouette_Lake_(7278113838).jpg",
+    "slot": "figures.nominate",
+    "local": true
+  },
+  {
+    "file": "stock-pitt-river-valley",
+    "alt": "The forested Pitt River valley and mountains",
+    "creator": "flightlog (original author)",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pitt_River_Valley,_British_Columbia_(2011).jpg",
+    "slot": "figures.publisher",
+    "local": true
+  },
+  {
+    "file": "stock-alouette-lake-clouds",
+    "alt": "Cloud over the mountains around Alouette Lake",
+    "creator": "YukonExpatriate",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Alouette_Lake_Seen_from_Golden_Ears_Provincial_Park.jpg",
+    "slot": "figures.archive",
+    "local": true
+  },
+  {
+    "file": "stock-magazine-stack-held",
+    "alt": "A person holding a stack of independent magazines",
+    "creator": "Offscreen Magazine offscreen",
+    "licence": "CC0",
+    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Stack_of_Offscreen_(Unsplash).jpg",
+    "slot": "panels.2",
+    "local": false
+  },
+  {
+    "file": "stock-golden-ears-winter",
+    "alt": "The Golden Ears in winter light, seen across bare shrubs",
+    "creator": "The High Fin Sperm Whale",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Ears_Peaks.jpg",
+    "slot": "featured",
+    "local": true
+  },
+  {
+    "file": "stock-kanaka-creek-oxbow",
+    "alt": "An oxbow on Kanaka Creek in Maple Ridge",
+    "creator": "Kiwibirdman",
+    "licence": "CC BY 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kanaka_Creek_Oxbow_-_panoramio.jpg",
+    "slot": "stories.0",
+    "local": true
+  },
+  {
+    "file": "stock-golden-ears-meadow",
+    "alt": "Meadow grasses below the Golden Ears",
+    "creator": "The High Fin Sperm Whale",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Ears_Mountain.JPG",
+    "slot": "stories.1",
+    "local": true
+  },
+  {
+    "file": "stock-pumpkin-field",
+    "alt": "Pumpkins in a farm field in autumn",
+    "creator": "Dwight Burdette",
+    "licence": "CC BY 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pumpkin_Patch,_North_Territorial_Road,_Salem_Township,_Michigan_-_panoramio.jpg",
+    "slot": "stories.2",
+    "local": false
+  },
+  {
+    "file": "stock-albion-ferry",
+    "alt": "An Albion ferry moored on the Fraser River",
+    "creator": "Kiwibirdman",
+    "licence": "CC BY 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_old_Albion_Ferries_-_panoramio.jpg",
+    "slot": "stories.4",
+    "local": true
+  },
+  {
+    "file": "stock-open-magazine",
+    "alt": "An open magazine showing a photo feature",
+    "creator": "Alextredz",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cycling_magazines_-_bike_magazines.jpg",
+    "slot": "panels.0",
+    "local": false
+  },
+  {
+    "file": "stock-market-produce",
+    "alt": "Vegetables on a farmers market stall",
+    "creator": "Dllu",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Farmers%27_market_produce_at_the_University_of_British_Columbia_2016.jpg",
+    "slot": "panels.1",
+    "local": false
+  },
+  {
+    "file": "stock-cafe-food-counter",
+    "alt": "Baking and drinks in a cafe counter display",
+    "creator": "Andy Li",
+    "licence": "CC0",
+    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Food_display_case_at_the_counter_of_French_Coffee_Shop,_Dieppe_2026-05-11.jpg",
+    "slot": "bands.advertise",
+    "local": false
+  },
+  {
+    "file": "stock-camera-and-books",
+    "alt": "A camera resting on a stack of books",
+    "creator": "Markus Spiske markusspiske",
+    "licence": "CC0",
+    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Camera_on_stack_of_books_(Unsplash).jpg",
+    "slot": "figures.team",
+    "local": false
+  },
+  {
+    "file": "stock-pitt-lake-docks",
+    "alt": "A boardwalk and docks on Pitt Lake",
+    "creator": "Jonathan Rodgers",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pitt_Lake_04.jpg",
+    "slot": "figures.process",
+    "local": true
+  },
+  {
+    "file": "stock-alouette-kayak-rack",
+    "alt": "Kayaks racked beside Alouette Lake",
+    "creator": "GoToVan",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Ears_Provincial_Park_-_Alouette_Lake_(7278134912).jpg",
+    "slot": "figures.advertise",
+    "local": true
+  },
+  {
+    "file": "stock-pumpkin-rows",
+    "alt": "Rows of pumpkins set out at a farm",
+    "creator": "Corey Coyle",
+    "licence": "CC BY 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kalscheur%27s_Pumpkin_Patch_-_panoramio_(1).jpg",
+    "slot": "stories.3",
+    "local": false
+  },
+  {
+    "file": "stock-preview-hero",
+    "alt": "Molalla River in autumn (44505440464).webm",
+    "creator": "BLM Oregon & Washington",
+    "licence": "Public domain",
+    "licenceUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Molalla_River_in_autumn_(44505440464).webm",
+    "slot": "hero.video",
+    "local": false
+  },
+  {
+    "file": "stock-preview-hero",
+    "alt": "Molalla River in autumn (45228879031).webm",
+    "creator": "BLM Oregon & Washington",
+    "licence": "Public domain",
+    "licenceUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Molalla_River_in_autumn_(45228879031).webm",
+    "slot": "hero.video",
+    "local": false
+  },
+  {
+    "file": "stock-preview-hero",
+    "alt": "Molalla River in autumn (45231229501).webm",
+    "creator": "BLM Oregon & Washington",
+    "licence": "Public domain",
+    "licenceUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Molalla_River_in_autumn_(45231229501).webm",
+    "slot": "hero.video",
+    "local": false
+  },
+  {
+    "file": "stock-preview-hero",
+    "alt": "Mixed mushrooms for sale at a farmers market in Arlington, VA, on Sept 19, 2026 USDA media by Lance Cheung (55536565222).webm",
+    "creator": "USDAgov",
+    "licence": "Public domain",
+    "licenceUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Mixed_mushrooms_for_sale_at_a_farmers_market_in_Arlington,_VA,_on_Sept_19,_2026_USDA_media_by_Lance_Cheung_(55536565222).webm",
+    "slot": "hero.video",
+    "local": false
+  }
+]

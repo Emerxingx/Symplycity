@@ -8,6 +8,10 @@ media producer's `media-plan.md`; this file is the short version that lives with
 - **Only cleared assets.** Avi/EmerXing originals, commissioned shoots or business-supplied photos, each with a
   written licence for print, web and social. **No stock (D9):** heroes stay typographic until real photos arrive.
   Nothing is extracted from the Albion Life PDFs without consent (D16).
+  **Owner directive, Dec 16, 2026:** free, licensed stock may be used for **previews**. It goes in
+  `src/assets/stock-preview/` with source page, creator and licence in the register and
+  `src/content/media-credits.json`. A production build fails while any of it is used, until Avi approves it
+  (and, for CC BY and CC BY-SA, the credit is published).
 - **People need a signed release** covering `web` (and `social` if the image is used in an OG card or on social media,
   and `video` for video), checked by G1. Minors need guardian consent and appear by first name only. Bystanders are
   cropped out or blurred.
