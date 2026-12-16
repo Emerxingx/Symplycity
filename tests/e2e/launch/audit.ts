@@ -53,12 +53,24 @@ export const audit = (page: Page) =>
       return [255, 255, 255];
     };
     const all = [...document.body.querySelectorAll('*')];
+    // An element past the edge counts only if nothing clips it: one inside an ancestor that clips
+    // horizontally (overflow-x hidden or clip) and itself ends inside the viewport, such as the
+    // edition ticker's track in .ticker-window, can't be scrolled to (architect, run 49716455884).
+    const clippedByAncestor = (el: Element) => {
+      for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+        const ox = getComputedStyle(a).overflowX;
+        if ((ox === 'hidden' || ox === 'clip') && a.getBoundingClientRect().right <= iw + 1)
+          return true;
+      }
+      return false;
+    };
     const over = all.filter(
       (el) =>
         vis(el) &&
         el.getBoundingClientRect().right > iw + 1 &&
         getComputedStyle(el).position !== 'fixed' &&
-        !el.closest('iframe'),
+        !el.closest('iframe') &&
+        !clippedByAncestor(el),
     );
     const taps = [
       ...document.querySelectorAll(
@@ -92,10 +104,12 @@ export const audit = (page: Page) =>
       .filter(vis)
       .filter((h) => h.scrollWidth > h.clientWidth + 1)
       .map(sel);
-    const fonts = new Set<string>();
-    document.fonts.forEach((f) => {
-      if (f.status === 'loaded') fonts.add(f.family.replace(/"/g, ''));
-    });
+    // No callback into the page: with JavaScript off, FontFaceSet.forEach's callback can't run.
+    const fonts = new Set<string>(
+      Array.from(document.fonts)
+        .filter((f) => f.status === 'loaded')
+        .map((f) => f.family.replace(/"/g, '')),
+    );
     return {
       iw,
       sw: document.documentElement.scrollWidth,
@@ -161,8 +175,10 @@ export const checkRoles = (page: Page, roles: Record<string, Role>, sizeIndex: n
               (s.fontFamily.split(',')[0] ?? '').replace(/["']/g, '').trim(),
             ],
           ];
+          // A field in its error state (aria-invalid) has the error border, not the role's.
+          const invalid = el.getAttribute('aria-invalid') === 'true';
           for (const [k, exp, got] of want) {
-            if (exp === undefined) continue;
+            if (exp === undefined || (invalid && k === 'border_color')) continue;
             checks++;
             if (got !== exp) bad.push(`${name} ${sel(el)} ${k} ${got} (want ${exp})`);
           }
