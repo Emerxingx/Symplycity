@@ -26,7 +26,7 @@
     },
     {
       "type": "rich-text",
-      "body": "Before any change goes live, every page is checked automatically against WCAG 2.2 AA at five screen widths, from phone to desktop. The checks also run in Windows high-contrast mode (forced colours) and with motion reduced, and they include the keyboard path through each page. We fix any serious problem they find before the change is published."
+      "body": "Every proposed change to the site is checked automatically, on every page, against WCAG 2.2 AA at five screen widths, from phone to desktop. The checks also run in Windows high-contrast mode (forced colours) and with motion reduced, and they include the keyboard path through each page. We fix the serious problems they find."
     },
     {
       "type": "section-heading",
