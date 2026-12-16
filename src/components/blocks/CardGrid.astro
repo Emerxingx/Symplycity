@@ -68,12 +68,6 @@ const List = style === 'numbered' ? 'ol' : 'ul';
     margin-bottom: 0;
   }
 
-  /* Keyboard focus only, like :focus-visible elsewhere: a mouse click draws no ring. */
-  .linked:has(h3 a:focus-visible) {
-    outline: var(--focus-width) solid var(--color-focus);
-    outline-offset: var(--focus-offset);
-  }
-
   .style-numbered {
     counter-reset: step;
   }
