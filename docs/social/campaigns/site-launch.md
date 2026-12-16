@@ -1,4 +1,8 @@
-# Website launch post (Facebook Page): draft for Avi
+# Website launch post (Facebook Page)
+
+**Approved by Avi, Dec 15, SMM chat: "Approve as drafted"**: the exact text, the link (`https://symplycity.com/…`, as
+drafted), the time and the late-verification rule below. It's still held until the orchestrator confirms production
+is live and verified, and the composer preview is checked. Any change to the text or link needs a fresh OK.
 
 Source: the orchestrator's launch plan, `C:\dev\symplycity-planning\LAUNCH-PLAN-DEC16.md`. The site is due to go live
 Wed Dec 16, 2026, at about 10:00 PT.
