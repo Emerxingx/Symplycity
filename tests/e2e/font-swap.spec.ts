@@ -25,7 +25,12 @@ const HOLD_MS = 800;
 
 for (const width of WIDTHS) {
   for (const path of PAGES) {
-    test(`the web-font swap moves nothing: ${path} at ${width} px`, async ({ page }) => {
+    test(`the web-font swap moves nothing: ${path} at ${width} px`, async ({
+      page,
+      browserName,
+    }) => {
+      // Layout-shift entries are a Chromium API; elsewhere this would pass on no data, so it's skipped.
+      test.skip(browserName !== 'chromium', 'no layout-shift API in this engine');
       await page.setViewportSize({ width, height: width === 360 ? 780 : 800 });
       await page.route(
         (u) => !isOwnUrl(u.href) && u.protocol !== 'data:',
