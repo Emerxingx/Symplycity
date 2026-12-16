@@ -142,7 +142,7 @@ for jid, role, path, status, note in J:
 
 # D7 guards (automated, all built pages)
 for did, exp in [
- ("d7-03", "Advertise href: /maple-meadows/advertise/ on city-context pages (Home and /albion-life/ while one city launched, /maple-meadows/*); /advertise/ on /about/, /contact/, /book/; two-city fixture: Home -> /advertise/"),
+ ("d7-03", "Advertise href: /maple-meadows/advertise/ on city-context pages (/maple-meadows/*; /albion-life/ always, as the launch city; Home while exactly one city is launched); /advertise/ on /about/, /contact/, /book/; two-city fixture: Home -> /advertise/ and /albion-life/ -> /maple-meadows/advertise/ (P13, d7-ia-spec r4)"),
  ("d7-01", "exactly one footer link to /become-a-publisher/ once built; none while draft; header never links it"),
  ("d7-08", "menu panel hrefs include every desktop header href (Book a call + 5 items)"),
  ("d7-09", "every link named Nominate / Nominate a story has the same href (NOMINATE_HREF); 404 currently links /contact/"),
