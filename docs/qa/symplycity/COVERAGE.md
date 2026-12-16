@@ -48,7 +48,7 @@ Base: main `3230ee4`, open PRs #86 (`feat/0-nominate-redirect`) and #87 (`feat/0
 - **Journeys:** reader, advertiser (to validation, and submit, which is blocked on Avi), publisher (blocked on D4) and nominate. Each runs on 3 engines at 390 and 1440.
 - **States added:**
   - /advertise/: the no-match path;
-  - the thanks page: the Other/HQ variant;
+  - (the HQ / Other thanks is /advertise/thanks/ itself; no separate variant row);
   - both advertise pages: client validation and send-error;
   - /book/: script not ready;
   - home and city: reduced motion;
@@ -56,7 +56,7 @@ Base: main `3230ee4`, open PRs #86 (`feat/0-nominate-redirect`) and #87 (`feat/0
 - **Surfaces:**
   - /links/ is scheduled as R1 item 6 (orchestrator, Dec 15) and untested until built;
   - story, guide and partner pages, and digital editions, are excluded (R2).
-- **D7 guards:** D7-01, 03, 08, 09, 10 and 13. D7-09 **failed**: the 404's "Nominate a story" links /contact/.
+- **D7 guards:** D7-01, 03, 04, 08, 09, 10, 11 and 13. D7-09 **failed**: the 404's "Nominate a story" links /contact/.
 
 ## Defects recorded (code reading, Dec 15)
 - **DEF-ARCH-1 (web-dev, PR #87):** published CMS pages never reach `sitemap.xml`. Its input is only PAGES plus booking cities.

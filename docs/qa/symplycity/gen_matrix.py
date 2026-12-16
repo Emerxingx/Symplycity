@@ -14,7 +14,7 @@ S = [
  ("city", "/{city}/", "/maple-meadows/", "city-home", "reader", ["default", "menu-open", "#nominate anchor", "reduced-motion"], True, "web-dev", "Nominate a story is the main action (ux-spec 01 row 2); Book a call is the header button; city line", "src/pages/maple-meadows/index.astro"),
  ("adv", "/advertise/", "/advertise/", "advertise-national", "advertiser; reader", ["default", "validation-errors (?errors=)", "client-validation (JS, focus #lead-errors)", "send-error (#send-error)", "no-match (Tell us -> #lead-form, city Other)", "noscript"], True, "web-dev", "locator + lead form; Ask us (no prices); refill from sessionStorage", "src/pages/advertise/index.astro"),
  ("cadv", "/{city}/advertise/", "/maple-meadows/advertise/", "advertise-city", "advertiser; reader", ["default", "validation-errors (?errors=)", "client-validation (JS, focus #lead-errors)", "send-error (#send-error)", "book-by-closed (deadline passed)", "noscript"], True, "web-dev", "form in hero as white card; Book by gated by bookingOpen()", "src/pages/maple-meadows/advertise/index.astro"),
- ("thx", "/advertise/thanks/", "/advertise/thanks/", "lead-thanks", "advertiser; reader", ["default", "other-hq-variant"], True, "web-dev", "noindex; clears stored form values; Other/HQ variant copy (D21 advertise-thanks-other)", "src/pages/advertise/thanks/index.astro"),
+ ("thx", "/advertise/thanks/", "/advertise/thanks/", "lead-thanks", "advertiser; reader", ["default"], True, "web-dev", "noindex; clears stored form values; this is the HQ / Other / no-matching-city thanks (D21 advertise-thanks-other); the routed-city thanks is /{city}/advertise/thanks/", "src/pages/advertise/thanks/index.astro"),
  ("cthx", "/{city}/advertise/thanks/", "/maple-meadows/advertise/thanks/", "lead-thanks", "advertiser; reader", ["default"], True, "web-dev", "noindex; city context header", "src/pages/[city]/advertise/thanks/index.astro"),
  ("book", "/book/", "/book/", "book", "advertiser; publisher-prospect", ["facade (before click)", "calendar loaded (after click)", "script-not-ready (button disabled, PR #85)", "noscript"], True, "web-dev", "no third-party request before click (D24); fallback link above", "src/pages/book/index.astro"),
  ("albion", "/albion-life/", "/albion-life/", "publication", "reader", ["default"], False, "web-dev", "cover tiles; PDFs open", "src/pages/albion-life/index.astro"),
@@ -128,7 +128,7 @@ add(id="cms-preview-1440-ch", route_pattern="/admin/ (editor preview pane)", tes
 
 # Multi-page journeys
 J = [
- ("j-reader", "reader", "home -> Stories (/maple-meadows/) -> Magazines (/albion-life/) -> edition PDF", "untested", "Stories and Magazines reachable from every page; city persists in header"),
+ ("j-reader", "reader", "home -> Stories (/maple-meadows/) -> Magazines (/albion-life/) -> edition PDF", "untested", "Stories and Magazines reachable from every page; city persists in header. Incomplete by design: the story -> related leg is added when excl-story lifts (R2)"),
  ("j-advertiser", "advertiser", "any page -> Advertise -> locator -> city advertise -> client validation", "untested", "D7-03 Advertise href per context; D7-06 focus to #lead-errors; no live lead"),
  ("j-advertiser-submit", "advertiser", "city advertise -> valid submit -> thanks", "blocked", "Blocked on Avi's staging test lead (D2); never a live enquiry"),
  ("j-publisher", "publisher-prospect", "footer -> /become-a-publisher/ -> /book/ (neutral H1) and email", "blocked", "Blocked on D4 (Avi's publisher facts); /book/ neutral H1 on web-dev's queued branch"),
@@ -148,6 +148,8 @@ for did, exp in [
  ("d7-09", "every link named Nominate / Nominate a story has the same href (NOMINATE_HREF); 404 currently links /contact/"),
  ("d7-10", "no dialog, role=dialog or aria-haspopup=dialog; no a.cta with href # or javascript:"),
  ("d7-13", "no position sticky/fixed element inside main on advertise pages"),
+ ("d7-04", "LeadForm has exactly one select (#city: launched cities + Other, not listed); no field name contains service, interest or heard"),
+ ("d7-11", "on advertise, thanks and become-a-publisher pages: header Stories link (>=1024 in header; at 390 in the menu) and a footer section headed Know a story?"),
 ]:
     add(id=did, route_pattern="all built pages", test_url="dist/**", template="guard", role="any", state="build", viewport="390 and 1440", engine="chromium",
         owner="QA", baseline="n/a", expected=exp, status="failed" if did == "d7-09" else "untested",
