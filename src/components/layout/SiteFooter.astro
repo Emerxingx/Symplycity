@@ -103,6 +103,16 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
       <p>
         © {year} {site.brandName}, published by EmerXing Media
       </p>
+      {site.contact.mailingAddress.length > 0 && (
+        <address class="mailing-address">
+          {site.contact.mailingAddress.map((line, i) => (
+            <>
+              {i > 0 && <br />}
+              {line}
+            </>
+          ))}
+        </address>
+      )}
     </div>
   </div>
 </footer>
@@ -215,8 +225,13 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
     margin-bottom: var(--space-3);
   }
 
-  .legal p {
+  .legal p,
+  .legal address {
     margin: 0;
+  }
+
+  .legal address {
+    font-style: normal;
   }
 
   @media (width >= 48em) {

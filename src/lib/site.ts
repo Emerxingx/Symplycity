@@ -5,6 +5,13 @@ import cityJson from '../content/cities/maple-meadows.json';
 import { citySchema, settingsSchema } from './schemas';
 
 const settings = settingsSchema.parse(settingsJson);
+
+/** The business mailing address as lines (one per line of the setting); none when unset or blank. */
+export const addressLines = (value: string | undefined): string[] =>
+  (value ?? '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
 const city = citySchema.parse(cityJson);
 
 /** A sales date the launch pages print; missing data stops the build instead of a blank date. */
@@ -31,6 +38,8 @@ export const site = {
     email: settings.contact.email,
     phoneDisplay: settings.contact.phone_display,
     phoneHref: settings.contact.phone_href,
+    /** Shown in every page's footer once set (C1, Avi: footer only); empty means nothing is shown. */
+    mailingAddress: addressLines(settings.contact.mailing_address),
   },
   booking: { url: settings.booking.calendly_url },
   sales: {
