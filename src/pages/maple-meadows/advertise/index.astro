@@ -12,6 +12,7 @@ import { longDate, organization, PAGES, webPage, website } from '../../../lib/se
 import { site } from '../../../lib/site';
 import { today } from '../../../lib/now';
 import { bookingOpen } from '../../../lib/sales';
+import { STANDARDS_HREF } from '../../../lib/nav';
 
 const city = cities.find((c) => c.id === 'maple-meadows')!;
 // The city's own /<city>/book/ once its publisher has a calendar, else HQ's /book/ (D22).
@@ -178,6 +179,9 @@ const faq = open ? questions : questions.slice(0, 2);
         Covers and centre stories are told as stories, never as display ads. A buying guide written
         by an advertiser is labelled "Partner content". Reader offers are confirmed in writing by
         the advertiser.
+      </p>
+      <p>
+        <a href={STANDARDS_HREF}>Our editorial standards</a>
       </p>
     </div>
   </section>

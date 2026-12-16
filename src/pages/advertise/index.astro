@@ -8,7 +8,7 @@ import CardGrid from '../../components/blocks/CardGrid.astro';
 import CtaBand from '../../components/blocks/CtaBand.astro';
 import CityLocator from '../../components/advertise/CityLocator.astro';
 import LeadForm from '../../components/advertise/LeadForm.astro';
-import { BOOK_HREF } from '../../lib/nav';
+import { BOOK_HREF, STANDARDS_HREF } from '../../lib/nav';
 import { organization, PAGES, webPage, website } from '../../lib/seo';
 import { site } from '../../lib/site';
 
@@ -79,6 +79,7 @@ const faq = [
         {
           title: 'Clear, honest labels.',
           text: "Readers can always tell what's paid. Covers and centre stories are never display ads, so the magazine keeps their trust.",
+          target: { kind: 'internal', path: STANDARDS_HREF },
         },
       ],
     }}
