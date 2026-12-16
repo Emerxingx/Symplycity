@@ -30,6 +30,8 @@ const production = (() => {
 
 let errors = 0;
 let warnings = 0;
+const TAGLINE = 'Your City. Your Community. Your Story.';
+
 function report(rule, where, msg) {
   if (KNOWN_GAPS.has(rule)) {
     warnings++;
@@ -187,6 +189,20 @@ for (const [path, file] of built) {
     for (const [, id] of json.matchAll(/"@id":"([^"]+)"/g)) {
       if (!id.startsWith(`${ORIGIN}/`)) report('json-ld', path, `unstable @id ${id}`);
     }
+  }
+
+  // Brand (directive §1, BRAND-GUIDELINES §4): the tagline as its own display line (a block whose whole
+  // text is the tagline, or a .lede ending with it) shows each initial Y of "Your" in the brand red,
+  // which TaglineText.astro does by wrapping the letter. Quoted inside a sentence it stays one colour.
+  for (const el of body.matchAll(
+    /<(p|h[1-6]|div|li|figcaption|blockquote)\b([^>]*)>([\s\S]*?)<\/\1>/gi,
+  )) {
+    const said = decode(el[3].replace(/<[^>]+>/g, ''))
+      .replace(/\s+/g, ' ')
+      .trim();
+    const display = said === TAGLINE || (/\blede\b/.test(el[2]) && said.endsWith(` ${TAGLINE}`));
+    if (display && /(^|>)[^<]*\bYour (City|Community|Story)\b/.test(el[3]))
+      report('tagline', path, 'display tagline without the red Ys; use TaglineText.astro');
   }
 
   // Security and markup hygiene.

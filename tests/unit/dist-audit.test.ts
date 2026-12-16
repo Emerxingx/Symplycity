@@ -49,7 +49,9 @@ function audit(
 
 const notFound = { '404.html': page('/404.html') };
 
-describe('dist audit', () => {
+// Each case spawns a node process; under a loaded machine that can pass 5 s. This is a runtime budget,
+// not an assertion: every expectation is unchanged (QA, Dec 15).
+describe('dist audit', { timeout: 30_000 }, () => {
   it('passes a page that follows every rule', () => {
     const r = audit('clean', { 'index.html': page('/'), ...notFound }, ['/']);
     expect(r.out).toContain('0 errors');
@@ -71,6 +73,12 @@ describe('dist audit', () => {
       },
     ],
     ['links', 'broken internal link', { body: '<a href="/missing/">x</a>' }],
+    ['tagline', 'without the red Ys', { body: '<p>Your City. Your Community. Your Story.</p>' }],
+    [
+      'tagline',
+      'without the red Ys',
+      { body: '<p class="lede">SymplyCity. Your City. Your Community. Your Story.</p>' },
+    ],
     ['contact', 'is not 778-887-8465', { body: '<a href="tel:+16045550100">call</a>' }],
     ['alt', 'filename alt', { body: '<img src="/a.jpg" alt="IMG_4031.jpg" width="1" height="1">' }],
     ['cls', 'without width/height', { body: '<img src="/a.jpg" alt="A family on a porch">' }],
@@ -122,6 +130,20 @@ describe('dist audit', () => {
     };
     const r = audit('ok-protocol-relative', { 'index.html': page('/', opts), ...notFound }, ['/']);
     expect(r.out).not.toContain('[third-party]');
+  });
+
+  it('passes a tagline whose initial Ys are wrapped (TaglineText.astro)', () => {
+    const y = '<span class="tagline-y">Y</span>';
+    const body = `<p>${y}our City. ${y}our Community. ${y}our Story.</p>`;
+    const r = audit('tagline-ok', { 'index.html': page('/', { body }), ...notFound }, ['/']);
+    expect(r.out).toContain('0 errors');
+  });
+
+  it('passes the tagline quoted inside a sentence, which stays one colour (BRAND-GUIDELINES §4)', () => {
+    const body =
+      '<p>Our promise, "Your City. Your Community. Your Story.", guides every issue.</p>';
+    const r = audit('tagline-quoted', { 'index.html': page('/', { body }), ...notFound }, ['/']);
+    expect(r.out).toContain('0 errors');
   });
 
   it('fails a built page missing from urls.json', () => {
