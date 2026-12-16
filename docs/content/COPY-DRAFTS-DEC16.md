@@ -1,10 +1,10 @@
-# Public copy drafts (supplementary §06) — DRAFT, not applied to pages
+# Public copy drafts (supplementary §06) — DRAFT; applied where noted
 
 Canadian English. Only facts already in the repo: Maple Meadows serves Maple Ridge and Pitt Meadows; every
 cover and centre story features a local family, person, business or organization in their own words; paid
 content is labelled; home addresses are never printed; Founding Partner bookings open 4 January 2027, rates
 are "Ask us"; Albion Life is the earlier archive. No readership, circulation, testimonial or earnings claims.
-Items marked **[FACT NEEDED]** wait on Avi. The content writer and Avi approve before anything reaches a page.
+Applied so far: home hero, Maple Meadows intro, Contact intro (Dec 16). Other drafts overlap approved page copy and stay as drafts until Avi approves. Items marked **[FACT NEEDED]** wait on Avi. The content writer and Avi approve before anything reaches a page.
 
 **Home hero.** Bringing communities closer. / Your City. Your Community. Your Story. / Discover the people,
 places and local businesses that make your community extraordinary. (applied on the homepage)
