@@ -80,6 +80,7 @@ describe('write-lead-routes', () => {
     assert.equal(t.staging, false);
     assert.equal(t.hq.email, 'info@emerxing.com');
     assert.deepEqual(Object.keys(t.cities), ['maple-meadows']);
+    assert.deepEqual(Object.keys(t.hqCities), ['quiet']);
     assert.deepEqual(t.cities['maple-meadows'].prefixes, ['V2X', 'V2W', 'V3Y']);
     assert.equal(leadRoutes([CITY], 'preview', SETTINGS).staging, true);
   });
@@ -345,6 +346,33 @@ describe('lead.php', { skip }, () => {
   test('the library and route table are not reachable directly', async () => {
     for (const f of ['_lead_lib.php', '_routes.php'])
       assert.equal((await fetch(`${h.base}/api/${f}`)).status, 404, f);
+  });
+});
+
+describe('lead.php with an HQ-managed city (selling, no publisher yet)', { skip }, () => {
+  let h;
+  const hqTable = () => leadRoutes([{ ...CITY, publisher: undefined }], 'production', SETTINGS);
+  before(async () => (h = await startHandler(hqTable(), 100)));
+  after(() => h?.stop());
+
+  test('the city is accepted, stored and mailed to HQ, not rejected as city-format', async () => {
+    const r = await h.post(lead());
+    assert.equal(r.status, 303);
+    assert.equal(r.headers.get('location'), '/maple-meadows/advertise/thanks/');
+    const m = h.mails().at(-1);
+    assert.equal(m.to, 'info@emerxing.com');
+    assert.doesNotMatch(m.subject, /new market/);
+    assert.match(m.subject, /HQ \/ Maple Meadows/);
+    const rec = h.leads().at(-1);
+    assert.ok(rec, 'the lead is stored');
+    assert.ok(!(rec.tags ?? []).includes('new-market'));
+  });
+  test('an error on the city page goes back to that page', async () => {
+    const r = await h.post(lead({ name: '', return: '/maple-meadows/advertise/' }));
+    assert.match(
+      r.headers.get('location'),
+      /^\/maple-meadows\/advertise\/\?errors=name#lead-form$/,
+    );
   });
 });
 
