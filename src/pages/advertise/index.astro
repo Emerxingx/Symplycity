@@ -2,6 +2,7 @@
 // /advertise/: advertise in any city (D20; ux-spec 03 P4a; copy-deck v3 §A, v3.1, v3.2, v4 H1).
 // The lead form sits in the hero; the locator routes to each city's page. Rates are "Ask us." only.
 // CTA order (D20): "Find your magazine" leads here; city pages lead with "Book a call".
+import BrandText from '../../components/BrandText.astro';
 import '../../styles/blocks.css';
 import Base from '../../layouts/Base.astro';
 import CardGrid from '../../components/blocks/CardGrid.astro';
@@ -42,7 +43,9 @@ const faq = [
     <div class="block-inner hero-grid">
       <div class="hero-text">
         <p class="kicker">For local businesses</p>
-        <h1>Advertise with {site.brandName}</h1>
+        <h1>
+          Advertise with <BrandText text={site.brandName} />
+        </h1>
         <p class="lede">
           Local businesses advertise in {brand} to be known across their city, beside the stories of
           the people who live there, in a free community magazine. {brand} is starting in British

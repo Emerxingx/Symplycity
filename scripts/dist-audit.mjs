@@ -246,6 +246,16 @@ for (const [path, file] of built) {
   if (/class="[^"]*\btagline-y\b[^"]*"[^>]*>Y<\/span>\s/.test(body))
     report('tagline', path, 'a space after the red Y ("Y our")');
 
+  // Brand (Avi, Dec 16): every "y" of SymplyCity is red in headings, so a heading that names it has
+  // each of those letters wrapped by BrandText.astro, three per mention.
+  for (const h of body.matchAll(/<(h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+    const said = decode(h[2].replace(/<[^>]+>/g, ''));
+    const names = said.split('SymplyCity').length - 1;
+    const wrapped = (h[2].match(/class="[^"]*\bbrand-y\b[^"]*"[^>]*>y<\/span>/g) ?? []).length;
+    if (names > 0 && wrapped < names * 3)
+      report('brand-y', path, `<${h[1]}> "${said.trim()}" without the red ys; use BrandText.astro`);
+  }
+
   // Security and markup hygiene.
   for (const s of html.matchAll(/<script\b[^>]*>/gi)) {
     if (attr(s[0], 'type') !== 'application/ld+json' && !attr(s[0], 'src')) {

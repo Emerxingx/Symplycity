@@ -1,6 +1,7 @@
 ---
 // card-grid: 2–6 cards with an optional h2. style: cards (grid; a card with a target is one link,
 // via its title, whose hit area covers the card) | numbered (an ordered list of steps).
+import BrandText from '../BrandText.astro';
 import type { BlockOf } from '../../lib/blocks';
 import BlockImage from './BlockImage.astro';
 import TargetLink from './TargetLink.astro';
@@ -14,7 +15,11 @@ const List = style === 'numbered' ? 'ol' : 'ul';
 
 <section class="block block-card-grid">
   <div class="block-inner">
-    {heading && <h2>{heading}</h2>}
+    {heading && (
+      <h2>
+        <BrandText text={heading} />
+      </h2>
+    )}
     <List class:list={['cards', `style-${style}`]}>
       {cards.map((card) => (
         <li class:list={['card', { linked: card.target }]}>
@@ -25,7 +30,13 @@ const List = style === 'numbered' ? 'ol' : 'ul';
             />
           )}
           <h3>
-            {card.target ? <TargetLink target={card.target}>{card.title}</TargetLink> : card.title}
+            {card.target ? (
+              <TargetLink target={card.target}>
+                <BrandText text={card.title} />
+              </TargetLink>
+            ) : (
+              <BrandText text={card.title} />
+            )}
           </h3>
           <p>{card.text}</p>
         </li>
