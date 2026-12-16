@@ -1,0 +1,79 @@
+{
+  "title": "Editorial standards",
+  "city": "site",
+  "status": "published",
+  "seo": {
+    "title": "Editorial Standards: Stories Before Sales | SymplyCity.com",
+    "description": "How SymplyCity chooses covers, labels paid content, writes buying guides and protects the privacy of the people it features."
+  },
+  "blocks": [
+    {
+      "type": "hero",
+      "heading": "What readers can count on",
+      "lede": "SymplyCity covers are never display ads. The cover and the centre story always tell the story of a local family, person, business or community group in their own words. A business may be featured as part of a paid package, but it is still told as a story, and every paid page is labelled."
+    },
+    {
+      "type": "section-heading",
+      "heading": "Who is on the cover"
+    },
+    {
+      "type": "rich-text",
+      "body": "Covers rotate across families, individuals, businesses and community organizations. A business may be featured as part of a paid package, but its cover is told as a story, in its own words."
+    },
+    {
+      "type": "section-heading",
+      "heading": "The centre story"
+    },
+    {
+      "type": "rich-text",
+      "body": "A two-page spread in the subject's own words, ending with their message to the community. A sponsor strip across the spread is allowed, and it is clearly marked."
+    },
+    {
+      "type": "section-heading",
+      "heading": "Clear labels on paid content"
+    },
+    {
+      "type": "rich-text",
+      "body": "Every paid page is labelled as paid. A buying guide written by an advertiser is labelled \"Partner content\"."
+    },
+    {
+      "type": "section-heading",
+      "heading": "Buying guides"
+    },
+    {
+      "type": "rich-text",
+      "body": "Short, practical, checklist-style articles on choosing a product or service well, written to stay useful whoever advertises beside them."
+    },
+    {
+      "type": "section-heading",
+      "heading": "Consent and privacy"
+    },
+    {
+      "type": "rich-text",
+      "body": "Everyone we feature signs a story and photo release before anything is published. Children appear only with a parent's or guardian's consent. We never print home addresses."
+    },
+    {
+      "type": "section-heading",
+      "heading": "Reader offers"
+    },
+    {
+      "type": "rich-text",
+      "body": "Reader offers are confirmed in writing by the advertiser."
+    },
+    {
+      "type": "section-heading",
+      "heading": "Nominations"
+    },
+    {
+      "type": "rich-text",
+      "body": "Anyone can nominate a family, neighbour, business or community group. We contact them before anything is published, so nothing appears without their OK. [Nominate a story](/maple-meadows/#nominate)"
+    },
+    {
+      "type": "cta-band",
+      "heading": "Questions about our standards?",
+      "text": "Email or call us, and we'll answer them.",
+      "cta": { "label": "Email us", "target": { "kind": "email" } },
+      "cta_secondary": { "label": "Call us", "target": { "kind": "phone" } }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "title": "Accessibility",
+  "city": "site",
+  "status": "published",
+  "seo": {
+    "title": "Accessibility Statement | SymplyCity.com",
+    "description": "How SymplyCity.com aims to meet WCAG 2.2 AA, what we test on every page, the limits we know about, and how to tell us about a problem."
+  },
+  "blocks": [
+    {
+      "type": "hero",
+      "heading": "Accessibility",
+      "lede": "We want everyone to be able to read SymplyCity and get in touch with us, whatever device or assistive technology they use. Our target is the Web Content Accessibility Guidelines (WCAG) 2.2, level AA. We haven't been certified by anyone; this page says what we do and what we know is missing."
+    },
+    {
+      "type": "section-heading",
+      "heading": "What we do"
+    },
+    {
+      "type": "rich-text",
+      "body": "- The site works with a keyboard alone, and every page has a \"Skip to content\" link.\n- Text and buttons meet the WCAG contrast ratios in the site's colours, and the site works with Windows high-contrast mode (forced colours).\n- Pages reflow to a single column on narrow screens and when you zoom to 400%, without sideways scrolling.\n- If your device is set to reduce motion, nothing on the site moves. Otherwise you can pause the scrolling banner.\n- Every image that carries information has a text description, and every page has one main heading."
+    },
+    {
+      "type": "section-heading",
+      "heading": "How we test"
+    },
+    {
+      "type": "rich-text",
+      "body": "Every proposed change to the site is checked automatically, on every page, against WCAG 2.2 AA at five screen widths, from phone to desktop. The checks also run in Windows high-contrast mode (forced colours) and with motion reduced, and they include the keyboard path through each page. We fix the serious problems they find."
+    },
+    {
+      "type": "section-heading",
+      "heading": "Known limits"
+    },
+    {
+      "type": "rich-text",
+      "body": "**The booking calendar.** The calendar on our booking pages is run by Calendly, another company, and we can't change how it works. If it doesn't work for you, call or email us, and we'll book the call for you.\n\n**Past magazines.** The PDF copies of past magazines are print files, so they may not read well with a screen reader. If you need an edition in another format, email us. [See the past editions](/albion-life/)"
+    },
+    {
+      "type": "cta-band",
+      "heading": "Tell us about a problem",
+      "text": "If something on the site doesn't work for you, email or call us. Say which page you were on and what happened, and we'll work on a fix.",
+      "cta": { "label": "Email us", "target": { "kind": "email" } },
+      "cta_secondary": { "label": "Call us", "target": { "kind": "phone" } }
+    }
+  ]
+}
