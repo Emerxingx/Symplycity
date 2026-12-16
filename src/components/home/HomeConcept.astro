@@ -1,20 +1,25 @@
 ---
-// Homepage concepts A–D (master directive §09–10). One component, four compositions of the same
-// approved content: the variant sets the hero and the order of the sections. Only real content: the
-// Albion Life editions (src/lib/past-editions.ts), the Founding Partner dates and the contact email.
-// No photography or covers are in the repo yet (releases pending, media register), so the layouts
-// are type- and rule-led and carry no image slots. Concept D is the recommended homepage (index.astro).
-import { ALBION_LIFE } from '../../lib/past-editions';
+// Homepage concepts A–D (master directive §09–10; supplementary §03–05). One component, four
+// compositions of the same CMS-managed content (src/content/home/home.json, src/lib/home.ts): the
+// variant sets the hero layout and the order of the sections. Concept D is the recommended homepage.
+// All current imagery is development-only placeholder art (see src/lib/placeholder.ts): a production
+// build fails until it is replaced with cleared photography.
 import { headerBookHref } from '../../lib/nav';
+import { home } from '../../lib/home';
 import { longDate, PAGES } from '../../lib/seo';
 import { site } from '../../lib/site';
 import '../../styles/home.css';
+import BlockImage from '../blocks/BlockImage.astro';
+import TargetLink from '../blocks/TargetLink.astro';
+import HeroMedia from './HeroMedia.astro';
+import MagazineRail from './MagazineRail.astro';
 
 type Variant = 'a' | 'b' | 'c' | 'd';
 interface Props {
   variant: Variant;
 }
 const { variant } = Astro.props;
+const hero = home.hero;
 
 const order: Record<Variant, string[]> = {
   a: ['stories', 'magazines', 'featured', 'audiences', 'advertise', 'publisher', 'participate'],
@@ -29,51 +34,47 @@ const monthName = (m: string) =>
     year: 'numeric',
     timeZone: 'UTC',
   });
-const editions = ALBION_LIFE.editions;
 const mail = (subject: string) =>
   `mailto:${site.contact.email}?subject=${encodeURIComponent(subject)}`;
 const book = headerBookHref('/');
-const stories = editions.flatMap((e) =>
-  e.topics.slice(0, 4).map((t) => ({ topic: t, month: e.month })),
-);
-const [lead, ...rest] = stories;
-const label = (t: string) => t.split(':')[0];
-const body = (t: string) => {
-  const b = t.split(':').slice(1).join(':').trim() || t;
-  return b.charAt(0).toUpperCase() + b.slice(1);
-};
+const [lead, ...rest] = home.stories;
+const latest = home.rail.editions.find((e) => e.status !== 'upcoming') ?? home.rail.editions[0]!;
+const full = variant !== 'a';
 ---
 
 <div class={`home home-${variant}`}>
-  <section class="hc-hero" aria-labelledby="hc-h1">
-    <div class="hc-wrap">
+  <section
+    class:list={['hc-hero', { 'hc-hero-full': full, 'hc-hero-split': !full }]}
+    aria-labelledby="hc-h1"
+  >
+    <div class="hc-hero-media">
+      <HeroMedia hero={hero} />
+    </div>
+    <div class="hc-wrap hc-hero-grid">
       <div class="hc-hero-text">
-        <p class="kicker">Maple Ridge &amp; Pitt Meadows, British Columbia</p>
-        <h1 id="hc-h1">Bringing communities closer.</h1>
+        {hero.eyebrow && <p class="kicker">{hero.eyebrow}</p>}
+        <h1 id="hc-h1">{hero.heading}</h1>
         <p class="hc-tagline">
           <span class="hc-y">Y</span>our City. <span class="hc-y">Y</span>our Community.{' '}
           <span class="hc-y">Y</span>our Story.
         </p>
-        <p class="hc-support">
-          Discover the people, places and local businesses that make your community extraordinary.
-        </p>
+        <p class="hc-support">{hero.support}</p>
         <p class="hc-actions">
-          <a class="cta" href={PAGES.city.path}>
-            Explore our magazines
-          </a>
-          <a class="cta secondary" href={PAGES.advertise.path}>
-            Advertise with us
-          </a>
+          <TargetLink target={hero.cta_primary.target} class="cta">
+            {hero.cta_primary.label}
+          </TargetLink>
+          <TargetLink target={hero.cta_secondary.target} class="cta secondary">
+            {hero.cta_secondary.label}
+          </TargetLink>
         </p>
       </div>
       <aside class="hc-hero-side" aria-label="Latest edition">
         <p class="kicker">Latest edition</p>
-        <p class="hc-edition-name">{editions[0]!.name}</p>
-        <p class="meta">
-          {monthName(editions[0]!.month)} · {ALBION_LIFE.publisher}
+        <p class="hc-edition-name">
+          {latest.title}, {monthName(latest.month)}
         </p>
         <p>
-          <a href={PAGES.albionLife.path}>Read about this edition</a>
+          <a class="hc-edition-link" href={latest.href}>{latest.action}</a>
         </p>
       </aside>
     </div>
@@ -81,29 +82,7 @@ const body = (t: string) => {
 
   {order[variant].map((key) => (
     <>
-      {key === 'magazines' && (
-        <section class="hc-section hc-magazines" aria-labelledby="hc-mag">
-          <div class="hc-wrap">
-            <h2 id="hc-mag">Discover our magazines</h2>
-            <ul class="hc-rail">
-              <li class="hc-tile hc-tile-lead">
-                <p class="kicker">Maple Ridge &amp; Pitt Meadows</p>
-                <p class="hc-tile-title">{site.title}</p>
-                <p class="meta">First edition: January 2027</p>
-                <a href={PAGES.city.path}>About the magazine</a>
-              </li>
-              {editions.map((e) => (
-                <li class="hc-tile">
-                  <p class="kicker">Albion Life archive</p>
-                  <p class="hc-tile-title">{monthName(e.month)}</p>
-                  <p class="meta">{ALBION_LIFE.publisher}</p>
-                  <a href={PAGES.albionLife.path}>Read about this edition</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
+      {key === 'magazines' && <MagazineRail rail={home.rail} />}
 
       {key === 'audiences' && (
         <section class="hc-section hc-audiences" aria-labelledby="hc-aud">
@@ -112,27 +91,22 @@ const body = (t: string) => {
               Who it is for
             </h2>
             <div class="hc-panels">
-              <article class="hc-panel">
-                <p class="kicker">For readers</p>
-                <h3>Discover the stories around you.</h3>
-                <a class="cta secondary" href={PAGES.city.path}>
-                  Explore magazines
-                </a>
-              </article>
-              <article class="hc-panel">
-                <p class="kicker">For businesses</p>
-                <h3>Become a familiar name in your neighbourhood.</h3>
-                <a class="cta secondary" href={PAGES.advertise.path}>
-                  Advertise with us
-                </a>
-              </article>
-              <article class="hc-panel">
-                <p class="kicker">For publishers</p>
-                <h3>Bring your community's stories to life.</h3>
-                <a class="cta secondary" href={PAGES.contact.path}>
-                  Talk to us about publishing
-                </a>
-              </article>
+              {home.panels.map((p) => (
+                <article class="hc-panel">
+                  <BlockImage
+                    class="hc-panel-img"
+                    image={p.image}
+                    sizes="(width >= 64em) 30rem, 100vw"
+                  />
+                  <div class="hc-panel-text">
+                    <p class="kicker">{p.audience}</p>
+                    <h3>{p.heading}</h3>
+                    <TargetLink target={p.cta.target} class="cta cta-inverse">
+                      {p.cta.label}
+                    </TargetLink>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         </section>
@@ -140,22 +114,21 @@ const body = (t: string) => {
 
       {key === 'featured' && (
         <section class="hc-section hc-featured" aria-labelledby="hc-feat">
-          <div class="hc-wrap hc-split">
-            <div>
-              <p class="kicker">Our first city magazine</p>
-              <h2 id="hc-feat">Introducing Maple Meadows</h2>
-              <p class="hc-dek">Two communities. One shared story.</p>
-            </div>
-            <div>
+          <div class="hc-wrap hc-feature-grid">
+            <BlockImage
+              class="hc-feature-img"
+              image={home.featured.image}
+              sizes="(width >= 64em) 40rem, 100vw"
+            />
+            <div class="hc-feature-text">
+              <p class="kicker">{home.featured.kicker}</p>
+              <h2 id="hc-feat">{home.featured.heading}</h2>
+              <p class="hc-dek">{home.featured.dek}</p>
+              <p>{home.featured.text}</p>
               <p>
-                {site.title} is the free community magazine for Maple Ridge and Pitt Meadows. Every
-                cover and centre story features a local family, person, business or organization, in
-                their own words. Paid content is always labelled, and we never print a home address.
-              </p>
-              <p>
-                <a class="cta" href={PAGES.city.path}>
-                  Discover Maple Meadows
-                </a>
+                <TargetLink target={home.featured.cta.target} class="cta">
+                  {home.featured.cta.label}
+                </TargetLink>
               </p>
             </div>
           </div>
@@ -168,17 +141,30 @@ const body = (t: string) => {
             <h2 id="hc-stories">Stories worth sharing</h2>
             <div class="hc-grid">
               <article class="hc-lead">
-                <p class="kicker">{label(lead!.topic)}</p>
-                <h3>{body(lead!.topic)}</h3>
+                <a class="hc-card-link" href={lead!.href}>
+                  <BlockImage
+                    class="hc-story-img"
+                    image={lead!.image}
+                    sizes="(width >= 64em) 40rem, 100vw"
+                  />
+                  <p class="kicker">{lead!.category}</p>
+                  <h3>{lead!.headline}</h3>
+                </a>
                 <p class="meta">
-                  <time datetime={lead!.month}>{monthName(lead!.month)}</time> ·{' '}
-                  {editions.find((e) => e.month === lead!.month)!.name}
+                  <time datetime={lead!.month}>{monthName(lead!.month)}</time> · {lead!.source}
                 </p>
               </article>
-              {rest.slice(0, 4).map((s) => (
+              {rest.map((s) => (
                 <article class="hc-story">
-                  <p class="kicker">{label(s.topic)}</p>
-                  <h3>{body(s.topic)}</h3>
+                  <a class="hc-card-link" href={s.href}>
+                    <BlockImage
+                      class="hc-story-img"
+                      image={s.image}
+                      sizes="(width >= 64em) 20rem, 50vw"
+                    />
+                    <p class="kicker">{s.category}</p>
+                    <h3>{s.headline}</h3>
+                  </a>
                   <p class="meta">
                     <time datetime={s.month}>{monthName(s.month)}</time>
                   </p>

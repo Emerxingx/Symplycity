@@ -1,0 +1,45 @@
+---
+// Hero media: the still (<picture>, desktop 16:9 and phone 4:5 crops) is always rendered and is the
+// LCP. An optional muted, looping, inline <video> sits on top and is started by /js/hero-video.js only
+// when motion is welcome (no reduced-motion, no Save-Data). A real Pause button controls it.
+import type { Home } from '../../lib/home';
+import BlockImage from '../blocks/BlockImage.astro';
+
+interface Props {
+  hero: Home['hero'];
+}
+const { hero } = Astro.props;
+const video = hero.video;
+---
+
+<div class="hv" data-hero-video>
+  <BlockImage
+    class="hv-still"
+    image={hero.image}
+    mobile={hero.image_mobile}
+    sizes="100vw"
+    priority
+  />
+  {video && (
+    <video
+      class="hv-video"
+      muted
+      loop
+      playsinline
+      preload="none"
+      tabindex="-1"
+      aria-label={video.description}
+      poster={undefined}
+    >
+      {video.webm && <source src={video.webm} type="video/webm" />}
+      {video.mp4 && <source src={video.mp4} type="video/mp4" />}
+    </video>
+  )}
+  <div class="hv-scrim" aria-hidden="true"></div>
+  {video && (
+    <button class="hv-toggle" type="button" data-hero-toggle aria-pressed="false" hidden>
+      Pause video
+    </button>
+  )}
+</div>
+{video && <script is:inline src="/js/hero-video.js" defer></script>}

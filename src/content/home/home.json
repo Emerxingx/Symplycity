@@ -1,0 +1,212 @@
+{
+  "hero": {
+    "eyebrow": "Maple Ridge & Pitt Meadows, British Columbia",
+    "heading": "Bringing communities closer.",
+    "support": "Discover the people, places and local businesses that make your community extraordinary.",
+    "cta_primary": {
+      "label": "Explore our magazines",
+      "target": { "kind": "internal", "path": "/maple-meadows/" }
+    },
+    "cta_secondary": {
+      "label": "Advertise with us",
+      "target": { "kind": "internal", "path": "/advertise/" }
+    },
+    "image": {
+      "src": "dev-placeholder/dev-ph-hero-16x9.jpg",
+      "alt": "Development placeholder: soft layered hills under a pale sky",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "image_mobile": {
+      "src": "dev-placeholder/dev-ph-hero-4x5.jpg",
+      "alt": "Development placeholder: soft layered hills under a pale sky",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "video": {
+      "webm": "/media/video/dev-hero-loop.webm",
+      "poster": {
+        "src": "dev-placeholder/dev-ph-hero-16x9.jpg",
+        "alt": "Development placeholder: soft layered hills under a pale sky",
+        "decorative": false,
+        "focus": "centre"
+      },
+      "description": "Development placeholder loop: slow drifting light over hills",
+      "approved": false
+    }
+  },
+  "rail": {
+    "heading": "Discover our magazines",
+    "editions": [
+      {
+        "title": "SymplyCity: Maple Meadows",
+        "community": "Maple Ridge & Pitt Meadows",
+        "month": "2027-01",
+        "status": "upcoming",
+        "cover": {
+          "src": "dev-placeholder/dev-ph-cover-maple-meadows-2701.jpg",
+          "alt": "Development placeholder cover for SymplyCity: Maple Meadows, January 2027",
+          "decorative": false,
+          "focus": "top"
+        },
+        "href": "/maple-meadows/",
+        "action": "About the magazine"
+      },
+      {
+        "title": "Albion Life",
+        "community": "Albion and Kanaka Creek, Maple Ridge",
+        "month": "2026-11",
+        "status": "archive",
+        "cover": {
+          "src": "dev-placeholder/dev-ph-cover-albion-life-2611.jpg",
+          "alt": "Development placeholder cover for Albion Life, November 2026",
+          "decorative": false,
+          "focus": "top"
+        },
+        "href": "/albion-life/",
+        "action": "About this edition"
+      },
+      {
+        "title": "Albion Life",
+        "community": "Albion and Kanaka Creek, Maple Ridge",
+        "month": "2026-10",
+        "status": "archive",
+        "cover": {
+          "src": "dev-placeholder/dev-ph-cover-albion-life-2610.jpg",
+          "alt": "Development placeholder cover for Albion Life, October 2026",
+          "decorative": false,
+          "focus": "top"
+        },
+        "href": "/albion-life/",
+        "action": "About this edition"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "audience": "For readers",
+      "heading": "Discover the stories around you.",
+      "cta": {
+        "label": "Explore magazines",
+        "target": { "kind": "internal", "path": "/maple-meadows/" }
+      },
+      "image": {
+        "src": "dev-placeholder/dev-ph-panel-readers-4x5.jpg",
+        "alt": "Development placeholder: pale hills at dawn",
+        "decorative": false,
+        "focus": "centre"
+      }
+    },
+    {
+      "audience": "For businesses",
+      "heading": "Become a familiar name in your neighbourhood.",
+      "cta": {
+        "label": "Advertise with us",
+        "target": { "kind": "internal", "path": "/advertise/" }
+      },
+      "image": {
+        "src": "dev-placeholder/dev-ph-panel-business-4x5.jpg",
+        "alt": "Development placeholder: dark layered hills",
+        "decorative": false,
+        "focus": "centre"
+      }
+    },
+    {
+      "audience": "For publishers",
+      "heading": "Bring your community's stories to life.",
+      "cta": {
+        "label": "Talk to us about publishing",
+        "target": { "kind": "internal", "path": "/contact/" }
+      },
+      "image": {
+        "src": "dev-placeholder/dev-ph-panel-publishers-4x5.jpg",
+        "alt": "Development placeholder: cool blue hills",
+        "decorative": false,
+        "focus": "centre"
+      }
+    }
+  ],
+  "featured": {
+    "kicker": "Our first city magazine",
+    "heading": "Introducing Maple Meadows",
+    "dek": "Two communities. One shared story.",
+    "text": "SymplyCity: Maple Meadows is the free community magazine for Maple Ridge and Pitt Meadows. Every cover and centre story features a local family, person, business or organization, in their own words. Paid content is always labelled, and we never print a home address.",
+    "cta": {
+      "label": "Discover Maple Meadows",
+      "target": { "kind": "internal", "path": "/maple-meadows/" }
+    },
+    "image": {
+      "src": "dev-placeholder/dev-ph-feature-split-4x5.jpg",
+      "alt": "Development placeholder: warm layered hills",
+      "decorative": false,
+      "focus": "centre"
+    }
+  },
+  "stories": [
+    {
+      "category": "Cover story",
+      "headline": "One season at the Bell-Irving Hatchery and the Kanaka Creek fish fence",
+      "month": "2026-11",
+      "source": "Albion Life, November 2026",
+      "href": "/albion-life/",
+      "image": {
+        "src": "dev-placeholder/dev-ph-story-lead-3x2.jpg",
+        "alt": "Development placeholder: sand-coloured hills",
+        "decorative": false,
+        "focus": "centre"
+      }
+    },
+    {
+      "category": "History",
+      "headline": "A Japanese Canadian farming family, the loss of their land in 1942 and the park named in their honour",
+      "month": "2026-11",
+      "source": "Albion Life, November 2026",
+      "href": "/albion-life/",
+      "image": {
+        "src": "dev-placeholder/dev-ph-story-a-3x2.jpg",
+        "alt": "Development placeholder: cool grey hills",
+        "decorative": false,
+        "focus": "centre"
+      }
+    },
+    {
+      "category": "Our neighbourhood",
+      "headline": "Halloween displays, Diwali shopping and the first holiday markets",
+      "month": "2026-11",
+      "source": "Albion Life, November 2026",
+      "href": "/albion-life/",
+      "image": {
+        "src": "dev-placeholder/dev-ph-story-b-3x2.jpg",
+        "alt": "Development placeholder: warm grey hills",
+        "decorative": false,
+        "focus": "centre"
+      }
+    },
+    {
+      "category": "Cover story",
+      "headline": "A family-run Albion market and its three generations, in their own words",
+      "month": "2026-10",
+      "source": "Albion Life, October 2026",
+      "href": "/albion-life/",
+      "image": {
+        "src": "dev-placeholder/dev-ph-story-c-3x2.jpg",
+        "alt": "Development placeholder: monochrome hills",
+        "decorative": false,
+        "focus": "centre"
+      }
+    },
+    {
+      "category": "History",
+      "headline": "How Kanaka Creek got its name, how East Haney became Albion, and the days of the Albion Ferry",
+      "month": "2026-10",
+      "source": "Albion Life, October 2026",
+      "href": "/albion-life/",
+      "image": {
+        "src": "dev-placeholder/dev-ph-story-d-3x2.jpg",
+        "alt": "Development placeholder: sand-coloured hills",
+        "decorative": false,
+        "focus": "centre"
+      }
+    }
+  ]
+}

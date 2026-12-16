@@ -1,0 +1,73 @@
+---
+// Magazine running rail (§05): CMS-managed covers (src/content/home/home.json), static when there are
+// too few issues to scroll, never duplicated to fake inventory. Controls appear only when the track
+// overflows (JS sets .is-scrollable); automatic drift only with 6+ issues (data-rail-drift) and a
+// Pause button. Keyboard: Tab to the list, Left/Right to move. Touch: native swipe.
+import type { Home } from '../../lib/home';
+import { PAGES } from '../../lib/seo';
+import BlockImage from '../blocks/BlockImage.astro';
+
+interface Props {
+  rail: Home['rail'];
+}
+const { rail } = Astro.props;
+const monthName = (m: string) =>
+  new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en-CA', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+const drift = rail.editions.length >= 6;
+---
+
+<section class="hc-section hc-magazines" aria-labelledby="hc-mag">
+  <div class="hc-wrap">
+    <div class="rail-head">
+      <h2 id="hc-mag">{rail.heading}</h2>
+      <div class="rail-controls" data-rail-controls>
+        <button type="button" class="rail-btn" data-rail-auto hidden aria-pressed="false">
+          Pause scrolling
+        </button>
+        <button type="button" class="rail-btn" data-rail-prev aria-label="Previous issues" disabled>
+          <span aria-hidden="true">&larr;</span>
+        </button>
+        <button type="button" class="rail-btn" data-rail-next aria-label="Next issues">
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+      </div>
+    </div>
+    <div class="rail" data-rail data-rail-drift={drift ? '' : undefined}>
+      <ul
+        class="rail-track"
+        data-rail-track
+        tabindex="0"
+        role="list"
+        aria-label="Magazine editions, newest first. Use the left and right arrow keys to browse."
+      >
+        {rail.editions.map((e) => (
+          <li class="issue">
+            <a class="issue-cover" href={e.href} tabindex="-1" aria-hidden="true">
+              <BlockImage image={e.cover} sizes="(width >= 64em) 18rem, 60vw" />
+            </a>
+            <p class="kicker">{e.status === 'upcoming' ? 'First edition' : e.community}</p>
+            <p class="issue-title">{e.title}</p>
+            <p class="meta">
+              {e.status === 'upcoming' ? e.community + ' · ' : ''}
+              <time datetime={e.month}>{monthName(e.month)}</time>
+            </p>
+            <a href={e.href}>
+              {e.action}
+              <span class="visually-hidden">
+                : {e.title}, {monthName(e.month)}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <p class="meta">
+      <a href={PAGES.albionLife.path}>Archive: Albion Life</a>
+    </p>
+  </div>
+</section>
+<script is:inline src="/js/rail.js" defer></script>

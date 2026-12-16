@@ -1,0 +1,117 @@
+// The homepage content (src/content/home/home.json), edited in the CMS "Homepage" file collection.
+// One schema for the CMS config, the build and the components. Images go through src/lib/media.ts;
+// video files live in public/media/video/. Anything under dev-placeholder/ is development-only art
+// and fails a production build (src/lib/placeholder.ts).
+import { z } from 'astro/zod';
+import homeJson from '../content/home/home.json';
+import { ctaSchema, imageSchema } from './blocks';
+import { assertNotPlaceholderInProduction, isPlaceholder } from './placeholder';
+
+const text = (max: number) => z.string().trim().min(1).max(max);
+const videoPath = z
+  .string()
+  .regex(/^\/media\/video\/[a-z0-9._-]+\.(?:mp4|webm)$/, '/media/video/x.mp4');
+const month = z.string().regex(/^\d{4}-\d{2}$/, 'yyyy-mm');
+
+export const homeSchema = z
+  .object({
+    hero: z
+      .object({
+        eyebrow: text(60).optional(),
+        heading: text(60),
+        support: text(160),
+        cta_primary: ctaSchema,
+        cta_secondary: ctaSchema,
+        image: imageSchema,
+        image_mobile: imageSchema.optional(),
+        video: z
+          .object({
+            mp4: videoPath.optional(),
+            webm: videoPath.optional(),
+            poster: imageSchema,
+            /** Accessible name of the loop, for the pause control. */
+            description: text(120),
+            approved: z.boolean().default(false),
+          })
+          .strict()
+          .refine((v) => v.mp4 || v.webm, 'a video needs an mp4 or a webm file')
+          .optional(),
+      })
+      .strict(),
+    rail: z
+      .object({
+        heading: text(60),
+        editions: z
+          .array(
+            z
+              .object({
+                title: text(60),
+                community: text(60),
+                month,
+                /** "upcoming" tiles show no reading action: the issue is not published yet. */
+                status: z.enum(['published', 'archive', 'upcoming']),
+                cover: imageSchema,
+                href: z.string().regex(/^\/[a-z0-9/-]*$/),
+                action: text(40),
+              })
+              .strict(),
+          )
+          .min(1)
+          .max(24),
+      })
+      .strict(),
+    panels: z
+      .array(
+        z
+          .object({
+            audience: text(30),
+            heading: text(80),
+            cta: ctaSchema,
+            image: imageSchema,
+          })
+          .strict(),
+      )
+      .length(3),
+    featured: z
+      .object({
+        kicker: text(40),
+        heading: text(60),
+        dek: text(80),
+        text: text(400),
+        cta: ctaSchema,
+        image: imageSchema,
+      })
+      .strict(),
+    stories: z
+      .array(
+        z
+          .object({
+            category: text(40),
+            headline: text(120),
+            month,
+            source: text(60),
+            href: z.string().regex(/^\/[a-z0-9/-]*$/),
+            image: imageSchema,
+          })
+          .strict(),
+      )
+      .min(3)
+      .max(9),
+  })
+  .strict();
+
+export type Home = z.infer<typeof homeSchema>;
+export const home: Home = homeSchema.parse(homeJson);
+
+const used: string[] = [
+  home.hero.image.src,
+  home.hero.image_mobile?.src,
+  home.hero.video?.poster.src,
+  ...home.rail.editions.map((e) => e.cover.src),
+  ...home.panels.map((p) => p.image.src),
+  home.featured.image.src,
+  ...home.stories.map((s) => s.image.src),
+].filter((s): s is string => Boolean(s));
+for (const src of used) if (isPlaceholder(src)) assertNotPlaceholderInProduction(src);
+if (home.hero.video && !home.hero.video.approved)
+  assertNotPlaceholderInProduction('The hero video (approved is false)');
