@@ -118,7 +118,7 @@ const expectCadv = async (page: Page) => {
   const card = await page.evaluate(() => {
     const f = document.getElementById('lead-form');
     return {
-      inHero: !!f?.closest('.advertise-hero, .hero, .block-hero'),
+      inHero: !!f?.closest('.hero-grid'),
       bg: f ? getComputedStyle(f).backgroundColor : '',
     };
   });
