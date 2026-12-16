@@ -113,8 +113,8 @@
 }
 
 /* The same calibration for machines without Georgia or Arial, measured on the site's text against the
-   faces above: Liberation Sans has Arial's widths, so it joins the Arial faces; Noto Serif and DejaVu
-   Serif (Linux, Android) and Roboto, Noto Sans and DejaVu Sans get their own families, listed in the
+   faces above: Liberation Sans has Arial's widths, so it joins the Arial faces; Noto Serif, DejaVu
+   Serif and Liberation Serif (Linux, Android) and Roboto, Noto Sans and DejaVu Sans get their own families, listed in the
    --font-* stacks after the Georgia and Arial ones. All local(): no font is downloaded. */
 @font-face {
   font-family: 'Source Serif Fallback Noto';
@@ -173,6 +173,39 @@
   size-adjust: 86.1%;
   ascent-override: 120.3%;
   descent-override: 38.9%;
+  line-gap-override: 0%;
+}
+
+/* Liberation Serif has Times' widths, not Georgia's: on a Linux machine with no Noto or DejaVu Serif
+   (GitHub's CI runner, with Playwright's fonts) the generic serif is Liberation Serif, so it gets its
+   own calibrated family too, last in the serif stacks. */
+@font-face {
+  font-family: 'Source Serif Fallback Liberation';
+  font-weight: 100 500;
+  src: local('Liberation Serif'), local('LiberationSerif');
+  size-adjust: 116.3%;
+  ascent-override: 89%;
+  descent-override: 28.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Source Serif Fallback Liberation';
+  font-weight: 600;
+  src: local('Liberation Serif Bold'), local('LiberationSerif-Bold');
+  size-adjust: 111.2%;
+  ascent-override: 93.1%;
+  descent-override: 30.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Source Serif Fallback Liberation';
+  font-weight: 700 900;
+  src: local('Liberation Serif Bold'), local('LiberationSerif-Bold');
+  size-adjust: 113%;
+  ascent-override: 91.7%;
+  descent-override: 29.6%;
   line-gap-override: 0%;
 }
 
