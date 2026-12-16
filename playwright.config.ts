@@ -46,11 +46,25 @@ export default defineConfig({
         ]
       : []),
   ],
-  webServer: {
-    command: `node node_modules/astro/bin/astro.mjs preview --host 127.0.0.1 --port ${PORT}`,
-    url: `${OWN_ORIGIN}/`,
-    // Never reuse: a stray server on the port would answer instead of this build.
-    reuseExistingServer: false,
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      command: `node node_modules/astro/bin/astro.mjs preview --host 127.0.0.1 --port ${PORT}`,
+      url: `${OWN_ORIGIN}/`,
+      // Never reuse: a stray server on the port would answer instead of this build.
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    // FIXTURES=1: the test-only fixture builds (scripts/build-fixtures.mjs), for launch-fixtures.spec.
+    ...(process.env.FIXTURES
+      ? [
+          ['.fixture-build', PORT + 1],
+          ['.fixture-closed', PORT + 2],
+        ].map(([root, port]) => ({
+          command: `node node_modules/astro/bin/astro.mjs preview --root ${root} --host 127.0.0.1 --port ${port}`,
+          url: `http://127.0.0.1:${port}/`,
+          reuseExistingServer: false,
+          timeout: 60_000,
+        }))
+      : []),
+  ],
 });
