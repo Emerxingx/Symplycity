@@ -14,6 +14,13 @@ const ORIGIN = 'https://www.symplycity.com';
 const KNOWN_GAPS = new Set([]);
 
 const urls = JSON.parse(readFileSync(process.env.URLS_JSON ?? 'tests/fixtures/urls.json', 'utf8'));
+// The business mailing address (C1, Avi: footer only), as lines; [] while unset. Same rule as
+// addressLines() in src/lib/site.ts.
+const SETTINGS = process.env.SETTINGS_JSON ?? 'src/content/settings/site.json';
+const mailingLines = (JSON.parse(readFileSync(SETTINGS, 'utf8')).contact?.mailing_address ?? '')
+  .split(/\r?\n/)
+  .map((l) => l.trim())
+  .filter(Boolean);
 const allowed = readFileSync('security/third-party-origins.txt', 'utf8')
   .split(/\r?\n/)
   .map((l) => l.trim())
@@ -186,6 +193,21 @@ for (const [path, file] of built) {
   if (production && row?.indexable && noindex) report('robots', path, 'noindex in production');
   if (!production && !noindex) report('robots', path, 'non-production page without noindex');
   if (noindexOnly.has(path) && !noindex) report('robots', path, 'must be noindex in every build');
+
+  // The mailing address is in every page's footer once it is set, exactly as set; never before.
+  const address = html.match(/<address\b[^>]*class="mailing-address"[^>]*>([\s\S]*?)<\/address>/i);
+  if (!mailingLines.length) {
+    if (address) report('address', path, 'a mailing address is shown, but none is set');
+  } else if (!address) {
+    report('address', path, 'the mailing address is set but missing from the footer');
+  } else {
+    const shown = decode(address[1].replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ''))
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (shown.join('|') !== mailingLines.join('|'))
+      report('address', path, `the footer address differs from the setting: ${shown.join(', ')}`);
+  }
 
   const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
   if (ld.length !== 1) report('json-ld', path, `${ld.length} JSON-LD blocks (want 1)`);

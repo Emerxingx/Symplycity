@@ -248,4 +248,38 @@ describe('dist audit', { timeout: 30_000 }, () => {
     expect(r.out).toContain('[robots]');
     expect(r.code).toBe(1);
   });
+
+  describe('mailing address (C1)', () => {
+    const settings = (address?: string) => {
+      const file = join(root, `settings-${address ? 'set' : 'unset'}.json`);
+      writeFileSync(file, JSON.stringify({ contact: address ? { mailing_address: address } : {} }));
+      return { SETTINGS_JSON: file };
+    };
+    const footer = (inner: string) => ({
+      body: `<address class="mailing-address" data-astro-cid-x>${inner}</address>`,
+    });
+    const set = settings('PO Box 1 & 2\nMaple Ridge BC');
+    const both = (inner: string) => ({
+      'index.html': page('/', footer(inner)),
+      '404.html': page('/404.html', footer(inner)),
+    });
+
+    it('passes the set address in every footer, & escaped and lines split by <br>', () => {
+      const r = audit('address-ok', both('PO Box 1 &amp; 2<br>Maple Ridge BC'), ['/'], set);
+      expect(r.out).toContain('0 errors');
+    });
+    it('fails a page without the set address', () => {
+      const r = audit('address-missing', { 'index.html': page('/'), ...notFound }, ['/'], set);
+      expect(r.out).toContain('missing from the footer');
+      expect(r.code).toBe(1);
+    });
+    it('fails an address that differs from the setting', () => {
+      const r = audit('address-differs', both('PO Box 9<br>Maple Ridge BC'), ['/'], set);
+      expect(r.out).toContain('differs from the setting');
+    });
+    it('fails an address shown while none is set', () => {
+      const r = audit('address-unset', both('PO Box 1'), ['/'], settings());
+      expect(r.out).toContain('none is set');
+    });
+  });
 });
