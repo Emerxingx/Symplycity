@@ -74,11 +74,12 @@ thumbnail match the script table.
   Meadows. Follow us and discover your community.
 - **CTA:** Follow us and discover your community.
 - **Hashtags:** #MapleMeadowsMagazine #MapleRidgeBC #PittMeadowsBC #YourCommunityYourStory #CommunityStories
-- **Accessibility description:** One-minute vertical film. Sunrise over the Golden Ears mountains moves into farmland,
-  neighbourhood streets, families and local businesses. Words appear in turn: "Some places are more than just places.
-  They're where our stories begin. Where neighbours become friends. Where local dreams take shape. Where every moment
-  has a story. Introducing Maple Meadows Magazine. Your City. Your Community. Your Story." It ends on "Maple Meadows
-  Magazine, A SymplyCity.com Publication." Gentle acoustic country music.
+- **Accessibility description:** Sixty-second vertical video. Pages from the magazine's December issue turn under the
+  words: "Some places are more than just places. They're where our stories begin. Where neighbours become friends.
+  Where local dreams take shape. Where every moment has a story. Introducing Maple Meadows Magazine." It ends on a
+  white card: "Maple Meadows Magazine, A SymplyCity.com Publication", and "Your City. Your Community. Your Story."
+- **Current cut:** draft 3, `01-reels-60s/R01-this-is-home_draft3_silent.mp4` (sha edc994bef374). Uses no cover and
+  no ads. Waiting on QA and the open points sent to media.
 - **Objective:** emotional brand introduction; follows and shares.
 - **Audience:** residents and families, homeowners, community leaders.
 
