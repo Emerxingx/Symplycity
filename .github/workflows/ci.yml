@@ -70,11 +70,6 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run rebuild:allowed
       - run: npm run build
-      # Test-only builds in their own folders (never dist/): fixture content, and the one-city site dated
-      # the day after the booking deadline. launch-fixtures.spec serves them on ports 4324 and 4325.
-      - run: node scripts/build-fixtures.mjs
-      - run: node scripts/build-fixtures.mjs --root .fixture-closed --now after:maple-meadows --no-overlay
-      - run: node scripts/check-no-fixtures.mjs dist
       - run: npx playwright install --with-deps "${ENGINE}"
         env:
           ENGINE: ${{ matrix.engine }}
@@ -83,7 +78,6 @@ jobs:
         env:
           ENGINE: ${{ matrix.engine }}
           ONLY: ${{ matrix.only }}
-          FIXTURES: '1'
           MATRIX_EVIDENCE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} @ ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Matrix rows
         if: always()
@@ -93,6 +87,54 @@ jobs:
           f="matrix-results/${ENGINE}.json"
           if [ -f "$f" ]; then
             { echo "### Launch matrix rows (${ENGINE})"; echo '```json'; cat "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::group::$f"; cat "$f"; echo "::endgroup::"
+          else
+            echo "no matrix rows written"
+          fi
+      - run: npm run check:servers
+
+  # Launch rows that need test-only builds (scripts/build-fixtures.mjs, never dist/): the fixture content
+  # (CMS states, two cities) and the one-city site dated the day after the booking deadline. Its own job,
+  # so a fixture build problem can't stop the other launch rows. Served on 4324/4325 (FIXTURES=1).
+  launch-fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    name: launch fixtures (${{ matrix.engine }})
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run rebuild:allowed
+      - run: npm run build
+      - run: node scripts/build-fixtures.mjs
+      - run: node scripts/build-fixtures.mjs --root .fixture-closed --now after:maple-meadows --no-overlay
+      - run: node scripts/check-no-fixtures.mjs dist
+      - run: npx playwright install --with-deps "${ENGINE}"
+        env:
+          ENGINE: ${{ matrix.engine }}
+      - name: e2e
+        run: npm run test:e2e -- --project "${ENGINE}" tests/e2e/launch-fixtures.spec.ts
+        env:
+          ENGINE: ${{ matrix.engine }}
+          FIXTURES: '1'
+          MATRIX_EVIDENCE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} @ ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Matrix rows
+        if: always()
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          f="matrix-results/${ENGINE}.json"
+          if [ -f "$f" ]; then
+            { echo "### Launch fixture rows (${ENGINE})"; echo '```json'; cat "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
             echo "::group::$f"; cat "$f"; echo "::endgroup::"
           else
             echo "no matrix rows written"
