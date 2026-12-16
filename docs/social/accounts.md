@@ -41,7 +41,7 @@ playlists, as HANDOFF §6.2 decides for YouTube). The page name is "SymplyCity.c
 
 | Platform | Why for us | Status | Priority | Notes |
 |---|---|---|---|---|
-| Facebook Page | Residents 30+, local business owners, community groups | **Exists:** `https://www.facebook.com/symplycitymedia/` (id 61597431488907), "SymplyCity.com" (rename in review), category Magazine. | **P0** |
+| Facebook Page | Residents 30+, local business owners, community groups | **Exists:** `https://www.facebook.com/symplycitymedia/` (id 61597431488907), "SymplyCity.com" now; rename to **"SymplyCity"** submitted Dec 15 and in Meta review, category Magazine. | **P0** |
 | Instagram (business) | Residents, local makers, story visuals, Story link stickers | Not found | **P0** | Linked to the Facebook Page in Meta Business Suite. Collaborator posts for partner spotlights. |
 | LinkedIn company page | Advertisers (owners, managers) and prospective city publishers | Not found | **P0** | Avi's and Moaziz's personal profiles share the page posts (their choice). |
 | Google Business Profile | Local search, map pack | Not found | **P1** | Prerequisites (App. L): registered name and a **non-mailbox address**. Service areas Maple Ridge, Pitt Meadows. Avi only. |
@@ -57,7 +57,7 @@ playlists, as HANDOFF §6.2 decides for YouTube). The page name is "SymplyCity.c
 |---|---|---|
 | Website (About → Links) | `http://www.smplycity.com/` (typo) | **removed**; add `https://symplycity.com/` at launch |
 | Username | none | **`symplycitymedia`** → `https://www.facebook.com/symplycitymedia/` (`symplycity` was taken) |
-| Page name | "Symply City" | **"SymplyCity.com"**, submitted for Meta review (up to 3 days); locked for 60 days after |
+| Page name | "Symply City" | **"SymplyCity.com"** (live Dec 15), then **"SymplyCity"** (Avi: "The profile name on facebook needs to change from SymplyCity.com to Just SymplyCity"), submitted Dec 15 and in Meta review; locked for 60 days after |
 | Phone | (778) 582-2896 | unchanged (Avi's choice) |
 
 Not changed, for Avi to decide: the cover photo and profile seal are the old gold/navy "SYMPLY CITY" artwork (D21 retires
