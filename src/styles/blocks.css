@@ -90,17 +90,13 @@
   border-radius: var(--radius-md);
 }
 
-/* Card grid: a linked card's title link covers the whole card; the card shows the focus ring. */
+/* Card grid: a linked card's title link covers the whole card, so the whole card is clickable. The
+   link keeps the standard D21 focus ring on its own text (D7-07: every link shows it). */
 .block-card-grid .linked h3 a::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: var(--radius-md);
-}
-
-.block-card-grid .linked h3 a:focus-visible {
-  outline: none;
-  box-shadow: none;
 }
 
 /* Advertise pages: "Ask us." rates and plain-text questions (no FAQPage markup, D2). */
