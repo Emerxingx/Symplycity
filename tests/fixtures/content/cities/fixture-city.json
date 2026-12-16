@@ -1,0 +1,63 @@
+{
+  "id": "fixture-city",
+  "title_name": "Fixture City",
+  "display_title": "SymplyCity: Fixture City",
+  "seo_place_label": "Fixture City",
+  "status": "selling",
+  "country": "CA",
+  "region": "BC",
+  "locale": "en-CA",
+  "currency": "CAD",
+  "timezone": "America/Vancouver",
+  "colourway": {
+    "id": "01",
+    "accent": "#BC0000",
+    "primary": "#111111",
+    "surface": "#FFFFFF",
+    "on_accent": "#FFFFFF",
+    "focus": "#BC0000",
+    "pairs": [
+      {
+        "fg": "primary",
+        "bg": "surface",
+        "use": "text"
+      },
+      {
+        "fg": "surface",
+        "bg": "primary",
+        "use": "text"
+      },
+      {
+        "fg": "accent",
+        "bg": "surface",
+        "use": "text"
+      },
+      {
+        "fg": "on_accent",
+        "bg": "accent",
+        "use": "text"
+      },
+      {
+        "fg": "focus",
+        "bg": "surface",
+        "use": "focus"
+      }
+    ]
+  },
+  "cadence": null,
+  "annual_edition_month": 1,
+  "sales": {
+    "booking_opens": "2027-01-04",
+    "booking_deadline": "2027-02-12",
+    "artwork_deadline": "2027-02-19"
+  },
+  "legacy_hosts": [],
+  "service_area": {
+    "postal_prefixes": ["V0Z"]
+  },
+  "publisher": {
+    "display_name": "Fixture Publisher",
+    "lead_email": "fixture-publisher@example.com",
+    "booking_url": "https://calendly.com/fixture-stub"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Fixture sparse",
+  "city": "site",
+  "status": "published",
+  "seo": {
+    "title": "Fixture sparse | SymplyCity.com",
+    "description": "Fixture page with the required fields only, for layout tests."
+  },
+  "blocks": [
+    {
+      "type": "hero",
+      "heading": "Fixture sparse"
+    }
+  ]
+}

@@ -11,3 +11,5 @@ test-results/
 Claude outputs/
 dist-cms/
 matrix-results/
+.fixture-build/
+.fixture-closed/
