@@ -86,7 +86,8 @@ jobs:
         run: |
           f="matrix-results/${ENGINE}.json"
           if [ -f "$f" ]; then
-            { echo "### Launch matrix rows (${ENGINE})"; echo '```json'; cat "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            { echo "### Launch matrix rows (${ENGINE})"; node scripts/matrix-failures.mjs "$f"; echo; echo '<details><summary>All rows (JSON)</summary>'; echo; echo '```json'; cat "$f"; echo '```'; echo '</details>'; } >> "$GITHUB_STEP_SUMMARY"
+            node scripts/matrix-failures.mjs "$f"
             echo "::group::$f"; cat "$f"; echo "::endgroup::"
           else
             echo "no matrix rows written"
@@ -134,7 +135,8 @@ jobs:
         run: |
           f="matrix-results/${ENGINE}.json"
           if [ -f "$f" ]; then
-            { echo "### Launch fixture rows (${ENGINE})"; echo '```json'; cat "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            { echo "### Launch fixture rows (${ENGINE})"; node scripts/matrix-failures.mjs "$f"; echo; echo '<details><summary>All rows (JSON)</summary>'; echo; echo '```json'; cat "$f"; echo '```'; echo '</details>'; } >> "$GITHUB_STEP_SUMMARY"
+            node scripts/matrix-failures.mjs "$f"
             echo "::group::$f"; cat "$f"; echo "::endgroup::"
           else
             echo "no matrix rows written"
