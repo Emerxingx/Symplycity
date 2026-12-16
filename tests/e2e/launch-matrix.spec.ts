@@ -9,15 +9,10 @@
 // a skip is never a pass. Fictional values only; the lead form is never submitted to the handler.
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { audit, checkRoles, hoverState, type Role } from './launch/audit';
+import { common, note } from './launch/common';
 import { isOwnUrl } from './origin';
 import { visit } from './support';
 
-const D21 = JSON.parse(readFileSync('docs/design/d21-expected-values.json', 'utf8')) as {
-  viewports_exact: [number, number, number];
-  roles: Record<string, Role>;
-  fonts: { editorial: string; interface: string };
-};
 const WIDTHS = [320, 390, 768, 1024, 1440, 1920] as const;
 const LAUNCH = { tag: '@launch' };
 const CITY = JSON.parse(readFileSync('src/content/cities/maple-meadows.json', 'utf8'));
@@ -33,15 +28,6 @@ const SAVED = {
   message: '',
 };
 
-/** Font sizes are exact at 360/768/1280 and hold from 1280 up (d21 $comment). */
-function sizeIndex(width: number): number | null {
-  const [a, b, c] = D21.viewports_exact;
-  if (width >= c) return 2;
-  if (width === b) return 1;
-  if (width === a) return 0;
-  return null;
-}
-
 function findDeadline(o: unknown): string | null {
   if (!o || typeof o !== 'object') return null;
   for (const [k, v] of Object.entries(o as Record<string, unknown>)) {
@@ -50,64 +36,6 @@ function findDeadline(o: unknown): string | null {
     if (r) return r;
   }
   return null;
-}
-
-function note(text: string) {
-  test.info().annotations.push({ type: 'actual', description: text });
-}
-
-/** The common part of every page row. */
-async function common(
-  page: Page,
-  width: number,
-  v: { thirdParty: string[]; consoleErrors: string[] },
-  opts: { allowThirdParty?: string[] } = {},
-) {
-  const a = await audit(page);
-  expect
-    .soft(a.sw, `horizontal overflow (scrollWidth vs ${a.iw}); ${a.over.join(', ')}`)
-    .toBe(a.iw);
-  expect.soft(a.over, 'elements past the right edge').toEqual([]);
-  expect.soft(a.h1n, 'one h1').toBe(1);
-  expect.soft(a.clipped, 'clipped h1-h3').toEqual([]);
-  expect.soft(a.taps, 'tap targets under 44 px').toEqual([]);
-  expect.soft(a.contrast, 'text contrast failures').toEqual([]);
-  for (const f of [D21.fonts.editorial, D21.fonts.interface])
-    expect.soft(a.fontsLoaded, `${f} loaded`).toContain(f);
-  const roles = await checkRoles(page, D21.roles, sizeIndex(width));
-  expect.soft(roles.bad, 'D21 role values').toEqual([]);
-  expect.soft(roles.checks, 'D21 role assertions made').toBeGreaterThan(0);
-  let hovers = 0;
-  for (const name of roles.hover) {
-    const role = D21.roles[name];
-    if (!role) continue;
-    const target = page.locator(`[data-qa-hover="${name}"]`);
-    if (!(await target.isVisible())) continue;
-    await target.hover();
-    hovers++;
-    if (role.hover_background)
-      await expect
-        .poll(async () => (await hoverState(page, name)).background, {
-          message: `${name} hover background`,
-        })
-        .toBe(role.hover_background)
-        .catch((e) => expect.soft(String(e).split('\n')[0], `${name} hover`).toBe(''));
-    if (role.hover_color)
-      await expect
-        .poll(async () => (await hoverState(page, name)).color, { message: `${name} hover colour` })
-        .toBe(role.hover_color)
-        .catch((e) => expect.soft(String(e).split('\n')[0], `${name} hover`).toBe(''));
-  }
-  await page.mouse.move(0, 0);
-  const third = v.thirdParty.filter((u) => !(opts.allowThirdParty ?? []).includes(u));
-  expect.soft(third, 'third-party requests').toEqual([]);
-  expect.soft(v.consoleErrors, 'console errors').toEqual([]);
-  note(
-    `scrollWidth ${a.sw}/${a.iw}; h1 ${a.h1n}; overflow ${a.over.length}; clipped ${a.clipped.length}; ` +
-      `taps<44 ${a.taps.length}; contrast fails ${a.contrast.length}; fonts ${a.fontsLoaded.join('+')}; ` +
-      `D21 ${roles.checks} assertions, ${roles.bad.length} mismatches, ${hovers} hovers` +
-      (roles.bad.length ? ` (${roles.bad.slice(0, 3).join('; ')})` : ''),
-  );
 }
 
 async function load(page: Page, width: number, path: string) {
