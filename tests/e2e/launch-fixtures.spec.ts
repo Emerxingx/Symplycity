@@ -110,7 +110,7 @@ row('d7-03-twocity', true, async (page) => {
       await load(page, FIXTURE, path, width);
       const hrefs = await page.evaluate(() =>
         [...document.querySelectorAll('header a, footer a')]
-          .filter((a) => /^Advertise$/.test(a.textContent?.trim() ?? ''))
+          .filter((a) => /^Advertise( with us)?$/.test(a.textContent?.trim() ?? ''))
           .map((a) => a.getAttribute('href')),
       );
       expect.soft(hrefs.length, `${path} at ${width}: an Advertise link`).toBeGreaterThan(0);
