@@ -23,6 +23,28 @@ export function note(text: string) {
   test.info().annotations.push({ type: 'actual', description: text });
 }
 
+/**
+ * Let running CSS transitions end before computed values are read: a row that clicked or hovered
+ * (submit, send-error, the book facade) otherwise reads a button mid-way between its resting and
+ * hover background (base.css transition var(--dur-fast)). The state itself is not changed: focus
+ * stays where the row left it; only the pointer moves off the page. Infinite animations (the ticker)
+ * are not transitions and are not waited for.
+ */
+export async function settle(page: Page) {
+  await page.mouse.move(0, 0);
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a instanceof CSSTransition)
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+      new Promise((r) => setTimeout(r, 2000)),
+    ]),
+  );
+}
+
 /** The common part of every page row. */
 export async function common(
   page: Page,
@@ -30,6 +52,7 @@ export async function common(
   v: { thirdParty: string[]; consoleErrors: string[] },
   opts: { allowThirdParty?: string[] } = {},
 ) {
+  await settle(page);
   const a = await audit(page);
   expect
     .soft(a.sw, `horizontal overflow (scrollWidth vs ${a.iw}); ${a.over.join(', ')}`)
