@@ -15,11 +15,14 @@ export const BOOK_HREF = '/book/';
 
 export const NOMINATE_HREF = `${PAGES.city.path}#nominate`;
 
+/** The national Advertise page; in a city's context the header, menu and footer swap in navAdvertiseHref. */
+export const ADVERTISE_HREF = PAGES.advertiseNational.path;
+
 export const PRIMARY_NAV: NavItem[] = [
   { href: PAGES.city.path, label: 'Stories' },
   { href: PAGES.albionLife.path, label: 'Magazines' },
   { href: NOMINATE_HREF, label: 'Nominate' },
-  { href: PAGES.advertiseNational.path, label: 'Advertise' },
+  { href: ADVERTISE_HREF, label: 'Advertise' },
   { href: PAGES.about.path, label: 'About' },
 ];
 
@@ -35,7 +38,7 @@ export const FOOTER_COLUMNS: { heading: string; items: NavItem[] }[] = [
   {
     heading: 'For businesses',
     items: [
-      { href: PAGES.advertiseNational.path, label: 'Advertise' },
+      { href: ADVERTISE_HREF, label: 'Advertise' },
       { href: BOOK_HREF, label: 'Book a call' },
     ],
   },
@@ -76,6 +79,17 @@ export function headerCity(pagePath: string, list: City[] = cities): string | un
 export function headerBookHref(pagePath: string, list: City[] = cities): string {
   const city = contextCity(pagePath, list);
   return city ? bookingPath(city) : BOOK_HREF;
+}
+
+/**
+ * Advertise in the header, menu and footer (architect, D7-03 and P13, DEF-ARCH-6): in city context (the
+ * same test as the city line) that city's Advertise page; on national pages /advertise/. Only Maple
+ * Meadows has a city Advertise page so far, so another city's context uses /advertise/, which finds it.
+ */
+export function navAdvertiseHref(pagePath: string, list: City[] = cities): string {
+  const city = contextCity(pagePath, list);
+  const own = city && `/${city.id}/advertise/`;
+  return own === PAGES.advertise.path ? own : ADVERTISE_HREF;
 }
 
 /** aria-current for a nav item: exact page match; anchors (#nominate) are never "current". */
