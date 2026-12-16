@@ -256,6 +256,39 @@ exact('d7-04', async (page) => {
   }
 });
 
+exact('d7-02', async (page) => {
+  // D22: no launched city has a booking_url today, so every Book a call goes to the HQ /book/, whose
+  // h1 names no city and whose header shows no city line (d7-02-publisher is excluded).
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const found = await eachPage(page, () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('header a.cta.book-top, header .menu-panel a.cta')].map(
+          (a) => a.getAttribute('href') ?? '',
+        ),
+      ),
+    );
+    for (const [path, hrefs] of found) {
+      expect.soft(hrefs.length, `${path} @${width}: header Book a call links`).toBeGreaterThan(0);
+      for (const h of hrefs) expect.soft(h, `${path} @${width}: Book a call`).toBe('/book/');
+    }
+    await visit(page, '/book/');
+    await expect
+      .soft(page.locator('main h1'), `/book/ @${width}: h1`)
+      .toHaveText('Book a call with SymplyCity.com');
+    await expect
+      .soft(page.locator('main h1'), `/book/ @${width}: no city in the h1`)
+      .not.toContainText(/Maple|Meadows|Ridge/);
+    await expect
+      .soft(
+        page.locator('header').getByRole('link', { name: 'SymplyCity.com, home', exact: true }),
+        `/book/ @${width}: no city line`,
+      )
+      .toHaveCount(1);
+    note(`${width}px: ${found.length} pages, Book a call → /book/`);
+  }
+});
+
 exact('d7-08', async (page) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const found = await eachPage(page, () =>
