@@ -82,6 +82,18 @@ test.describe('digital reader', () => {
     expect(await visible(page)).toEqual(['7']);
   });
 
+  test('searches the issue text and goes to the page', async ({ page }) => {
+    await page.goto('/design-concepts/reader/');
+    const box = page.getByRole('searchbox', { name: 'Search this issue' });
+    await box.fill('family story');
+    await box.press('Enter');
+    expect(await visible(page)).toEqual(['4']);
+    await expect(page.locator('[data-rd-found]')).toHaveText('Found on page 4');
+    await box.fill('zebra');
+    await box.press('Enter');
+    await expect(page.locator('[data-rd-found]')).toHaveText('No pages found');
+  });
+
   test('offers the text version and says whether download is allowed', async ({ page }) => {
     await page.goto('/design-concepts/reader/');
     await expect(page.getByRole('link', { name: 'Read the stories as text' })).toBeVisible();

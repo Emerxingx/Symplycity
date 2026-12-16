@@ -80,26 +80,6 @@
     "local": true
   },
   {
-    "file": "stock-alouette-lake-clouds",
-    "alt": "Cloud over the mountains around Alouette Lake",
-    "creator": "YukonExpatriate",
-    "licence": "CC BY-SA 3.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Alouette_Lake_Seen_from_Golden_Ears_Provincial_Park.jpg",
-    "slot": "figures.archive",
-    "local": true
-  },
-  {
-    "file": "stock-magazine-stack-held",
-    "alt": "A person holding a stack of independent magazines",
-    "creator": "Offscreen Magazine offscreen",
-    "licence": "CC0",
-    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "source": "https://commons.wikimedia.org/wiki/File:Stack_of_Offscreen_(Unsplash).jpg",
-    "slot": "panels.2",
-    "local": false
-  },
-  {
     "file": "stock-golden-ears-winter",
     "alt": "The Golden Ears in winter light, seen across bare shrubs",
     "creator": "The High Fin Sperm Whale",
@@ -117,16 +97,6 @@
     "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Kanaka_Creek_Oxbow_-_panoramio.jpg",
     "slot": "stories.0",
-    "local": true
-  },
-  {
-    "file": "stock-golden-ears-meadow",
-    "alt": "Meadow grasses below the Golden Ears",
-    "creator": "The High Fin Sperm Whale",
-    "licence": "CC BY-SA 3.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Golden_Ears_Mountain.JPG",
-    "slot": "stories.1",
     "local": true
   },
   {
@@ -150,16 +120,6 @@
     "local": true
   },
   {
-    "file": "stock-open-magazine",
-    "alt": "An open magazine showing a photo feature",
-    "creator": "Alextredz",
-    "licence": "CC BY-SA 4.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Cycling_magazines_-_bike_magazines.jpg",
-    "slot": "panels.0",
-    "local": false
-  },
-  {
     "file": "stock-market-produce",
     "alt": "Vegetables on a farmers market stall",
     "creator": "Dllu",
@@ -167,26 +127,6 @@
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Farmers%27_market_produce_at_the_University_of_British_Columbia_2016.jpg",
     "slot": "panels.1",
-    "local": false
-  },
-  {
-    "file": "stock-cafe-food-counter",
-    "alt": "Baking and drinks in a cafe counter display",
-    "creator": "Andy Li",
-    "licence": "CC0",
-    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "source": "https://commons.wikimedia.org/wiki/File:Food_display_case_at_the_counter_of_French_Coffee_Shop,_Dieppe_2026-05-11.jpg",
-    "slot": "bands.advertise",
-    "local": false
-  },
-  {
-    "file": "stock-camera-and-books",
-    "alt": "A camera resting on a stack of books",
-    "creator": "Markus Spiske markusspiske",
-    "licence": "CC0",
-    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "source": "https://commons.wikimedia.org/wiki/File:Camera_on_stack_of_books_(Unsplash).jpg",
-    "slot": "figures.team",
     "local": false
   },
   {
@@ -218,6 +158,66 @@
     "source": "https://commons.wikimedia.org/wiki/File:Kalscheur%27s_Pumpkin_Patch_-_panoramio_(1).jpg",
     "slot": "stories.3",
     "local": false
+  },
+  {
+    "file": "stock-coffee-on-table",
+    "alt": "A latte on a tray on a wooden cafe table",
+    "creator": "rawpixel.com rawpixel",
+    "licence": "CC0",
+    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Blue_coffee_cup_(Unsplash).jpg",
+    "slot": "panels.0",
+    "local": false
+  },
+  {
+    "file": "stock-typewriter-desk",
+    "alt": "Hands typing on an old typewriter at a wooden desk",
+    "creator": "rawpixel.com rawpixel",
+    "licence": "CC0",
+    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Writing_the_Moment_(Unsplash).jpg",
+    "slot": "panels.2",
+    "local": false
+  },
+  {
+    "file": "stock-bread-loaves",
+    "alt": "Fresh artisan loaves on a bakery table",
+    "creator": "Kim Cruickshanks helloimkim",
+    "licence": "CC0",
+    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Bread_(Unsplash).jpg",
+    "slot": "bands.advertise",
+    "local": false
+  },
+  {
+    "file": "stock-writing-notes",
+    "alt": "A hand writing notes in a notebook",
+    "creator": "Tookapic",
+    "licence": "CC0",
+    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Pen-writing-notes-studying.jpg",
+    "slot": "figures.team",
+    "local": false
+  },
+  {
+    "file": "stock-pitt-river-bridge",
+    "alt": "The Pitt River Bridge and log booms on the Pitt River",
+    "creator": "Dllu",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pitt_River_Bridge_2016.jpg",
+    "slot": "stories.1",
+    "local": true
+  },
+  {
+    "file": "stock-pitt-river-bridge-1915",
+    "alt": "A historic photograph of the provincial bridge over the Pitt River, opened in 1915",
+    "creator": "Thomson Stuart",
+    "licence": "Public domain",
+    "licenceUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:First_Pitt_River_Highway_Bridge.jpg",
+    "slot": "figures.archive",
+    "local": true
   },
   {
     "file": "stock-preview-hero",

@@ -38,7 +38,7 @@
         "decorative": false,
         "focus": "centre"
       },
-      "description": "Preview loop: autumn forest and river from the air, the Golden Ears, a market stall and a magazine",
+      "description": "Preview loop: autumn forest and river from the air, the Golden Ears, a market stall and a typewriter",
       "approved": false
     }
   },
@@ -101,8 +101,8 @@
         }
       },
       "image": {
-        "src": "stock-preview/stock-open-magazine.jpg",
-        "alt": "An open magazine showing a photo feature",
+        "src": "stock-preview/stock-coffee-on-table.jpg",
+        "alt": "A latte on a tray on a wooden cafe table",
         "decorative": false,
         "focus": "centre"
       }
@@ -135,8 +135,8 @@
         }
       },
       "image": {
-        "src": "stock-preview/stock-magazine-stack-held.jpg",
-        "alt": "A person holding a stack of independent magazines",
+        "src": "stock-preview/stock-typewriter-desk.jpg",
+        "alt": "Hands typing on an old typewriter at a wooden desk",
         "decorative": false,
         "focus": "centre"
       }
@@ -182,8 +182,8 @@
       "source": "Albion Life, November 2026",
       "href": "/albion-life/",
       "image": {
-        "src": "stock-preview/stock-golden-ears-meadow.jpg",
-        "alt": "Meadow grasses below the Golden Ears",
+        "src": "stock-preview/stock-pitt-river-bridge.jpg",
+        "alt": "The Pitt River Bridge and log booms on the Pitt River",
         "decorative": false,
         "focus": "centre"
       }
@@ -242,8 +242,8 @@
       "focus": "centre"
     },
     "advertise": {
-      "src": "stock-preview/stock-cafe-food-counter.jpg",
-      "alt": "Baking and drinks in a cafe counter display",
+      "src": "stock-preview/stock-bread-loaves.jpg",
+      "alt": "Fresh artisan loaves on a bakery table",
       "decorative": false,
       "focus": "centre"
     },
@@ -274,8 +274,8 @@
       "focus": "centre"
     },
     "team": {
-      "src": "stock-preview/stock-camera-and-books.jpg",
-      "alt": "A camera resting on a stack of books",
+      "src": "stock-preview/stock-writing-notes.jpg",
+      "alt": "A hand writing notes in a notebook",
       "decorative": false,
       "focus": "centre"
     },
@@ -298,8 +298,8 @@
       "focus": "centre"
     },
     "archive": {
-      "src": "stock-preview/stock-alouette-lake-clouds.jpg",
-      "alt": "Cloud over the mountains around Alouette Lake",
+      "src": "stock-preview/stock-pitt-river-bridge-1915.jpg",
+      "alt": "A historic photograph of the provincial bridge over the Pitt River, opened in 1915",
       "decorative": false,
       "focus": "centre"
     }

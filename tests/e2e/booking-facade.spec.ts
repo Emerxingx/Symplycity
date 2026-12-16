@@ -89,7 +89,9 @@ test.describe('D24: the booking calendar loads only on click', () => {
   // a font-swap shift, which every page has and D24 doesn't own, can't land in the measured window.
   test('showing the calendar box shifts nothing, even when its script runs after the first paint', async ({
     page,
+    browserName,
   }) => {
+    test.skip(browserName !== 'chromium', 'Measures layout shifts with an API only Chromium has');
     await stubThirdParties(page);
     let release = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));

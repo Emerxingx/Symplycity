@@ -8,6 +8,11 @@
 import { defineConfig, devices } from '@playwright/test';
 import { OWN_ORIGIN, PORT } from './tests/e2e/origin';
 
+// PW_BROWSER=firefox|webkit runs the same suite in that engine (needs `npx playwright install <name>`).
+const engine = { firefox: devices['Desktop Firefox'], webkit: devices['Desktop Safari'] }[
+  process.env.PW_BROWSER ?? ''
+];
+
 const channel = process.env.PW_CHANNEL ?? (process.env.CI ? undefined : 'msedge');
 
 export default defineConfig({
@@ -25,13 +30,15 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    {
-      name: 'chromium',
-      use: {
-        ...devices['Desktop Chrome'],
-        ...(channel && channel !== 'chromium' ? { channel } : {}),
-      },
-    },
+    engine
+      ? { name: process.env.PW_BROWSER!, use: { ...engine } }
+      : {
+          name: 'chromium',
+          use: {
+            ...devices['Desktop Chrome'],
+            ...(channel && channel !== 'chromium' ? { channel } : {}),
+          },
+        },
   ],
   webServer: {
     command: `node node_modules/astro/bin/astro.mjs preview --host 127.0.0.1 --port ${PORT}`,

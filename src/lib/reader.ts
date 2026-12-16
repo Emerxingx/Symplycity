@@ -23,6 +23,8 @@ export const issueSchema = z
         z
           .object({
             image: imageSchema,
+            /** The page's words, for in-issue search. Optional: no search box without it. */
+            text: z.string().trim().max(5000).optional(),
             /** Percent boxes (0-100) over the page; links go to internal pages only. */
             hotspots: z
               .array(

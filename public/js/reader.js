@@ -16,7 +16,6 @@
   var fullBtn = root.querySelector('[data-rd-full]');
   var current = 1;
   var zoom = 1;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   root.classList.add('is-enhanced');
   tools.hidden = false;
@@ -115,11 +114,36 @@
     if (Math.abs(dx) > 50) show(current + (dx < 0 ? 1 : -1));
   });
 
+  // In-issue search: go to the next page (after this one, wrapping) whose text has the words.
+  var search = root.querySelector('[data-rd-search]');
+  if (search) {
+    var found = search.querySelector('[data-rd-found]');
+    search.hidden = false;
+    search.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = search.elements.q.value.trim().toLowerCase();
+      if (!q) return;
+      var hits = [];
+      pages.forEach(function (p, i) {
+        if ((p.getAttribute('data-text') || '').toLowerCase().indexOf(q) !== -1) hits.push(i + 1);
+      });
+      if (!hits.length) {
+        found.textContent = 'No pages found';
+        return;
+      }
+      var to =
+        hits.filter(function (n) {
+          return n > current;
+        })[0] || hits[0];
+      show(to);
+      found.textContent = 'Found on ' + (hits.length === 1 ? 'page ' : 'pages ') + hits.join(', ');
+    });
+  }
+
   var m = /#p=(\d+)/.exec(location.hash);
   show(m ? Number(m[1]) : 1, false);
   window.addEventListener('hashchange', function () {
     var h = /#p=(\d+)/.exec(location.hash);
     if (h) show(Number(h[1]), false);
   });
-  reduce.addEventListener('change', function () {});
 })();

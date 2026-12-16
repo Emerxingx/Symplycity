@@ -15,7 +15,7 @@ const shots = [
   { file: photo('golden-ears-bridge-dusk'), secs: 3.5 },
   { file: `${intake}/clip9.webm`, video: true, at: 1, secs: 4 },
   { file: `${intake}/clip14.webm`, video: true, at: 1, secs: 3 },
-  { file: photo('open-magazine'), secs: 3 },
+  { file: photo('typewriter-desk'), secs: 3 },
 ];
 const browser = await chromium.launch({
   channel: 'msedge',

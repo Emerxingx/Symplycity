@@ -55,20 +55,6 @@
     "figures.publisher",
     true
   ],
-  "stock-alouette-lake-clouds": [
-    "ridge",
-    4,
-    "Cloud over the mountains around Alouette Lake",
-    "figures.archive",
-    true
-  ],
-  "stock-magazine-stack-held": [
-    "magazines",
-    4,
-    "A person holding a stack of independent magazines",
-    "panels.2",
-    false
-  ],
   "stock-golden-ears-winter": [
     "golden",
     6,
@@ -83,13 +69,6 @@
     "stories.0",
     true
   ],
-  "stock-golden-ears-meadow": [
-    "golden",
-    5,
-    "Meadow grasses below the Golden Ears",
-    "stories.1",
-    true
-  ],
   "stock-pumpkin-field": ["pumpkins", 9, "Pumpkins in a farm field in autumn", "stories.2", false],
   "stock-albion-ferry": [
     "albion",
@@ -98,28 +77,7 @@
     "stories.4",
     true
   ],
-  "stock-open-magazine": [
-    "magazines",
-    1,
-    "An open magazine showing a photo feature",
-    "panels.0",
-    false
-  ],
   "stock-market-produce": ["market2", 0, "Vegetables on a farmers market stall", "panels.1", false],
-  "stock-cafe-food-counter": [
-    "cafe",
-    0,
-    "Baking and drinks in a cafe counter display",
-    "bands.advertise",
-    false
-  ],
-  "stock-camera-and-books": [
-    "magazines",
-    8,
-    "A camera resting on a stack of books",
-    "figures.team",
-    false
-  ],
   "stock-pitt-lake-docks": [
     "pittlake",
     6,
@@ -134,5 +92,47 @@
     "figures.advertise",
     true
   ],
-  "stock-pumpkin-rows": ["pumpkins", 5, "Rows of pumpkins set out at a farm", "stories.3", false]
+  "stock-pumpkin-rows": ["pumpkins", 5, "Rows of pumpkins set out at a farm", "stories.3", false],
+  "stock-coffee-on-table": [
+    "coffee",
+    2,
+    "A latte on a tray on a wooden cafe table",
+    "panels.0",
+    false
+  ],
+  "stock-typewriter-desk": [
+    "camera",
+    1,
+    "Hands typing on an old typewriter at a wooden desk",
+    "panels.2",
+    false
+  ],
+  "stock-bread-loaves": [
+    "bread",
+    1,
+    "Fresh artisan loaves on a bakery table",
+    "bands.advertise",
+    false
+  ],
+  "stock-writing-notes": [
+    "writing",
+    1,
+    "A hand writing notes in a notebook",
+    "figures.team",
+    false
+  ],
+  "stock-pitt-river-bridge": [
+    "pittriver",
+    0,
+    "The Pitt River Bridge and log booms on the Pitt River",
+    "stories.1",
+    true
+  ],
+  "stock-pitt-river-bridge-1915": [
+    "pittriver",
+    1,
+    "A historic photograph of the provincial bridge over the Pitt River, opened in 1915",
+    "figures.archive",
+    true
+  ]
 }

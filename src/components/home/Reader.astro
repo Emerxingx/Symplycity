@@ -1,8 +1,8 @@
 ---
 // Digital magazine reader (supplementary §05). Server-rendered page list (so it works as a plain
 // scrolling list without JS), enhanced by /js/reader.js: page navigation (buttons, arrow keys, swipe,
-// #p=N deep links), zoom, thumbnails, fullscreen. No analytics or third-party code. Search and video are
-// not offered: they need a text layer and cleared video, which no issue has yet.
+// #p=N deep links), zoom, thumbnails, fullscreen. No analytics or third-party code. Search appears only for an issue with a text layer. Video is
+// not offered: it needs cleared footage, which no issue has yet.
 import { getImage } from 'astro:assets';
 import '../../styles/reader.css';
 import { issue } from '../../lib/reader';
@@ -55,6 +55,14 @@ const pages = await Promise.all(
       </button>
     </div>
   </div>
+  {pages.some((p) => p.text) && (
+    <form class="rd-search" role="search" data-rd-search hidden>
+      <label for="rd-q">Search this issue</label>
+      <input id="rd-q" type="search" name="q" maxlength="60" autocomplete="off" />
+      <button type="submit">Find</button>
+      <span class="meta" data-rd-found aria-live="polite" />
+    </form>
+  )}
   <div
     class="rd-stage"
     data-rd-stage
@@ -63,7 +71,7 @@ const pages = await Promise.all(
   >
     <ol class="rd-pages">
       {pages.map((p) => (
-        <li class="rd-page" data-rd-page data-page={p.i + 1}>
+        <li class="rd-page" data-rd-page data-page={p.i + 1} data-text={p.text}>
           <div class="rd-sheet">
             <img
               class="rd-sheet-img"

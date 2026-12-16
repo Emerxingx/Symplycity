@@ -68,7 +68,7 @@ const scale = [
 ];
 ---
 
-<style is:inline set:html={faces}></style>
+<Fragment set:html={`<style>${faces}</style>`} />
 
 <div class="tc">
   <h1>Typography comparison</h1>
@@ -108,20 +108,24 @@ const scale = [
     margin-inline: auto;
     padding: var(--space-7) var(--page-margin);
   }
+
   .tc-note {
     max-width: 46rem;
   }
+
   .tc-pair {
     margin-top: var(--space-8);
     padding-top: var(--space-6);
     border-top: 0.25rem solid var(--color-heading);
   }
+
   .tc-pair h2 {
     margin-top: 0;
     font-family: var(--tc-ui);
     font-weight: 600;
     font-size: var(--text-h4);
   }
+
   .tc-nav {
     font-family: var(--tc-ui);
     font-size: 0.8125rem;
@@ -130,6 +134,7 @@ const scale = [
     text-transform: uppercase;
     color: var(--color-heading);
   }
+
   .tc-label {
     font-family: var(--tc-ui);
     font-size: 0.8125rem;
@@ -137,16 +142,19 @@ const scale = [
     text-transform: uppercase;
     color: var(--color-brand);
   }
+
   .tc-row {
     padding-block: var(--space-4);
     border-top: var(--rule-width) solid var(--color-rule);
   }
+
   .tc-spec {
     margin: 0 0 var(--space-2);
     font-family: var(--tc-ui);
     font-size: var(--text-meta);
     color: var(--color-meta);
   }
+
   .tc-sample {
     max-width: 40rem;
     margin: 0;
