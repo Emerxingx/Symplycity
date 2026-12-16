@@ -56,10 +56,10 @@ for key, url, tpl, st, status, note, owner in [
 for case in ["sparse (required fields only)", "long (max-length title, many blocks)", "missing (optional image/blocks absent)"]:
     cid = case.split(" ")[0]
     for vp in ["320", "1440"]:
-        add(id=f"cms-{cid}-{vp}-ch", route_pattern="/{slug}/ and /{city}/{slug}/", test_url="fixture page (to add under a test-only content folder)",
+        add(id=f"cms-{cid}-{vp}-ch", route_pattern="/{slug}/ and /{city}/{slug}/", test_url="fixture page (tests/fixtures/content, launch-fixtures.spec.ts)",
             template="cms-page", role="reader", state=case, viewport=vp, engine="chromium", owner="QA + web-dev", baseline="none",
-            expected=EXP_VIS + "; no empty headings or wrappers; long words wrap", status="blocked",
-            notes="No fixture content exists; needs a non-production fixture set (A3 deterministic fixtures)")
+            expected=EXP_VIS + "; no empty headings or wrappers; long words wrap", status="untested",
+            notes="Fixture set exists (QA e8dbf4b, tests/fixtures/content; check-no-fixtures guards dist); cms-long carries DEF-ARCH-3 until #94 merges; needs RC CI evidence")
 
 # City booking page and second-city behaviour
 for vp in ["320", "1440"]:
@@ -68,7 +68,7 @@ for vp in ["320", "1440"]:
         status="blocked", notes="URL coverage 0: template only renders for a publisher with https://calendly.com booking_url. Needs a fixture city")
 add(id="twocity-1440-ch", route_pattern="/{city}/ (second city)", test_url="fixture city-b", template="city-home", role="reader", state="two cities launched",
     viewport="1440", engine="chromium", owner="web-dev", baseline="none", expected="header city line and Book a call follow the path; Home loses city line (P13)",
-    status="blocked", notes="Unit-tested (#82); rendered check needs a two-city fixture build")
+    status="untested", notes="Unit-tested (#82); two-city fixture build exists (launch-fixtures.spec.ts, QA e8dbf4b); P13 fixed in #90; needs RC CI evidence")
 
 # Redirects, machine routes, handler
 for rid, pat, url, exp, status, note, owner in [
