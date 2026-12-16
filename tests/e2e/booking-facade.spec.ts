@@ -39,6 +39,11 @@ async function stubThirdParties(page: Page) {
 const shifts = (page: Page) =>
   page.evaluate(() => (window as unknown as { __shifts: Shift[] }).__shifts);
 
+// Layout-shift entries are a Chromium API; Firefox and WebKit report none, so a shift check there would
+// pass on no data. Those checks are skipped (reported as skipped) where the API doesn't exist.
+const noShiftApi = (page: Page) =>
+  page.evaluate(() => !PerformanceObserver.supportedEntryTypes.includes('layout-shift'));
+
 test.describe('D24: the booking calendar loads only on click', () => {
   test('nothing third-party before the click, one Calendly frame after it', async ({ page }) => {
     await stubThirdParties(page);
@@ -76,6 +81,13 @@ test.describe('D24: the booking calendar loads only on click', () => {
     await expect.poll(() => requested).toEqual([src]);
 
     // The page grows from the 16rem box to the 700 px frame on the click: input-driven, so not CLS.
+    if (await noShiftApi(page)) {
+      test.info().annotations.push({
+        type: 'not measured',
+        description: 'layout shifts after the click: no layout-shift API in this engine',
+      });
+      return;
+    }
     const after = (await shifts(page)).slice(before.length);
     expect(
       after.filter((e) => !e.recent),
@@ -89,8 +101,10 @@ test.describe('D24: the booking calendar loads only on click', () => {
   // a font-swap shift, which every page has and D24 doesn't own, can't land in the measured window.
   test('showing the calendar box shifts nothing, even when its script runs after the first paint', async ({
     page,
+    browserName,
   }) => {
     await stubThirdParties(page);
+    test.skip(browserName !== 'chromium', 'no layout-shift API in this engine');
     let release = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));
     await page.route('**/js/book.js', async (route) => {
