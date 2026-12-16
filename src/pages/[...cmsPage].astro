@@ -2,6 +2,8 @@
 // Pages built in the CMS (src/content/pages/<city|site>/<slug>.json). Published pages only. A city
 // page lives at /<city>/<slug>/, a site page at /<slug>/. A CMS page may not take a path that a
 // coded page (seo.ts PAGES) already has: the build fails instead of one silently replacing the other.
+// A page with noindex: true (the CMS's "Hide from search engines") is noindex in every build, with
+// no canonical, and is left out of the sitemap (cmsPageInSitemap).
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import BlockRenderer from '../components/blocks/BlockRenderer.astro';
@@ -31,7 +33,12 @@ const page: PageSeo = {
 };
 ---
 
-<Base page={page} graph={[organization(), website(), webPage(page)]} wide>
+<Base
+  page={page}
+  graph={[organization(), website(), webPage(page)]}
+  noindex={entry.data.noindex === true}
+  wide
+>
   <BlockRenderer
     blocks={entry.data.blocks}
     file={`src/content/pages/${entry.id}.json`}

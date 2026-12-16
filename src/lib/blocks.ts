@@ -214,6 +214,7 @@ export const pageSchema = z
     city: z.union([slug, z.literal('site')]),
     status: z.enum(['draft', 'published']),
     seo: z.object({ title: text(60), description: text(155) }).strict(),
+    noindex: z.boolean().optional(), // true = never indexed (meta robots, out of the sitemap); absent = indexable
     blocks: blocksSchema,
   })
   .strict();

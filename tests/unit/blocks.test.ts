@@ -19,6 +19,12 @@ describe('page blocks', () => {
     expect(BLOCK_TYPES).toHaveLength(13);
     expect(new Set(BLOCK_TYPES).size).toBe(13);
   });
+  it('takes an optional noindex flag, and only a boolean (R1 /links/)', () => {
+    expect(ok(page([hero]))).toBe(true); // absent = indexable
+    expect(ok(page([hero], { noindex: true }))).toBe(true);
+    expect(ok(page([hero], { noindex: false }))).toBe(true);
+    expect(ok(page([hero], { noindex: 'yes' }))).toBe(false);
+  });
   it('keeps variants to closed two-value enums', () => {
     const b = (v: object) => blockSchema.safeParse(v).success;
     expect(
