@@ -1,4 +1,5 @@
 ---
+import PageBand from '../../components/home/PageBand.astro';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../lib/site';
 import { longDate, organization, PAGES, PERIODICAL_ID, periodical, webPage } from '../../lib/seo';
@@ -8,6 +9,7 @@ const graph = [organization(), periodical(), webPage(page, 'CollectionPage', PER
 ---
 
 <Base page={page} graph={graph}>
+  <PageBand slot="band" name="maple_meadows" />
   <h1>Maple Ridge &amp; Pitt Meadows</h1>
   <p class="lede">
     {site.title} is the community magazine for Maple Ridge and Pitt Meadows, British Columbia.

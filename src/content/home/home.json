@@ -5,11 +5,17 @@
     "support": "Discover the people, places and local businesses that make your community extraordinary.",
     "cta_primary": {
       "label": "Explore our magazines",
-      "target": { "kind": "internal", "path": "/maple-meadows/" }
+      "target": {
+        "kind": "internal",
+        "path": "/maple-meadows/"
+      }
     },
     "cta_secondary": {
       "label": "Advertise with us",
-      "target": { "kind": "internal", "path": "/advertise/" }
+      "target": {
+        "kind": "internal",
+        "path": "/advertise/"
+      }
     },
     "image": {
       "src": "dev-placeholder/dev-ph-hero-16x9.jpg",
@@ -88,7 +94,10 @@
       "heading": "Discover the stories around you.",
       "cta": {
         "label": "Explore magazines",
-        "target": { "kind": "internal", "path": "/maple-meadows/" }
+        "target": {
+          "kind": "internal",
+          "path": "/maple-meadows/"
+        }
       },
       "image": {
         "src": "dev-placeholder/dev-ph-panel-readers-4x5.jpg",
@@ -102,7 +111,10 @@
       "heading": "Become a familiar name in your neighbourhood.",
       "cta": {
         "label": "Advertise with us",
-        "target": { "kind": "internal", "path": "/advertise/" }
+        "target": {
+          "kind": "internal",
+          "path": "/advertise/"
+        }
       },
       "image": {
         "src": "dev-placeholder/dev-ph-panel-business-4x5.jpg",
@@ -116,7 +128,10 @@
       "heading": "Bring your community's stories to life.",
       "cta": {
         "label": "Talk to us about publishing",
-        "target": { "kind": "internal", "path": "/contact/" }
+        "target": {
+          "kind": "internal",
+          "path": "/contact/"
+        }
       },
       "image": {
         "src": "dev-placeholder/dev-ph-panel-publishers-4x5.jpg",
@@ -133,7 +148,10 @@
     "text": "SymplyCity: Maple Meadows is the free community magazine for Maple Ridge and Pitt Meadows. Every cover and centre story features a local family, person, business or organization, in their own words. Paid content is always labelled, and we never print a home address.",
     "cta": {
       "label": "Discover Maple Meadows",
-      "target": { "kind": "internal", "path": "/maple-meadows/" }
+      "target": {
+        "kind": "internal",
+        "path": "/maple-meadows/"
+      }
     },
     "image": {
       "src": "dev-placeholder/dev-ph-feature-split-4x5.jpg",
@@ -208,5 +226,37 @@
         "focus": "centre"
       }
     }
-  ]
+  ],
+  "bands": {
+    "maple_meadows": {
+      "src": "dev-placeholder/dev-ph-band-maple-meadows-21x9.jpg",
+      "alt": "Development placeholder: warm layered hills",
+      "decorative": false,
+      "focus": "top"
+    },
+    "about": {
+      "src": "dev-placeholder/dev-ph-band-about-21x9.jpg",
+      "alt": "Development placeholder: monochrome hills",
+      "decorative": false,
+      "focus": "top"
+    },
+    "advertise": {
+      "src": "dev-placeholder/dev-ph-band-advertise-21x9.jpg",
+      "alt": "Development placeholder: sand-coloured hills",
+      "decorative": false,
+      "focus": "top"
+    },
+    "contact": {
+      "src": "dev-placeholder/dev-ph-band-contact-21x9.jpg",
+      "alt": "Development placeholder: cool grey hills",
+      "decorative": false,
+      "focus": "top"
+    },
+    "albion_life": {
+      "src": "dev-placeholder/dev-ph-band-albion-life-21x9.jpg",
+      "alt": "Development placeholder: warm grey hills",
+      "decorative": false,
+      "focus": "top"
+    }
+  }
 }

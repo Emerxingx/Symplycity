@@ -82,6 +82,16 @@ export const homeSchema = z
         image: imageSchema,
       })
       .strict(),
+    /** Wide image under the header on inner pages (21:9). */
+    bands: z
+      .object({
+        maple_meadows: imageSchema,
+        about: imageSchema,
+        advertise: imageSchema,
+        contact: imageSchema,
+        albion_life: imageSchema,
+      })
+      .strict(),
     stories: z
       .array(
         z
@@ -110,6 +120,7 @@ const used: string[] = [
   ...home.rail.editions.map((e) => e.cover.src),
   ...home.panels.map((p) => p.image.src),
   home.featured.image.src,
+  ...Object.values(home.bands).map((b) => b.src),
   ...home.stories.map((s) => s.image.src),
 ].filter((s): s is string => Boolean(s));
 for (const src of used) if (isPlaceholder(src)) assertNotPlaceholderInProduction(src);

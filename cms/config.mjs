@@ -385,6 +385,18 @@ export const homeCollection = () => ({
           ],
         },
         {
+          name: 'bands',
+          label: 'Wide photos under the header on inner pages (21:9)',
+          widget: 'object',
+          fields: [
+            homeImage('maple_meadows', 'Maple Meadows page'),
+            homeImage('about', 'About page'),
+            homeImage('advertise', 'Advertise page'),
+            homeImage('contact', 'Contact page'),
+            homeImage('albion_life', 'Albion Life archive page'),
+          ],
+        },
+        {
           name: 'stories',
           label: 'Stories worth sharing (first one is the lead)',
           widget: 'list',

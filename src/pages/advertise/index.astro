@@ -4,6 +4,7 @@
 // CTA order (D20): "Find your magazine" leads here; city pages lead with "Book a call".
 import BrandText from '../../components/BrandText.astro';
 import '../../styles/blocks.css';
+import PageBand from '../../components/home/PageBand.astro';
 import Base from '../../layouts/Base.astro';
 import CardGrid from '../../components/blocks/CardGrid.astro';
 import CtaBand from '../../components/blocks/CtaBand.astro';
@@ -39,6 +40,7 @@ const faq = [
 ---
 
 <Base page={page} graph={graph} wide>
+  <PageBand slot="band" name="advertise" />
   <section class="block tone-inverse advertise-hero">
     <div class="block-inner hero-grid">
       <div class="hero-text">

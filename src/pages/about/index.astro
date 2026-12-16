@@ -2,6 +2,7 @@
 import BrandText from '../../components/BrandText.astro';
 import TaglineText from '../../components/TaglineText.astro';
 import { getCollection } from 'astro:content';
+import PageBand from '../../components/home/PageBand.astro';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../lib/site';
 import { organization, ORG_ID, PAGES, webPage, website } from '../../lib/seo';
@@ -12,6 +13,7 @@ const team = (await getCollection('team')).map((t) => t.data).sort((a, b) => a.o
 ---
 
 <Base page={page} graph={graph}>
+  <PageBand slot="band" name="about" />
   <h1>
     About <BrandText text={site.name} />
   </h1>

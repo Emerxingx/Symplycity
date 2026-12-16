@@ -1,5 +1,6 @@
 ---
 import BrandText from '../../components/BrandText.astro';
+import PageBand from '../../components/home/PageBand.astro';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../lib/site';
 import { headerBookHref } from '../../lib/nav';
@@ -15,6 +16,7 @@ const graph = [
 ---
 
 <Base page={page} graph={graph}>
+  <PageBand slot="band" name="albion_life" />
   <h1>Albion Life: the magazines we have already published</h1>
   <p class="lede">
     Before {site.title}, EmerXing Media published {ALBION_LIFE.name}, a community magazine for

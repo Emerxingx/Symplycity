@@ -1,5 +1,6 @@
 ---
 import BrandText from '../../components/BrandText.astro';
+import PageBand from '../../components/home/PageBand.astro';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../lib/site';
 import { BOOK_HREF } from '../../lib/nav';
@@ -10,6 +11,7 @@ const graph = [organization(), webPage(page, 'ContactPage', ORG_ID)];
 ---
 
 <Base page={page} graph={graph}>
+  <PageBand slot="band" name="contact" />
   <h1>
     Contact <BrandText text={site.name} />
   </h1>

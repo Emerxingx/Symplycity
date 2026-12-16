@@ -10,7 +10,7 @@ Every dev-only placeholder, and what replaces it. A production build fails while
 | public/media/video/dev-hero-loop.webm | hero video | approved 15-30 s footage, MP4 + WebM | 1080p, muted, under 6 MB each | none yet (see HERO-VIDEO-BRIEF.md) |
 | dev-ph-cover-maple-meadows-2701.jpg | rail: first Maple Meadows edition | the printed January 2027 cover | 1200x1600 | not yet printed |
 | dev-ph-cover-albion-life-2611.jpg, ...-2610.jpg | rail: Albion Life archive | printed covers, with release for people on them | 1200x1600 | blocked: releases |
-| dev-ph-panel-readers/business/publishers-4x5.jpg | three audience panels | one cleared photo each | 1200x1500 | IMG_9023, IMG_9443, IMG_9331 |
+| dev-ph-panel-readers/business/publishers-4x5.jpg | three audience panels | one cleared photo each | 1200x1500 | IMG_9023, IMG_9443, IMG_9440 |
 | dev-ph-feature-split-4x5.jpg | Introducing Maple Meadows | Maple Ridge or Pitt Meadows scene | 1200x1500 | IMG_9394 |
 | dev-ph-story-lead-3x2.jpg, dev-ph-story-a..d-3x2.jpg | Stories worth sharing | story photos, released | 1600x1067 / 1200x800 | creek set |
 | dev-ph-band-21x9.jpg | wide band for inner pages | scene | 2400x1030 | IMG_9022 |
