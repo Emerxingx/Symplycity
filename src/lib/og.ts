@@ -47,10 +47,6 @@ const CARDS = {
     'albion-life',
     'SymplyCity.com: Where we started. Albion Life. The magazines that grew into SymplyCity.',
   ),
-  book: card(
-    'book',
-    'SymplyCity.com: For local businesses. Book a Founding Partner call. Plan your place in the magazine.',
-  ),
   contact: card(
     'contact',
     'SymplyCity.com: Contact SymplyCity. Get in touch. Share a story, or talk to us about advertising.',
@@ -61,7 +57,8 @@ const CARDS = {
   ),
 } as const;
 
-/** Pages with a card of their own. */
+/** Pages with a card of their own. /book/ uses the default: book.png still says "Book a Founding Partner
+ *  call", and since D13 /book/ is the neutral "Book a call with SymplyCity" (media's neutral card is R2). */
 const BY_PATH: Record<string, OgImage> = {
   '/': CARDS.home,
   '/maple-meadows/': CARDS.mapleMeadows,
@@ -69,7 +66,6 @@ const BY_PATH: Record<string, OgImage> = {
   '/advertise/': CARDS.advertise,
   '/about/': CARDS.about,
   '/albion-life/': CARDS.albionLife,
-  '/book/': CARDS.book,
   '/contact/': CARDS.contact,
   '/about/standards/': CARDS.standards,
 };
