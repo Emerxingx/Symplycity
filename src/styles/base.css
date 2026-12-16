@@ -118,6 +118,11 @@
 html {
   color-scheme: light;
   text-size-adjust: 100%;
+
+  /* An anchor jump (/maple-meadows/#nominate, #lead-form) stops a little below the top edge, so the
+     target lands fully in view instead of flush at 0 or a subpixel above it. The header isn't sticky,
+     so nothing has to be cleared. */
+  scroll-padding-top: var(--space-4);
 }
 
 body {
