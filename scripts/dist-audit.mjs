@@ -165,6 +165,22 @@ for (const [path, file] of built) {
   ]) {
     if (!metaContent(html, k, v)) report('og', path, `missing ${v}`);
   }
+  // Link previews (DEF-WEB-4): every page names a preview image that is a built file on this origin,
+  // with its size, type and alt text, and the large X card points at the same image.
+  const ogImage = attr(metaContent(html, 'property', 'og:image') ?? '', 'content');
+  if (!ogImage) report('og-image', path, 'missing og:image');
+  else if (!ogImage.startsWith(`${ORIGIN}/`))
+    report('og-image', path, `og:image must be absolute on ${ORIGIN}: ${ogImage}`);
+  else if (!existsSync(join(DIST, new URL(ogImage).pathname)))
+    report('og-image', path, `og:image is not a built file: ${ogImage}`);
+  for (const p of ['og:image:width', 'og:image:height', 'og:image:type', 'og:image:alt']) {
+    if (!attr(metaContent(html, 'property', p) ?? '', 'content'))
+      report('og-image', path, `missing ${p}`);
+  }
+  if (attr(metaContent(html, 'name', 'twitter:card') ?? '', 'content') !== 'summary_large_image')
+    report('og-image', path, 'twitter:card must be summary_large_image');
+  if (ogImage && attr(metaContent(html, 'name', 'twitter:image') ?? '', 'content') !== ogImage)
+    report('og-image', path, 'twitter:image must match og:image');
   const robots = metaContent(html, 'name', 'robots');
   const noindex = !!robots && /noindex/.test(attr(robots, 'content') ?? '');
   if (production && row?.indexable && noindex) report('robots', path, 'noindex in production');
