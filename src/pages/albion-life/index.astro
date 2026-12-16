@@ -1,4 +1,5 @@
 ---
+import BrandText from '../../components/BrandText.astro';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../lib/site';
 import { headerBookHref } from '../../lib/nav';
@@ -53,7 +54,9 @@ const graph = [
     </li>
   </ul>
 
-  <h2>Be part of {site.title}</h2>
+  <h2>
+    Be part of <BrandText text={site.title} />
+  </h2>
   <p>
     The Founding Partner program for Maple Ridge &amp; Pitt Meadows is open to one business per
     category. <a href={PAGES.advertise.path}>How advertising works</a>.

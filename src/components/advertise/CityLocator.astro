@@ -2,6 +2,7 @@
 // city-locator (ux-spec 03 P4a §2, copy-deck v3 §C/v3.1): every city that takes advertising, as plain
 // links grouped by country and region. This list is the no-JS state and the default; search by
 // city or postal/ZIP code is an enhancement that comes later. No match: tell us via the lead form.
+import BrandText from '../BrandText.astro';
 import { citiesByRegion } from '../../lib/cities';
 import { site } from '../../lib/site';
 
@@ -10,8 +11,12 @@ const groups = citiesByRegion();
 
 <section class="block city-locator" id="find" aria-labelledby="find-heading">
   <div class="block-inner">
-    <h2 id="find-heading">Find your {site.name} magazine</h2>
-    <h3 class="list-heading">Cities with a {site.name} magazine</h3>
+    <h2 id="find-heading">
+      Find your <BrandText text={site.name} /> magazine
+    </h2>
+    <h3 class="list-heading">
+      Cities with a <BrandText text={site.name} /> magazine
+    </h3>
     {groups.map((g) => (
       <div class="country">
         <h4>{g.country}</h4>

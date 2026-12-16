@@ -92,6 +92,7 @@ describe('dist audit', { timeout: 30_000 }, () => {
       'without the red Ys',
       { body: '<p class="lede">SymplyCity. Your City. Your Community. Your Story.</p>' },
     ],
+    ['brand-y', 'without the red ys', { body: '<h2>About SymplyCity</h2>' }],
     ['contact', 'is not 778-887-8465', { body: '<a href="tel:+16045550100">call</a>' }],
     ['alt', 'filename alt', { body: '<img src="/a.jpg" alt="IMG_4031.jpg" width="1" height="1">' }],
     ['cls', 'without width/height', { body: '<img src="/a.jpg" alt="A family on a porch">' }],
@@ -164,6 +165,13 @@ describe('dist audit', { timeout: 30_000 }, () => {
     const body =
       '<p>Our promise, "Your City. Your Community. Your Story.", guides every issue.</p>';
     const r = audit('tagline-quoted', { 'index.html': page('/', { body }), ...notFound }, ['/']);
+    expect(r.out).toContain('0 errors');
+  });
+
+  it('passes a heading whose SymplyCity ys are wrapped (BrandText.astro)', () => {
+    const y = '<span class="brand-y" data-astro-cid-x>y</span>';
+    const body = `<h2>About S${y}mpl${y}Cit${y}.com</h2><p>SymplyCity in prose stays one colour.</p>`;
+    const r = audit('brand-y-ok', { 'index.html': page('/', { body }), ...notFound }, ['/']);
     expect(r.out).toContain('0 errors');
   });
 

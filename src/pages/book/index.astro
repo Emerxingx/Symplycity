@@ -3,6 +3,7 @@
 // without a publisher calendar (those have /<city>/book/, D22) and for would-be publishers
 // (architect, ux-spec 07). The phone and booking-page link sit above the frame as
 // the no-iframe fallback. No footer CTA pair here (ux-spec G3). Copy: copy-deck v5.1 §5.
+import BrandText from '../../components/BrandText.astro';
 import Base from '../../layouts/Base.astro';
 import BookingFrame from '../../components/booking/BookingFrame.astro';
 import { site } from '../../lib/site';
@@ -13,7 +14,9 @@ const graph = [organization(), website(), webPage(page)];
 ---
 
 <Base page={page} graph={graph}>
-  <h1>Book a call with {site.name}</h1>
+  <h1>
+    Book a call with <BrandText text={site.name} />
+  </h1>
   <p class="lede">
     Talk to us about advertising in your city's magazine, or about publishing {site.name} in yours.
     Pick a time below and tell us which it's about, or call{' '}

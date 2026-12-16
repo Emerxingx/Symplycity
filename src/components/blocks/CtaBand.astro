@@ -1,5 +1,6 @@
 ---
 // cta-band: a closing call to action (h2, one sentence, one or two buttons). tone: default | inverse.
+import BrandText from '../BrandText.astro';
 import type { BlockOf } from '../../lib/blocks';
 import TargetLink from './TargetLink.astro';
 
@@ -11,7 +12,9 @@ const { heading, text, cta, cta_secondary, tone } = Astro.props.block;
 
 <section class:list={['block', 'block-cta-band', `tone-${tone}`]}>
   <div class="block-inner measure">
-    <h2>{heading}</h2>
+    <h2>
+      <BrandText text={heading} />
+    </h2>
     <p>{text}</p>
     <div class="cta-row">
       <TargetLink target={cta.target} class="cta">

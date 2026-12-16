@@ -1,6 +1,7 @@
 ---
 // faq: questions as <details>, answers in block Markdown. Plain visible text with no FAQPage markup
 // (decision D2). One open at a time (name="faq"). Only approved answers go in (C-03).
+import BrandText from '../BrandText.astro';
 import type { BlockOf } from '../../lib/blocks';
 import Markdown from './Markdown.astro';
 
@@ -13,7 +14,9 @@ const { block, where } = Astro.props;
 
 <section class="block faq">
   <div class="block-inner measure">
-    <h2>{block.heading ?? 'Questions'}</h2>
+    <h2>
+      <BrandText text={block.heading ?? 'Questions'} />
+    </h2>
     {block.items.map((item, i) => (
       <details name="faq">
         <summary>{item.q}</summary>

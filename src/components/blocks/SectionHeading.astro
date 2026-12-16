@@ -1,5 +1,6 @@
 ---
 // section-heading: an h2 with an optional intro, to open a run of blocks.
+import BrandText from '../BrandText.astro';
 import type { BlockOf } from '../../lib/blocks';
 
 interface Props {
@@ -10,7 +11,9 @@ const { heading, intro } = Astro.props.block;
 
 <section class="block block-section-heading">
   <div class="block-inner measure">
-    <h2>{heading}</h2>
+    <h2>
+      <BrandText text={heading} />
+    </h2>
     {intro && <p class="lede">{intro}</p>}
   </div>
 </section>
