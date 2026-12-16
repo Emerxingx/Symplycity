@@ -109,17 +109,10 @@ for (const width of [390, 1440]) {
     await cityLine(page);
     await leg(page, '/maple-meadows/', 'a[href="/albion-life/"]', /^\/albion-life\/$/, 'Magazines');
     await cityLine(page);
-    const pdf = await page
-      .locator('main a[href$=".pdf"]')
-      .first()
-      .getAttribute('href')
-      .catch(() => null);
-    expect.soft(pdf, 'an edition PDF link on /albion-life/').not.toBeNull();
-    if (pdf) {
-      const r = await page.request.get(pdf);
-      expect.soft(r.status(), 'edition PDF opens').toBe(200);
-    }
-    note(`home → Stories → Magazines by keyboard at ${width}px; PDF ${pdf ?? 'none'}`);
+    // R1 ends the journey at the edition list (PDFs are R2; architect, matrix 0c20e82).
+    const editions = await page.locator('main section[id] h2').count();
+    expect.soft(editions, 'the edition list on /albion-life/').toBeGreaterThanOrEqual(2);
+    note(`home → Stories → Magazines (${editions} editions) by keyboard at ${width}px`);
   });
 
   test(`j-advertiser-${width}`, LAUNCH, async ({ page }) => {
