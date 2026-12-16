@@ -29,7 +29,7 @@ No form is submitted. The advertiser journey stops at client-side validation.
 | --- | --- | --- | --- | --- | --- |
 | J-R-1440 | Reader | 1440 | Home → header Stories → `/maple-meadows/` → header Magazines → `/albion-life/` → an edition PDF link resolves. The header city line stays "Maple Meadows"; every step is a link reachable by Tab | untested | |
 | J-R-390 | Reader | 390 | Same, through Menu | untested | |
-| J-A-1440 | Advertiser | 1440 | Story page or Home → header Advertise (to `/maple-meadows/advertise/` if D7-03 is in the RC, else `/advertise/` → locator → city) → Tab to the form → submit empty → focus on the error summary, 6 errors listed, a summary link focuses its field; type a bad postal code → only the postal message | untested | |
+| J-A-1440 | Advertiser | 1440 | Story page or Home → header Advertise (to `/maple-meadows/advertise/` if D7-03 is in the RC, else `/advertise/` → locator → city) → Tab to the form → submit empty → the browser's validation keeps the page and focuses `#name`; fill name to phone with test words and postal `12` → focus on `#postal`. Then load `?errors=name,business,email,phone,postal,city#lead-form` → focus on the error summary, 6 links, the postal link focuses `#postal` (D7-06). Nothing is sent | untested | |
 | J-A-390 | Advertiser | 390 | Same, through Menu | untested | |
 | J-N-1440 | Nominate | 1440 | Header Nominate → `/maple-meadows/#nominate` → the section is in view and its heading is announced; the email link has a subject and no body; the 404's Nominate link (D7-09) goes to the same place | untested | |
 | J-N-390 | Nominate | 390 | Same, through Menu | untested | |
