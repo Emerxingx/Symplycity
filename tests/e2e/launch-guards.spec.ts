@@ -487,6 +487,48 @@ exact('links', async (page) => {
   // The sitemap part is row sitemap-pr87 (production build).
 });
 
+// #102 (Avi, Dec 16): every y of SymplyCity is red in headings; on a #111 band it takes the heading's
+// colour (red there is 2.82:1). Rendered values, not the source.
+exact('brand-y-dark', async (page) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await visit(page, '/advertise/');
+  const dark = await page.evaluate(() => {
+    const h = document.querySelector('.tone-inverse h1');
+    return {
+      heading: h ? getComputedStyle(h).color : '',
+      ys: [...(h?.querySelectorAll('.brand-y') ?? [])].map((y) => getComputedStyle(y).color),
+    };
+  });
+  expect.soft(dark.ys.length, '/advertise/ dark h1: three wrapped ys').toBe(3);
+  for (const c of dark.ys) expect.soft(c, '/advertise/ dark h1: y colour').toBe(dark.heading);
+  expect.soft(dark.heading, '/advertise/ dark h1 colour').toBe('rgb(255, 255, 255)');
+  await visit(page, '/about/');
+  const light = await page.evaluate(() =>
+    [...document.querySelectorAll('main h1 .brand-y')].map((y) => getComputedStyle(y).color),
+  );
+  expect.soft(light.length, '/about/ h1: three wrapped ys').toBe(3);
+  for (const c of light) expect.soft(c, '/about/ h1: y colour').toBe('rgb(188, 0, 0)');
+  note(`dark h1 ${dark.heading}, ys ${dark.ys.join(' ')}; /about/ ys ${light.join(' ')}`);
+});
+
+// The wrapped ys must not split the name: accessible name and rendered text read as one word in
+// every engine. (Playwright's accessible-name computation and innerText; not a screen reader.)
+test('brand-y-names', LAUNCH, async ({ page }) => {
+  test.info().annotations.push({ type: 'matrix-row', description: 'brand-y-names' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const [path, name] of <[string, string][]>[
+    ['/advertise/', 'Advertise with SymplyCity.com'],
+    ['/about/', 'About SymplyCity'],
+  ]) {
+    await visit(page, path);
+    await expect
+      .soft(page.getByRole('heading', { level: 1, name, exact: true }), `${path}: h1 name`)
+      .toHaveCount(1);
+    expect.soft((await page.locator('main h1').innerText()).trim(), `${path}: h1 text`).toBe(name);
+  }
+  note('h1 names: "Advertise with SymplyCity.com", "About SymplyCity"');
+});
+
 exact('og', async (page) => {
   await visit(page, '/');
   const og = await page.evaluate(async () => {
