@@ -319,9 +319,11 @@ for (const [key, url, expectPage] of [
           const r = panel.getBoundingClientRect();
           const hrefs = (q: string) =>
             [...document.querySelectorAll(q)].map((a) => a.getAttribute('href') ?? '');
-          const small = [...panel.querySelectorAll('a')].filter(
-            (a) => a.getBoundingClientRect().height < 24,
-          ).length;
+          // Shown links only (a link hidden at this width has no box); each listed with its height.
+          const small = [...panel.querySelectorAll('a')]
+            .map((a) => ({ a, h: a.getBoundingClientRect().height }))
+            .filter(({ h }) => h > 0 && h < 24)
+            .map(({ a, h }) => `${a.getAttribute('href')} ${h.toFixed(1)}px`);
           return {
             summaryH: s.getBoundingClientRect().height,
             name: s.textContent?.trim() ?? '',
@@ -335,7 +337,7 @@ for (const [key, url, expectPage] of [
         expect.soft(m.name, 'summary named Menu').toContain('Menu');
         expect.soft(m.fits, 'panel fits the width').toBe(true);
         for (const h of m.desktop) expect.soft(m.panel, `panel has ${h}`).toContain(h);
-        expect.soft(m.small, 'panel links under 24 px').toBe(0);
+        expect.soft(m.small, 'panel links under 24 px').toEqual([]);
         note(`menu open: summary ${m.summaryH}px; panel ${m.panel.length} links`);
       }
       await common(page, width, v);
