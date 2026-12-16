@@ -198,6 +198,19 @@ thumbnail match the script table.
 - **Audience:** everyone in the directive's audience list.
 - **Rule:** the cover in the reveal must be the real, approved cover (directive §6). No mock-up covers.
 
+## The December cover (Reels 05 and 06)
+
+Avi, Dec 15, SMM chat: "No, its not paid- but Maple Ridge Ortho is a partner".
+
+- **No #ad label:** the cover is not a paid feature, so Reels 05 and 06 carry no "#ad · Partner Spotlight" label and
+  no paid-partnership tag.
+- **Proposed disclosure:** Maple Ridge Orthodontics is a partner. That's a business relationship a viewer would want to
+  know about (Ad Standards Canada's disclosure guidance covers material connections, not just payment). So Reels 05
+  and 06 end their captions with: "On the cover: the team at Maple Ridge Orthodontics, a Maple Meadows Magazine
+  partner." Avi approves or strikes this line with the rest of each caption.
+- **Rights check (media's register):** the cover shows real staff. Before either reel is approved, confirm that the
+  release or consent for the cover also covers a social video of the cover. If it doesn't, ask the practice first.
+
 ## §12 14-day calendar (Pacific Time)
 
 **Launch date: Sun Dec 20, 2026** (Avi, Dec 15, SMM chat: "20 Dec 2026"), so Day 01 = Dec 20 and Day 14 = Jan 2.
