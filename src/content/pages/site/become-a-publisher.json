@@ -1,0 +1,59 @@
+{
+  "title": "Become a publisher (DRAFT: 4 facts wait on Avi, see copy-deck v5 §4)",
+  "city": "site",
+  "status": "draft",
+  "seo": {
+    "title": "Become a SymplyCity Publisher in Your City | SymplyCity.com",
+    "description": "A SymplyCity publisher runs the magazine in their own city, telling local stories and working with local businesses, with our model, standards and brand."
+  },
+  "blocks": [
+    {
+      "type": "hero",
+      "heading": "Become a SymplyCity publisher",
+      "lede": "A SymplyCity publisher brings SymplyCity to their own city. They find the local people, businesses and community groups whose stories fill each edition, and they work with the local businesses that pay for it. To start, talk to us."
+    },
+    {
+      "type": "card-grid",
+      "heading": "What a publisher does",
+      "style": "cards",
+      "cards": [
+        {
+          "title": "Finds the stories.",
+          "text": "Gets to know the families, people, businesses and community groups whose stories fill the cover and the centre pages, and makes sure each one is told in their own words."
+        },
+        {
+          "title": "Works with local businesses.",
+          "text": "Meets the local businesses that pay for the magazine and helps each one find its place in it, one business per category."
+        },
+        {
+          "title": "Knows the community.",
+          "text": "Lives in the city, knows its neighbourhoods and events, and keeps the magazine honest, useful and local."
+        }
+      ]
+    },
+    {
+      "type": "section-heading",
+      "heading": "Who we're looking for"
+    },
+    {
+      "type": "rich-text",
+      "body": "People who are rooted in their city and care about telling its stories honestly. You might already know its business owners, community groups and events, or you might be the neighbour everyone asks about what's on. Either way, you'd rather earn trust than make noise."
+    },
+    {
+      "type": "section-heading",
+      "heading": "The standards every title follows"
+    },
+    {
+      "type": "rich-text",
+      "body": "Every SymplyCity title follows the same editorial standards: stories before sales, a signed release from everyone featured, a guardian's consent for children, and clear labels on every paid page. [Read our editorial standards](/about/standards/)"
+    },
+    {
+      "type": "cta-band",
+      "heading": "Talk to us about publishing",
+      "text": "Tell us about your city and why you'd like to publish there. Book a call with our team, or email us.",
+      "cta": { "label": "Talk to us about publishing", "target": { "kind": "book" } },
+      "cta_secondary": { "label": "Email us", "target": { "kind": "email" } },
+      "tone": "inverse"
+    }
+  ]
+}

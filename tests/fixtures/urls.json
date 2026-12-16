@@ -48,6 +48,18 @@
       "seo": "contact",
       "template": "story",
       "indexable": true
+    },
+    {
+      "path": "/about/standards/",
+      "cms": "site/about/standards",
+      "template": "story",
+      "indexable": true
+    },
+    {
+      "path": "/accessibility/",
+      "cms": "site/accessibility",
+      "template": "story",
+      "indexable": true
     }
   ],
   "machine": [
