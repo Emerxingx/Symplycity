@@ -1,4 +1,5 @@
 ---
+import TaglineText from '../components/TaglineText.astro';
 import Base from '../layouts/Base.astro';
 import { site } from '../lib/site';
 import { headerBookHref } from '../lib/nav';
@@ -11,7 +12,7 @@ const graph = [organization(), website(), webPage(page, 'WebPage')];
 <Base page={page} graph={graph}>
   <h1>The community magazine for Maple Ridge &amp; Pitt Meadows</h1>
   <p class="lede">
-    {site.title}. {site.tagline}
+    {site.title}. <TaglineText />
   </p>
   <p>
     {site.title} tells the stories of Maple Ridge and Pitt Meadows, BC: the families, businesses and

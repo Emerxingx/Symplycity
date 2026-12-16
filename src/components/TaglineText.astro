@@ -1,0 +1,30 @@
+---
+// The tagline as live text (directive §1; BRAND-GUIDELINES §4): span.tagline, with the initial Y of
+// each "Your" in span.tagline-y, the brand red on light grounds. Only the letter is wrapped, so the
+// text, its accessible name and a copy-paste still read "Your City. Your Community. Your Story." The
+// dist audit's [tagline] rule fails any live tagline whose Ys are not wrapped. Placed artwork:
+// Tagline.astro.
+import { site } from '../lib/site';
+
+const parts = site.tagline.split(/(?=\bYour\b)/);
+---
+
+<span class="tagline">
+  {parts.map((p) =>
+    p.startsWith('Your') ? (
+      <>
+        <span class="tagline-y">Y</span>
+        {p.slice(1)}
+      </>
+    ) : (
+      p
+    ),
+  )}
+</span>
+
+<style>
+  /* BRAND-GUIDELINES §4: only the three Ys, never any other span added to the tagline later. */
+  .tagline-y {
+    color: var(--color-brand);
+  }
+</style>

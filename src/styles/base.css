@@ -252,7 +252,10 @@ time,
   line-height: var(--leading-ui);
 }
 
+/* Red on light grounds, white on #111 (D21 DESIGN-SYSTEM, COLOUR-PALETTE: the link role, which
+   .tone-inverse remaps to white). */
 .kicker {
+  color: var(--color-link);
   font-family: var(--font-ui);
   font-size: var(--text-kicker);
   font-weight: 700;

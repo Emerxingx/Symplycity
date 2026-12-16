@@ -1,6 +1,6 @@
 // Site navigation (ux-spec 01 §3). One list for the header, the mobile menu and the footer, so a
 // page added or renamed in PAGES moves everywhere at once.
-import { bookingPath, cities, cityForPath } from './cities';
+import { bookingPath, cities, cityForPath, takesAdvertising } from './cities';
 import type { City } from './schemas';
 import { PAGES } from './seo';
 import { site } from './site';
@@ -50,13 +50,17 @@ export const FOOTER_COLUMNS: { heading: string; items: NavItem[] }[] = [
 
 /**
  * The page's city context (ux-spec 04 §11.1, P13; architect, ux-spec 07): a city's own pages belong to
- * that city, from the path, so /city-b/ is never Maple Meadows. Home and the Albion Life archive belong
- * to the launch city (site.cityPath). National pages have none.
+ * that city, from the path, so /city-b/ is never Maple Meadows. The Albion Life archive belongs to the
+ * launch city (site.cityPath). Home does too, but only while exactly one city is launched (selling or
+ * live, P13): with two, Home is national, with no city line and /book/. National pages have none.
  */
 function contextCity(pagePath: string, list: City[]): City | undefined {
   const own = cityForPath(pagePath, list);
   if (own) return own;
-  const launch = pagePath === '/' || pagePath.startsWith(PAGES.albionLife.path);
+  // "Launched" = takes advertising (selling or live), the advertisingCities rule (P13, ux-spec 07).
+  const launched = list.filter(takesAdvertising);
+  const launch =
+    pagePath.startsWith(PAGES.albionLife.path) || (pagePath === '/' && launched.length === 1);
   return launch ? list.find((c) => `/${c.id}/` === site.cityPath) : undefined;
 }
 

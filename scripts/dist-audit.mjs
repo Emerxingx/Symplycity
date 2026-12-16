@@ -30,6 +30,8 @@ const production = (() => {
 
 let errors = 0;
 let warnings = 0;
+const TAGLINE = 'Your City. Your Community. Your Story.';
+
 function report(rule, where, msg) {
   if (KNOWN_GAPS.has(rule)) {
     warnings++;
@@ -188,6 +190,23 @@ for (const [path, file] of built) {
       if (!id.startsWith(`${ORIGIN}/`)) report('json-ld', path, `unstable @id ${id}`);
     }
   }
+
+  // Brand (directive §1, BRAND-GUIDELINES §4): the tagline as its own display line (a block whose whole
+  // text is the tagline, or a .lede ending with it) shows each initial Y of "Your" in the brand red,
+  // which TaglineText.astro does by wrapping the letter. Quoted inside a sentence it stays one colour.
+  for (const el of body.matchAll(
+    /<(p|h[1-6]|div|li|figcaption|blockquote)\b([^>]*)>([\s\S]*?)<\/\1>/gi,
+  )) {
+    const said = decode(el[3].replace(/<[^>]+>/g, ''))
+      .replace(/\s+/g, ' ')
+      .trim();
+    const display = said === TAGLINE || (/\blede\b/.test(el[2]) && said.endsWith(` ${TAGLINE}`));
+    if (display && /(^|>)[^<]*\bYour (City|Community|Story)\b/.test(el[3]))
+      report('tagline', path, 'display tagline without the red Ys; use TaglineText.astro');
+  }
+  // The wrapped letter must join its word: a space after it would read "Y our" on screen.
+  if (/class="[^"]*\btagline-y\b[^"]*"[^>]*>Y<\/span>\s/.test(body))
+    report('tagline', path, 'a space after the red Y ("Y our")');
 
   // Security and markup hygiene.
   for (const s of html.matchAll(/<script\b[^>]*>/gi)) {

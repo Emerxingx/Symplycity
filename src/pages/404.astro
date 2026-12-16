@@ -1,6 +1,7 @@
 ---
 // Real 404 (ux-spec 03 P11, copy-deck "404"). Astro builds it to /404.html; .htaccess serves it for
 // every 404 (ErrorDocument). Never indexed, so it has no canonical and is not in PAGES or the sitemap.
+import { NOMINATE_HREF } from '../lib/nav';
 import Base from '../layouts/Base.astro';
 import { site } from '../lib/site';
 import { organization, PAGES, type PageSeo } from '../lib/seo';
@@ -13,8 +14,8 @@ const page: PageSeo = {
 const links = [
   { href: PAGES.home.path, label: 'Home' },
   { href: PAGES.albionLife.path, label: 'Latest edition' },
-  // Until /maple-meadows/nominate/ exists (M8), nominations go through the contact page.
-  { href: PAGES.contact.path, label: 'Nominate a story' },
+  // The same destination as every other "Nominate" link (D7-09, DEF-WEB-2).
+  { href: NOMINATE_HREF, label: 'Nominate a story' },
 ];
 ---
 

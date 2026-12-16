@@ -41,11 +41,20 @@ describe('two cities (architect, ux-spec 07): the header follows the page city',
     }
   });
 
-  it('the launch city keeps its own pages, Home and the Albion Life archive', () => {
-    for (const path of ['/maple-meadows/', '/maple-meadows/advertise/', '/', '/albion-life/']) {
+  it('the launch city keeps its own pages and the Albion Life archive', () => {
+    for (const path of ['/maple-meadows/', '/maple-meadows/advertise/', '/albion-life/']) {
       expect(headerBookHref(path, two), path).toBe(cityBook);
       expect(headerCity(path, two), path).toBe('Maple Meadows');
     }
+  });
+
+  it('Home names a city only while exactly one city is launched (P13)', () => {
+    expect(headerCity('/', two)).toBeUndefined();
+    expect(headerBookHref('/', two)).toBe(BOOK_HREF);
+    expect(headerCity('/', fixture)).toBe('Maple Meadows');
+    expect(headerBookHref('/', fixture)).toBe(cityBook);
+    const planned = citySchema.parse({ ...cityB, status: 'planned' });
+    expect(headerCity('/', [withCalendar, planned])).toBe('Maple Meadows');
   });
 
   it('site pages keep /book/ and no city line', () => {
