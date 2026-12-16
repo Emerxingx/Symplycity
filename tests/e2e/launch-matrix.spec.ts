@@ -221,7 +221,10 @@ const SIMPLE: Page_[] = [
         expect.soft(e.list, `${e.id}: Inside this edition list`).toBeGreaterThan(0);
       }
       await expect
-        .soft(page.locator('main a[href="/advertise/"]'), 'How advertising works link')
+        .soft(
+          page.locator('main a[href="/maple-meadows/advertise/"]'),
+          'How advertising works link',
+        )
         .not.toHaveCount(0);
       const book = page.locator('main a.cta', { hasText: 'Book a Founding Partner call' });
       await expect.soft(book, 'Book a Founding Partner call').toHaveCount(1);
