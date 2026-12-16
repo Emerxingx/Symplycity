@@ -69,9 +69,9 @@ thumbnail match the script table.
 ### Reel 01: This Is Home (60 s)
 
 - **Hook:** "Some places are more than just places."
-- **Caption:** Some places are more than just places. Sunrise on the Golden Ears, farmland in Pitt Meadows, the street
-  you walk every day: this is where our stories begin. Maple Meadows Magazine is here, for Maple Ridge and Pitt
-  Meadows. Follow us and discover your community.
+- **Caption:** Some places are more than just places. They're where our stories begin: the people, places and history
+  of Maple Ridge and Pitt Meadows, now in print. Maple Meadows Magazine is here. Follow us and discover your
+  community.
 - **CTA:** Follow us and discover your community.
 - **Hashtags:** #MapleMeadowsMagazine #MapleRidgeBC #PittMeadowsBC #YourCommunityYourStory #CommunityStories
 - **Accessibility description:** Sixty-second vertical video. Pages from the magazine's December issue turn under the
@@ -243,8 +243,8 @@ Reels never share an hour with the feed queue (G3 Dec 20 12:00, E4 Dec 22 12:00,
 Caption wording for a Dec 20 launch:
 - **Reel 06:** "Something beautiful is arriving today in Maple Ridge and Pitt Meadows. Maple Meadows Magazine: local
   stories, places and people, from SymplyCity.com. Follow us for the first look."
-- **Reel 01:** the last two sentences change to "Maple Meadows Magazine is here, for Maple Ridge and Pitt Meadows.
-  Follow us and discover your community."
+- **Reel 01:** the caption already says "Maple Meadows Magazine is here" (rewritten to match draft 3, which shows
+  pages, not scenery).
 - The other captions stand as written. On-screen text stays exactly as Avi wrote it.
 
 **Production risk:** Day 01 is five days away. Reel 06 needs the real cover and moving footage, and it has to pass the
