@@ -122,6 +122,6 @@ button the page leads with; everything else is secondary or a text link.
 | 2 | Agree type and colour roles in §2 against B1 | designer: **AGREE** with 9 corrections, applied in r3. B1 gaps (Brisbane/Perth/Adelaide, hover, tablet) change no role: comparison pending only |
 | 3 | Publisher path in the footer and cross-links, not the top nav (§1.3 row 2) | architect: **AGREE** (Dec 15) |
 | 4 | In city context, header and footer Advertise go to the city's advertise page (D7-03) | architect: **AGREE** (Dec 15) |
-| 5 | Component boundaries and testability of each D7 item | architect: routing and roles fine; web-dev: pending |
+| 5 | Component boundaries and testability of each D7 item | architect: routing and roles fine; web-dev: **AGREE** (all feasible in tests/e2e; 3 tests tightened in d7 r3) |
 
 The concrete changes for web-dev, with acceptance tests, are in [`d7-ia-spec.md`](d7-ia-spec.md).
