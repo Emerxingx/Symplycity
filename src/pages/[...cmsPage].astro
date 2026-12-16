@@ -7,17 +7,14 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import BlockRenderer from '../components/blocks/BlockRenderer.astro';
+import { cmsPagePath } from '../lib/cms-pages';
 import { organization, PAGES, webPage, website, type PageSeo } from '../lib/seo';
 
 export async function getStaticPaths() {
   const coded = new Set<string>(Object.values(PAGES).map((p) => p.path));
   const pages = await getCollection('pages', (p) => p.data.status === 'published');
   return pages.map((entry) => {
-    const [folder, ...rest] = entry.id.split('/');
-    const slug = rest.join('/');
-    const path = folder === 'site' ? `/${slug}/` : `/${folder}/${slug}/`;
-    if (!slug)
-      throw new Error(`src/content/pages/${entry.id}.json: put pages in a city or site folder.`);
+    const path = cmsPagePath(entry.id);
     if (coded.has(path)) {
       throw new Error(`src/content/pages/${entry.id}.json: ${path} is already a coded page.`);
     }
