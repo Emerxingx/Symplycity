@@ -3,12 +3,37 @@
 // `test.fail()` marks a known gap that is already assigned to an owner: the test is expected to
 // fail today, and it turns red the day the gap is fixed, so whoever fixes it removes the marker.
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { expected } from './expected';
-import { allowedOrigins, urls, visit } from './support';
+import { allowedOrigins, urls, visit, type PageRow } from './support';
 
 const pagesBySeo = expected.pages;
 const ORIGIN = expected.origin;
 const canonical = (path: string) => expected.canonical[path]!;
+
+/** The title and description a page must carry: its seo.ts PAGES entry, or a CMS page's own seo block. */
+function seoFor(row: PageRow): { title: string; description: string } {
+  if (row.seo) {
+    const seo = pagesBySeo[row.seo];
+    expect(seo, `PAGES.${row.seo} exists`).toBeTruthy();
+    expect(seo!.path).toBe(row.path);
+    return seo!;
+  }
+  if (row.cms && /^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(row.cms)) {
+    const file = `src/content/pages/${row.cms}.json`;
+    const entry = JSON.parse(readFileSync(file, 'utf8')) as {
+      status?: string;
+      seo?: { title?: string; description?: string };
+    };
+    expect(entry.status, `${file} is published`).toBe('published');
+    expect(entry.seo?.title, `${file} seo.title`).toBeTruthy();
+    expect(entry.seo?.description, `${file} seo.description`).toBeTruthy();
+    return { title: entry.seo!.title!, description: entry.seo!.description! };
+  }
+  throw new Error(
+    `${row.path}: a urls.json row needs "seo" (a seo.ts PAGES key) or "cms" (a content entry id)`,
+  );
+}
 
 let isProduction = false;
 // Same rule as scripts/dist-audit.mjs: only a production build lists its sitemap in robots.txt.
@@ -32,14 +57,14 @@ for (const row of urls.pages) {
       }
     });
 
-    test('title, description, canonical, og from seo.ts', async ({ page }) => {
+    test(`title, description, canonical, og from ${row.cms ? 'the CMS entry' : 'seo.ts'}`, async ({
+      page,
+    }) => {
+      const seo = seoFor(row);
       await visit(page, row.path);
-      const seo = pagesBySeo[row.seo];
-      expect(seo, `PAGES.${row.seo} exists`).toBeTruthy();
-      expect(seo!.path).toBe(row.path);
-      await expect(page).toHaveTitle(seo!.title);
+      await expect(page).toHaveTitle(seo.title);
       const meta = (sel: string) => page.locator(sel).first().getAttribute('content');
-      expect(await meta('meta[name="description"]')).toBe(seo!.description);
+      expect(await meta('meta[name="description"]')).toBe(seo.description);
       expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe(
         canonical(row.path),
       );
