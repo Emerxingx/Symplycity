@@ -61,6 +61,6 @@
     }
   ],
   "notFound": ["/this-page-does-not-exist/", "/maple-meadows/no-such-story/"],
-  "noindex": ["/advertise/thanks/", "/maple-meadows/advertise/thanks/"],
+  "noindex": ["/advertise/thanks/", "/maple-meadows/advertise/thanks/", "/links/"],
   "devOnly": ["/design-system/"]
 }
