@@ -1,6 +1,6 @@
 // Writes matrix-results/<project>.json for docs/qa/symplycity/gen_matrix.py: { "<row id>": { status,
 // actual, evidence } }. Only tests that carry a matrix-row annotation are written. The row id is that
-// annotation plus the engine (-ch, -fi, -we, from the project name). Only passed or failed rows are
+// annotation plus the engine (-ch, -fi, -we, from the project name), or a matrix-row-exact id as is. Only passed or failed rows are
 // written: a skipped test, or one interrupted or timed out before it finished, stays untested.
 import { mkdirSync, writeFileSync } from 'node:fs';
 const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g');
@@ -16,10 +16,11 @@ export default class MatrixReporter implements Reporter {
   onTestEnd(test: TestCase, result: TestResult) {
     const notes = [...test.annotations, ...(result.annotations ?? [])];
     const base = notes.find((a) => a.type === 'matrix-row')?.description;
-    if (!base) return;
+    const exactId = notes.find((a) => a.type === 'matrix-row-exact')?.description;
+    if (!base && !exactId) return;
     if (result.status !== 'passed' && result.status !== 'failed') return;
     const project = test.parent.project()?.name ?? 'unknown';
-    const id = `${base}-${project.slice(0, 2)}`;
+    const id = exactId ?? `${base}-${project.slice(0, 2)}`;
     const actual = notes
       .filter((a) => a.type === 'actual')
       .map((a) => a.description)
