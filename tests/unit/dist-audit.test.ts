@@ -7,7 +7,13 @@ import { afterAll, describe, expect, it } from 'vitest';
 
 const ORIGIN = 'https://www.symplycity.com';
 
-function page(path: string, opts: { head?: string; body?: string } = {}) {
+// A complete link-preview set; audit() writes og/card.png into every test dist.
+const OG = `<meta property="og:image" content="${ORIGIN}/og/card.png">
+<meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630"><meta property="og:image:alt" content="A card">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${ORIGIN}/og/card.png">`;
+
+function page(path: string, opts: { head?: string; body?: string; og?: string } = {}) {
   return `<!doctype html><html lang="en-CA"><head>
 <meta name="robots" content="noindex, nofollow">
 <title>A clean page | SymplyCity</title>
@@ -15,7 +21,8 @@ function page(path: string, opts: { head?: string; body?: string } = {}) {
 <link rel="canonical" href="${ORIGIN}${path}">
 <meta property="og:type" content="website"><meta property="og:locale" content="en_CA">
 <meta property="og:title" content="t"><meta property="og:description" content="d">
-<meta property="og:url" content="${ORIGIN}${path}"><meta name="twitter:card" content="summary">
+<meta property="og:url" content="${ORIGIN}${path}">
+${opts.og ?? OG}
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"${ORIGIN}${path}#webpage"}]}</script>
 ${opts.head ?? ''}</head><body><a href="#main">Skip to content</a><header><nav aria-label="Main"><a href="/">Home</a></nav></header>
 <main id="main"><h1>Heading</h1><p>Local stories.</p>${opts.body ?? ''}</main><footer>EmerXing Media</footer></body></html>`;
@@ -31,6 +38,8 @@ function audit(
   env: Record<string, string> = {},
 ) {
   const dist = join(root, name);
+  mkdirSync(join(dist, 'og'), { recursive: true });
+  writeFileSync(join(dist, 'og', 'card.png'), 'png');
   for (const [rel, html] of Object.entries(files)) {
     mkdirSync(join(dist, rel, '..'), { recursive: true });
     writeFileSync(join(dist, rel), html);
@@ -218,6 +227,19 @@ describe('dist audit', { timeout: 30_000 }, () => {
       expect(r.out).toContain('[calendly-link]');
       expect(r.code).toBe(1);
     });
+  });
+
+  const ogBroken: [string, string, string][] = [
+    ['og-none', 'missing og:image', OG.replace(/<meta property="og:image" [^>]*>/, '')],
+    ['og-unbuilt', 'not a built file', OG.replaceAll('/og/card.png', '/og/gone.png')],
+    ['og-host', 'must be absolute', OG.replaceAll(ORIGIN, 'https://example.com')],
+    ['og-alt', 'missing og:image:alt', OG.replace(/<meta property="og:image:alt"[^>]*>/, '')],
+    ['og-card', 'summary_large_image', OG.replace('summary_large_image', 'summary')],
+  ];
+  it.each(ogBroken)('fails a bad link preview: %s', (name, message, og) => {
+    const r = audit(name, { 'index.html': page('/', { og }), ...notFound }, ['/']);
+    expect(r.out).toContain(message);
+    expect(r.code).toBe(1);
   });
 
   it('fails a non-production page without noindex', () => {
