@@ -96,7 +96,7 @@ for rid, pat, url, exp, status, note, owner in [
 # Defects found by code reading (architect, Dec 15)
 add(id="sitemap-pr87", route_pattern="/sitemap.xml", test_url="/sitemap.xml (production-target build of the RC)", template="machine", role="any",
     state="CMS pages published", viewport="n/a", engine="build", owner="web-dev", baseline="n/a",
-    expected="production-target build of the RC: sitemap.xml lists /about/standards/ and /accessibility/; not /become-a-publisher/ (draft); non-production builds have no sitemap.xml (G9)",
+    expected="production-target build of the RC: sitemap.xml lists /about/standards/ and /accessibility/; not /become-a-publisher/ (draft) and not /links/ (noindex); non-production builds have no sitemap.xml (G9)",
     status="untested",
     notes="DEF-ARCH-1 fixed in code by #90 (cmsPageInSitemap, cms-pages.ts:13) and #87 (pages published), main aeb17e2; needs proof on the RC production-target build (CI builds are non-production, so no sitemap there)")
 add(id="footer-legal-links", route_pattern="every page (footer)", test_url="/", template="shell (footer)", role="reader",
@@ -174,7 +174,7 @@ add(id="d7-02-publisher", route_pattern="/become-a-publisher/ -> /book/", test_u
     owner="QA", baseline="n/a", expected="from /become-a-publisher/ the CTA reaches /book/, never /{city}/book/", status="excluded",
     notes="Out at launch: publisher page not in R1. Avi's 4 publisher facts aren't in (D4); LAUNCH-PLAN-DEC16 section 1 lists the Publisher page as out at launch; #87 ships become-a-publisher.json as a draft, and drafts aren't built")
 add(id="links", route_pattern="/links/", test_url="/links/", template="links (noindex)", role="reader", state="default", viewport="390", engine="chromium",
-    owner="writer + web-dev", baseline="none", expected="noindex (meta robots + absent from sitemap); 4 links to existing pages only: /maple-meadows/, /maple-meadows/#nominate, /albion-life/, /maple-meadows/advertise/; site header and footer; no nav item links to it",
+    owner="writer + web-dev", baseline="none", expected="noindex (meta robots; its absence from sitemap.xml is row sitemap-pr87, production build); 4 links to existing pages only: /maple-meadows/, /maple-meadows/#nominate, /albion-life/, /maple-meadows/advertise/; site header and footer; no nav item links to it",
     notes="R1 item 6 (R1-BUILD-ORDER.md), scheduled by orchestrator Dec 15; CMS block page site/links")
 for eng in ENGINES_ALL:
     for vp in VIEWPORTS:
