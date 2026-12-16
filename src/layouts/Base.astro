@@ -10,6 +10,7 @@ import SiteHeader from '../components/layout/SiteHeader.astro';
 import SkipLink from '../components/layout/SkipLink.astro';
 import { deployTarget } from '../lib/deploy-target';
 import { site } from '../lib/site';
+import { ogImage } from '../lib/og';
 import { canonical, jsonLd, type PageSeo } from '../lib/seo';
 
 interface Props {
@@ -24,6 +25,9 @@ interface Props {
 const { page, graph, noindex: alwaysNoindex = false, wide = false } = Astro.props;
 const noindex = alwaysNoindex || deployTarget() !== 'production';
 const url = canonical(page.path);
+// Every page, the 404 and noindex pages included, carries a preview image (DEF-WEB-4).
+const og = ogImage(page.path);
+const ogUrl = canonical(og.path);
 ---
 
 <!doctype html>
@@ -41,7 +45,14 @@ const url = canonical(page.path);
     <meta property="og:title" content={page.title} />
     <meta property="og:description" content={page.description} />
     {!alwaysNoindex && <meta property="og:url" content={url} />}
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(og.width)} />
+    <meta property="og:image:height" content={String(og.height)} />
+    <meta property="og:image:alt" content={og.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogUrl} />
+    <meta name="twitter:image:alt" content={og.alt} />
     <script type="application/ld+json" set:html={jsonLd(graph)} />
     {/* D21a: only the serif the H1 uses is preloaded; DM Sans loads on use, not against the LCP font. */}
     <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
