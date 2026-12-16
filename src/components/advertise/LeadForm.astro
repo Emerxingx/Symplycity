@@ -3,6 +3,9 @@
 // handler, which validates again, routes the lead and 303s to a thanks page, or back here with
 // ?errors=<codes>#lead-form. HTML does the first validation; public/js/lead-form.js (the page's only
 // JS, a plain same-origin file) shows the handler's error codes, fills t and utm_* and refills values. Copy: copy-deck v3 §D.
+// The script focuses the error summary (or the send error) on load plus one frame, after the browser's
+// jump to #lead-form, which can run after a deferred script and reset focus (DEF-ARCH-4). Its 2 kB
+// cap is checked by the dist audit, so the explanation lives here.
 import { advertisingCities } from '../../lib/cities';
 import { site } from '../../lib/site';
 
@@ -76,7 +79,7 @@ const fields = [
     <h3>Please check these and send again.</h3>
     <ul></ul>
   </div>
-  <p class="send-error" id="send-error" hidden>
+  <p class="send-error" id="send-error" tabindex="-1" hidden>
     Sorry, that didn't send. Please try again, or email{' '}
     <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
   </p>
