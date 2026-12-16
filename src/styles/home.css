@@ -189,6 +189,9 @@
 
 /* Full-bleed (B, C, D): media behind, scrim, white text bottom-left. */
 .hc-hero-full {
+  /* A red letter disappears on a darkened photo, as on the black bands. */
+  --brand-y: currentcolor;
+
   display: grid;
   min-height: min(82vh, 52rem);
   color: var(--color-text-inverse);
@@ -381,7 +384,7 @@
 }
 
 .hc-feature-img img {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 4 / 3;
 }
 
 .hc-story-img img {
@@ -402,6 +405,11 @@
 .hc-story {
   padding-top: var(--space-4);
   border-top: var(--rule-width) solid var(--color-rule);
+}
+
+.hc-story .kicker,
+.hc-lead .kicker {
+  margin-top: var(--space-3);
 }
 
 .hc-card-link {
@@ -453,10 +461,6 @@
 
 /* --- Breakpoints ------------------------------------------------------------------------------- */
 @media (width >= 48em) {
-  .hc-panels {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
   .hc-feature-grid {
     grid-template-columns: repeat(2, 1fr);
     column-gap: var(--gutter);
@@ -473,6 +477,10 @@
 }
 
 @media (width >= 64em) {
+  .hc-panels {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
   .hc-hero-grid {
     grid-template-columns: repeat(12, 1fr);
     column-gap: var(--gutter);

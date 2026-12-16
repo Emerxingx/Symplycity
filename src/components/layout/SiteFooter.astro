@@ -23,8 +23,12 @@ interface Props {
 }
 const { path } = Astro.props;
 const onCityPage = path.startsWith('/maple-meadows/');
-// Hidden on every booking page: /book/ and a city's /<city>/book/ (ux-spec G3, D22).
-const showCtaPair = !/^\/([a-z0-9-]+\/)?book\/$/.test(path);
+// Hidden on every booking page: /book/ and a city's /<city>/book/ (ux-spec G3, D22). Also hidden where
+// it would repeat the page's own action (advertise) or sit under a utility page.
+const showCtaPair =
+  !/^\/(([a-z0-9-]+\/)?(book|advertise|advertise\/thanks)|privacy|terms|read|media-credits|portal-preview(\/[a-z-]+)?)\/$/.test(
+    path,
+  );
 // Book a call follows the page's city, like the header (D22).
 const bookHref = headerBookHref(path);
 const advertiseHref = navAdvertiseHref(path);

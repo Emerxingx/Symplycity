@@ -134,3 +134,7 @@
 .key-dates dd {
   margin: 0 0 var(--space-3);
 }
+
+.block-section-heading {
+  padding-bottom: 0;
+}
