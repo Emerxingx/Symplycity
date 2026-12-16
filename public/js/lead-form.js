@@ -46,11 +46,7 @@
     list.lastChild.append(a);
   }
   if (codes.includes('send')) sendError.hidden = false;
-  if (list.children.length) {
-    summary.hidden = false;
-    summary.focus();
-  } else if (!sendError.hidden) {
-    sendError.tabIndex = -1;
-    sendError.focus();
-  }
+  summary.hidden = !list.children.length;
+  const t = summary.hidden ? sendError : summary;
+  if (!t.hidden) addEventListener('load', () => requestAnimationFrame(() => t.focus()));
 })();
