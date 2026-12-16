@@ -135,7 +135,7 @@ J = [
  ("j-advertiser", "advertiser", "any page -> Advertise -> locator -> city advertise -> client validation", "untested", "D7-03 Advertise href per context; D7-06 focus to #lead-errors; no live lead"),
  ("j-advertiser-submit", "advertiser", "city advertise -> valid submit -> thanks", "blocked", "Blocked on Avi's staging test lead (D2); never a live enquiry"),
  ("j-publisher", "publisher-prospect", "footer -> /become-a-publisher/ -> /book/ (neutral H1) and email", "blocked", "Blocked on D4 (Avi's publisher facts); /book/ neutral H1 on web-dev's queued branch"),
- ("j-nominate", "reader", "in-site: header Nominate -> /maple-meadows/#nominate (mailto); off-site entry: /nominate/ (302, print/social/QR only)", "untested", "In-site links never use /nominate/ (ruling Dec 15); redirect leg needs main 40e5edb on staging (S6.11)"),
+ ("j-nominate", "reader", "in-site: header Nominate -> /maple-meadows/#nominate (mailto); off-site entry: /nominate/ (302, print/social/QR only)", "untested", "In-site legs only (ruling Dec 15, night): header and city Nominate -> /maple-meadows/#nominate by keyboard; in-site links never use /nominate/. The off-site /nominate/ 302 leg is rows nominate and nominate-q (staging curl), not this row"),
 ]
 for jid, role, path, status, note in J:
     for eng in ENGINES_ALL:
