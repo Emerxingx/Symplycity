@@ -3,6 +3,8 @@
 // City pages lead with Book a call; the closing band also points to /advertise/ for other cities.
 // "One business per category" appears once, in the notice (v3.1 duplicate fix). Rates: "Ask us." only.
 import '../../../styles/blocks.css';
+import HeroBackdrop from '../../../components/page/HeroBackdrop.astro';
+import Figure from '../../../components/page/Figure.astro';
 import Base from '../../../layouts/Base.astro';
 import CardGrid from '../../../components/blocks/CardGrid.astro';
 import CtaBand from '../../../components/blocks/CtaBand.astro';
@@ -48,7 +50,8 @@ const faq = open ? questions : questions.slice(0, 2);
 ---
 
 <Base page={page} graph={graph} wide>
-  <section class="block tone-inverse">
+  <section class="block tone-inverse has-backdrop">
+    <HeroBackdrop band="maple_meadows" />
     <div class="block-inner hero-grid">
       <div class="hero-text">
         <p class="kicker">For local businesses</p>
@@ -65,11 +68,16 @@ const faq = open ? questions : questions.slice(0, 2);
     </div>
   </section>
 
-  <section class="block">
-    <div class="block-inner measure">
-      <p>
-        {title} serves {city.seo_place_label}, {city.region}, community by community.
-      </p>
+  <section class="pg-section" aria-labelledby="s-serves">
+    <div class="pg-wrap pg-split">
+      <div class="pg-prose">
+        <p class="kicker">{title}</p>
+        <h2 id="s-serves">Community by community.</h2>
+        <p>
+          {title} serves {city.seo_place_label}, {city.region}.
+        </p>
+      </div>
+      <Figure name="advertise" ratio="3x2" />
     </div>
   </section>
 

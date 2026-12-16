@@ -1,54 +1,107 @@
 ---
-import PageBand from '../../components/home/PageBand.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import Figure from '../../components/page/Figure.astro';
 import Base from '../../layouts/Base.astro';
+import { NOMINATE_HREF } from '../../lib/nav';
 import { site } from '../../lib/site';
 import { longDate, organization, PAGES, PERIODICAL_ID, periodical, webPage } from '../../lib/seo';
 
 const page = PAGES.city;
 const graph = [organization(), periodical(), webPage(page, 'CollectionPage', PERIODICAL_ID)];
+const promises = [
+  'Everyone we feature signs a story and photo release before anything is published.',
+  "Children appear only with a parent's or guardian's consent.",
+  'We never print home addresses.',
+  'Paid content is always labelled.',
+];
 ---
 
-<Base page={page} graph={graph}>
-  <PageBand slot="band" name="maple_meadows" />
-  <h1>Maple Ridge &amp; Pitt Meadows</h1>
-  <p class="lede">
-    {site.title} is the community magazine for Maple Ridge and Pitt Meadows, British Columbia.
-  </p>
+<Base page={page} graph={graph} wide>
+  <PageHero band="maple_meadows" kicker={site.title}>
+    <Fragment slot="title">Maple Ridge &amp; Pitt Meadows</Fragment>
+    <Fragment slot="lede">
+      Two communities. One shared story. {site.title} is the community magazine for Maple Ridge and
+      Pitt Meadows, British Columbia.
+    </Fragment>
+    <Fragment slot="actions">
+      <a class="cta" href={NOMINATE_HREF}>
+        Nominate a story
+      </a>
+      <a class="cta secondary" href={PAGES.advertise.path}>
+        Advertise with us
+      </a>
+    </Fragment>
+  </PageHero>
 
-  <h2>Stories from your community</h2>
-  <p>
-    Each edition puts local people at its centre: a family, a person, a business or an organization,
-    telling their story in their own words. The people behind local businesses and the groups that
-    keep Maple Ridge and Pitt Meadows connected all have a place here.
-  </p>
+  <section class="pg-section" aria-labelledby="s-stories">
+    <div class="pg-wrap pg-split">
+      <div class="pg-prose">
+        <p class="kicker">Stories from your community</p>
+        <h2 id="s-stories">Local people, in their own words.</h2>
+        <p>
+          Each edition puts local people at its centre: a family, a person, a business or an
+          organization, telling their story in their own words. The people behind local businesses
+          and the groups that keep Maple Ridge and Pitt Meadows connected all have a place here.
+        </p>
+      </div>
+      <Figure name="community" ratio="3x2" />
+    </div>
+  </section>
 
-  <h2>How we tell stories</h2>
-  <ul>
-    <li>Everyone we feature signs a story and photo release before anything is published.</li>
-    <li>Children appear only with a parent's or guardian's consent.</li>
-    <li>We never print home addresses.</li>
-    <li>Paid content is always labelled.</li>
-  </ul>
+  <section class="pg-section" aria-labelledby="s-how">
+    <div class="pg-wrap">
+      <h2 id="s-how">How we tell stories</h2>
+      <ol class="pg-cards">
+        {promises.map((t) => (
+          <li>
+            <p>{t}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
 
-  <h2 id="nominate">Nominate a story</h2>
-  <p>
-    Know someone in Maple Ridge or Pitt Meadows whose story should be told? Email{' '}
-    <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> with who they are and why.
-    Please leave out home addresses, children's names and health details. We contact them before
-    anything is published.
-  </p>
+  <section class="pg-section" id="nominate" aria-labelledby="s-nominate">
+    <div class="pg-wrap pg-split is-flip">
+      <div class="pg-prose">
+        <p class="kicker">Nominate a story</p>
+        <h2 id="s-nominate">Know someone whose story should be told?</h2>
+        <p>
+          Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> with who they are
+          and why. Please leave out home addresses, children's names and health details. We contact
+          them before anything is published.
+        </p>
+      </div>
+      <Figure name="nominate" ratio="3x2" />
+    </div>
+  </section>
 
-  <h2>Advertise in the magazine</h2>
-  <p>
-    Local businesses can join as Founding Partners, one business per category. Bookings open{' '}
-    <strong>{longDate(site.sales.booking_opens)}</strong>.{' '}
-    <a href={PAGES.advertise.path}>Advertise in Maple Ridge &amp; Pitt Meadows</a>.
-  </p>
+  <section class="pg-section pg-dark" aria-labelledby="s-advertise">
+    <div class="pg-wrap pg-split">
+      <div>
+        <p class="kicker">For local businesses</p>
+        <h2 id="s-advertise">Advertise in the magazine</h2>
+      </div>
+      <div>
+        <p>
+          Local businesses can join as Founding Partners, one business per category. Bookings open
+          <strong>{longDate(site.sales.booking_opens)}</strong>.
+        </p>
+        <p class="pg-actions">
+          <a class="cta" href={PAGES.advertise.path}>
+            Advertise in Maple Ridge &amp; Pitt Meadows
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
 
-  <p>
-    <small>
-      {site.title} is an independent publication by EmerXing Media. It is not published by, or
-      affiliated with, the City of Maple Ridge or the City of Pitt Meadows.
-    </small>
-  </p>
+  <div class="pg-wrap pg-section">
+    <p>
+      <small>
+        {site.title} is an independent publication by EmerXing Media. It is not published by, or
+        affiliated with, the City of Maple Ridge or the City of Pitt Meadows.
+      </small>
+    </p>
+  </div>
 </Base>

@@ -1,0 +1,349 @@
+/* Inner pages (global implementation directive §03-05). Tokens only; same editorial language as home.css:
+   regular-weight serif headings, ruled sections, photography first, one clear action per audience. */
+.pg-wrap {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--page-margin);
+}
+
+.pg-section {
+  padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+  border-top: var(--rule-width) solid var(--color-rule);
+}
+
+.pg-section h2 {
+  margin-top: 0;
+  font-weight: 400;
+}
+
+.pg-prose {
+  max-width: var(--measure);
+}
+
+/* --- Hero --------------------------------------------------------------------------------------- */
+.ph {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  color: var(--color-text-inverse);
+  background: var(--color-bg-inverse);
+}
+
+.ph > * {
+  grid-area: 1 / 1;
+}
+
+.ph-media {
+  position: relative;
+  min-height: clamp(18rem, 36vw, 30rem);
+}
+
+.ph-media picture {
+  position: absolute;
+  inset: 0;
+}
+
+.ph-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ph-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--black) 82%, transparent),
+    color-mix(in srgb, var(--black) 50%, transparent) 55%,
+    color-mix(in srgb, var(--black) 22%, transparent)
+  );
+}
+
+.ph-grid {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: end;
+  padding-block: var(--space-7);
+}
+
+.ph-text {
+  max-width: 46rem;
+}
+
+.ph h1 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-display);
+  font-weight: 400;
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text-inverse);
+}
+
+.ph .kicker {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-inverse);
+}
+
+.ph-lede {
+  max-width: 36rem;
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-dek);
+  line-height: var(--leading-dek);
+  color: var(--color-text-inverse);
+}
+
+.ph-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.ph .cta:not(.secondary) {
+  background: var(--color-action-inverse);
+  color: var(--color-on-action-inverse);
+}
+
+.ph .cta.secondary {
+  border-color: var(--color-text-inverse);
+  background: transparent;
+  color: var(--color-text-inverse);
+}
+
+.ph a:not(.cta) {
+  color: var(--color-text-inverse);
+}
+
+/* --- Split: photo and text ---------------------------------------------------------------------- */
+.pg-split {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.pg-figure {
+  margin: 0;
+}
+
+.pg-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.r-3x2 img {
+  aspect-ratio: 3 / 2;
+}
+
+.r-4x5 img {
+  aspect-ratio: 4 / 5;
+}
+
+.r-16x9 img {
+  aspect-ratio: 16 / 9;
+}
+
+/* --- Numbered promise cards --------------------------------------------------------------------- */
+.pg-cards {
+  display: grid;
+  gap: var(--space-6) var(--gutter);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: card;
+}
+
+.pg-cards > li {
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: 0.125rem solid var(--color-heading);
+  counter-increment: card;
+}
+
+.pg-cards > li::before {
+  content: counter(card, decimal-leading-zero);
+  display: block;
+  margin-bottom: var(--space-3);
+  font-family: var(--font-ui);
+  font-size: var(--text-kicker);
+  letter-spacing: var(--tracking-kicker);
+  color: var(--color-brand);
+}
+
+.pg-cards p {
+  margin: 0;
+  font-size: var(--text-card);
+  line-height: var(--leading-card);
+  color: var(--color-heading);
+}
+
+/* --- Inverse band ------------------------------------------------------------------------------- */
+.pg-dark {
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+}
+
+.pg-dark h2,
+.pg-dark .kicker {
+  color: var(--color-text-inverse);
+}
+
+.pg-dark a:not(.cta) {
+  color: var(--color-text-inverse);
+}
+
+.pg-dark .cta:not(.secondary) {
+  background: var(--color-action-inverse);
+  color: var(--color-on-action-inverse);
+}
+
+.pg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+/* --- Contact and team cards --------------------------------------------------------------------- */
+.pg-tiles {
+  display: grid;
+  gap: var(--gutter);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-tile {
+  margin: 0;
+  padding: var(--space-5);
+  border: var(--rule-width) solid var(--color-rule);
+}
+
+.pg-tile h3 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-card);
+  font-weight: 400;
+}
+
+.pg-tile p {
+  margin: 0 0 var(--space-3);
+}
+
+.pg-big {
+  display: block;
+  font-size: var(--text-card-featured);
+  line-height: var(--leading-card);
+  color: var(--color-heading);
+}
+
+/* --- Archive editions --------------------------------------------------------------------------- */
+.pg-edition {
+  display: grid;
+  gap: var(--space-6);
+  padding-block: var(--space-7);
+  border-top: var(--rule-width) solid var(--color-rule);
+}
+
+.pg-edition h2 {
+  margin-top: 0;
+}
+
+.pg-topics {
+  display: grid;
+  gap: 0;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-topics li {
+  margin: 0;
+  padding-block: var(--space-3);
+  border-top: var(--rule-width) solid var(--color-rule);
+}
+
+.pg-cover {
+  margin: 0;
+}
+
+.pg-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border: var(--rule-width) solid var(--color-rule);
+}
+
+@media (width >= 48em) {
+  .pg-cards {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+
+  .pg-tiles {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .pg-topics {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: var(--gutter);
+  }
+}
+
+@media (width >= 64em) {
+  .pg-split {
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: var(--gutter);
+  }
+
+  .pg-split > :first-child {
+    grid-column: 1 / span 6;
+  }
+
+  .pg-split > :last-child {
+    grid-column: 8 / span 5;
+  }
+
+  .pg-split.is-flip > :first-child {
+    grid-column: 7 / span 6;
+    grid-row: 1;
+  }
+
+  .pg-split.is-flip > :last-child {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+  }
+
+  .pg-edition {
+    grid-template-columns: 3fr 9fr;
+  }
+}
+
+/* --- Photographic backdrop behind an existing dark hero ----------------------------------------- */
+.has-backdrop {
+  position: relative;
+  overflow: hidden;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.backdrop picture {
+  position: absolute;
+  inset: 0;
+}
+
+.backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.has-backdrop > .block-inner {
+  position: relative;
+}

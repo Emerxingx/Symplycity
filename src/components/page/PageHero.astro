@@ -1,0 +1,42 @@
+---
+// Inner-page hero (global implementation directive §03-05): a photographic band with the page's one h1,
+// a short lede and optional actions, in the same editorial language as the homepage. The band image is
+// CMS-managed (src/content/home/home.json, bands). Slots: title (inside the h1), lede, actions.
+import { home } from '../../lib/home';
+import BlockImage from '../blocks/BlockImage.astro';
+import '../../styles/page.css';
+
+interface Props {
+  band: keyof typeof home.bands;
+  kicker?: string;
+  /** "split" puts the photo beside the text on desktop; "full" lays text over the photo. */
+  layout?: 'full' | 'split';
+}
+const { band, kicker, layout = 'full' } = Astro.props;
+const has = (n: string) => Astro.slots.has(n);
+---
+
+<section class:list={['ph', `ph-${layout}`]} aria-labelledby="page-title">
+  <div class="ph-media">
+    <BlockImage image={home.bands[band]} sizes="100vw" priority />
+    <div class="ph-scrim" aria-hidden="true"></div>
+  </div>
+  <div class="pg-wrap ph-grid">
+    <div class="ph-text">
+      {kicker && <p class="kicker">{kicker}</p>}
+      <h1 id="page-title">
+        <slot name="title" />
+      </h1>
+      {has('lede') && (
+        <p class="ph-lede">
+          <slot name="lede" />
+        </p>
+      )}
+      {has('actions') && (
+        <p class="ph-actions">
+          <slot name="actions" />
+        </p>
+      )}
+    </div>
+  </div>
+</section>

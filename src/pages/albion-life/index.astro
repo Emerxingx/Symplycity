@@ -1,7 +1,10 @@
 ---
 import BrandText from '../../components/BrandText.astro';
-import PageBand from '../../components/home/PageBand.astro';
+import BlockImage from '../../components/blocks/BlockImage.astro';
+import Figure from '../../components/page/Figure.astro';
+import PageHero from '../../components/page/PageHero.astro';
 import Base from '../../layouts/Base.astro';
+import { home } from '../../lib/home';
 import { site } from '../../lib/site';
 import { headerBookHref } from '../../lib/nav';
 import { ALBION_LIFE, monthLabel } from '../../lib/past-editions';
@@ -13,59 +16,88 @@ const graph = [
   albionLifePeriodical(),
   webPage(page, 'CollectionPage', ALBION_LIFE_ID),
 ];
+const coverFor = (month: string) =>
+  home.rail.editions.find((e) => e.href === PAGES.albionLife.path && e.month === month)?.cover;
+const showing = [
+  'Every issue is built around local people: a cover story about a family or a community group, told in their own words.',
+  "Local history, practical guides and a calendar of what's on sit beside the stories.",
+  'Sponsored pages are labelled as sponsored content, so readers always know what is paid.',
+  'Families are nominated by readers, and we reach out to them before anything is published.',
+];
 ---
 
-<Base page={page} graph={graph}>
-  <PageBand slot="band" name="albion_life" />
-  <h1>Albion Life: the magazines we have already published</h1>
-  <p class="lede">
-    Before {site.title}, EmerXing Media published {ALBION_LIFE.name}, a community magazine for
-    {ALBION_LIFE.area}.
-  </p>
-  <p>
-    {site.title} grows out of it. These are the editions in print so far, so you can see the kind of
-    magazine your business would be part of.
-  </p>
+<Base page={page} graph={graph} wide>
+  <PageHero band="albion_life" kicker="The archive">
+    <Fragment slot="title">Albion Life: the magazines we have already published</Fragment>
+    <Fragment slot="lede">
+      Before {site.title}, EmerXing Media published {ALBION_LIFE.name}, a community magazine for
+      {ALBION_LIFE.area}.
+    </Fragment>
+  </PageHero>
 
-  {ALBION_LIFE.editions.map((edition) => (
-    <section id={edition.month} aria-labelledby={`h-${edition.month}`}>
-      <h2 id={`h-${edition.month}`}>{edition.name}</h2>
-      <p>
-        <strong>Published:</strong> {monthLabel(edition.month)}
-      </p>
-      <p>{edition.summary}</p>
-      <h3>Inside this edition</h3>
-      <ul>
-        {edition.topics.map((topic) => (
-          <li>{topic}</li>
-        ))}
-      </ul>
-    </section>
-  ))}
+  <div class="pg-wrap">
+    <p class="pg-prose" style="padding-block: var(--space-6) 0">
+      {site.title} grows out of it. These are the editions in print so far, so you can see the kind
+      of magazine your business would be part of.
+    </p>
 
-  <h2>What these editions show</h2>
-  <ul>
-    <li>
-      Every issue is built around local people: a cover story about a family or a community group,
-      told in their own words.
-    </li>
-    <li>Local history, practical guides and a calendar of what's on sit beside the stories.</li>
-    <li>Sponsored pages are labelled as sponsored content, so readers always know what is paid.</li>
-    <li>
-      Families are nominated by readers, and we reach out to them before anything is published.
-    </li>
-  </ul>
+    {ALBION_LIFE.editions.map((edition) => {
+      const cover = coverFor(edition.month);
+      return (
+        <section class="pg-edition" id={edition.month} aria-labelledby={`h-${edition.month}`}>
+          {cover && (
+            <figure class="pg-cover">
+              <BlockImage image={cover} sizes="(width >= 64em) 22rem, 60vw" />
+            </figure>
+          )}
+          <div>
+            <p class="kicker">Published {monthLabel(edition.month)}</p>
+            <h2 id={`h-${edition.month}`}>{edition.name}</h2>
+            <p class="pg-prose">{edition.summary}</p>
+            <h3>Inside this edition</h3>
+            <ul class="pg-topics">
+              {edition.topics.map((topic) => (
+                <li>{topic}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      );
+    })}
+  </div>
 
-  <h2>
-    Be part of <BrandText text={site.title} />
-  </h2>
-  <p>
-    The Founding Partner program for Maple Ridge &amp; Pitt Meadows is open to one business per
-    category. <a href={PAGES.advertise.path}>How advertising works</a>.
-  </p>
-  <p>
-    <a class="cta" href={headerBookHref(Astro.url.pathname)}>
-      Book a Founding Partner call
-    </a>
-  </p>
+  <section class="pg-section" aria-labelledby="s-shows">
+    <div class="pg-wrap pg-split">
+      <div>
+        <h2 id="s-shows">What these editions show</h2>
+        <ul class="pg-topics">
+          {showing.map((t) => (
+            <li>{t}</li>
+          ))}
+        </ul>
+      </div>
+      <Figure name="archive" ratio="3x2" />
+    </div>
+  </section>
+
+  <section class="pg-section pg-dark" aria-labelledby="s-part">
+    <div class="pg-wrap pg-split">
+      <div>
+        <h2 id="s-part">
+          Be part of <BrandText text={site.title} />
+        </h2>
+      </div>
+      <div>
+        <p>
+          The Founding Partner program for Maple Ridge &amp; Pitt Meadows is open to one business
+          per category. <a href={PAGES.advertise.path}>How advertising works</a>.
+        </p>
+        <p class="pg-actions">
+          <a class="cta" href={headerBookHref(Astro.url.pathname)}>
+            Book a Founding Partner call
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
 </Base>

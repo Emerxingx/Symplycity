@@ -258,5 +258,49 @@
       "decorative": false,
       "focus": "top"
     }
+  },
+  "figures": {
+    "community": {
+      "src": "dev-placeholder/dev-ph-story-a-3x2.jpg",
+      "alt": "Development placeholder: cool grey hills",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "process": {
+      "src": "dev-placeholder/dev-ph-story-b-3x2.jpg",
+      "alt": "Development placeholder: warm grey hills",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "team": {
+      "src": "dev-placeholder/dev-ph-story-c-3x2.jpg",
+      "alt": "Development placeholder: monochrome hills",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "nominate": {
+      "src": "dev-placeholder/dev-ph-story-d-3x2.jpg",
+      "alt": "Development placeholder: sand-coloured hills",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "advertise": {
+      "src": "dev-placeholder/dev-ph-story-lead-3x2.jpg",
+      "alt": "Development placeholder: sand-coloured hills",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "publisher": {
+      "src": "dev-placeholder/dev-ph-panel-publishers-4x5.jpg",
+      "alt": "Development placeholder: cool blue hills",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "archive": {
+      "src": "dev-placeholder/dev-ph-story-a-3x2.jpg",
+      "alt": "Development placeholder: cool grey hills",
+      "decorative": false,
+      "focus": "centre"
+    }
   }
 }

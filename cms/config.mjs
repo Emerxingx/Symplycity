@@ -397,6 +397,20 @@ export const homeCollection = () => ({
           ],
         },
         {
+          name: 'figures',
+          label: 'Supporting photos on inner pages (3:2)',
+          widget: 'object',
+          fields: [
+            homeImage('community', 'Community / stories'),
+            homeImage('process', 'How we tell stories'),
+            homeImage('team', 'Team'),
+            homeImage('nominate', 'Nominate a story'),
+            homeImage('advertise', 'Advertising'),
+            homeImage('publisher', 'Publishing (4:5)'),
+            homeImage('archive', 'Albion Life archive'),
+          ],
+        },
+        {
           name: 'stories',
           label: 'Stories worth sharing (first one is the lead)',
           widget: 'list',

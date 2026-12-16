@@ -1,6 +1,7 @@
 ---
 // hero (ux-spec 08): the page's only h1, first block. Answer-first lede, up to two CTAs, optional
 // image (the LCP element: eager, high priority) with a 4:5 mobile crop. tone: default | inverse.
+import PageHero from '../page/PageHero.astro';
 import BrandText from '../BrandText.astro';
 import type { BlockOf } from '../../lib/blocks';
 import BlockImage from './BlockImage.astro';
@@ -12,41 +13,64 @@ interface Props {
 const { heading, lede, image, image_mobile, cta, cta_secondary, tone } = Astro.props.block;
 ---
 
-<section class:list={['block', 'block-hero', `tone-${tone}`, { 'has-image': image }]}>
-  <div class="block-inner hero-grid">
-    <div class="hero-text">
-      <h1>
-        <BrandText text={heading} />
-      </h1>
-      {lede && <p class="lede">{lede}</p>}
-      {(cta || cta_secondary) && (
-        <div class="cta-row">
-          {cta && (
-            <TargetLink target={cta.target} class="cta">
-              {cta.label}
-            </TargetLink>
-          )}
-          {cta_secondary && (
-            <TargetLink target={cta_secondary.target} class="cta secondary">
-              {cta_secondary.label}
-            </TargetLink>
-          )}
-        </div>
+{!image ? (
+  <PageHero band="about" layout="full">
+    <Fragment slot="title">
+      <BrandText text={heading} />
+    </Fragment>
+    {lede && <Fragment slot="lede">{lede}</Fragment>}
+    {(cta || cta_secondary) && (
+      <Fragment slot="actions">
+        {cta && (
+          <TargetLink target={cta.target} class="cta">
+            {cta.label}
+          </TargetLink>
+        )}
+        {cta_secondary && (
+          <TargetLink target={cta_secondary.target} class="cta secondary">
+            {cta_secondary.label}
+          </TargetLink>
+        )}
+      </Fragment>
+    )}
+  </PageHero>
+) : (
+  <section class:list={['block', 'block-hero', `tone-${tone}`, { 'has-image': image }]}>
+    <div class="block-inner hero-grid">
+      <div class="hero-text">
+        <h1>
+          <BrandText text={heading} />
+        </h1>
+        {lede && <p class="lede">{lede}</p>}
+        {(cta || cta_secondary) && (
+          <div class="cta-row">
+            {cta && (
+              <TargetLink target={cta.target} class="cta">
+                {cta.label}
+              </TargetLink>
+            )}
+            {cta_secondary && (
+              <TargetLink target={cta_secondary.target} class="cta secondary">
+                {cta_secondary.label}
+              </TargetLink>
+            )}
+          </div>
+        )}
+      </div>
+      {image && (
+        <figure class="hero-media">
+          <BlockImage
+            image={image}
+            mobile={image_mobile}
+            sizes="(width >= 64em) 50vw, 100vw"
+            priority
+          />
+          {image.credit && <figcaption class="credit">Photo: {image.credit}</figcaption>}
+        </figure>
       )}
     </div>
-    {image && (
-      <figure class="hero-media">
-        <BlockImage
-          image={image}
-          mobile={image_mobile}
-          sizes="(width >= 64em) 50vw, 100vw"
-          priority
-        />
-        {image.credit && <figcaption class="credit">Photo: {image.credit}</figcaption>}
-      </figure>
-    )}
-  </div>
-</section>
+  </section>
+)}
 
 <style>
   .hero-grid {

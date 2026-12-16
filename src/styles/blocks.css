@@ -104,7 +104,7 @@
 .ask-us {
   color: var(--color-heading);
   font-size: var(--text-h2);
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .faq details {
@@ -117,7 +117,7 @@
   min-height: var(--target-min);
   padding-block: var(--space-3);
   color: var(--color-heading);
-  font-weight: 700;
+  font-weight: 400;
   cursor: pointer;
 }
 

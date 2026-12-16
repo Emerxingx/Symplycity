@@ -1,6 +1,7 @@
 ---
 import BrandText from '../../components/BrandText.astro';
-import PageBand from '../../components/home/PageBand.astro';
+import Figure from '../../components/page/Figure.astro';
+import PageHero from '../../components/page/PageHero.astro';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../lib/site';
 import { BOOK_HREF } from '../../lib/nav';
@@ -10,39 +11,61 @@ const page = PAGES.contact;
 const graph = [organization(), webPage(page, 'ContactPage', ORG_ID)];
 ---
 
-<Base page={page} graph={graph}>
-  <PageBand slot="band" name="contact" />
-  <h1>
-    Contact <BrandText text={site.name} />
-  </h1>
-  <p class="lede">
-    Questions about {site.title}, a story to share, or a business to promote? Here is how to reach
-    us.
-  </p>
+<Base page={page} graph={graph} wide>
+  <PageHero band="contact" kicker="Contact">
+    <Fragment slot="title">
+      Contact <BrandText text={site.name} />
+    </Fragment>
+    <Fragment slot="lede">
+      Questions about {site.title}, a story to share, or a business to promote? Here is how to reach
+      us.
+    </Fragment>
+  </PageHero>
 
-  <h2>Phone and email</h2>
-  <p>
-    Phone <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a>
-    <br />
-    Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
-  </p>
+  <section class="pg-section" aria-labelledby="s-reach">
+    <div class="pg-wrap">
+      <h2 id="s-reach">Talk to us</h2>
+      <ul class="pg-tiles">
+        <li class="pg-tile">
+          <h3>Phone and email</h3>
+          <a class="pg-big" href={site.contact.phoneHref}>
+            {site.contact.phoneDisplay}
+          </a>
+          <a class="pg-big" href={`mailto:${site.contact.email}`}>
+            {site.contact.email}
+          </a>
+        </li>
+        <li class="pg-tile">
+          <h3>Book a call</h3>
+          <p>
+            Local business in Maple Ridge or Pitt Meadows? Book a call to talk about the Founding
+            Partner program.
+          </p>
+          <a class="cta" href={BOOK_HREF}>
+            Book a Founding Partner call
+          </a>
+        </li>
+        <li class="pg-tile">
+          <h3>Share a story</h3>
+          <p>
+            Email us who the story is about and why it matters. Please leave out home addresses,
+            children's names and health details.
+          </p>
+          <a class="cta secondary" href={`mailto:${site.contact.email}`}>
+            Email the editorial team
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
 
-  <h2>Book a call</h2>
-  <p>
-    Local business in Maple Ridge or Pitt Meadows? Book a call to talk about the Founding Partner
-    program.
-  </p>
-  <p>
-    <a class="cta" href={BOOK_HREF}>
-      Book a Founding Partner call
-    </a>
-  </p>
-
-  <h2>Share a story</h2>
-  <p>
-    Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> with who the story is
-    about and why it matters. Please leave out home addresses, children's names and health details.
-  </p>
-
-  <p>{site.publisherLine}</p>
+  <section class="pg-section" aria-labelledby="s-who">
+    <div class="pg-wrap pg-split">
+      <div class="pg-prose">
+        <h2 id="s-who">Who answers</h2>
+        <p>{site.publisherLine}</p>
+      </div>
+      <Figure name="community" ratio="3x2" />
+    </div>
+  </section>
 </Base>

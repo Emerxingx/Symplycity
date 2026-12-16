@@ -2,7 +2,8 @@
 import BrandText from '../../components/BrandText.astro';
 import TaglineText from '../../components/TaglineText.astro';
 import { getCollection } from 'astro:content';
-import PageBand from '../../components/home/PageBand.astro';
+import Figure from '../../components/page/Figure.astro';
+import PageHero from '../../components/page/PageHero.astro';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../lib/site';
 import { organization, ORG_ID, PAGES, webPage, website } from '../../lib/seo';
@@ -10,50 +11,78 @@ import { organization, ORG_ID, PAGES, webPage, website } from '../../lib/seo';
 const page = PAGES.about;
 const graph = [organization(), website(), webPage(page, 'AboutPage', ORG_ID)];
 const team = (await getCollection('team')).map((t) => t.data).sort((a, b) => a.order - b.order);
+const promises = [
+  'Every cover and centre story features a local family, person, business or organization, in their own words.',
+  'Paid content is always labelled.',
+  'Everyone we feature signs a story and photo release.',
+  "Children appear only with a parent's or guardian's consent.",
+  'We never print home addresses.',
+];
 ---
 
-<Base page={page} graph={graph}>
-  <PageBand slot="band" name="about" />
-  <h1>
-    About <BrandText text={site.name} />
-  </h1>
-  <p class="lede">
-    <TaglineText />
-  </p>
+<Base page={page} graph={graph} wide>
+  <PageHero band="about" kicker="About">
+    <Fragment slot="title">
+      About <BrandText text={site.name} />
+    </Fragment>
+    <Fragment slot="lede">
+      <TaglineText />
+    </Fragment>
+  </PageHero>
 
-  <h2>
-    What <BrandText text={site.name} /> is
-  </h2>
-  <p>
-    {site.name} is a series of community city magazines by EmerXing Media. Our first title,
-    <a href={PAGES.city.path}>{site.title}</a>, covers Maple Ridge and Pitt Meadows, BC. It grew out
-    of Albion Life, after neighbouring communities asked to be included.
-  </p>
+  <section class="pg-section" aria-labelledby="s-what">
+    <div class="pg-wrap pg-split">
+      <div class="pg-prose">
+        <p class="kicker">Who we are</p>
+        <h2 id="s-what">
+          What <BrandText text={site.name} /> is
+        </h2>
+        <p>
+          {site.name} is a series of community city magazines by EmerXing Media. Our first title,
+          <a href={PAGES.city.path}>{site.title}</a>, covers Maple Ridge and Pitt Meadows, BC. It
+          grew out of Albion Life, after neighbouring communities asked to be included.
+        </p>
+      </div>
+      <Figure name="team" ratio="3x2" />
+    </div>
+  </section>
 
-  <h2>How we tell stories</h2>
-  <ul>
-    <li>
-      Every cover and centre story features a local family, person, business or organization, in
-      their own words.
-    </li>
-    <li>Paid content is always labelled.</li>
-    <li>Everyone we feature signs a story and photo release.</li>
-    <li>Children appear only with a parent's or guardian's consent.</li>
-    <li>We never print home addresses.</li>
-  </ul>
+  <section class="pg-section" aria-labelledby="s-how">
+    <div class="pg-wrap">
+      <h2 id="s-how">How we tell stories</h2>
+      <ol class="pg-cards">
+        {promises.map((t) => (
+          <li>
+            <p>{t}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
 
-  <h2>The team</h2>
-  <ul>
-    {team.map((person) => (
-      <li>
-        <strong>{person.name}</strong>, {person.role}
-      </li>
-    ))}
-  </ul>
+  <section class="pg-section" aria-labelledby="s-team">
+    <div class="pg-wrap">
+      <h2 id="s-team">The team</h2>
+      <ul class="pg-tiles">
+        {team.map((person) => (
+          <li class="pg-tile">
+            <h3>{person.name}</h3>
+            <p>{person.role}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 
-  <h2>Get in touch</h2>
-  <p>
-    <a href={PAGES.contact.path}>Contact us</a> to share a story, or
-    <a href={PAGES.advertise.path}>advertise in Maple Ridge &amp; Pitt Meadows</a>.
-  </p>
+  <section class="pg-section pg-dark" aria-labelledby="s-touch">
+    <div class="pg-wrap pg-split">
+      <h2 id="s-touch">Get in touch</h2>
+      <p class="pg-actions">
+        <a class="cta" href={PAGES.contact.path}>
+          Share a story
+        </a>
+        <a href={PAGES.advertise.path}>Advertise in Maple Ridge &amp; Pitt Meadows</a>
+      </p>
+    </div>
+  </section>
 </Base>

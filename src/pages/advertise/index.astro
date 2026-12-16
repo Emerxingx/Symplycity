@@ -4,7 +4,8 @@
 // CTA order (D20): "Find your magazine" leads here; city pages lead with "Book a call".
 import BrandText from '../../components/BrandText.astro';
 import '../../styles/blocks.css';
-import PageBand from '../../components/home/PageBand.astro';
+import HeroBackdrop from '../../components/page/HeroBackdrop.astro';
+import Figure from '../../components/page/Figure.astro';
 import Base from '../../layouts/Base.astro';
 import CardGrid from '../../components/blocks/CardGrid.astro';
 import CtaBand from '../../components/blocks/CtaBand.astro';
@@ -40,8 +41,8 @@ const faq = [
 ---
 
 <Base page={page} graph={graph} wide>
-  <PageBand slot="band" name="advertise" />
-  <section class="block tone-inverse advertise-hero">
+  <section class="block tone-inverse advertise-hero has-backdrop">
+    <HeroBackdrop band="advertise" />
     <div class="block-inner hero-grid">
       <div class="hero-text">
         <p class="kicker">For local businesses</p>
@@ -112,13 +113,16 @@ const faq = [
     }}
   />
 
-  <section class="block">
-    <div class="block-inner measure">
-      <h2>Our magazines</h2>
-      <p>Every edition is built around the people of its city.</p>
-      <p>
-        <a href={PAGES.albionLife.path}>See the editions</a>
-      </p>
+  <section class="pg-section" aria-labelledby="s-mags">
+    <div class="pg-wrap pg-split">
+      <div class="pg-prose">
+        <p class="kicker">Our magazines</p>
+        <h2 id="s-mags">Every edition is built around the people of its city.</h2>
+        <p>
+          <a href={PAGES.albionLife.path}>See the editions</a>
+        </p>
+      </div>
+      <Figure name="advertise" ratio="3x2" />
     </div>
   </section>
 

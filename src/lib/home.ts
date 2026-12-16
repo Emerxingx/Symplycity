@@ -92,6 +92,18 @@ export const homeSchema = z
         albion_life: imageSchema,
       })
       .strict(),
+    /** Supporting photos on inner pages (3:2 unless noted). */
+    figures: z
+      .object({
+        community: imageSchema,
+        process: imageSchema,
+        team: imageSchema,
+        nominate: imageSchema,
+        advertise: imageSchema,
+        publisher: imageSchema,
+        archive: imageSchema,
+      })
+      .strict(),
     stories: z
       .array(
         z
@@ -121,6 +133,7 @@ const used: string[] = [
   ...home.panels.map((p) => p.image.src),
   home.featured.image.src,
   ...Object.values(home.bands).map((b) => b.src),
+  ...Object.values(home.figures).map((f) => f.src),
   ...home.stories.map((s) => s.image.src),
 ].filter((s): s is string => Boolean(s));
 for (const src of used) if (isPlaceholder(src)) assertNotPlaceholderInProduction(src);

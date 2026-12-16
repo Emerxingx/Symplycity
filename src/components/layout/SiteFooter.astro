@@ -188,15 +188,16 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
     color: var(--color-text-inverse-muted);
   }
 
-  /* Footer headings (TYPOGRAPHY-GUIDELINES): DM Sans 700, 16/17/18, no tracking. */
+  /* Footer headings: Broadsheet's label style (DM Sans 500, uppercase, 0.06em), not a heavy weight. */
   .inverse h2 {
     margin: 0 0 var(--space-3);
     color: var(--color-text-inverse);
     font-family: var(--font-ui);
-    font-size: var(--text-footer-head);
-    font-weight: 700;
+    font-size: var(--text-kicker);
+    font-weight: 500;
     line-height: 1.35;
-    letter-spacing: 0;
+    letter-spacing: var(--tracking-kicker);
+    text-transform: uppercase;
   }
 
   .inverse ul {

@@ -4,6 +4,7 @@
 // (architect, ux-spec 07). The phone and booking-page link sit above the frame as
 // the no-iframe fallback. No footer CTA pair here (ux-spec G3). Copy: copy-deck v5.1 §5.
 import BrandText from '../../components/BrandText.astro';
+import PageHero from '../../components/page/PageHero.astro';
 import Base from '../../layouts/Base.astro';
 import BookingFrame from '../../components/booking/BookingFrame.astro';
 import { site } from '../../lib/site';
@@ -13,34 +14,46 @@ const page = PAGES.book;
 const graph = [organization(), website(), webPage(page)];
 ---
 
-<Base page={page} graph={graph}>
-  <h1>
-    Book a call with <BrandText text={site.name} />
-  </h1>
-  <p class="lede">
-    Talk to us about advertising in your city's magazine, or about publishing {site.name} in yours.
-    Pick a time below and tell us which it's about, or call{' '}
-    <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a> if you'd rather talk now.
-  </p>
-  <h2>Advertising</h2>
-  <ul class="covers">
-    <li>Check that your category is open</li>
-    <li>Plan where your business fits in the magazine</li>
-    <li>Go through rates, key dates and next steps</li>
-  </ul>
-  <h2>Publishing</h2>
-  <ul class="covers">
-    <li>Tell us about your city and why you'd like to publish there</li>
-    <li>Hear what a {site.name} publisher does</li>
-    <li>Ask your questions about the role</li>
-  </ul>
-  <p class="fallback">
-    Prefer to call? <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a> ·{' '}
-    <a href={site.booking.url} target="_blank" rel="noopener">
-      Open the calendar in a new tab
-    </a>
-  </p>
-  <BookingFrame url={site.booking.url} title="Book a call with SymplyCity" />
+<Base page={page} graph={graph} wide>
+  <PageHero band="advertise" kicker="Book a call">
+    <Fragment slot="title">
+      Book a call with <BrandText text={site.name} />
+    </Fragment>
+    <Fragment slot="lede">
+      Talk to us about advertising in your city's magazine, or about publishing {site.name} in
+      yours. Pick a time below and tell us which it's about, or call{' '}
+      <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a> if you'd rather talk now.
+    </Fragment>
+  </PageHero>
+
+  <section class="pg-section" aria-labelledby="s-agenda">
+    <div class="pg-wrap pg-split">
+      <div>
+        <h2 id="s-agenda">What we cover</h2>
+        <h3>Advertising</h3>
+        <ul class="covers">
+          <li>Check that your category is open</li>
+          <li>Plan where your business fits in the magazine</li>
+          <li>Go through rates, key dates and next steps</li>
+        </ul>
+        <h3>Publishing</h3>
+        <ul class="covers">
+          <li>Tell us about your city and why you'd like to publish there</li>
+          <li>Hear what a {site.name} publisher does</li>
+          <li>Ask your questions about the role</li>
+        </ul>
+      </div>
+      <div>
+        <p class="fallback">
+          Prefer to call? <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a> ·{' '}
+          <a href={site.booking.url} target="_blank" rel="noopener">
+            Open the calendar in a new tab
+          </a>
+        </p>
+        <BookingFrame url={site.booking.url} title="Book a call with SymplyCity" />
+      </div>
+    </div>
+  </section>
 </Base>
 
 <style>

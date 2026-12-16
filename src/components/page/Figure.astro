@@ -1,0 +1,17 @@
+---
+// A supporting photo from the CMS-managed set (home.json, figures). `ratio` crops it for the layout.
+import { home } from '../../lib/home';
+import BlockImage from '../blocks/BlockImage.astro';
+import '../../styles/page.css';
+
+interface Props {
+  name: keyof typeof home.figures;
+  ratio?: '3x2' | '4x5' | '16x9';
+  sizes?: string;
+}
+const { name, ratio = '3x2', sizes = '(width >= 64em) 40rem, 100vw' } = Astro.props;
+---
+
+<figure class:list={['pg-figure', `r-${ratio}`]}>
+  <BlockImage image={home.figures[name]} sizes={sizes} />
+</figure>

@@ -1,6 +1,7 @@
 ---
 // /<city>/advertise/thanks/: where the lead handler sends a lead routed to a city's publisher
 // (copy-deck v3.1). One page per city that takes advertising; noindex everywhere, no sitemap entry.
+import PageHero from '../../../../components/page/PageHero.astro';
 import Base from '../../../../layouts/Base.astro';
 import { advertisingCities, cityContact } from '../../../../lib/cities';
 import type { City } from '../../../../lib/schemas';
@@ -15,32 +16,27 @@ const contact = cityContact(city);
 const page = { ...NOINDEX_PAGES.advertiseThanks, path: `/${city.id}/advertise/thanks/` };
 ---
 
-<Base page={page} graph={[]} noindex>
-  <p class="kicker">Advertise</p>
-  <h1>Thanks. We've got your details.</h1>
-  <p class="lede">
-    Your details went to {contact.name}, the publisher of {city.display_title}. They'll be in touch
-    by email or phone.
-  </p>
-  <div class="cta-row">
-    <a class="cta" href={contact.bookingUrl}>
-      Book a call with {contact.name}
-    </a>
-    <a class="cta secondary" href={`/${city.id}/advertise/`}>
-      Advertising in {city.display_title}
-    </a>
+<Base page={page} graph={[]} noindex wide>
+  <PageHero band="advertise" kicker="Advertise">
+    <Fragment slot="title">Thanks. We've got your details.</Fragment>
+    <Fragment slot="lede">
+      Your details went to {contact.name}, the publisher of {city.display_title}. They'll be in
+      touch by email or phone.
+    </Fragment>
+    <Fragment slot="actions">
+      <a class="cta" href={contact.bookingUrl}>
+        Book a call with {contact.name}
+      </a>
+      <a class="cta secondary" href={`/${city.id}/advertise/`}>
+        Advertising in {city.display_title}
+      </a>
+    </Fragment>
+  </PageHero>
+  <div class="pg-wrap pg-section">
+    <h2>Prefer email?</h2>
+    <p>
+      Write to {contact.name} at <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+    </p>
   </div>
-  <h2>Prefer email?</h2>
-  <p>
-    Write to {contact.name} at <a href={`mailto:${contact.email}`}>{contact.email}</a>.
-  </p>
   <script is:inline src="/js/lead-thanks.js"></script>
 </Base>
-
-<style>
-  .cta-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-  }
-</style>

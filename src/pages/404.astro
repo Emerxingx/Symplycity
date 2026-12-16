@@ -2,6 +2,7 @@
 // Real 404 (ux-spec 03 P11, copy-deck "404"). Astro builds it to /404.html; .htaccess serves it for
 // every 404 (ErrorDocument). Never indexed, so it has no canonical and is not in PAGES or the sitemap.
 import { NOMINATE_HREF } from '../lib/nav';
+import PageHero from '../components/page/PageHero.astro';
 import Base from '../layouts/Base.astro';
 import { site } from '../lib/site';
 import { organization, PAGES, type PageSeo } from '../lib/seo';
@@ -19,16 +20,18 @@ const links = [
 ];
 ---
 
-<Base page={page} graph={[organization()]} noindex>
-  <h1>We couldn't find that page</h1>
-  <p class="lede">
-    The page may have moved, or the link may be mistyped. Try one of these instead.
-  </p>
-  <ul>
-    {links.map((l) => (
-      <li>
-        <a href={l.href}>{l.label}</a>
-      </li>
-    ))}
-  </ul>
+<Base page={page} graph={[organization()]} noindex wide>
+  <PageHero band="contact" kicker="404">
+    <Fragment slot="title">We couldn't find that page</Fragment>
+    <Fragment slot="lede">
+      The page may have moved, or the link may be mistyped. Try one of these instead.
+    </Fragment>
+    <Fragment slot="actions">
+      {links.map((l, i) => (
+        <a class={i === 0 ? 'cta' : 'cta secondary'} href={l.href}>
+          {l.label}
+        </a>
+      ))}
+    </Fragment>
+  </PageHero>
 </Base>
