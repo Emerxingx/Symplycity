@@ -13,7 +13,7 @@ jobs:
     # Dependabot and fork PRs get a read-only token on pull_request; Dependabot PRs are
     # labelled from dependabot.yml instead.
     if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
       contents: read

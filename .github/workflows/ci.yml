@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -33,7 +33,7 @@ jobs:
       - run: npm run preview:smoke
       # L3 page audit + L4 axe (HANDOFF §8.8, Q-01) on the build verify just made. Playwright's own
       # Chromium from its CDN, version pinned by the locked @playwright/test; no secrets involved.
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium
       - run: npm run test:e2e
       - run: npm run check:servers
 
@@ -41,7 +41,7 @@ jobs:
   # to their city and to content here (roles in .github/cms-scope.json). Make it a required check.
   cms-scope:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
       contents: read
