@@ -361,6 +361,8 @@ exact('brand-tagline', async (page) => {
           c: getComputedStyle(y).color,
         })),
         rest: getComputedStyle(l).color,
+        // Designer's ruling (directive §1, black lettering): the line that carries the tagline is black.
+        host: getComputedStyle(l.closest('p, h1, h2, h3') ?? l).color,
         stray:
           document.querySelectorAll('.tagline-y').length -
           document.querySelectorAll('span.tagline .tagline-y').length,
@@ -382,9 +384,22 @@ exact('brand-tagline', async (page) => {
       expect
         .soft(l.rest, `${path}: rest of the line`)
         .toBe(l.inverse ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)');
+      expect
+        .soft(l.host, `${path}: the line carrying the tagline`)
+        .toBe(l.inverse ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)');
       expect.soft(l.stray, `${path}: no .tagline-y outside a tagline`).toBe(0);
     }
     note(`${path}: ${t.length} tagline line(s)`);
+  }
+  // Every other lede on a light ground keeps the body colour (designer: only the tagline line is black).
+  for (const path of ['/', '/about/', '/advertise/thanks/']) {
+    await visit(page, path);
+    const others = await page.evaluate(() =>
+      [...document.querySelectorAll('.lede')]
+        .filter((p) => !p.querySelector('span.tagline') && !p.closest('.tone-inverse'))
+        .map((p) => getComputedStyle(p).color),
+    );
+    for (const c of others) expect.soft(c, `${path}: other lede colour`).toBe('rgb(51, 51, 51)');
   }
 });
 
