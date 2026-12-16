@@ -204,6 +204,9 @@ for (const [path, file] of built) {
     if (display && /(^|>)[^<]*\bYour (City|Community|Story)\b/.test(el[3]))
       report('tagline', path, 'display tagline without the red Ys; use TaglineText.astro');
   }
+  // The wrapped letter must join its word: a space after it would read "Y our" on screen.
+  if (/class="[^"]*\btagline-y\b[^"]*"[^>]*>Y<\/span>\s/.test(body))
+    report('tagline', path, 'a space after the red Y ("Y our")');
 
   // Security and markup hygiene.
   for (const s of html.matchAll(/<script\b[^>]*>/gi)) {

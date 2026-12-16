@@ -139,6 +139,14 @@ describe('dist audit', { timeout: 30_000 }, () => {
     expect(r.out).toContain('0 errors');
   });
 
+  it('fails a space after the red Y, which would read "Y our"', () => {
+    const y = '<span class="tagline-y" data-astro-cid-x>Y</span> ';
+    const body = `<p>${y}our City. ${y}our Community. ${y}our Story.</p>`;
+    const r = audit('tagline-space', { 'index.html': page('/', { body }), ...notFound }, ['/']);
+    expect(r.out).toContain('Y our');
+    expect(r.code).toBe(1);
+  });
+
   it('passes the tagline quoted inside a sentence, which stays one colour (BRAND-GUIDELINES §4)', () => {
     const body =
       '<p>Our promise, "Your City. Your Community. Your Story.", guides every issue.</p>';
