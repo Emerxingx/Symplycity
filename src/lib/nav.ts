@@ -13,6 +13,10 @@ export interface NavItem {
 /** "Book a call" target: /book/ is the only booking address; no other page links to Calendly (D13). */
 export const BOOK_HREF = '/book/';
 
+/** CMS pages (src/content/pages/site/): every page links them from the footer (R1, DEF-ARCH-2). */
+export const STANDARDS_HREF = '/about/standards/';
+export const ACCESSIBILITY_HREF = '/accessibility/';
+
 export const NOMINATE_HREF = `${PAGES.city.path}#nominate`;
 
 /** The national Advertise page; in a city's context the header, menu and footer swap in navAdvertiseHref. */
@@ -47,6 +51,8 @@ export const FOOTER_COLUMNS: { heading: string; items: NavItem[] }[] = [
     items: [
       { href: PAGES.about.path, label: 'About us' },
       { href: PAGES.contact.path, label: 'Contact' },
+      { href: STANDARDS_HREF, label: 'Editorial standards' },
+      { href: ACCESSIBILITY_HREF, label: 'Accessibility' },
     ],
   },
 ];
