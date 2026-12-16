@@ -67,10 +67,20 @@
   --city-accent: var(--color-brand);
 
   /* --- Typography (D21 §3) ------------------------------------------------------------------- */
-  --font-heading: 'Source Serif 4', 'Source Serif Fallback', georgia, serif;
-  --font-body: 'Source Serif 4', 'Source Serif Fallback', georgia, serif;
+
+  /* Chain order: web font, then the Windows/Mac fallback (Georgia/Arial, or Liberation Sans), then the
+     calibrated Noto/DejaVu/Liberation/Roboto fallbacks (Linux, Android), then the generic.
+     Don't reorder. */
+  --font-heading:
+    'Source Serif 4', 'Source Serif Fallback', 'Source Serif Fallback Noto',
+    'Source Serif Fallback DejaVu', 'Source Serif Fallback Liberation', georgia, serif;
+  --font-body:
+    'Source Serif 4', 'Source Serif Fallback', 'Source Serif Fallback Noto',
+    'Source Serif Fallback DejaVu', 'Source Serif Fallback Liberation', georgia, serif;
   --font-serif: var(--font-body);
-  --font-ui: 'DM Sans', 'DM Sans Fallback', system-ui, sans-serif; /* new (D21) */
+  --font-ui:
+    'DM Sans', 'DM Sans Fallback', 'DM Sans Fallback Roboto', 'DM Sans Fallback Noto',
+    'DM Sans Fallback DejaVu', system-ui, sans-serif; /* new (D21) */
 
   /* Mobile (360) → tablet (768). Desktop values are set in the md block below. */
   --text-display: clamp(2.375rem, 1.0625rem + 5.8333vw, 3.25rem); /* hero 38/52/64 */
