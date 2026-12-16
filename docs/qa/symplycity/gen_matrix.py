@@ -31,7 +31,7 @@ def add(**r):
     base.update(r); rows.append(base)
 
 for key, pat, url, tpl, role, states, crit, owner, extra, src in S:
-    engines = ENGINES_ALL if crit else ["chromium"]
+    engines = ENGINES_ALL  # launch gate (LAUNCH-PLAN-DEC16 section 0): every launch page in all three engines
     for st in states:
         sid = st.split(" ")[0].replace("#", "").replace("(", "")
         for eng in engines:
@@ -47,9 +47,10 @@ for key, url, tpl, st, status, note, owner in [
  ("publisher", "/become-a-publisher/", "cms-page", "normal content", "blocked", "PR #87: status draft; blocked on Avi's 4 publisher facts (D4)", "writer + web-dev"),
  ("privacy", "/legal/privacy/", "cms-page or legal", "normal content", "blocked", "Not built; blocked on Avi's privacy approval (D6)", "writer + web-dev"),
 ]:
-    for vp in VIEWPORTS:
-        add(id=f"{key}-{vp}-ch", route_pattern=url, test_url=url, template=tpl, role="reader; publisher-prospect" if key == "publisher" else "reader",
-            state=st, viewport=vp, engine="chromium", owner=owner, baseline="none (new page)", expected=EXP_VIS, status=status, notes=note)
+    for eng in ENGINES_ALL:
+      for vp in VIEWPORTS:
+        add(id=f"{key}-{vp}-{eng[:2]}", route_pattern=url, test_url=url, template=tpl, role="reader; publisher-prospect" if key == "publisher" else "reader",
+            state=st, viewport=vp, engine=eng, owner=owner, baseline="none (new page)", expected=EXP_VIS, status=status, notes=note)
 
 # CMS template content cases (template coverage)
 for case in ["sparse (required fields only)", "long (max-length title, many blocks)", "missing (optional image/blocks absent)"]:
@@ -107,7 +108,9 @@ add(id="footer-legal-links", route_pattern="every page (footer)", test_url="/", 
     notes="DEF-ARCH-2: land with PR #87 (web-dev owns footer links)")
 
 # Round 2 (UI/UX review of f11994e): roles, journeys, a11y states, missing surfaces, D7 guards
-SHELLS = [("home","/"),("city","/maple-meadows/"),("adv","/advertise/"),("cadv","/maple-meadows/advertise/"),("book","/book/")]
+SHELLS = [("home","/"),("city","/maple-meadows/"),("adv","/advertise/"),("cadv","/maple-meadows/advertise/"),("book","/book/"),
+          ("thx","/advertise/thanks/"),("cthx","/maple-meadows/advertise/thanks/"),("albion","/albion-life/"),("about","/about/"),("contact","/contact/"),
+          ("404a","/this-page-does-not-exist/"),("standards","/about/standards/"),("a11y","/accessibility/"),("links","/links/")]
 for key, url in SHELLS:
     for st, vp, note in [("forced-colors", "1440", "automated where possible; manual check under E2"),
                          ("zoom 200%", "1440", "manual, E2"), ("zoom 400% (reflow at 320 CSS px)", "1280", "manual, E2"),
@@ -160,6 +163,10 @@ for did, exp in [
 add(id="links", route_pattern="/links/", test_url="/links/", template="links (noindex)", role="reader", state="default", viewport="390", engine="chromium",
     owner="writer + web-dev", baseline="none", expected="noindex (meta robots + absent from sitemap); 4 links to existing pages only: /maple-meadows/, /maple-meadows/#nominate, /albion-life/, /maple-meadows/advertise/; site header and footer; no nav item links to it",
     notes="R1 item 6 (R1-BUILD-ORDER.md), scheduled by orchestrator Dec 15; CMS block page site/links")
+for eng in ENGINES_ALL:
+    for vp in VIEWPORTS:
+        add(id=f"links-{vp}-{eng[:2]}", route_pattern="/links/", test_url="/links/", template="links (noindex)", role="reader", state="default",
+            viewport=vp, engine=eng, owner="writer + web-dev", baseline="none (new page)", expected=EXP_VIS, notes="PR #88")
 
 add(id="brand-tagline", route_pattern="/ and /about/ (lede)", test_url="/", template="brand", role="reader", state="default", viewport="all", engine="chromium",
     owner="designer (treatment) + web-dev", baseline="n/a",
@@ -191,6 +198,19 @@ if len(sys.argv) > 2:
     for r in rows:
         if r["id"] in res:
             r.update(res[r["id"]])
+
+# Out of the Dec 16 launch (LAUNCH-PLAN-DEC16 section 1), excluded by name with the reason
+LAUNCH_OUT = [
+ (lambda i: i.startswith("publisher-"), "Out at launch: /become-a-publisher/ stays draft until Avi's 4 publisher facts (D4); LAUNCH-PLAN-DEC16 section 1"),
+ (lambda i: i.startswith("j-publisher-"), "Out at launch: the publisher journey ends on /become-a-publisher/, which stays draft (D4); LAUNCH-PLAN-DEC16 section 1"),
+ (lambda i: i.startswith("citybook-"), "Out at launch: /{city}/book/ renders for no city (no publisher has a calendly booking_url), so no URL ships"),
+ (lambda i: i == "cms-login" or i.startswith(("cms-login-", "cms-preview-")), "Out at launch: the CMS admin (dist-cms, cms.symplycity.com) is post-launch, LAUNCH-PLAN-DEC16 section 7; the CMS engineer checks the editorial workflow separately"),
+ (lambda i: i == "bridge", "Out at launch: the maplemeadows.emerxingmedia.com bridge is a separate Netlify host on its own schedule (Dec 23/Jan 4/Feb 13), not in this release"),
+]
+for r in rows:
+    for test, why in LAUNCH_OUT:
+        if test(r["id"]):
+            r["status"] = "excluded"; r["notes"] = why + ". Was: " + r["notes"]
 
 ids = [r["id"] for r in rows]
 assert len(ids) == len(set(ids)), "duplicate ids"

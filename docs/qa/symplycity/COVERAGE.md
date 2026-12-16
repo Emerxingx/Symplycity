@@ -92,3 +92,22 @@ These rows are excluded, each with its reason in the matrix:
   - /book/ pre-click network, which stays untested here and is QA's e2e;
   - Firefox and WebKit;
   - every state other than default and menu.
+
+## Launch scope (Dec 16 gate, LAUNCH-PLAN-DEC16 section 0)
+- **Every launch page is now in all three engines at all six widths.** That covers the original 11 pages plus /about/standards/, /accessibility/, /links/ and /legal/privacy/. Before this, the non-critical pages and CMS pages had Chromium rows only.
+- **Accessibility rows now cover every launch page.** Each page gets forced colours, 200% zoom, 400% reflow and keyboard at 390 and 1440. Before this, only the five main page layouts had them.
+- **31 rows are excluded by name, with the reason in their notes, applied after the results merge:**
+  - publisher-* (6);
+  - j-publisher-* (6);
+  - citybook-* (2);
+  - cms-login, cms-login-*, cms-preview-* (4);
+  - bridge (1);
+  - the earlier excl-* rows (12).
+- **Denominator: 756 rows in scope.** By how each row gets tested:
+
+  | Method | Rows | What |
+  |---|---|---|
+  | CI e2e (Playwright, chromium/firefox/webkit) | 627 | page states × widths × engines (layout, contrast, tap size, h1, D21 roles, state behaviour), journeys (in-site legs), D7 guards, links noindex, brand-tagline, footer links, sitemap, og, favicon, design-system |
+  | Manual / rendered (UI/UX + QA, E2) | 88 | 70 a11y rows (forced colours, zoom 200/400, keyboard) across 14 pages; 18 /book/ "calendar loaded" rows (loads Calendly, so not in CI) |
+  | Staging curl (release-eng smoke) | 9 | canonical http and apex, dotfile, dir listing, /nominate/ and its query, robots, sitemap, version |
+  | Blocked | 32 | privacy (18, Avi D6); lead submit journeys (6) and lead POST (1), both on Avi's staging lead (D2); CMS fixture states (6); two-city fixture (1) |
