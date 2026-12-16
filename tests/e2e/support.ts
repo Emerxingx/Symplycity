@@ -6,7 +6,10 @@ import { isOwnUrl } from './origin';
 
 export interface PageRow {
   path: string;
-  seo: string;
+  /** A seo.ts PAGES key, for pages built from src/pages. */
+  seo?: string;
+  /** A content entry id under src/content/pages/, for CMS block pages (they have no PAGES entry). */
+  cms?: string;
   template: 'home' | 'story' | 'advertise' | 'book';
   indexable: boolean;
 }
