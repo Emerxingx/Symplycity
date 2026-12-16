@@ -4,9 +4,11 @@
 (function () {
   document.querySelectorAll('[data-rail]').forEach(function (rail) {
     var track = rail.querySelector('[data-rail-track]');
-    var prev = rail.querySelector('[data-rail-prev]');
-    var next = rail.querySelector('[data-rail-next]');
-    var auto = rail.querySelector('[data-rail-auto]');
+    // The controls sit in the section header, above the rail element.
+    var scope = rail.closest('section') || rail;
+    var prev = scope.querySelector('[data-rail-prev]');
+    var next = scope.querySelector('[data-rail-next]');
+    var auto = scope.querySelector('[data-rail-auto]');
     if (!track) return;
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     var step = function () {
