@@ -148,7 +148,7 @@ for jid, role, path, status, note in J:
 
 # D7 guards (automated, all built pages)
 for did, exp in [
- ("d7-03", "Advertise href: /maple-meadows/advertise/ on city-context pages (/maple-meadows/*; /albion-life/ always, as the launch city; Home while exactly one city is launched); /advertise/ on /about/, /contact/, /book/; two-city fixture: Home -> /advertise/ and /albion-life/ -> /maple-meadows/advertise/ (P13, d7-ia-spec r4)"),
+ ("d7-03", "Advertise href: /maple-meadows/advertise/ on city-context pages (/maple-meadows/*; /albion-life/ always, as the launch city; Home while exactly one city is launched); /advertise/ on /about/, /contact/, /book/ (P13, d7-ia-spec r4); one launched city (the real build); the two-city leg is row d7-03-twocity"),
  ("d7-01", "exactly one footer link to /become-a-publisher/ once built; none while draft; header never links it"),
  ("d7-08", "menu panel hrefs include every desktop header href (Book a call + 5 items)"),
  ("d7-09", "every link named Nominate / Nominate a story has href /maple-meadows/#nominate (NOMINATE_HREF); none links /nominate/ (off-site only)"),
@@ -163,6 +163,10 @@ for did, exp in [
         evidence="404.astro on 3230ee4 (UI/UX D7-09)" if did == "d7-09" else "", notes="docs/qa/symplycity/d7-ia-spec.md " + did.upper() + ("; defect DEF-WEB-2 (QA defects.csv)" if did == "d7-09" else ""))
 
 # Surfaces raised by review
+add(id="d7-03-twocity", route_pattern="all pages of the two-city fixture build", test_url="fixture build (tests/fixtures/content, launch-fixtures.spec.ts)", template="guard", role="any",
+    state="two cities launched (fixture)", viewport="390 and 1440", engine="chromium", owner="QA", baseline="n/a",
+    expected="every Advertise link (header, menu panel, footer column, footer cta): / -> /advertise/ (Home is national with two cities, P13); /albion-life/ and /maple-meadows/ -> /maple-meadows/advertise/; /about/ -> /advertise/; /fixture-city/book/ -> /advertise/ (a city with no Advertise page of its own falls back to /advertise/, never a dead /{city}/advertise/: D7-03 addition, e0550a9)",
+    status="untested", notes="D7-03 two-city leg (orchestrator, Dec 16); QA test in #91 1594205; fix is #97 (DEF-ARCH-6); needs RC CI evidence")
 add(id="d7-02", route_pattern="/book/", test_url="/book/", template="guard", role="any", state="build", viewport="390 and 1440", engine="chromium",
     owner="QA", baseline="n/a", expected="neutral /book/: h1 is 'Book a call with SymplyCity.com' (book/index.astro:16), no city name in the h1 or the header city line; Book a call in every header goes to /book/ unless the context city has its own booking_url (D22)",
     notes="D7-02 /book/ half (orchestrator ruling Dec 15 night); needs RC CI evidence")
