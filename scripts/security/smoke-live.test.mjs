@@ -49,6 +49,10 @@ function site() {
     redirects[from] = `${WWW}/`;
   redirects['https://symplycity.com/about/?ref=smoke'] = `${WWW}/about/?ref=smoke`;
   redirects['http://www.symplycity.com/contact/'] = `${WWW}/contact/`;
+  redirects[`${WWW}/nominate/?utm_source=smoke`] = {
+    status: 302,
+    location: '/maple-meadows/?utm_source=smoke#nominate',
+  };
   const certs = {
     'www.symplycity.com': { days: 80, names: ['symplycity.com', 'www.symplycity.com'] },
     'symplycity.com': { days: 80, names: ['symplycity.com', 'www.symplycity.com'] },
@@ -63,8 +67,11 @@ function site() {
 async function run(s, opts = {}) {
   const fetchImpl = async (url, init = {}) => {
     if (url === `${WWW}/api/lead.php` && s.lead) return s.lead(init);
-    if (s.redirects[url] !== undefined)
-      return new Response(null, { status: 301, headers: { location: s.redirects[url] } });
+    if (s.redirects[url] !== undefined) {
+      const to = s.redirects[url];
+      const { status, location } = typeof to === 'string' ? { status: 301, location: to } : to;
+      return new Response(null, { status, headers: { location } });
+    }
     const u = new URL(url);
     const p = u.origin === WWW ? s.pages[u.pathname + u.search] : undefined;
     if (!p)
@@ -138,6 +145,16 @@ describe('smoke-live', () => {
     'apex not redirected': [
       (s) => delete s.redirects['https://symplycity.com/'],
       'L4 https://symplycity.com/',
+    ],
+    'nominate not redirected': [
+      (s) => delete s.redirects[`${WWW}/nominate/?utm_source=smoke`],
+      'L11 /nominate/',
+    ],
+    'nominate utms inside the fragment': [
+      (s) =>
+        (s.redirects[`${WWW}/nominate/?utm_source=smoke`].location =
+          '/maple-meadows/#nominate?utm_source=smoke'),
+      'L11 /nominate/',
     ],
     'staging robots': [
       (s) => (s.pages['/robots.txt'].body = 'User-agent: *\nDisallow: /\n'),

@@ -126,6 +126,25 @@ describe('security settings are unchanged by the cache rules', () => {
   });
 });
 
+describe('/nominate/ (R1)', () => {
+  for (const [name, text] of Object.entries({ staging, production })) {
+    it(`${name}: 302s /nominate and /nominate/ to /maple-meadows/#nominate on the same host`, () => {
+      const rule = 'RewriteRule ^nominate/?$ /maple-meadows/#nominate [R=302,NE,L]';
+      expect(text).toContain(rule);
+      // with a query (UTMs), it goes before the fragment, never after it
+      expect(text).toContain(
+        [
+          'RewriteCond %{QUERY_STRING} .',
+          'RewriteRule ^nominate/?$ /maple-meadows/?%{QUERY_STRING}#nominate [R=302,NE,L]',
+          rule,
+        ].join('\n'),
+      );
+      // after the one-hop canonical redirect, so http and apex reach the canonical host first
+      expect(text.indexOf(rule)).toBeGreaterThan(text.indexOf('[R=301,L]'));
+    });
+  }
+});
+
 describe('production', () => {
   it('has no password and no noindex', () => {
     expect(production).not.toMatch(/Auth|Require|noindex/);
