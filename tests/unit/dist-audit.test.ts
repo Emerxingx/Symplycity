@@ -30,6 +30,10 @@ ${opts.head ?? ''}</head><body><a href="#main">Skip to content</a><header><nav a
 
 const root = mkdtempSync(join(tmpdir(), 'dist-audit-'));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
+// The audit reads the site settings for the footer mailing address. Fixture pages have no footer, so
+// they run against settings with no address; the address tests pass their own (SETTINGS_JSON).
+const NO_ADDRESS = join(root, 'settings-no-address.json');
+writeFileSync(NO_ADDRESS, JSON.stringify({ contact: {} }));
 
 function audit(
   name: string,
@@ -50,7 +54,7 @@ function audit(
     JSON.stringify({ pages: paths.map((path) => ({ path, indexable: true })), machine: [] }),
   );
   const r = spawnSync(process.execPath, ['scripts/dist-audit.mjs', dist], {
-    env: { ...process.env, URLS_JSON: urls, ...env },
+    env: { ...process.env, URLS_JSON: urls, SETTINGS_JSON: NO_ADDRESS, ...env },
     encoding: 'utf8',
   });
   return { code: r.status, out: r.stdout + r.stderr };
