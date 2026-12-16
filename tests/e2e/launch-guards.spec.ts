@@ -227,7 +227,7 @@ exact('d7-03', async (page) => {
     for (const h of hrefs) expect.soft(h, `${path}: Advertise href`).toBe(want);
   }
   note(`${found.length} pages checked, one-city build`);
-  partial('the two-city part of D7-03 needs the two-city fixture build');
+  partial('the two-city leg is row d7-03-twocity, in the launch fixtures job');
 });
 
 exact('d7-04', async (page) => {
@@ -437,17 +437,25 @@ exact('brand-tagline', async (page) => {
 });
 
 exact('footer-legal-links', async (page) => {
-  const want = [];
-  for (const p of ['/about/standards/', '/accessibility/']) if (await built(page, p)) want.push(p);
-  if (!want.length) test.skip(true, 'standards and accessibility pages not built yet');
+  // The footer About column, exactly, on every page (R1, DEF-ARCH-2, #98): labels, hrefs and order.
+  const want = [
+    'About us /about/',
+    'Contact /contact/',
+    'Editorial standards /about/standards/',
+    'Accessibility /accessibility/',
+  ];
   const found = await eachPage(page, () =>
     page.evaluate(() =>
-      [...document.querySelectorAll('footer a')].map((a) => a.getAttribute('href')),
+      [...document.querySelectorAll('footer nav[aria-label="About"] a')].map(
+        (a) => `${a.textContent?.trim()} ${a.getAttribute('href')}`,
+      ),
     ),
   );
-  for (const [path, hrefs] of found)
-    for (const w of want) expect.soft(hrefs, `${path}: footer ${w}`).toContain(w);
-  note(`footer checked on ${found.length} pages for ${want.join(', ')}`);
+  for (const [path, links] of found)
+    expect.soft(links, `${path}: footer About column`).toEqual(want);
+  for (const p of ['/about/standards/', '/accessibility/'])
+    expect.soft(await built(page, p), `${p} is built`).toBe(true);
+  note(`footer About column checked on ${found.length} pages: ${want.join(', ')}`);
   partial('/legal/privacy/ is not approved yet (D6), so the privacy part is not shown');
 });
 
