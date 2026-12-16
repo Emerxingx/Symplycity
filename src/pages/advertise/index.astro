@@ -169,6 +169,14 @@ const faq = [
     letter-spacing: var(--tracking-display);
   }
 
+  /* Below 360 px the 38 px display size is wider than the column, so "SymplyCity.com" broke
+     mid-word (overflow-wrap: anywhere). 32 px keeps the name whole (designer, responsive check). */
+  @media (width < 22.5em) {
+    .hero-text h1 {
+      font-size: 2rem;
+    }
+  }
+
   @media (width >= 64em) {
     .hero-grid {
       grid-template-columns: 7fr 5fr;
