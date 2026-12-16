@@ -54,7 +54,7 @@ Base: main `3230ee4`, open PRs #86 (`feat/0-nominate-redirect`) and #87 (`feat/0
   - home and city: reduced motion;
   - the 5 shells: forced colours, 200% and 400% zoom, keyboard at 1440 and 390 (the manual ones go under E2).
 - **Surfaces:**
-  - /links/ is blocked: R1 per ux-spec 01 row 20, but not built and missing from the R1 build order;
+  - /links/ is scheduled as R1 item 6 (orchestrator, Dec 15) and untested until built;
   - story, guide and partner pages, and digital editions, are excluded (R2).
 - **D7 guards:** D7-01, 03, 08, 09, 10 and 13. D7-09 **failed**: the 404's "Nominate a story" links /contact/.
 

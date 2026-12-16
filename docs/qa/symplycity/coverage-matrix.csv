@@ -629,7 +629,7 @@ d7-08,all built pages,dist/**,guard,any,build,390 and 1440,chromium,QA,n/a,menu 
 d7-09,all built pages,dist/**,guard,any,build,390 and 1440,chromium,QA,n/a,every link named Nominate / Nominate a story has the same href (NOMINATE_HREF); 404 currently links /contact/,src/pages/404.astro links Nominate a story to /contact/,404.astro on 3230ee4 (UI/UX D7-09),failed,docs/qa/symplycity/d7-ia-spec.md D7-09
 d7-10,all built pages,dist/**,guard,any,build,390 and 1440,chromium,QA,n/a,"no dialog, role=dialog or aria-haspopup=dialog; no a.cta with href # or javascript:",,,untested,docs/qa/symplycity/d7-ia-spec.md D7-10
 d7-13,all built pages,dist/**,guard,any,build,390 and 1440,chromium,QA,n/a,no position sticky/fixed element inside main on advertise pages,,,untested,docs/qa/symplycity/d7-ia-spec.md D7-13
-links,/links/,/links/,links (noindex),reader,default,390,chromium,web-dev,none,"noindex social bio page, top 4 links",,,blocked,ux-spec 01 row 20 says R1 (HANDOFF); not in src/pages and missing from the R1 build order: orchestrator to schedule or defer
+links,/links/,/links/,links (noindex),reader,default,390,chromium,writer + web-dev,none,"noindex (meta robots + absent from sitemap); 4 links to existing pages only: /maple-meadows/, /maple-meadows/#nominate, /albion-life/, /maple-meadows/advertise/; site header and footer; no nav item links to it",,,untested,"R1 item 6 (R1-BUILD-ORDER.md), scheduled by orchestrator Dec 15; CMS block page site/links"
 excl-advertiser,advertiser portal,-,-,-,-,-,-,-,-,-,,,excluded,Does not exist; not to be built (directive 3D; D21 5)
 excl-publisher,publisher portal,-,-,-,-,-,-,-,-,-,,,excluded,Phase 4 in ADR-0004; not built
 excl-search,search,-,-,-,-,-,-,-,-,-,,,excluded,"Does not exist; recorded missing, not built"

@@ -156,8 +156,8 @@ for did, exp in [
 
 # Surfaces raised by review
 add(id="links", route_pattern="/links/", test_url="/links/", template="links (noindex)", role="reader", state="default", viewport="390", engine="chromium",
-    owner="web-dev", baseline="none", expected="noindex social bio page, top 4 links", status="blocked",
-    notes="ux-spec 01 row 20 says R1 (HANDOFF); not in src/pages and missing from the R1 build order: orchestrator to schedule or defer")
+    owner="writer + web-dev", baseline="none", expected="noindex (meta robots + absent from sitemap); 4 links to existing pages only: /maple-meadows/, /maple-meadows/#nominate, /albion-life/, /maple-meadows/advertise/; site header and footer; no nav item links to it",
+    notes="R1 item 6 (R1-BUILD-ORDER.md), scheduled by orchestrator Dec 15; CMS block page site/links")
 
 # Exclusions
 for name, why in [
