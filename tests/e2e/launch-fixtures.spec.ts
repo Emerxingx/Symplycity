@@ -95,6 +95,30 @@ row('twocity-1440', true, async (page) => {
   note(`two-city fixture build: home link "${home}"`);
 });
 
+row('d7-03-twocity', true, async (page) => {
+  // D7-03's two-city leg (d7-ia-spec r4, P13; #97): with two cities launched Home is national, Albion
+  // Life stays the launch city's, and a city without its own Advertise page uses /advertise/.
+  const want: [string, string][] = [
+    ['/', '/advertise/'],
+    ['/albion-life/', '/maple-meadows/advertise/'],
+    ['/maple-meadows/', '/maple-meadows/advertise/'],
+    ['/about/', '/advertise/'],
+    ['/fixture-city/book/', '/advertise/'],
+  ];
+  for (const width of [390, 1440])
+    for (const [path, href] of want) {
+      await load(page, FIXTURE, path, width);
+      const hrefs = await page.evaluate(() =>
+        [...document.querySelectorAll('header a, footer a')]
+          .filter((a) => /^Advertise$/.test(a.textContent?.trim() ?? ''))
+          .map((a) => a.getAttribute('href')),
+      );
+      expect.soft(hrefs.length, `${path} at ${width}: an Advertise link`).toBeGreaterThan(0);
+      for (const h of hrefs) expect.soft(h, `${path} at ${width}: Advertise href`).toBe(href);
+    }
+  note(`two-city fixture build, 390 and 1440: ${want.map(([p, h]) => `${p} → ${h}`).join('; ')}`);
+});
+
 for (const width of [320, 390, 768, 1024, 1440, 1920])
   row(`cadv-book-by-closed-${width}`, false, async (page) => {
     const v = await load(page, CLOSED, '/maple-meadows/advertise/', width);
