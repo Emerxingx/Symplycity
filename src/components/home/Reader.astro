@@ -1,0 +1,120 @@
+---
+// Digital magazine reader (supplementary §05). Server-rendered page list (so it works as a plain
+// scrolling list without JS), enhanced by /js/reader.js: page navigation (buttons, arrow keys, swipe,
+// #p=N deep links), zoom, thumbnails, fullscreen. No analytics or third-party code. Search and video are
+// not offered: they need a text layer and cleared video, which no issue has yet.
+import { getImage } from 'astro:assets';
+import '../../styles/reader.css';
+import { issue } from '../../lib/reader';
+import { resolveImage } from '../../lib/media';
+
+const monthName = new Date(`${issue.month}-15T12:00:00Z`).toLocaleDateString('en-CA', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const pages = await Promise.all(
+  issue.pages.map(async (p, i) => {
+    const meta = resolveImage(p.image.src);
+    const full = await getImage({ src: meta, width: 1200, format: 'webp' });
+    const thumb = await getImage({ src: meta, width: 160, format: 'webp' });
+    return { ...p, i, full, thumb, width: meta.width, height: meta.height };
+  }),
+);
+---
+
+<section class="rd" data-reader aria-label={`${issue.title}, ${monthName}`}>
+  <div class="rd-bar">
+    <p class="rd-title">
+      {issue.title}
+      <span class="meta">
+        {issue.community} · {monthName}
+      </span>
+    </p>
+    <div class="rd-tools" role="toolbar" aria-label="Reader controls" data-rd-tools hidden>
+      <button type="button" data-rd-prev aria-label="Previous page">
+        &larr;
+      </button>
+      <span class="rd-status" data-rd-status aria-live="polite">
+        Page 1 of {pages.length}
+      </span>
+      <button type="button" data-rd-next aria-label="Next page">
+        &rarr;
+      </button>
+      <button type="button" data-rd-zoom-out aria-label="Zoom out">
+        &minus;
+      </button>
+      <button type="button" data-rd-zoom-in aria-label="Zoom in">
+        +
+      </button>
+      <button type="button" data-rd-thumbs aria-pressed="false">
+        Pages
+      </button>
+      <button type="button" data-rd-full aria-pressed="false">
+        Full screen
+      </button>
+    </div>
+  </div>
+  <div
+    class="rd-stage"
+    data-rd-stage
+    tabindex="0"
+    aria-label="Magazine pages. Left and right arrow keys turn the page; plus and minus zoom."
+  >
+    <ol class="rd-pages">
+      {pages.map((p) => (
+        <li class="rd-page" data-rd-page data-page={p.i + 1}>
+          <div class="rd-sheet">
+            <img
+              class="rd-sheet-img"
+              src={p.full.src}
+              width={p.width}
+              height={p.height}
+              alt={p.image.alt}
+              loading={p.i === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+            {p.hotspots.map((h) => (
+              <a
+                class="rd-hot"
+                href={h.href}
+                style={`left:${h.x}%;top:${h.y}%;width:${h.w}%;height:${h.h}%`}
+              >
+                <span class="visually-hidden">{h.label}</span>
+              </a>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <ol class="rd-thumbs" data-rd-thumbs-list hidden>
+    {pages.map((p) => (
+      <li>
+        <button
+          class="rd-thumb-btn"
+          type="button"
+          data-rd-goto={p.i + 1}
+          aria-label={`Go to page ${p.i + 1}`}
+        >
+          <img
+            class="rd-thumb-img"
+            src={p.thumb.src}
+            width="160"
+            height="213"
+            alt=""
+            loading="lazy"
+          />
+          <span>{p.i + 1}</span>
+        </button>
+      </li>
+    ))}
+  </ol>
+  <p class="rd-foot meta">
+    <a href={issue.text_alternative}>Read the stories as text</a>
+    {issue.download
+      ? ' · Download is available for this issue.'
+      : ' · Download is not offered for this issue.'}
+  </p>
+</section>
+<script is:inline src="/js/reader.js" defer></script>

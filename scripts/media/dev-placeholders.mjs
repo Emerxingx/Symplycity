@@ -86,6 +86,22 @@ const jobs = [
     cover(1200, 1600, 'Albion Life', 'Albion and Kanaka Creek', 'October 2026', 'sand'),
   ],
 ];
+function page(w, h, n, tone) {
+  const [sky, , b, c, d] = TONES[tone];
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+  <rect width="${w}" height="${h}" fill="#fff"/>
+  <rect x="${w * 0.08}" y="${h * 0.06}" width="${w * 0.84}" height="${h * 0.004}" fill="#000"/>
+  <text x="${w * 0.08}" y="${h * 0.13}" font-family="Georgia, serif" font-size="${w * 0.07}" fill="#000">Page ${n}</text>
+  <rect x="${w * 0.08}" y="${h * 0.18}" width="${w * 0.84}" height="${h * 0.36}" fill="${sky}"/>
+  <path d="M${w * 0.08} ${h * 0.54} L${w * 0.08} ${h * 0.42} Q ${w * 0.35} ${h * 0.3} ${w * 0.6} ${h * 0.42} T ${w * 0.92} ${h * 0.38} L${w * 0.92} ${h * 0.54} Z" fill="${c}"/>
+  ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="${w * 0.08}" y="${h * (0.6 + i * 0.03)}" width="${w * (0.84 - (i % 3) * 0.12)}" height="${h * 0.012}" fill="${i % 2 ? b : d}" opacity="0.5"/>`).join('')}
+  <rect x="${w * 0.08}" y="${h * 0.93}" width="${w * 0.34}" height="${h * 0.035}" fill="#000" opacity="0.7"/>
+  <text x="${w * 0.1}" y="${h * 0.955}" font-family="Arial, sans-serif" font-size="${w * 0.022}" font-weight="700" fill="#fff" letter-spacing="1">DEV PLACEHOLDER</text>
+</svg>`;
+}
+for (let n = 1; n <= 8; n++)
+  jobs.push([`dev-ph-page-${String(n).padStart(2, '0')}.jpg`, page(1200, 1600, n, ['warm', 'cool', 'sand', 'ink'][n % 4])]);
+
 for (const [file, svg] of jobs) {
   await sharp(Buffer.from(svg)).jpeg({ quality: 82, mozjpeg: true }).toFile(`${OUT}/${file}`);
   console.log(file);

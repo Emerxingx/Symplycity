@@ -2,6 +2,7 @@
 // /design-concepts/, /design-concepts/a/ … /d/: the four homepage concepts for review (directive §09).
 // Built outside production only (like /design-system/); noindex always (Base noindexes non-production).
 import TypographyCompare from '../../components/home/TypographyCompare.astro';
+import Reader from '../../components/home/Reader.astro';
 import HomeConcept from '../../components/home/HomeConcept.astro';
 import Base from '../../layouts/Base.astro';
 import { deployTarget } from '../../lib/deploy-target';
@@ -9,7 +10,9 @@ import { PAGES } from '../../lib/seo';
 
 export function getStaticPaths() {
   if (deployTarget() === 'production') return [];
-  return [undefined, 'a', 'b', 'c', 'd', 'typography'].map((concept) => ({ params: { concept } }));
+  return [undefined, 'a', 'b', 'c', 'd', 'typography', 'reader'].map((concept) => ({
+    params: { concept },
+  }));
 }
 const { concept } = Astro.params;
 const page = { ...PAGES.home, path: `/design-concepts/${concept ? concept + '/' : ''}` };
@@ -19,11 +22,14 @@ const names = {
   c: 'Publishing network (N2 Company)',
   d: 'Recommended SymplyCity experience',
   typography: 'Typography comparison',
+  reader: 'Digital magazine reader (development issue)',
 } as const;
 ---
 
 <Base page={page} graph={[]} wide noindex>
-  {concept === 'typography' ? (
+  {concept === 'reader' ? (
+    <Reader />
+  ) : concept === 'typography' ? (
     <TypographyCompare />
   ) : concept ? (
     <HomeConcept variant={concept as 'a' | 'b' | 'c' | 'd'} />
@@ -34,7 +40,7 @@ const names = {
         {Object.entries(names).map(([k, n]) => (
           <li>
             <a href={`/design-concepts/${k}/`}>
-              {k === 'typography' ? n : `Concept ${k.toUpperCase()}: ${n}`}
+              {k === 'typography' || k === 'reader' ? n : `Concept ${k.toUpperCase()}: ${n}`}
             </a>
           </li>
         ))}

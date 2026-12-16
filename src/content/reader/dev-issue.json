@@ -1,0 +1,91 @@
+{
+  "title": "Development issue (placeholder pages)",
+  "community": "Development only",
+  "month": "2027-01",
+  "download": false,
+  "text_alternative": "/maple-meadows/",
+  "approved": false,
+  "pages": [
+    {
+      "image": {
+        "src": "dev-placeholder/dev-ph-page-01.jpg",
+        "alt": "Development placeholder for magazine page 1",
+        "decorative": false,
+        "focus": "centre"
+      },
+      "hotspots": []
+    },
+    {
+      "image": {
+        "src": "dev-placeholder/dev-ph-page-02.jpg",
+        "alt": "Development placeholder for magazine page 2",
+        "decorative": false,
+        "focus": "centre"
+      },
+      "hotspots": [
+        {
+          "x": 8,
+          "y": 93,
+          "w": 34,
+          "h": 4,
+          "label": "Advertise with us",
+          "href": "/advertise/"
+        }
+      ]
+    },
+    {
+      "image": {
+        "src": "dev-placeholder/dev-ph-page-03.jpg",
+        "alt": "Development placeholder for magazine page 3",
+        "decorative": false,
+        "focus": "centre"
+      },
+      "hotspots": []
+    },
+    {
+      "image": {
+        "src": "dev-placeholder/dev-ph-page-04.jpg",
+        "alt": "Development placeholder for magazine page 4",
+        "decorative": false,
+        "focus": "centre"
+      },
+      "hotspots": []
+    },
+    {
+      "image": {
+        "src": "dev-placeholder/dev-ph-page-05.jpg",
+        "alt": "Development placeholder for magazine page 5",
+        "decorative": false,
+        "focus": "centre"
+      },
+      "hotspots": []
+    },
+    {
+      "image": {
+        "src": "dev-placeholder/dev-ph-page-06.jpg",
+        "alt": "Development placeholder for magazine page 6",
+        "decorative": false,
+        "focus": "centre"
+      },
+      "hotspots": []
+    },
+    {
+      "image": {
+        "src": "dev-placeholder/dev-ph-page-07.jpg",
+        "alt": "Development placeholder for magazine page 7",
+        "decorative": false,
+        "focus": "centre"
+      },
+      "hotspots": []
+    },
+    {
+      "image": {
+        "src": "dev-placeholder/dev-ph-page-08.jpg",
+        "alt": "Development placeholder for magazine page 8",
+        "decorative": false,
+        "focus": "centre"
+      },
+      "hotspots": []
+    }
+  ]
+}
