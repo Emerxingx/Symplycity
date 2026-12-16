@@ -57,9 +57,11 @@ thumbnail match the script table.
   stories, places and people, from SymplyCity.com. Follow us for the first look.
 - **CTA:** Follow us.
 - **Hashtags:** #MapleMeadowsMagazine #MapleRidge #PittMeadows #LocalMagazine
-- **Accessibility description:** Ten-second vertical video. A mountain landscape from the magazine's December issue
-  under the words "Something beautiful is arriving.", then the printed page, then the magazine's December cover rises
-  into view, followed by the title "Maple Meadows Magazine" and "Follow us." (Music to be confirmed.)
+- **Accessibility description:** Ten-second vertical video. Pages from the magazine's December issue glide past
+  under the words "Something beautiful is arriving." Then the magazine's cover rises into view, followed by the title
+  "Maple Meadows Magazine" and "Follow us." (Music to be confirmed.)
+- **Current cut:** draft 2, `02-reels-10s/R06-big-reveal_draft2_silent.mp4` (sha 78794c04496a). The text no longer
+  collides with the page, and the unverified page-6 photo appears only as part of a whole printed page.
 - **Objective:** awareness and first follows (launch-day reveal).
 - **Audience:** Maple Ridge and Pitt Meadows residents and families.
 
