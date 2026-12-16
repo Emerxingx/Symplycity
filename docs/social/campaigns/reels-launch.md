@@ -76,10 +76,10 @@ thumbnail match the script table.
 - **Hashtags:** #MapleMeadowsMagazine #MapleRidgeBC #PittMeadowsBC #YourCommunityYourStory #CommunityStories
 - **Accessibility description:** Sixty-second vertical video. Pages from the magazine's December issue turn under the
   words: "Some places are more than just places. They're where our stories begin. Where neighbours become friends.
-  Where local dreams take shape. Where every moment has a story. Introducing Maple Meadows Magazine." It ends on a
-  white card: "Maple Meadows Magazine, A SymplyCity.com Publication", and "Your City. Your Community. Your Story."
-- **Current cut:** draft 3, `01-reels-60s/R01-this-is-home_draft3_silent.mp4` (sha edc994bef374). Uses no cover and
-  no ads. Waiting on QA and the open points sent to media.
+  Where local dreams take shape. Where every moment has a story. Introducing Maple Meadows Magazine." From 45 seconds,
+  six pages of the issue gather on screen; it ends on a white card: "Maple Meadows Magazine, A SymplyCity.com Publication", and "Your City. Your Community. Your Story."
+- **Current cut:** draft 4 (building). Draft 3 was `edc994bef374`. Uses no cover, no ads or sponsored pages, no
+  horoscope page, no publisher letter or back cover (QR code). The unverified photos appear only as whole pages.
 - **Objective:** emotional brand introduction; follows and shares.
 - **Audience:** residents and families, homeowners, community leaders.
 
