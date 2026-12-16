@@ -36,6 +36,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # The launch matrix (@launch) runs per engine in e2e-engines, Chromium included.
       - run: npm run test:e2e -- --project chromium --grep-invert @launch
+      # The test-only fixture content (scripts/build-fixtures.mjs) must never reach a real build.
+      - run: node scripts/check-no-fixtures.mjs dist
       - run: npm run check:servers
 
   # Launch gate (LAUNCH-PLAN-DEC16 §0): the launch matrix (@launch) in all three engines, and the rest
@@ -68,6 +70,11 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run rebuild:allowed
       - run: npm run build
+      # Test-only builds in their own folders (never dist/): fixture content, and the one-city site dated
+      # the day after the booking deadline. launch-fixtures.spec serves them on ports 4324 and 4325.
+      - run: node scripts/build-fixtures.mjs
+      - run: node scripts/build-fixtures.mjs --root .fixture-closed --now after:maple-meadows --no-overlay
+      - run: node scripts/check-no-fixtures.mjs dist
       - run: npx playwright install --with-deps "${ENGINE}"
         env:
           ENGINE: ${{ matrix.engine }}
@@ -76,6 +83,7 @@ jobs:
         env:
           ENGINE: ${{ matrix.engine }}
           ONLY: ${{ matrix.only }}
+          FIXTURES: '1'
           MATRIX_EVIDENCE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} @ ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Matrix rows
         if: always()
