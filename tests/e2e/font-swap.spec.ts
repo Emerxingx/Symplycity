@@ -93,6 +93,11 @@ for (const width of WIDTHS) {
         type: 'late-font CLS',
         description: `${path} ${width}px: ${r.cls.toFixed(4)} (${r.sources.join(', ') || 'no shifts'})`,
       });
+      // Also in the CI log, passing rows included: the html report is not uploaded, so the margin
+      // under the bound is only readable here.
+      console.log(
+        `[late-font CLS] ${path} ${width}px: ${r.cls.toFixed(4)} (${r.sources.join(', ') || 'no shifts'})`,
+      );
       expect(
         r.cls,
         `late-font CLS on ${path} at ${width}px; shifted: ${r.sources.join(', ') || 'none'}`,
