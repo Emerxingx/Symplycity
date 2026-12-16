@@ -6,7 +6,14 @@ import { site } from '../../lib/site';
 import { PAGES } from '../../lib/seo';
 import Icon from '../Icon.astro';
 import Wordmark from '../Wordmark.astro';
-import { headerBookHref, headerCity, isCurrent, PRIMARY_NAV } from '../../lib/nav';
+import {
+  ADVERTISE_HREF,
+  headerBookHref,
+  headerCity,
+  isCurrent,
+  navAdvertiseHref,
+  PRIMARY_NAV,
+} from '../../lib/nav';
 
 interface Props {
   path: string;
@@ -14,6 +21,11 @@ interface Props {
 const { path } = Astro.props;
 const city = headerCity(path);
 const bookHref = headerBookHref(path);
+// Advertise follows the page's city, like the city line and Book a call (DEF-ARCH-6).
+const advertiseHref = navAdvertiseHref(path);
+const nav = PRIMARY_NAV.map((item) =>
+  item.href === ADVERTISE_HREF ? { ...item, href: advertiseHref } : item,
+);
 ---
 
 <header class="site-header">
@@ -24,7 +36,7 @@ const bookHref = headerBookHref(path);
 
     <nav class="nav-desktop" aria-label="Main">
       <ul>
-        {PRIMARY_NAV.map((item) => (
+        {nav.map((item) => (
           <li>
             <a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>
               {item.label}
@@ -49,7 +61,7 @@ const bookHref = headerBookHref(path);
           Book a call
         </a>
         <ul>
-          {PRIMARY_NAV.map((item) => (
+          {nav.map((item) => (
             <li>
               <a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>
                 {item.label}
