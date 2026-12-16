@@ -103,7 +103,7 @@ These rows are excluded, each with its reason in the matrix:
   - cms-login, cms-login-*, cms-preview-* (4);
   - bridge (1);
   - the earlier excl-* rows (12).
-- **Denominator: 756 rows in scope.** By how each row gets tested:
+- **Denominator: 730 in scope** (after the Dec 15 review: 27 not-applicable state rows excluded; book-calendly-live added). By test method: CI 618 (the 18 /book/ calendar rows are CI with a stubbed frame), manual 71 (70 a11y + book-calendly-live on staging), staging curl 9, blocked 32. The table below is the original 756 split:
 
   | Method | Rows | What |
   |---|---|---|

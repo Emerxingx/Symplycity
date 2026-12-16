@@ -199,6 +199,11 @@ if len(sys.argv) > 2:
         if r["id"] in res:
             r.update(res[r["id"]])
 
+add(id="book-calendly-live", route_pattern="/book/", test_url="staging /book/ (Avi signed in: staging basic auth is his)", template="book", role="advertiser",
+    state="calendar loaded on the real host", viewport="1440", engine="chromium", owner="QA + architect (manual, staging)", baseline="n/a",
+    expected="after Show the calendar, the real Calendly frame renders the booking page (no CSP frame-src block, no embed_domain error); fallback link above it; nothing third-party before the click",
+    notes="Staging-manual; never passed from the local preview (CSP and embed_domain only show on the real host). If Avi has not signed in to staging by 08:30 Dec 16 it moves to blocked and goes to him for a named waiver at go/no-go (orchestrator, Dec 15)")
+
 # Out of the Dec 16 launch (LAUNCH-PLAN-DEC16 section 1), excluded by name with the reason
 LAUNCH_OUT = [
  (lambda i: i.startswith("publisher-"), "Out at launch: /become-a-publisher/ stays draft until Avi's 4 publisher facts (D4); LAUNCH-PLAN-DEC16 section 1"),
