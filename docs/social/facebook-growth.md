@@ -45,8 +45,8 @@ drafts as shown: "Approve G1–G3". Text only, no links, no boost, no contests o
 | # | What | When (PT) | Status |
 |---|---|---|---|
 | G1 | Welcome: what SymplyCity: Maple Meadows is, why follow | Tue Dec 15, ~7:15 p.m. | **Live and pinned** (Featured). Post id 122101849317581049; `https://www.facebook.com/61597431488907/posts/122101849317581049` |
-| G2 | Question: favourite winter walk in Maple Ridge or Pitt Meadows | Fri Dec 18, 12:00 p.m. | **Scheduled** in Business Suite |
-| G3 | Shop local: which business deserves a shout-out | Sun Dec 20, 12:00 p.m. | **Scheduled** in Business Suite |
+| G2 | Question: favourite winter walk in Maple Ridge or Pitt Meadows | Fri Dec 18, 12:00 p.m. | **Scheduled** in Business Suite, with card g2-feed (0a4b7698d58a), added Dec 15 |
+| G3 | Shop local: which business deserves a shout-out | Sun Dec 20, 12:00 p.m. | **Scheduled** in Business Suite, with card g3-feed (45a413c26e37), added Dec 15 |
 
 Exact texts:
 
@@ -63,7 +63,7 @@ Exact texts:
 
 Replies: answer every G2/G3 comment within 24 h. Naming a business or a walk in a comment is not permission to feature
 it: ask first. Cards for G1–G3 and a "Follow us" card are with the visual designer (`social/fb-growth/`); a card goes on
-a post only with Avi's fresh OK of the post with that card.
+a post only with Avi's fresh OK of the post with that card. Avi OK'd the G2 and G3 cards on Dec 15 ("Yes, add both"); text and times unchanged. G1 stays text only (already live). The "Follow us" card is unused.
 
 ## 4. Measure
 
