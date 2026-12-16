@@ -161,6 +161,13 @@ add(id="links", route_pattern="/links/", test_url="/links/", template="links (no
     owner="writer + web-dev", baseline="none", expected="noindex (meta robots + absent from sitemap); 4 links to existing pages only: /maple-meadows/, /maple-meadows/#nominate, /albion-life/, /maple-meadows/advertise/; site header and footer; no nav item links to it",
     notes="R1 item 6 (R1-BUILD-ORDER.md), scheduled by orchestrator Dec 15; CMS block page site/links")
 
+add(id="brand-tagline", route_pattern="/ and /about/ (lede)", test_url="/", template="brand", role="reader", state="default", viewport="all", engine="chromium",
+    owner="designer (treatment) + web-dev", baseline="n/a",
+    expected="directive section 1: on light grounds, Your City. Your Community. Your Story. in black with each initial Y of Your in #BC0000 (and SymplyCity.com with red y's); text and accessible name unchanged",
+    actual="p.lede on / and /about/ renders the tagline plain rgb(51,51,51), no red Y; 'SymplyCity: Maple Meadows' in running text has no red y's",
+    evidence="architect rendered pass, main 3230ee4, Dec 15", status="failed",
+    notes="Needs a designer ruling on where the lockup treatment applies (brand lockups vs running copy) before web-dev builds a Tagline component")
+
 # Exclusions
 for name, why in [
  ("advertiser portal", "Does not exist; not to be built (directive 3D; D21 5)"),

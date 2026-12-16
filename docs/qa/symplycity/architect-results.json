@@ -1,0 +1,367 @@
+{
+ "home-default-320-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; Read the stories link + Book a Founding Partner call button present",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "home-default-390-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; Read the stories link + Book a Founding Partner call button present",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "home-default-768-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; Read the stories link + Book a Founding Partner call button present",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "home-default-1024-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; Read the stories link + Book a Founding Partner call button present",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "home-default-1440-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; Read the stories link + Book a Founding Partner call button present",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "home-default-1920-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; Read the stories link + Book a Founding Partner call button present",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "city-default-320-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; Nominate a story section and cta-band present",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "city-default-390-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; Nominate a story section and cta-band present",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "city-default-768-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; Nominate a story section and cta-band present",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "city-default-1024-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; Nominate a story section and cta-band present",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "city-default-1440-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; Nominate a story section and cta-band present",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "city-default-1920-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; Nominate a story section and cta-band present",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "albion-default-320-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "albion-default-390-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "albion-default-768-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "albion-default-1024-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "albion-default-1440-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "albion-default-1920-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "about-default-320-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "about-default-390-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "about-default-768-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "about-default-1024-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "about-default-1440-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "about-default-1920-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "contact-default-320-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "contact-default-390-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "contact-default-768-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "contact-default-1024-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "contact-default-1440-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "contact-default-1920-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "404a-not-320-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "404a-not-390-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "404a-not-768-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "404a-not-1024-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "404a-not-1440-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "404a-not-1920-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "404b-not-320-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "404b-not-390-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "404b-not-768-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "404b-not-1024-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "404b-not-1440-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "404b-not-1920-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ },
+ "thx-default-320-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; FAIL: p.kicker 'Advertise' is rgb(51,51,51), role expects #BC0000 (base.css .kicker has no colour)",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions; src/styles/base.css:255-262",
+  "status": "failed"
+ },
+ "thx-default-390-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; FAIL: p.kicker 'Advertise' is rgb(51,51,51), role expects #BC0000 (base.css .kicker has no colour)",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions; src/styles/base.css:255-262",
+  "status": "failed"
+ },
+ "thx-default-768-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; FAIL: p.kicker 'Advertise' is rgb(51,51,51), role expects #BC0000 (base.css .kicker has no colour)",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions; src/styles/base.css:255-262",
+  "status": "failed"
+ },
+ "thx-default-1024-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; FAIL: p.kicker 'Advertise' is rgb(51,51,51), role expects #BC0000 (base.css .kicker has no colour)",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions; src/styles/base.css:255-262",
+  "status": "failed"
+ },
+ "thx-default-1440-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; FAIL: p.kicker 'Advertise' is rgb(51,51,51), role expects #BC0000 (base.css .kicker has no colour)",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions; src/styles/base.css:255-262",
+  "status": "failed"
+ },
+ "thx-default-1920-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; FAIL: p.kicker 'Advertise' is rgb(51,51,51), role expects #BC0000 (base.css .kicker has no colour)",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions; src/styles/base.css:255-262",
+  "status": "failed"
+ },
+ "cthx-default-320-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; FAIL: p.kicker 'Advertise' is rgb(51,51,51), role expects #BC0000 (base.css .kicker has no colour)",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions; src/styles/base.css:255-262",
+  "status": "failed"
+ },
+ "cthx-default-390-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; FAIL: p.kicker 'Advertise' is rgb(51,51,51), role expects #BC0000 (base.css .kicker has no colour)",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions; src/styles/base.css:255-262",
+  "status": "failed"
+ },
+ "cthx-default-768-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; FAIL: p.kicker 'Advertise' is rgb(51,51,51), role expects #BC0000 (base.css .kicker has no colour)",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions; src/styles/base.css:255-262",
+  "status": "failed"
+ },
+ "cthx-default-1024-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; FAIL: p.kicker 'Advertise' is rgb(51,51,51), role expects #BC0000 (base.css .kicker has no colour)",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions; src/styles/base.css:255-262",
+  "status": "failed"
+ },
+ "cthx-default-1440-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; FAIL: p.kicker 'Advertise' is rgb(51,51,51), role expects #BC0000 (base.css .kicker has no colour)",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions; src/styles/base.css:255-262",
+  "status": "failed"
+ },
+ "cthx-default-1920-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; FAIL: p.kicker 'Advertise' is rgb(51,51,51), role expects #BC0000 (base.css .kicker has no colour)",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions; src/styles/base.css:255-262",
+  "status": "failed"
+ },
+ "adv-default-320-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; sessionStorage refill not checked in this pass",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "untested"
+ },
+ "adv-default-390-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; sessionStorage refill not checked in this pass",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "untested"
+ },
+ "adv-default-768-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; sessionStorage refill not checked in this pass",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "untested"
+ },
+ "adv-default-1024-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; sessionStorage refill not checked in this pass",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "untested"
+ },
+ "adv-default-1440-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; sessionStorage refill not checked in this pass",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "untested"
+ },
+ "adv-default-1920-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; sessionStorage refill not checked in this pass",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "untested"
+ },
+ "cadv-default-320-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; Book-by gating and white-card hero not re-checked in this pass",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "untested"
+ },
+ "cadv-default-390-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; Book-by gating and white-card hero not re-checked in this pass",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "untested"
+ },
+ "cadv-default-768-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; Book-by gating and white-card hero not re-checked in this pass",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "untested"
+ },
+ "cadv-default-1024-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; Book-by gating and white-card hero not re-checked in this pass",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "untested"
+ },
+ "cadv-default-1440-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; Book-by gating and white-card hero not re-checked in this pass",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "untested"
+ },
+ "cadv-default-1920-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; Book-by gating and white-card hero not re-checked in this pass",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "untested"
+ },
+ "book-default-320-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; pre-click network not checked in this pass (QA booking-facade e2e)",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "untested"
+ },
+ "book-default-390-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; pre-click network not checked in this pass (QA booking-facade e2e)",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "untested"
+ },
+ "book-default-768-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; pre-click network not checked in this pass (QA booking-facade e2e)",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "untested"
+ },
+ "book-default-1024-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; pre-click network not checked in this pass (QA booking-facade e2e)",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "untested"
+ },
+ "book-default-1440-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; pre-click network not checked in this pass (QA booking-facade e2e)",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "untested"
+ },
+ "book-default-1920-ch": {
+  "actual": "no horizontal overflow (scrollWidth = width); 1 h1; no clipped h1-h3; 0 text-contrast failures (4.5:1 / 3:1 large); all buttons, summaries and fields >= 44px; Source Serif 4 and DM Sans loaded; D21 role values match; pre-click network not checked in this pass (QA booking-facade e2e)",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "untested"
+ },
+ "home-menu-open-320-ch": {
+  "actual": "Menu summary 44px high, named Menu; panel fits width; panel hrefs include every desktop header href; no link under 24px",
+  "evidence": "architect rendered pass, main 3230ee4 (= 40e5edb pages), Chromium (Claude browser pane, iframe per width), Dec 15; scripts audit.js + role check; 6121 role assertions",
+  "status": "passed"
+ }
+}

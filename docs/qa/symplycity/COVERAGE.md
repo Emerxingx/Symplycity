@@ -69,3 +69,26 @@ These rows are excluded, each with its reason in the matrix:
 - search, events, directories and Trusted Advisors, newsletter, reader accounts and sign-in, comments;
 - the lead email (plain text);
 - /legal/terms/ and /security/ (R2).
+
+## Rendered pass (architect, main 3230ee4 = 40e5edb pages, Chromium, Dec 15)
+- **How:** the production-style build was served on :4331, and each page was loaded in an iframe at each width. Inputs and evidence are in `architect-results.json`, merged with the gen_matrix.py results argument.
+- **What was checked, across 11 pages at 320, 390, 768, 1024, 1440 and 1920 (plus 360 and 1280 for the D21 font sizes):**
+  - horizontal overflow and clipped headings;
+  - one h1;
+  - text contrast;
+  - control height of 44 px or more;
+  - webfont loading;
+  - 6,121 D21 role assertions.
+
+  The menu was checked open at 320, 390 and 768.
+- **Clean everywhere:** no overflow, no contrast failure, no control under 44 px, no clipped heading, and both webfonts loaded.
+- **Failures:**
+  - **Thanks-page kicker:** "Advertise" is #333, and the role expects #BC0000. `.kicker` in base.css:255 sets no colour. Both thanks pages fail at all widths; owner web-dev.
+  - **brand-tagline:** the lede on / and /about/ shows the tagline with no red Y. This needs a designer ruling.
+- **Spec note, not a product defect:** d21-expected-values `button_primary` (`.btn--primary, .cta`) also matches the approved variants: the white primary on #111, and `.cta.secondary` (transparent and white-outlined on #111, white and black-outlined on light). The selector needs scoping by the designer.
+- **Not covered:**
+  - /advertise/ refill;
+  - the city advertise Book-by gate;
+  - /book/ pre-click network, which stays untested here and is QA's e2e;
+  - Firefox and WebKit;
+  - every state other than default and menu.
