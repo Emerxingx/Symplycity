@@ -31,3 +31,17 @@ item is a change or a guard on behaviour that main already has.
 Changed journeys (directive §3D): reader (home → Stories → story → related), advertiser (any page → Advertise →
 locator → city advertise → form validation), publisher (footer → become a publisher → contact). Walk them at 320, 390,
 1024 and 1440 on a local build; results go in `AUDIT-LOG.md` under E2, separate from automated results.
+
+## Retest on main 4854fa6 (Dec 15, after #90)
+
+Architect's Chromium render at 390 and 1440, co-reviewed by UI/UX from source. Rendered results become **passed**
+only with CI evidence on the release candidate.
+
+| Item | Result |
+| --- | --- |
+| D7-01, 04, 08, 09, 10, 11, 13 | pass in render |
+| D7-02 `/book/` half | pass in render (H1 "Book a call with SymplyCity"); passed once CI confirms it on the RC |
+| D7-02 publisher half | **excluded from the launch set** (orchestrator ruling): publisher page not in R1. Avi's 4 publisher facts aren't in (D4); LAUNCH-PLAN §1 lists Publisher page as out at launch |
+| D7-03 | **failed**: DEF-ARCH-6, Advertise is `/advertise/` in city context (nav.ts:22, nav.ts:38, SiteFooter.astro:40). Launch gate; fix on `fix/0-advertise-context` |
+| D7-05, 06, 07 | untested: the E2 walk on the RC ([`e2-journeys.md`](e2-journeys.md)); D7-06 also carries DEF-ARCH-4 until #95 |
+| D7-12 | untested: covered by the matrix's no-match and noscript rows (E2 walk + CI) |
