@@ -508,7 +508,13 @@ exact('brand-y-dark', async (page) => {
   );
   expect.soft(light.length, '/about/ h1: three wrapped ys').toBe(3);
   for (const c of light) expect.soft(c, '/about/ h1: y colour').toBe('rgb(188, 0, 0)');
-  note(`dark h1 ${dark.heading}, ys ${dark.ys.join(' ')}; /about/ ys ${light.join(' ')}`);
+  const lockup = await page.locator('footer img').first().getAttribute('src');
+  expect
+    .soft(lockup ?? '', 'footer lockup is the red-y inverse lockup')
+    .toMatch(/symplycity-lockup-inverse-red-y\b/);
+  note(
+    `dark h1 ${dark.heading}, ys ${dark.ys.join(' ')}; /about/ ys ${light.join(' ')} ; footer ${lockup}`,
+  );
 });
 
 // The wrapped ys must not split the name: accessible name and rendered text read as one word in

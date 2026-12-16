@@ -132,6 +132,8 @@ export interface Role {
   border_color?: string;
   min_height_px?: number;
   font_size?: [number, number, number];
+  /** Scope note: a role with `applies` is for pages not built at launch, so it is not checked. */
+  applies?: string;
   hover_background?: string;
   hover_color?: string;
 }
@@ -161,7 +163,7 @@ export const checkRoles = (page: Page, roles: Record<string, Role>, sizeIndex: n
       let checks = 0;
       const hover: string[] = [];
       for (const [name, role] of Object.entries(roles)) {
-        if (!role.selector) continue;
+        if (!role.selector || role.applies) continue;
         const els = [...document.querySelectorAll(role.selector)].filter(vis);
         for (const el of els) {
           const s = getComputedStyle(el);
