@@ -1,0 +1,167 @@
+---
+// Interactive proof-workflow sandbox on fixture data. It runs the real authorisation and proof rules
+// (src/lib/portal) in the browser, with an in-memory item and a simulated clock. It stores nothing and
+// contacts no server: a prototype of the contract, not a portal.
+interface Props {
+  actAs: 'publisher' | 'advertiser';
+}
+const { actAs } = Astro.props;
+---
+
+<section class="pg-section" aria-labelledby="sb-h" data-proof-sandbox data-act-as={actAs}>
+  <div class="pg-wrap">
+    <h2 id="sb-h">Proof workflow sandbox</h2>
+    <p class="pg-prose">
+      Fixture data: advertiser “Example Advertiser A” in the “maple-meadows” community. Choose who
+      is acting, then try an action. Only the current proof version can be approved, and other
+      accounts are refused.
+    </p>
+    <p>
+      <label for="sb-actor">Acting as</label>
+      <select id="sb-actor" data-actor>
+        <option value="pub">Publisher, Maple Meadows</option>
+        <option value="advA">Advertiser A (owner of this artwork)</option>
+        <option value="advB">Advertiser B (a different account)</option>
+        <option value="pubOther">Publisher, another community</option>
+      </select>
+    </p>
+    <p class="pg-actions">
+      <button type="button" class="cta secondary" data-act="send_proof">
+        Send proof
+      </button>
+      <button type="button" class="cta secondary" data-act="request_revision">
+        Request revision
+      </button>
+      <button type="button" class="cta secondary" data-act="submit_revision">
+        Upload new artwork version
+      </button>
+      <button type="button" class="cta" data-act="approve">
+        Approve version shown
+      </button>
+      <button type="button" class="cta secondary" data-act="approve_old">
+        Approve version 1 (stale)
+      </button>
+      <button type="button" class="cta secondary" data-act="reset">
+        Reset
+      </button>
+    </p>
+    <p role="status" aria-live="polite" data-status></p>
+    <p>
+      <strong>State:</strong> <span data-state></span> · <strong>Artwork version:</strong>{' '}
+      <span data-version></span> · <strong>Proof sent:</strong> <span data-proof></span>
+    </p>
+    <div class="pg-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
+      <table class="pg-table">
+        <caption class="visually-hidden">Audit history</caption>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Time (simulated)</th>
+            <th>Actor</th>
+            <th>Action</th>
+            <th>Version</th>
+            <th>Change</th>
+          </tr>
+        </thead>
+        <tbody data-history></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+  import type { User } from '../../lib/portal/authz';
+  import {
+    apply,
+    ProofError,
+    submitArtwork,
+    type ProofAction,
+    type ProofItem,
+  } from '../../lib/portal/proofs';
+
+  const users: Record<string, User> = {
+    pub: { id: 'publisher-1', role: 'publisher', communities: ['maple-meadows'] },
+    pubOther: { id: 'publisher-2', role: 'publisher', communities: ['other-city'] },
+    advA: {
+      id: 'adv-a-user',
+      role: 'advertiser',
+      communities: ['maple-meadows'],
+      advertiserId: 'adv-a',
+    },
+    advB: {
+      id: 'adv-b-user',
+      role: 'advertiser',
+      communities: ['maple-meadows'],
+      advertiserId: 'adv-b',
+    },
+  };
+  const root = document.querySelector<HTMLElement>('[data-proof-sandbox]');
+  if (root) {
+    const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const actor = q<HTMLSelectElement>('[data-actor]');
+    actor.value = root.dataset.actAs === 'advertiser' ? 'advA' : 'pub';
+    let tick = 0;
+    const clock = () => `2027-01-05T10:${String(tick++).padStart(2, '0')}:00Z`;
+    const fresh = (): ProofItem => {
+      tick = 0;
+      return submitArtwork('art-1', users.advA!, 'maple-meadows', clock());
+    };
+    let item = fresh();
+    const render = (msg = '', bad = false) => {
+      q('[data-state]').textContent = item.state.replace(/_/g, ' ');
+      q('[data-version]').textContent = String(item.version);
+      q('[data-proof]').textContent =
+        item.proofVersion === null ? 'none' : `version ${item.proofVersion}`;
+      const s = q('[data-status]');
+      s.textContent = msg;
+      s.style.color = bad ? 'var(--color-brand)' : '';
+      const body = q('[data-history]');
+      body.replaceChildren(
+        ...item.history.map((h) => {
+          const tr = document.createElement('tr');
+          for (const v of [
+            h.seq,
+            h.at.slice(11, 16),
+            h.actor,
+            h.action,
+            h.version,
+            `${h.from ?? 'start'} → ${h.to}`,
+          ]) {
+            const td = document.createElement('td');
+            td.textContent = String(v);
+            tr.append(td);
+          }
+          return tr;
+        }),
+      );
+    };
+    root.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act!;
+      if (act === 'reset') {
+        item = fresh();
+        return render('Reset.');
+      }
+      const who = users[actor.value]!;
+      try {
+        if (act === 'approve_old') item = apply(item, 'approve', who, clock(), { version: 1 });
+        else if (act === 'approve')
+          item = apply(item, 'approve', who, clock(), {
+            version: item.proofVersion ?? item.version,
+          });
+        else
+          item = apply(item, act as ProofAction, who, clock(), {
+            version: item.proofVersion ?? undefined,
+          });
+        render(`Done: ${act.replace(/_/g, ' ')}.`);
+      } catch (err) {
+        render(
+          err instanceof ProofError ? `Refused (${err.code}): ${err.message}` : 'Unexpected error',
+          true,
+        );
+      }
+    });
+    render();
+  }
+</script>

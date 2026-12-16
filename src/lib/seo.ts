@@ -63,6 +63,34 @@ export const PAGES = {
     title: `Contact ${site.brandName} | Book a Call or Share a Story`,
     description: `Call or email ${site.title}, book a call about the Founding Partner program, or tell us about a local story worth sharing.`,
   },
+  magazines: {
+    path: '/magazines/',
+    title: `Our Magazines | ${site.brandName}`,
+    description: `One community magazine for each city, written with the people who live there. Start with ${site.title}, then browse the Albion Life archive.`,
+  },
+  communities: {
+    path: '/communities/',
+    title: `Find Your Community | ${site.brandName}`,
+    description:
+      'Maple Ridge and Pitt Meadows are the first community SymplyCity serves. More cities will appear here once their magazines are ready.',
+  },
+  faq: {
+    path: '/faq/',
+    title: `Questions and Answers | ${site.brandName}`,
+    description: `Answers about ${site.title}: how to be featured, how paid content is labelled, what we never print, and how to ask about advertising.`,
+  },
+  albionLifeNov: {
+    path: '/albion-life/2026-11/',
+    title: `Albion Life, November 2026 Edition | ${site.brandName}`,
+    description:
+      'Inside the November 2026 edition of Albion Life: the Bell-Irving Hatchery, Albion and Kanaka history, local events and more from Maple Ridge.',
+  },
+  albionLifeOct: {
+    path: '/albion-life/2026-10/',
+    title: `Albion Life, October 2026 Launch Edition | ${site.brandName}`,
+    description:
+      'Inside the first edition of Albion Life: a family-run Albion market, a guide to shopping local and the start of a new sports column.',
+  },
 } as const satisfies Record<string, PageSeo>;
 
 /** /<city>/book/ (D22): a publisher's booking page. Indexable and in the sitemap. */

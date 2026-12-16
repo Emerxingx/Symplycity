@@ -6,7 +6,7 @@
 // Usage: node scripts/design/page-audit.mjs --base http://127.0.0.1:4322 --out <dir> --routes /,/about/ [--label after]
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
 const { values } = parseArgs({
@@ -210,5 +210,9 @@ for (const route of routes) {
     row.metrics.offFonts.join('|') || '-',
   );
 }
-writeFileSync(`${values.out}/audit.json`, JSON.stringify(results, null, 1));
+// Merge with earlier runs so auditing a few routes never drops the others.
+const file = `${values.out}/audit.json`;
+const prior = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [];
+const merged = [...prior.filter((r) => !results.some((n) => n.route === r.route)), ...results];
+writeFileSync(file, JSON.stringify(merged, null, 1));
 await browser.close();

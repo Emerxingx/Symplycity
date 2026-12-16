@@ -1,0 +1,182 @@
+---
+// Development-only portal prototypes (ADR-0004 puts the real portals in a separate Laravel + Filament app
+// that does not exist yet). These pages demonstrate the interface and the authorisation contract on fixture
+// data. There is no sign-in, no storage and no server: they are NOT portals and never ship.
+import DraftBanner from '../../components/page/DraftBanner.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import ProofSandbox from '../../components/portal/ProofSandbox.astro';
+import Base from '../../layouts/Base.astro';
+import { devOnly } from '../../lib/dev-only';
+import { can, type Action, type Resource, type User } from '../../lib/portal/authz';
+import { organization, webPage } from '../../lib/seo';
+import { site } from '../../lib/site';
+
+export function getStaticPaths() {
+  return devOnly()
+    ? [undefined, 'publisher', 'advertiser', 'head-office'].map((portal) => ({
+        params: { portal },
+      }))
+    : [];
+}
+const portal = Astro.params.portal as string | undefined;
+const page = {
+  path: `/portal-preview/${portal ? portal + '/' : ''}`,
+  title: `Portal prototype | ${site.brandName}`,
+  description: 'Development prototype of the portal interfaces on fixture data. Not a live portal.',
+};
+const users: [string, User][] = [
+  ['Head office', { id: 'hq', role: 'hq_admin', communities: [] }],
+  ['Publisher, Maple Meadows', { id: 'p1', role: 'publisher', communities: ['maple-meadows'] }],
+  ['Publisher, another community', { id: 'p2', role: 'publisher', communities: ['other-city'] }],
+  [
+    'Advertiser A',
+    { id: 'a1', role: 'advertiser', communities: ['maple-meadows'], advertiserId: 'adv-a' },
+  ],
+  [
+    'Advertiser B',
+    { id: 'a2', role: 'advertiser', communities: ['maple-meadows'], advertiserId: 'adv-b' },
+  ],
+];
+const rows: [string, Action, Resource][] = [
+  [
+    'Read Advertiser A artwork',
+    'read',
+    { kind: 'artwork', community: 'maple-meadows', advertiserId: 'adv-a' },
+  ],
+  [
+    'Approve Advertiser A artwork',
+    'approve',
+    { kind: 'artwork', community: 'maple-meadows', advertiserId: 'adv-a' },
+  ],
+  [
+    'Read Advertiser B artwork',
+    'read',
+    { kind: 'artwork', community: 'maple-meadows', advertiserId: 'adv-b' },
+  ],
+  ['Update a Maple Meadows issue', 'update', { kind: 'issue', community: 'maple-meadows' }],
+  ['Update an issue in another community', 'update', { kind: 'issue', community: 'other-city' }],
+  ['Manage user accounts', 'update', { kind: 'user', community: 'maple-meadows' }],
+];
+const cards = {
+  publisher: [
+    'Publication management',
+    'Issue planning and deadlines',
+    'Story nominations',
+    'Advertiser management',
+    'Artwork and proofs',
+    'Media library',
+    'Reports',
+  ],
+  advertiser: [
+    'Business profile',
+    'Creative brief',
+    'Artwork upload and specifications',
+    'Proof preview and approval',
+    'Publication schedule',
+    'Support requests',
+    'Account settings',
+  ],
+  'head-office': [
+    'All communities and publishers',
+    'Account and role administration',
+    'Audit trail',
+    'Approvals before anything public',
+    'Lead routing and exports',
+    'Backups and retention',
+  ],
+} as const;
+const titles = {
+  publisher: 'Publisher workspace',
+  advertiser: 'Advertiser workspace',
+  'head-office': 'Head Office administration',
+} as const;
+---
+
+<Base page={page} graph={[organization(), webPage(page)]} wide noindex>
+  <DraftBanner
+    kind="prototype"
+    note="Fixture data and no sign-in. Not a live portal. The real portals are a separate Laravel + Filament application (ADR-0004), not yet built."
+  />
+
+  {!portal && (
+    <>
+      <PageHero band="about" kicker="Prototype">
+        <Fragment slot="title">Portal prototypes</Fragment>
+        <Fragment slot="lede">Interface and authorisation contract, on fixture data.</Fragment>
+      </PageHero>
+      <section class="pg-section">
+        <div class="pg-wrap">
+          <ul class="pg-tiles">
+            {(['publisher', 'advertiser', 'head-office'] as const).map((k) => (
+              <li class="pg-tile">
+                <h3>
+                  <a href={`/portal-preview/${k}/`}>{titles[k]}</a>
+                </h3>
+                <ul>
+                  {cards[k].slice(0, 4).map((c) => (
+                    <li>{c}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </>
+  )}
+
+  {portal && (
+    <>
+      <PageHero band="about" kicker="Prototype">
+        <Fragment slot="title">{titles[portal as keyof typeof titles]}</Fragment>
+        <Fragment slot="lede">
+          Planned areas, shown as a layout. None of this is connected to data.
+        </Fragment>
+      </PageHero>
+      <section class="pg-section">
+        <div class="pg-wrap">
+          <h2>Planned areas</h2>
+          <ul class="pg-topics">
+            {cards[portal as keyof typeof cards].map((c) => (
+              <li>{c}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      {portal !== 'head-office' && <ProofSandbox actAs={portal as 'publisher' | 'advertiser'} />}
+      {portal === 'head-office' && (
+        <section class="pg-section" aria-labelledby="perm-h">
+          <div class="pg-wrap">
+            <h2 id="perm-h">Permission matrix, computed from the rules</h2>
+            <p class="pg-prose">
+              Each cell is the result of the real can() function. Advertisers see only their own
+              account and publishers only their own communities.
+            </p>
+            <div class="pg-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
+              <table class="pg-table">
+                <thead>
+                  <tr>
+                    <th>Action</th>
+                    {users.map(([n]) => (
+                      <th>{n}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(([label, action, res]) => (
+                    <tr>
+                      <th scope="row">{label}</th>
+                      {users.map(([, u]) => (
+                        <td>{can(u, action, res) ? 'Allowed' : 'Denied'}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      )}
+    </>
+  )}
+</Base>

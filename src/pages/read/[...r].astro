@@ -1,0 +1,27 @@
+---
+// /read/: the public digital reader route. Development only until an issue is approved: the reader
+// still shows the dev issue, and a production build fails while its approval flag is false.
+import Reader from '../../components/home/Reader.astro';
+import DraftBanner from '../../components/page/DraftBanner.astro';
+import Base from '../../layouts/Base.astro';
+import { devOnly } from '../../lib/dev-only';
+import { site } from '../../lib/site';
+
+export function getStaticPaths() {
+  return devOnly() ? [{ params: { r: undefined } }] : [];
+}
+const page = {
+  path: '/read/',
+  title: `Read the Magazine (draft) | ${site.brandName}`,
+  description: 'Development draft of the public digital magazine reader. Not published.',
+};
+---
+
+<Base page={page} graph={[]} wide noindex>
+  <DraftBanner
+    kind="draft"
+    note="Reader showing the development issue. It becomes public when an issue is approved."
+  />
+  <h1 class="visually-hidden">Read the magazine</h1>
+  <Reader />
+</Base>

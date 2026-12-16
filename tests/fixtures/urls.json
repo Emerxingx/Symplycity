@@ -60,6 +60,36 @@
       "cms": "site/accessibility",
       "template": "story",
       "indexable": true
+    },
+    {
+      "path": "/magazines/",
+      "seo": "magazines",
+      "template": "story",
+      "indexable": true
+    },
+    {
+      "path": "/communities/",
+      "seo": "communities",
+      "template": "story",
+      "indexable": true
+    },
+    {
+      "path": "/faq/",
+      "seo": "faq",
+      "template": "story",
+      "indexable": true
+    },
+    {
+      "path": "/albion-life/2026-11/",
+      "seo": "albionLifeNov",
+      "template": "story",
+      "indexable": true
+    },
+    {
+      "path": "/albion-life/2026-10/",
+      "seo": "albionLifeOct",
+      "template": "story",
+      "indexable": true
     }
   ],
   "machine": [
@@ -70,9 +100,40 @@
     {
       "path": "/robots.txt",
       "status": 200
+    },
+    {
+      "path": "/api/home.json",
+      "status": 200
+    },
+    {
+      "path": "/api/editions.json",
+      "status": 200
     }
   ],
   "notFound": ["/this-page-does-not-exist/", "/maple-meadows/no-such-story/"],
   "noindex": ["/advertise/thanks/", "/maple-meadows/advertise/thanks/", "/links/"],
-  "devOnly": ["/design-system/"]
+  "devOnly": [
+    "/design-system/",
+    "/advisor-pages/",
+    "/become-a-publisher/",
+    "/privacy/",
+    "/terms/",
+    "/stories/",
+    "/stories/category/people/",
+    "/stories/category/places/",
+    "/stories/category/businesses/",
+    "/stories/dev-layout-sample/",
+    "/read/",
+    "/portal-preview/",
+    "/portal-preview/publisher/",
+    "/portal-preview/advertiser/",
+    "/portal-preview/head-office/",
+    "/design-concepts/",
+    "/design-concepts/a/",
+    "/design-concepts/b/",
+    "/design-concepts/c/",
+    "/design-concepts/d/",
+    "/design-concepts/typography/",
+    "/design-concepts/reader/"
+  ]
 }

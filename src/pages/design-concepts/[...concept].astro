@@ -28,7 +28,10 @@ const names = {
 
 <Base page={page} graph={[]} wide noindex>
   {concept === 'reader' ? (
-    <Reader />
+    <>
+      <h1 class="visually-hidden">Digital magazine reader (development issue)</h1>
+      <Reader />
+    </>
   ) : concept === 'typography' ? (
     <TypographyCompare />
   ) : concept ? (

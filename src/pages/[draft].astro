@@ -1,0 +1,135 @@
+---
+// Development-only drafts of pages that wait on owner facts or legal review (never in production):
+// Sponsored advisor pages, Become a Publisher, Privacy, Terms. Each carries a visible draft banner and states what
+// is missing. Nothing here invents terms, prices, figures or legal wording.
+import { getEntry } from 'astro:content';
+import BlockRenderer from '../components/blocks/BlockRenderer.astro';
+import DraftBanner from '../components/page/DraftBanner.astro';
+import Figure from '../components/page/Figure.astro';
+import PageHero from '../components/page/PageHero.astro';
+import Base from '../layouts/Base.astro';
+import { devOnly, DRAFT_SLUGS } from '../lib/dev-only';
+import { BOOK_HREF, STANDARDS_HREF } from '../lib/nav';
+import { organization, webPage } from '../lib/seo';
+import { site } from '../lib/site';
+
+export function getStaticPaths() {
+  return devOnly() ? DRAFT_SLUGS.map((draft) => ({ params: { draft } })) : [];
+}
+const slug = Astro.params.draft as (typeof DRAFT_SLUGS)[number];
+const titles = {
+  'advisor-pages': 'Sponsored advisor pages',
+  'become-a-publisher': 'Become a publisher',
+  privacy: 'Privacy policy',
+  terms: 'Terms and conditions',
+} as const;
+const page = {
+  path: `/${slug}/`,
+  title: `${titles[slug]} (draft) | ${site.brandName}`,
+  description: `Development draft of the ${titles[slug].toLowerCase()} page. Not published: it waits on owner facts or legal review.`,
+};
+const publisher =
+  slug === 'become-a-publisher' ? await getEntry('pages', 'site/become-a-publisher') : undefined;
+const legal = {
+  privacy: [
+    [
+      'What this page will cover',
+      'Which personal details the forms collect, why, who sees them, how long they are kept, where they are stored (the hosting server is in the United States) and how to ask for access or deletion.',
+    ],
+    [
+      'What the site itself does',
+      'The public site loads no analytics, advertising trackers, third-party fonts or content-delivery scripts. Form details go to a private store, not to a public page. (Engineering facts from the build rules; counsel to confirm the wording.)',
+    ],
+    [
+      'What is still needed',
+      'Retention periods, the privacy officer contact, the lawful basis for each form and cross-border transfer wording under PIPEDA. These need the owner and professional legal review. Nothing is invented here.',
+    ],
+  ],
+  terms: [
+    [
+      'What this page will cover',
+      'Use of the site, submitted stories and photos (release and consent), advertising bookings and cancellations, labelled paid content, limitation of liability and governing law.',
+    ],
+    [
+      'What is known',
+      `Paid content is always labelled. Everyone featured signs a release first. Children appear only with a guardian's consent. See the [editorial standards](${STANDARDS_HREF}).`,
+    ],
+    [
+      'What is still needed',
+      'Booking terms, payment and cancellation terms, and governing-law wording. These are contractual and legal and wait on the owner and counsel. Nothing is invented here.',
+    ],
+  ],
+} as const;
+const md = (s: string) => s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+---
+
+<Base page={page} graph={[organization(), webPage(page)]} wide noindex>
+  <DraftBanner
+    kind="draft"
+    note="Layout and wording for review. Not published, not in the sitemap, and absent from production builds."
+  />
+
+  {slug === 'become-a-publisher' && publisher && (
+    <BlockRenderer
+      blocks={publisher.data.blocks}
+      file="src/content/pages/site/become-a-publisher.json"
+    />
+  )}
+
+  {slug === 'advisor-pages' && (
+    <>
+      <PageHero band="advertise" kicker="Advertising">
+        <Fragment slot="title">Sponsored advisor pages</Fragment>
+        <Fragment slot="lede">
+          Sponsored advisor pages sit beside the stories in the magazine, and each one is labelled
+          as sponsored content.
+        </Fragment>
+        <Fragment slot="actions">
+          <a class="cta" href={BOOK_HREF}>
+            Book a call
+          </a>
+        </Fragment>
+      </PageHero>
+      <section class="pg-section">
+        <div class="pg-wrap pg-split">
+          <div class="pg-prose">
+            <h2>What we can say today</h2>
+            <p>
+              Albion Life ran sponsored advisor pages, each labelled as sponsored content. That is
+              the only programme fact in the project files.
+            </p>
+            <p class="pg-note">
+              Terms, price points and what an advisor receives live in the Albion Life advisor decks
+              and are not in the repository. The programme's earlier web name is retired pending the
+              owner (handoff X15), so this draft does not use it. This page stays a draft until the
+              owner confirms what may be public. Rates will read “Ask us”.
+            </p>
+          </div>
+          <Figure name="advertise" ratio="3x2" />
+        </div>
+      </section>
+    </>
+  )}
+
+  {(slug === 'privacy' || slug === 'terms') && (
+    <>
+      <PageHero band="about" kicker="Legal (draft)">
+        <Fragment slot="title">{titles[slug]}</Fragment>
+        <Fragment slot="lede">
+          A skeleton for legal review. It states only what the project can verify.
+        </Fragment>
+      </PageHero>
+      <section class="pg-section">
+        <div class="pg-wrap pg-prose">
+          {legal[slug].map(([h, t]) => (
+            <>
+              <h2>{h}</h2>
+              <p set:html={md(t)} />
+            </>
+          ))}
+          <p class="pg-note">Requires professional legal review before publication.</p>
+        </div>
+      </section>
+    </>
+  )}
+</Base>

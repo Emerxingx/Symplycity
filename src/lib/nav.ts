@@ -24,7 +24,7 @@ export const ADVERTISE_HREF = PAGES.advertiseNational.path;
 
 export const PRIMARY_NAV: NavItem[] = [
   { href: PAGES.city.path, label: 'Stories' },
-  { href: PAGES.albionLife.path, label: 'Magazines' },
+  { href: PAGES.magazines.path, label: 'Magazines' },
   { href: NOMINATE_HREF, label: 'Nominate' },
   { href: ADVERTISE_HREF, label: 'Advertise' },
   { href: PAGES.about.path, label: 'About' },
@@ -35,7 +35,8 @@ export const FOOTER_COLUMNS: { heading: string; items: NavItem[] }[] = [
     heading: 'Read',
     items: [
       { href: PAGES.city.path, label: 'Stories' },
-      { href: PAGES.albionLife.path, label: 'Magazines' },
+      { href: PAGES.magazines.path, label: 'Magazines' },
+      { href: PAGES.communities.path, label: 'Find your community' },
       { href: NOMINATE_HREF, label: 'Nominate a story' },
     ],
   },
@@ -51,6 +52,7 @@ export const FOOTER_COLUMNS: { heading: string; items: NavItem[] }[] = [
     items: [
       { href: PAGES.about.path, label: 'About us' },
       { href: PAGES.contact.path, label: 'Contact' },
+      { href: PAGES.faq.path, label: 'FAQs' },
       { href: STANDARDS_HREF, label: 'Editorial standards' },
       { href: ACCESSIBILITY_HREF, label: 'Accessibility' },
     ],

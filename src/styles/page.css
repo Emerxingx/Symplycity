@@ -112,6 +112,22 @@
   color: var(--color-text-inverse);
 }
 
+.pg-card a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.pg-catnav a {
+  color: var(--color-nav);
+  text-decoration: none;
+}
+
+.pg-catnav a:hover,
+.pg-catnav a[aria-current='page'] {
+  color: var(--color-nav-active);
+}
+
 .ph a:not(.cta) {
   color: var(--color-text-inverse);
 }
@@ -346,4 +362,95 @@
 
 .has-backdrop > .block-inner {
   position: relative;
+}
+
+@media (width >= 48em) {
+  .pg-tiles.is-two {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* --- Development drafts and portal prototypes (never built in production) ---------------------------- */
+.draft-banner {
+  padding: var(--space-3) var(--gutter);
+  background: var(--color-heading);
+  color: var(--color-bg);
+  font-size: var(--text-small);
+  text-align: center;
+}
+
+.draft-banner strong {
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pg-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--space-4) 0;
+  font-size: var(--text-small);
+}
+
+.pg-table th,
+.pg-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--rule-width) solid var(--color-rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.pg-table th {
+  font-weight: 500;
+}
+
+.pg-note {
+  padding: var(--space-4);
+  border-left: 0.25rem solid var(--color-brand);
+  background: var(--color-bg-alt);
+}
+
+.pg-scroll {
+  overflow-x: auto;
+}
+
+/* --- Story category navigation and card grid (Broadsheet-style) -------------------------------------- */
+.pg-catnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  padding-block: var(--space-3);
+  border-block: var(--rule-width) solid var(--color-heading);
+  font-size: var(--text-kicker);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pg-grid3 {
+  display: grid;
+  gap: var(--gutter);
+  margin: var(--space-6) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-card h3 {
+  margin: var(--space-2) 0;
+  font-size: var(--text-card);
+  font-weight: 400;
+}
+
+.pg-card p {
+  margin: 0 0 var(--space-2);
+}
+
+@media (width >= 48em) {
+  .pg-grid3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.pg-tile .pg-cover {
+  max-width: 14rem;
 }

@@ -100,7 +100,10 @@ function page(w, h, n, tone) {
 </svg>`;
 }
 for (let n = 1; n <= 8; n++)
-  jobs.push([`dev-ph-page-${String(n).padStart(2, '0')}.jpg`, page(1200, 1600, n, ['warm', 'cool', 'sand', 'ink'][n % 4])]);
+  jobs.push([
+    `dev-ph-page-${String(n).padStart(2, '0')}.jpg`,
+    page(1200, 1600, n, ['warm', 'cool', 'sand', 'ink'][n % 4]),
+  ]);
 
 for (const [file, svg] of jobs) {
   await sharp(Buffer.from(svg)).jpeg({ quality: 82, mozjpeg: true }).toFile(`${OUT}/${file}`);

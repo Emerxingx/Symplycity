@@ -1,0 +1,68 @@
+---
+// /albion-life/2026-11/ and /albion-life/2026-10/: one page per archive edition, from past-editions.ts.
+import BlockImage from '../../components/blocks/BlockImage.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import Base from '../../layouts/Base.astro';
+import { home } from '../../lib/home';
+import { ALBION_LIFE, monthLabel } from '../../lib/past-editions';
+import { ALBION_LIFE_ID, albionLifePeriodical, organization, PAGES, webPage } from '../../lib/seo';
+import { site } from '../../lib/site';
+
+export function getStaticPaths() {
+  return ALBION_LIFE.editions.map((e) => ({ params: { month: e.month }, props: { edition: e } }));
+}
+const { edition } = Astro.props;
+const page = edition.month === '2026-11' ? PAGES.albionLifeNov : PAGES.albionLifeOct;
+const graph = [organization(), albionLifePeriodical(), webPage(page, 'WebPage', ALBION_LIFE_ID)];
+const cover = home.rail.editions.find(
+  (e) => e.href === PAGES.albionLife.path && e.month === edition.month,
+)?.cover;
+const others = ALBION_LIFE.editions.filter((e) => e.month !== edition.month);
+---
+
+<Base page={page} graph={graph} wide>
+  <PageHero band="albion_life" kicker={`Published ${monthLabel(edition.month)}`}>
+    <Fragment slot="title">{edition.name}</Fragment>
+    <Fragment slot="lede">
+      From the archive of {ALBION_LIFE.name}, the community magazine EmerXing Media published before{' '}
+      {site.title}.
+    </Fragment>
+    <Fragment slot="actions">
+      <a class="cta secondary" href={PAGES.albionLife.path}>
+        All editions
+      </a>
+    </Fragment>
+  </PageHero>
+
+  <div class="pg-wrap">
+    <section class="pg-edition" aria-labelledby="s-inside">
+      {cover && (
+        <figure class="pg-cover">
+          <BlockImage image={cover} sizes="(width >= 64em) 22rem, 60vw" />
+        </figure>
+      )}
+      <div>
+        <h2 id="s-inside">Inside this edition</h2>
+        <p class="pg-prose">{edition.summary}</p>
+        <ul class="pg-topics">
+          {edition.topics.map((t) => (
+            <li>{t}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    {others.length > 0 && (
+      <section class="pg-section" aria-labelledby="s-more">
+        <h2 id="s-more">More from the archive</h2>
+        <ul class="pg-topics">
+          {others.map((e) => (
+            <li>
+              <a href={`${PAGES.albionLife.path}${e.month}/`}>{e.name}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+</Base>

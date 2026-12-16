@@ -1,0 +1,87 @@
+---
+// /faq/: answers that already appear on the live pages (advertise, Maple Meadows, standards), gathered
+// in one place. No new commercial claims: rates are "Ask us".
+import PageHero from '../../components/page/PageHero.astro';
+import Base from '../../layouts/Base.astro';
+import { BOOK_HREF, NOMINATE_HREF, STANDARDS_HREF } from '../../lib/nav';
+import { organization, PAGES, webPage } from '../../lib/seo';
+import { site } from '../../lib/site';
+
+const page = PAGES.faq;
+const graph = [organization(), webPage(page)];
+const groups = [
+  {
+    heading: 'Readers and stories',
+    items: [
+      [
+        'How do I nominate a family or a business?',
+        `Use the nomination form on the [${site.title} page](${NOMINATE_HREF}). We contact the person first, before anything is published.`,
+      ],
+      [
+        'Does everyone featured agree to it?',
+        'Yes. Everyone we feature signs a story and photo release first. Children appear only with a parent’s or guardian’s consent.',
+      ],
+      ['Do you print home addresses?', 'Never.'],
+      [
+        'Which standards do you follow?',
+        `They are on one page: [our editorial standards](${STANDARDS_HREF}).`,
+      ],
+    ],
+  },
+  {
+    heading: 'Advertising',
+    items: [
+      ['How much does it cost?', 'Ask us. We go through rates with you on your call.'],
+      [
+        'Is paid content labelled?',
+        'Yes. Every paid page is labelled, and advertiser-written guides carry a “Partner content” label. Covers and centre stories are told as stories, never as display ads.',
+      ],
+      [
+        'When can I book?',
+        `Founding Partner bookings for ${site.title} open on 4 January 2027. [Book a call](${BOOK_HREF}) to check that your category is open.`,
+      ],
+      [
+        'Who will I work with?',
+        `The publisher of your city's magazine. Where a city has no local publisher yet, the ${site.name} team at EmerXing Media works with you directly.`,
+      ],
+    ],
+  },
+  {
+    heading: 'Cities and publishing',
+    items: [
+      [
+        `Which cities have a ${site.name} magazine?`,
+        `Maple Ridge and Pitt Meadows are first. The [communities page](${PAGES.communities.path}) lists every city as it launches.`,
+      ],
+      [
+        'Can I publish a magazine in my city?',
+        `Talk to us. [Book a call](${BOOK_HREF}) and tell us about your city.`,
+      ],
+    ],
+  },
+] as const;
+const md = (s: string) => s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+---
+
+<Base page={page} graph={graph} wide>
+  <PageHero band="about" kicker="FAQs">
+    <Fragment slot="title">Questions and answers</Fragment>
+    <Fragment slot="lede">
+      How stories are chosen, what paid pages look like and how to get in touch.
+    </Fragment>
+  </PageHero>
+
+  <div class="pg-wrap">
+    {groups.map((g) => (
+      <section class="pg-section faq" aria-label={g.heading}>
+        <h2>{g.heading}</h2>
+        {g.items.map(([q, a]) => (
+          <details name="faq">
+            <summary>{q}</summary>
+            <p set:html={md(a)} />
+          </details>
+        ))}
+      </section>
+    ))}
+  </div>
+</Base>

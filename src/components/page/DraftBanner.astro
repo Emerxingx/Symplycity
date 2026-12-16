@@ -1,0 +1,12 @@
+---
+// A visible notice on development-only pages: draft copy or a prototype, never final or live.
+interface Props {
+  kind: 'draft' | 'prototype';
+  note: string;
+}
+const { kind, note } = Astro.props;
+---
+
+<p class="draft-banner" role="note">
+  <strong>{kind === 'draft' ? 'Development draft' : 'Prototype'}</strong>: {note}
+</p>
