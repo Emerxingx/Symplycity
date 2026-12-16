@@ -66,7 +66,7 @@
 | `public/brand/symplycity-tagline.svg` | light grounds (aspect 15.84 : 1) |
 | `public/brand/symplycity-tagline-inverse.svg` | #111 grounds |
 
-**As live text** (in a hero, for example): `<span class="tagline">` with each "Y" wrapped in `<span class="tagline__y">`, which sets `color: var(--color-brand)` on light grounds only. Screen readers read it as plain text.
+**As live text** (in a hero, for example): `<span class="tagline">` with each "Y" wrapped in `<span class="tagline-y">`, which sets `color: var(--color-brand)` on light grounds only. The class is kebab-case to pass the repo's stylelint selector rule. Colour only that class, never every span inside `.tagline`. Screen readers read it as plain text.
 
 ### Brand letters in running text (designer ruling, 15 Dec 2026)
 
