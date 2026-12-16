@@ -127,13 +127,16 @@ const nav = PRIMARY_NAV.map((item) =>
     display: none;
   }
 
-  /* D21 nav (DC-12): DM Sans 500, 16 px, black. */
+  /* D21 nav (DC-12), set to Broadsheet's measured treatment (13 px, 500, uppercase, 0.78 px tracking = 0.06em):
+     DM Sans 500, black. The mobile menu keeps the 16 px sentence-case list. */
   .nav-desktop ul {
     display: flex;
-    gap: var(--space-5);
+    gap: var(--space-6);
     font-family: var(--font-ui);
-    font-size: var(--text-nav);
+    font-size: 0.8125rem;
     font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   .nav-desktop a {
