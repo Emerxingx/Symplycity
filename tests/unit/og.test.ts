@@ -23,6 +23,7 @@ describe('link-preview cards', () => {
     expect(ogImage('/maple-meadows/book/').path).toBe('/og/maple-meadows.png');
     expect(ogImage('/maple-meadows/advertise/').path).toBe('/og/maple-meadows-advertise.png');
     expect(ogImage('/albion-life/').path).toBe('/og/albion-life.png');
+    expect(ogImage('/book/').path).toBe('/og/default.png');
     expect(ogImage('/advertise/thanks/').path).toBe('/og/default.png');
     expect(ogImage('/links/').path).toBe('/og/default.png');
   });
