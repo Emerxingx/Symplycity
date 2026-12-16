@@ -84,7 +84,7 @@ These rows are excluded, each with its reason in the matrix:
 - **Clean everywhere:** no overflow, no contrast failure, no control under 44 px, no clipped heading, and both webfonts loaded.
 - **Failures:**
   - **Thanks-page kicker:** "Advertise" is #333, and the role expects #BC0000. `.kicker` in base.css:255 sets no colour. Both thanks pages fail at all widths; owner web-dev.
-  - **brand-tagline:** the lede on / and /about/ shows the tagline with no red Y. This needs a designer ruling.
+  - **brand-tagline:** the lede on / and /about/ shows the tagline with no red Y. DEF-WEB-1; ruled in BRAND-GUIDELINES §4 (display lines only), fixed in PR #90.
 - **Spec note, not a product defect:** d21-expected-values `button_primary` (`.btn--primary, .cta`) also matches the approved variants: the white primary on #111, and `.cta.secondary` (transparent and white-outlined on #111, white and black-outlined on light). The selector needs scoping by the designer.
 - **Not covered:**
   - /advertise/ refill;
