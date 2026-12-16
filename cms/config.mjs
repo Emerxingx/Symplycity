@@ -243,6 +243,10 @@ function pagesCollection(city) {
       { name: 'city', label: 'City', widget: 'hidden', default: city },
       select('status', 'Status', ['draft', 'published'], { default: 'draft' }),
       seo,
+      bool('noindex', 'Hide from search engines', {
+        required: false,
+        hint: 'On for pages like /links/: no search listing and left out of the sitemap.',
+      }),
       blocksField(),
     ],
   };
