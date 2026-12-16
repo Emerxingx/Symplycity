@@ -24,9 +24,8 @@ video, caption, thumbnail and time. No boost and no spend.
     exist, the defaults are 8:30 a.m. on weekdays and 10:00 a.m. on weekends. That's when local Pages commonly see
     morning checks, and it's the same cadence as the current queue.
   - Times are re-checked against Insights before each one is scheduled.
-- **Destination:** the SymplyCity Facebook Page (`facebook.com/symplycitymedia`), whose rename to "SymplyCity" is in
-  review. The directive asks for "the official Maple Meadows Magazine Facebook Page", so Avi must confirm the
-  destination before anything is scheduled.
+- **Destination (confirmed by Avi, Dec 15, SMM chat: "SymplyCity Page"):** the SymplyCity Facebook Page
+  (`facebook.com/symplycitymedia`), rename to "SymplyCity" in review. No separate Maple Meadows Magazine Page.
 
 ## Script table (on-screen text, verbatim from the directive)
 
@@ -54,21 +53,21 @@ thumbnail match the script table.
 ### Reel 06: The Big Reveal (10 s)
 
 - **Hook:** "Something beautiful is arriving."
-- **Caption:** Something beautiful is arriving in Maple Ridge and Pitt Meadows. Maple Meadows Magazine: local stories,
-  places and people, from SymplyCity.com. Follow us so you don't miss the first look.
+- **Caption:** Something beautiful is arriving today in Maple Ridge and Pitt Meadows. Maple Meadows Magazine: local
+  stories, places and people, from SymplyCity.com. Follow us for the first look.
 - **CTA:** Follow us.
 - **Hashtags:** #MapleMeadowsMagazine #MapleRidge #PittMeadows #LocalMagazine
 - **Accessibility description:** Ten-second vertical video. Mountain and neighbourhood scenes under the words
   "Something beautiful is arriving." A magazine cover is revealed, then the title "Maple Meadows Magazine" and "Follow
   us." Soft acoustic country music.
-- **Objective:** awareness and first follows (pre-launch teaser).
+- **Objective:** awareness and first follows (launch-day reveal).
 - **Audience:** Maple Ridge and Pitt Meadows residents and families.
 
 ### Reel 01: This Is Home (60 s)
 
 - **Hook:** "Some places are more than just places."
 - **Caption:** Some places are more than just places. Sunrise on the Golden Ears, farmland in Pitt Meadows, the street
-  you walk every day: this is where our stories begin. Maple Meadows Magazine is coming to Maple Ridge and Pitt
+  you walk every day: this is where our stories begin. Maple Meadows Magazine is here, for Maple Ridge and Pitt
   Meadows. Follow us and discover your community.
 - **CTA:** Follow us and discover your community.
 - **Hashtags:** #MapleMeadowsMagazine #MapleRidgeBC #PittMeadowsBC #YourCommunityYourStory #CommunityStories
@@ -201,35 +200,41 @@ thumbnail match the script table.
 
 ## §12 14-day calendar (Pacific Time)
 
-Day 01 is the confirmed launch date (**waiting on Avi**). Days 01–02 are pre-launch messaging ("is arriving", "coming
-to"), the launch moment is the cover reveal, and Days 03–14 are post-launch ("is here", "follow", "share your
-story"). If Avi wants the reveal on launch day itself, the pre-launch window moves to the two days before Day 01.
+**Launch date: Sun Dec 20, 2026** (Avi, Dec 15, SMM chat: "20 Dec 2026"), so Day 01 = Dec 20 and Day 14 = Jan 2.
 
-The existing feed queue ends on Sat Jan 2 (E3), so the reels start no earlier than Day 01. Reels and photo posts
-never go out at the same hour.
+Phases:
+- **Pre-launch** runs up to Dec 19 and is carried by the feed posts already queued: E1 Dec 16, and G2 Dec 18, the
+  winter-walk question.
+- **Launch** is Days 01–03: the reveal ("arriving today"), then "is here".
+- **Post-launch** is Days 05–14: discovery, stories, local business, and the flagship film to close.
 
-| Day | Weekday (from Day 01) | Reel | Time (PT) | Phase | Caption angle |
+Reels never share an hour with the feed queue (G3 Dec 20 12:00, E4 Dec 22 12:00, E5 Dec 28 12:00, E3 Jan 2 10:00).
+
+| Day | Date | Reel | Time (PT) | Phase | Caption angle |
 |---|---|---|---|---|---|
-| 01 | set from date | 06 The Big Reveal | 08:30 weekday / 10:00 weekend | Pre-launch teaser | "Something beautiful is arriving" |
-| 02 | | 01 This Is Home | same rule | Pre-launch | "coming to Maple Ridge and Pitt Meadows" |
-| 03 | | 07 Two Cities. One Community. | 12:00 | Launch | Two cities, one magazine |
-| 05 | | 03 Discover Your Own Backyard | 08:30 / 10:00 | Post-launch | Local discoveries |
-| 06 | | 08 Your Story Matters | 12:00 | Post-launch | Share your story |
-| 08 | | 02 The People Behind Our Community | 08:30 / 10:00 | Post-launch | Story submissions |
-| 09 | | 09 Support Local | 12:00 | Post-launch | Shout-outs |
-| 11 | | 04 Think Local. Live Local. | 08:30 (weekday only) | Post-launch | Advertiser enquiries, "Ask us" |
-| 12 | | 10 The Magazine Experience | 08:30 / 10:00 | Post-launch | Brand recall |
-| 14 | | 05 A New Chapter Begins | 10:00 | Post-launch flagship | The full launch film |
+| 01 | Sun Dec 20 | 06 The Big Reveal | 10:00 | Launch day | "Arriving today": first look at the cover |
+| 02 | Mon Dec 21 | 01 This Is Home | 08:30 | Launch | Maple Meadows Magazine is here |
+| 03 | Tue Dec 22 | 07 Two Cities. One Community. | 08:30 (E4 at 12:00) | Launch | Two cities, one magazine |
+| 05 | Thu Dec 24 | 03 Discover Your Own Backyard | 10:00 | Post-launch | Local discoveries over the holidays |
+| 06 | Fri Dec 25 | 08 Your Story Matters | 10:00 | Post-launch | Share your story (Christmas morning, soft ask) |
+| 08 | Sun Dec 27 | 02 The People Behind Our Community | 10:00 | Post-launch | Story submissions |
+| 09 | Mon Dec 28 | 09 Support Local | 08:30 (E5 at 12:00) | Post-launch | Shout-outs |
+| 11 | Wed Dec 30 | 04 Think Local. Live Local. | 08:30 | Post-launch | Advertiser enquiries, "Ask us" |
+| 12 | Thu Dec 31 | 10 The Magazine Experience | 10:00 | Post-launch | A quiet read to end the year |
+| 14 | Sat Jan 2 | 05 A New Chapter Begins | 12:00 (E3 at 10:00) | Post-launch flagship | The full launch film, new year |
 
-Once Avi gives the date, the weekday column and exact times get filled in and sent to him for his yes, before
-anything is scheduled.
+Caption wording for a Dec 20 launch:
+- **Reel 06:** "Something beautiful is arriving today in Maple Ridge and Pitt Meadows. Maple Meadows Magazine: local
+  stories, places and people, from SymplyCity.com. Follow us for the first look."
+- **Reel 01:** the last two sentences change to "Maple Meadows Magazine is here, for Maple Ridge and Pitt Meadows.
+  Follow us and discover your community."
+- The other captions stand as written. On-screen text stays exactly as Avi wrote it.
 
-### Wording that depends on the launch date
-
-- If Reels 06 and 01 go out **before** the magazine is in hand, "coming" is right.
-- If the December edition already counts as the launch, every "is arriving" and "coming" caption changes to "is here",
-  and the Day 01–02 phase becomes "launch week".
-- The on-screen text stays as Avi wrote it either way.
+**Production risk:** Day 01 is five days away. Reel 06 needs the real cover and moving footage, and it has to pass the
+§13 audit and get Avi's yes by about Dec 19 to be scheduled.
+- If a reel isn't ready and approved on its day, it moves to the next free slot on the calendar. Nothing goes out
+  unapproved.
+- The day order is never broken by swapping in a different reel without Avi's OK.
 
 ## Publishing checklist (SMM, per reel)
 
