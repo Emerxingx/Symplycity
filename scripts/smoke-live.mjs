@@ -154,6 +154,20 @@ export async function smokeLive({
     check(`L4 ${from}`, r.status === 301 && loc === to, `-> ${r.status} ${loc ?? ''}`);
   }
 
+  // L11 R1: /nominate/ is a 302 on this host to the nomination section, UTMs kept before the #
+  const nom = await get(at('/nominate/?utm_source=smoke'));
+  const nomLoc = nom.headers.get('location');
+  const nomTo = nomLoc ? new URL(nomLoc, at('/')) : null;
+  check(
+    'L11 /nominate/',
+    nom.status === 302 &&
+      nomTo?.host === www &&
+      nomTo.pathname === '/maple-meadows/' &&
+      nomTo.search === '?utm_source=smoke' &&
+      nomTo.hash === '#nominate',
+    `-> ${nom.status} ${nomLoc ?? ''}`,
+  );
+
   // L5 robots.txt: production rules and the sitemap line
   const robots = await get(at('/robots.txt'));
   const robotsTxt = robots.status === 200 ? await robots.text() : '';
