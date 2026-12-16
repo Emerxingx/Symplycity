@@ -1,0 +1,24 @@
+---
+// A heading's text with every "y" of SymplyCity in span.brand-y (Avi, Dec 16: red in headings and logos;
+// lib/brand-text.ts). Only the letter is wrapped, with nothing between the spans, so the word reads and
+// copies as "SymplyCity". On a #111 band the letter takes the heading's colour (red text on #111 is
+// 2.82:1, so .tone-inverse sets --brand-y to currentcolor), except inside the white lead-form card,
+// which sets it back to red. The dist audit's [brand-y] rule
+// fails a heading that names SymplyCity without the wrapped letters.
+import { brandParts } from '../lib/brand-text';
+
+interface Props {
+  text: string;
+}
+
+const parts = brandParts(Astro.props.text);
+---
+
+{parts.map((p) => (p.y ? <span class="brand-y">{p.text}</span> : p.text))}
+
+<style>
+  /* --brand-y is set by a band that can't show red: blocks.css (.tone-inverse) and the lead form. */
+  .brand-y {
+    color: var(--brand-y, var(--color-brand));
+  }
+</style>

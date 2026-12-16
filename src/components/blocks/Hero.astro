@@ -1,6 +1,7 @@
 ---
 // hero (ux-spec 08): the page's only h1, first block. Answer-first lede, up to two CTAs, optional
 // image (the LCP element: eager, high priority) with a 4:5 mobile crop. tone: default | inverse.
+import BrandText from '../BrandText.astro';
 import type { BlockOf } from '../../lib/blocks';
 import BlockImage from './BlockImage.astro';
 import TargetLink from './TargetLink.astro';
@@ -14,7 +15,9 @@ const { heading, lede, image, image_mobile, cta, cta_secondary, tone } = Astro.p
 <section class:list={['block', 'block-hero', `tone-${tone}`, { 'has-image': image }]}>
   <div class="block-inner hero-grid">
     <div class="hero-text">
-      <h1>{heading}</h1>
+      <h1>
+        <BrandText text={heading} />
+      </h1>
       {lede && <p class="lede">{lede}</p>}
       {(cta || cta_secondary) && (
         <div class="cta-row">

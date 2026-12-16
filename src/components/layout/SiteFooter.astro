@@ -3,7 +3,9 @@
 // booking page. Links to pages that don't exist yet (standards, privacy, publisher) are added by the
 // rows that build them, so nothing here 404s.
 import { site } from '../../lib/site';
-import lockup from '../../assets/brand/symplycity-lockup-inverse.svg';
+// Avi (Dec 16): the ys of SymplyCity are red in every logo, the footer's included. A logotype is exempt
+// from the text contrast rule (WCAG 1.4.3); the letters stay white.
+import lockup from '../../assets/brand/symplycity-lockup-inverse-red-y.svg';
 import Tagline from '../Tagline.astro';
 import { now } from '../../lib/now';
 import {
@@ -218,7 +220,7 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
     text-decoration-color: currentcolor;
   }
 
-  /* The lockup's medallion has its own white disc; the wordmark is all white (D21 BRAND §4). */
+  /* The lockup's medallion has its own white disc; the wordmark is white with red ys (Avi, Dec 16). */
   .lockup {
     max-width: 100%;
     height: auto;

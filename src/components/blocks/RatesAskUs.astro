@@ -2,6 +2,7 @@
 // rates-ask-us: rates are "Ask us." only (decision B1, gate G5); never reads rate cards. Optional
 // one-line text from the CMS (G5 still fails any price in it) and the Book a call button, to the
 // page's city booking page when it has one (D22), else /book/.
+import BrandText from '../BrandText.astro';
 import type { BlockOf } from '../../lib/blocks';
 import { bookingPath, cities } from '../../lib/cities';
 import { BOOK_HREF } from '../../lib/nav';
@@ -17,7 +18,9 @@ const bookHref = city ? bookingPath(city) : BOOK_HREF;
 
 <section class="block">
   <div class="block-inner measure">
-    <h2>{heading ?? 'Rates'}</h2>
+    <h2>
+      <BrandText text={heading ?? 'Rates'} />
+    </h2>
     <p class="ask-us">Ask us.</p>
     {text && <p>{text}</p>}
     <p>
