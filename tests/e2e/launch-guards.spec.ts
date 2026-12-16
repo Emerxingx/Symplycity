@@ -19,11 +19,6 @@ function note(text: string) {
   test.info().annotations.push({ type: 'actual', description: text });
 }
 
-/** Skip (untested) when everything checked so far passed but part of the row can't be shown here. */
-function partial(reason: string) {
-  if (test.info().errors.length === 0) test.skip(true, reason);
-}
-
 function exact(id: string, fn: (page: Page) => Promise<void>) {
   test(id, LAUNCH, async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'build-wide row: Chromium only in the matrix');
@@ -206,28 +201,32 @@ exact('d7-01', async (page) => {
 });
 
 exact('d7-03', async (page) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
   const city = (p: string) => p.startsWith('/maple-meadows/') || p === '/albion-life/' || p === '/';
   const paths = urls.pages
     .map((p) => p.path)
     .filter((p) => city(p) || ['/about/', '/contact/', '/book/'].includes(p));
-  const found = await eachPage(
-    page,
-    () =>
-      page.evaluate(() =>
-        [...document.querySelectorAll('header a, footer a')]
-          .filter((a) => /^Advertise$/.test(a.textContent?.trim() ?? ''))
-          .map((a) => a.getAttribute('href')),
-      ),
-    paths,
-  );
-  for (const [path, hrefs] of found) {
-    const want = city(path) ? '/maple-meadows/advertise/' : '/advertise/';
-    expect.soft(hrefs.length, `${path}: an Advertise link`).toBeGreaterThan(0);
-    for (const h of hrefs) expect.soft(h, `${path}: Advertise href`).toBe(want);
+  let checked = 0;
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    // Header and menu "Advertise", and the footer cta "Advertise with us" (#97).
+    const found = await eachPage(
+      page,
+      () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll('header a, footer a')]
+            .filter((a) => /^Advertise( with us)?$/.test(a.textContent?.trim() ?? ''))
+            .map((a) => a.getAttribute('href')),
+        ),
+      paths,
+    );
+    for (const [path, hrefs] of found) {
+      const want = city(path) ? '/maple-meadows/advertise/' : '/advertise/';
+      expect.soft(hrefs.length, `${path} at ${width}: an Advertise link`).toBeGreaterThan(0);
+      for (const h of hrefs) expect.soft(h, `${path} at ${width}: Advertise href`).toBe(want);
+    }
+    checked = found.length;
   }
-  note(`${found.length} pages checked, one-city build`);
-  partial('the two-city leg is row d7-03-twocity, in the launch fixtures job');
+  note(`${checked} pages checked at 390 and 1440, one-city build (two-city: row d7-03-twocity)`);
 });
 
 exact('d7-04', async (page) => {
@@ -456,7 +455,6 @@ exact('footer-legal-links', async (page) => {
   for (const p of ['/about/standards/', '/accessibility/'])
     expect.soft(await built(page, p), `${p} is built`).toBe(true);
   note(`footer About column checked on ${found.length} pages: ${want.join(', ')}`);
-  partial('/legal/privacy/ is not approved yet (D6), so the privacy part is not shown');
 });
 
 exact('links', async (page) => {
@@ -486,13 +484,7 @@ exact('links', async (page) => {
     page.locator('header a[href="/links/"], footer a[href="/links/"]').count(),
   );
   for (const [path, n] of navLinks) expect.soft(n, `${path}: no nav link to /links/`).toBe(0);
-  const sitemap = await page.request.get('/sitemap.xml');
-  if (sitemap.status() === 200)
-    expect.soft(await sitemap.text(), 'absent from the sitemap').not.toContain('/links/');
-  else
-    partial(
-      'no sitemap in this build (production only): the sitemap part is dist-audit on the production build',
-    );
+  // The sitemap part is row sitemap-pr87 (production build).
 });
 
 exact('og', async (page) => {
