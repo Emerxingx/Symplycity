@@ -54,9 +54,9 @@ export const PAGES = {
   },
   book: {
     path: '/book/',
-    title: `Book a Founding Partner Call | ${site.brandName}`,
+    title: `Book a Call: Advertising or Publishing | ${site.brandName}`,
     description:
-      'Book a Founding Partner call with SymplyCity: check that your category is open, plan where your business fits, and go through rates and key dates.',
+      'Book a call with the SymplyCity team: plan your place as a Founding Partner advertiser, or talk about publishing SymplyCity in your own city.',
   },
   contact: {
     path: '/contact/',
