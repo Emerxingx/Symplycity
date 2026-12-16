@@ -273,6 +273,137 @@ const bannersCollection = (cityIds) => ({
   ],
 });
 
+// The homepage (src/content/home/home.json), one file collection; schema in src/lib/home.ts. Editors
+// and the owner may change it, publishers may not (scripts/check-cms-scope.mjs). Images are stored as
+// media/site/<file> under src/assets (Astro's image pipeline); video files live in public/media/video/
+// and need the owner's review, because they are not under src/content or src/assets/media.
+const homeImage = (name, label) => image(name, label);
+const videoFile = (name, label) => ({
+  name,
+  label,
+  widget: 'file',
+  required: false,
+  media_folder: '/public/media/video',
+  public_folder: '/media/video',
+  hint: 'MP4 (H.264) and/or WebM, 15 to 30 seconds, muted, under 6 MB. Approved footage only.',
+});
+export const homeCollection = () => ({
+  name: 'home',
+  label: 'Homepage',
+  media_folder: '/src/assets/media/site',
+  public_folder: 'media/site',
+  format: 'json',
+  extension: 'json',
+  files: [
+    {
+      name: 'home',
+      label: 'Homepage',
+      file: 'src/content/home/home.json',
+      fields: [
+        {
+          name: 'hero',
+          label: 'Hero',
+          widget: 'object',
+          fields: [
+            opt(str('eyebrow', 'Small line above the headline')),
+            str('heading', 'Headline', { hint: '60 characters or fewer' }),
+            str('support', 'Supporting line', { hint: '160 characters or fewer' }),
+            cta('cta_primary', 'Main button'),
+            cta('cta_secondary', 'Second button'),
+            homeImage('image', 'Desktop photo (16:9, at least 1920 px wide)'),
+            opt(homeImage('image_mobile', 'Phone photo (4:5, at least 1080 x 1350)')),
+            {
+              name: 'video',
+              label: 'Background video (optional)',
+              widget: 'object',
+              required: false,
+              hint: 'Plays muted and looped when visitors allow motion; the photo shows otherwise.',
+              fields: [
+                videoFile('mp4', 'MP4 file'),
+                videoFile('webm', 'WebM file'),
+                homeImage('poster', 'Poster photo (shown before and instead of the video)'),
+                str('description', 'What the video shows', { hint: 'Read by screen readers.' }),
+                bool('approved', 'Approved for publication', {
+                  hint: 'Leave off until the footage has releases and sign-off.',
+                }),
+              ],
+            },
+          ],
+        },
+        {
+          name: 'rail',
+          label: 'Magazine rail',
+          widget: 'object',
+          fields: [
+            str('heading', 'Heading'),
+            {
+              name: 'editions',
+              label: 'Editions (newest first)',
+              widget: 'list',
+              min: 1,
+              max: 24,
+              fields: [
+                str('title', 'Magazine title'),
+                str('community', 'Community'),
+                str('month', 'Month (yyyy-mm)', {
+                  pattern: ['^\\d{4}-\\d{2}$', 'like 2027-01'],
+                }),
+                select('status', 'Status', ['published', 'archive', 'upcoming'], {
+                  hint: 'upcoming = no reading action yet.',
+                }),
+                homeImage('cover', 'Cover (3:4, at least 1200 x 1600)'),
+                str('href', 'Link', { hint: 'A site path, like /albion-life/' }),
+                str('action', 'Link text'),
+              ],
+            },
+          ],
+        },
+        {
+          name: 'panels',
+          label: 'Three audience panels (readers, businesses, publishers)',
+          widget: 'list',
+          min: 3,
+          max: 3,
+          fields: [
+            str('audience', 'Label'),
+            str('heading', 'Heading'),
+            cta('cta', 'Button'),
+            homeImage('image', 'Photo (4:5)'),
+          ],
+        },
+        {
+          name: 'featured',
+          label: 'Featured publication',
+          widget: 'object',
+          fields: [
+            str('kicker', 'Label'),
+            str('heading', 'Heading'),
+            str('dek', 'Supporting headline'),
+            str('text', 'Text', { hint: '400 characters or fewer' }),
+            cta('cta', 'Button'),
+            homeImage('image', 'Photo (4:5)'),
+          ],
+        },
+        {
+          name: 'stories',
+          label: 'Stories worth sharing (first one is the lead)',
+          widget: 'list',
+          min: 3,
+          max: 9,
+          fields: [
+            str('category', 'Category'),
+            str('headline', 'Headline'),
+            str('month', 'Month (yyyy-mm)', { pattern: ['^\\d{4}-\\d{2}$', 'like 2026-11'] }),
+            str('source', 'Where it appeared'),
+            str('href', 'Link', { hint: 'A site path' }),
+            homeImage('image', 'Photo (3:2, at least 1600 x 1067)'),
+          ],
+        },
+      ],
+    },
+  ],
+});
+
 export function cmsConfig({ cityIds = cities(), siteUrl = SITE_URL } = {}) {
   return {
     backend: {
@@ -301,6 +432,7 @@ export function cmsConfig({ cityIds = cities(), siteUrl = SITE_URL } = {}) {
     public_folder: 'media',
     output: { omit_empty_optional_fields: true, json: { indent_style: 'space', indent_size: 2 } },
     collections: [
+      homeCollection(),
       bannersCollection(cityIds),
       pagesCollection('site'),
       ...cityIds.map(pagesCollection),

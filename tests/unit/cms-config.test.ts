@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import type { z } from 'astro/zod';
+import { homeSchema } from '../../src/lib/home';
+import homeJson from '../../src/content/home/home.json';
 import { BLOCKS, BLOCK_TYPES, bannerSchema, pageSchema } from '../../src/lib/blocks';
 import { BLOCK_FIELDS, TARGET_KINDS, cmsConfig } from '../../cms/config.mjs';
 import {
@@ -101,6 +103,12 @@ describe('CMS config matches src/lib/blocks.ts', () => {
     compare(page.fields, shapeOf(pageSchema)!, 'page');
     compare(collection('banners').fields, shapeOf(bannerSchema)!, 'banner');
   });
+  it('homepage collection matches its schema and the committed content parses', () => {
+    const file = collection('home').files[0];
+    expect(file.file).toBe('src/content/home/home.json');
+    compare(file.fields, shapeOf(homeSchema)!, 'home');
+    expect(homeSchema.safeParse(homeJson).success).toBe(true);
+  });
   it('writes each city into its own folder with a fixed city value', () => {
     expect(page.folder).toBe('src/content/pages/maple-meadows');
     // Images go through Astro's pipeline: stored as media/<city>/<file>, relative to src/assets.
@@ -111,6 +119,7 @@ describe('CMS config matches src/lib/blocks.ts', () => {
       default: 'maple-meadows',
     });
     expect(config.collections.map((c: any) => c.name)).toEqual([
+      'home',
       'banners',
       'pages-site',
       'pages-maple-meadows',

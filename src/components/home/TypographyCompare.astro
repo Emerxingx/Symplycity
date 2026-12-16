@@ -1,0 +1,157 @@
+---
+// /design-concepts/typography/ (supplementary §07): the Broadsheet type scale set in each licensed-free
+// candidate pairing, with real SymplyCity copy. Reference sizes were measured in a browser on
+// Broadsheet Melbourne (directive §07); the reference fonts (Savoy, P22 Underground, Brown) are licensed
+// and are not used. Every candidate here is SIL OFL and self-hosted (nothing is fetched from a CDN).
+import newsreader from '../../assets/fonts/compare/newsreader-latin-wght-normal.woff2?url';
+import garamond from '../../assets/fonts/compare/eb-garamond-latin-wght-normal.woff2?url';
+import jost from '../../assets/fonts/compare/jost-latin-wght-normal.woff2?url';
+
+const faces = `@font-face{font-family:'Cmp Newsreader';font-weight:200 800;font-display:swap;src:url('${newsreader}') format('woff2')}@font-face{font-family:'Cmp Garamond';font-weight:400 800;font-display:swap;src:url('${garamond}') format('woff2')}@font-face{font-family:'Cmp Jost';font-weight:100 900;font-display:swap;src:url('${jost}') format('woff2')}`;
+const pairs = [
+  {
+    id: 'p1',
+    name: '1. Source Serif 4 + DM Sans (current, D21)',
+    serif: "'Source Serif 4', georgia, serif",
+    ui: "'DM Sans', system-ui, sans-serif",
+  },
+  {
+    id: 'p2',
+    name: '2. Newsreader + DM Sans',
+    serif: "'Cmp Newsreader', georgia, serif",
+    ui: "'DM Sans', system-ui, sans-serif",
+  },
+  {
+    id: 'p3',
+    name: '3. EB Garamond + Jost',
+    serif: "'Cmp Garamond', georgia, serif",
+    ui: "'Cmp Jost', system-ui, sans-serif",
+  },
+  {
+    id: 'p4',
+    name: '4. Newsreader + Jost',
+    serif: "'Cmp Newsreader', georgia, serif",
+    ui: "'Cmp Jost', system-ui, sans-serif",
+  },
+];
+const scale = [
+  {
+    role: 'Featured headline',
+    spec: '31.25 / 40 · 400',
+    css: 'font-size:1.953rem;line-height:2.5rem',
+    text: 'One season at the Bell-Irving Hatchery and the Kanaka Creek fish fence',
+  },
+  {
+    role: 'Article headline',
+    spec: '39 / 46 · 400',
+    css: 'font-size:2.4375rem;line-height:2.875rem',
+    text: 'A family-run Albion market and its three generations',
+  },
+  {
+    role: 'Secondary headline',
+    spec: '20 / 24 · 400',
+    css: 'font-size:1.25rem;line-height:1.5rem',
+    text: 'Halloween displays, Diwali shopping and the first holiday markets',
+  },
+  {
+    role: 'Article body',
+    spec: '20 / 28 · 400',
+    css: 'font-size:1.25rem;line-height:1.75rem',
+    text: 'Every cover and centre story features a local family, person, business or organization, in their own words. Paid content is always labelled.',
+  },
+  {
+    role: 'Story description',
+    spec: '16 / 24 · 400',
+    css: 'font-size:1rem;line-height:1.5rem',
+    text: 'Know a neighbour, a business or a group in Maple Ridge or Pitt Meadows that deserves to be featured?',
+  },
+];
+---
+
+<style is:inline set:html={faces}></style>
+
+<div class="tc">
+  <h1>Typography comparison</h1>
+  <p class="tc-note">
+    Broadsheet's own fonts (Savoy, P22 Underground, Brown) are licensed, so they are not used. Each
+    pairing below sets Broadsheet's measured desktop scale (size / line height · weight) in a free,
+    open-licence alternative. Reference navigation: 13 px, weight 500, uppercase, 0.78 px tracking.
+  </p>
+  {pairs.map((p) => (
+    <section
+      class="tc-pair"
+      id={p.id}
+      data-serif={p.serif}
+      data-ui={p.ui}
+      style={`--tc-serif:${p.serif};--tc-ui:${p.ui}`}
+    >
+      <h2>{p.name}</h2>
+      <p class="tc-nav">Stories &nbsp; Magazines &nbsp; Nominate &nbsp; Advertise &nbsp; About</p>
+      <p class="tc-label">Cover story · November 2026</p>
+      {scale.map((s) => (
+        <div class="tc-row">
+          <p class="tc-spec">
+            {s.role}: {s.spec}
+          </p>
+          <p class="tc-sample" style={s.css}>
+            {s.text}
+          </p>
+        </div>
+      ))}
+    </section>
+  ))}
+</div>
+
+<style>
+  .tc {
+    max-width: var(--container);
+    margin-inline: auto;
+    padding: var(--space-7) var(--page-margin);
+  }
+  .tc-note {
+    max-width: 46rem;
+  }
+  .tc-pair {
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+    border-top: 0.25rem solid var(--color-heading);
+  }
+  .tc-pair h2 {
+    margin-top: 0;
+    font-family: var(--tc-ui);
+    font-weight: 600;
+    font-size: var(--text-h4);
+  }
+  .tc-nav {
+    font-family: var(--tc-ui);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-heading);
+  }
+  .tc-label {
+    font-family: var(--tc-ui);
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-brand);
+  }
+  .tc-row {
+    padding-block: var(--space-4);
+    border-top: var(--rule-width) solid var(--color-rule);
+  }
+  .tc-spec {
+    margin: 0 0 var(--space-2);
+    font-family: var(--tc-ui);
+    font-size: var(--text-meta);
+    color: var(--color-meta);
+  }
+  .tc-sample {
+    max-width: 40rem;
+    margin: 0;
+    font-family: var(--tc-serif);
+    font-weight: 400;
+    color: var(--color-heading);
+  }
+</style>

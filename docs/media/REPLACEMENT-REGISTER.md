@@ -1,0 +1,16 @@
+# Placeholder replacement register
+
+Every dev-only placeholder, and what replaces it. A production build fails while any is in use
+(`src/lib/placeholder.ts`). Replace the file, keep the CMS field, update `docs/media/register.csv`
+(source, licence, people, release refs) and set `video.approved` once footage is signed off.
+
+| Placeholder (src/assets/dev-placeholder/ unless noted) | Where it shows | Replacement needed | Spec | Candidate |
+|---|---|---|---|---|
+| dev-ph-hero-16x9.jpg, dev-ph-hero-4x5.jpg | homepage hero and video poster | local scene, people-free or with releases | 1920x1080 + 1080x1350 crop | IMG_9020, IMG_9393 |
+| public/media/video/dev-hero-loop.webm | hero video | approved 15-30 s footage, MP4 + WebM | 1080p, muted, under 6 MB each | none yet (see HERO-VIDEO-BRIEF.md) |
+| dev-ph-cover-maple-meadows-2701.jpg | rail: first Maple Meadows edition | the printed January 2027 cover | 1200x1600 | not yet printed |
+| dev-ph-cover-albion-life-2611.jpg, ...-2610.jpg | rail: Albion Life archive | printed covers, with release for people on them | 1200x1600 | blocked: releases |
+| dev-ph-panel-readers/business/publishers-4x5.jpg | three audience panels | one cleared photo each | 1200x1500 | IMG_9023, IMG_9443, IMG_9331 |
+| dev-ph-feature-split-4x5.jpg | Introducing Maple Meadows | Maple Ridge or Pitt Meadows scene | 1200x1500 | IMG_9394 |
+| dev-ph-story-lead-3x2.jpg, dev-ph-story-a..d-3x2.jpg | Stories worth sharing | story photos, released | 1600x1067 / 1200x800 | creek set |
+| dev-ph-band-21x9.jpg | wide band for inner pages | scene | 2400x1030 | IMG_9022 |
