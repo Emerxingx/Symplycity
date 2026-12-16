@@ -1,0 +1,170 @@
+---
+// Design foundations, shown on /design-system/ (development only). Every value here is read from the
+// tokens in src/styles/tokens.css; see docs/design/GLOBAL-DESIGN-SYSTEM.md.
+import { home } from '../../lib/home';
+import BlockImage from '../blocks/BlockImage.astro';
+
+const colours = [
+  'heading',
+  'text',
+  'text-muted',
+  'meta',
+  'brand',
+  'link-hover',
+  'bg',
+  'bg-alt',
+  'bg-inverse',
+  'rule',
+];
+const type = [
+  ['display', 'Primary hero heading'],
+  ['h1', 'Page heading'],
+  ['h2', 'Section heading'],
+  ['h3', 'Subheading'],
+  ['card', 'Article card title'],
+  ['body', 'Body copy: the people and places of Maple Ridge and Pitt Meadows.'],
+  ['meta', 'Metadata: November 2026'],
+  ['kicker', 'Category label'],
+];
+const spaces = ['1', '2', '3', '4', '5', '6', '6h', '7', '8', '8h', '9', '10'];
+const sections = [
+  ['--space-section-compact', 'Compact'],
+  ['--section-y', 'Standard'],
+  ['--space-section-feature', 'Major feature'],
+];
+const ratios = ['editorial', 'panel', 'cover', 'portrait', 'video'];
+---
+
+<div class="fd">
+  <h2>Foundations</h2>
+
+  <h3>Colour</h3>
+  <ul class="fd-row">
+    {colours.map((c) => (
+      <li>
+        <span class="fd-swatch" style={`background:var(--color-${c})`} />
+        <code>--color-{c}</code>
+      </li>
+    ))}
+  </ul>
+
+  <h3>Type</h3>
+  {type.map(([size, sample]) => (
+    <p class="fd-type" style={`font-size:var(--text-${size})`}>
+      {sample} <code>--text-{size}</code>
+    </p>
+  ))}
+
+  <h3>Spacing</h3>
+  <ul class="fd-scale">
+    {spaces.map((s) => (
+      <li>
+        <span class="fd-bar" style={`width:var(--space-${s})`} />
+        <code>--space-{s}</code>
+      </li>
+    ))}
+  </ul>
+
+  <h3>Section padding, each side</h3>
+  <ul class="fd-row">
+    {sections.map(([token, name]) => (
+      <li class="fd-section" style={`padding-block:var(${token})`}>
+        {name} <code>{token}</code>
+      </li>
+    ))}
+  </ul>
+
+  <h3>Image ratios</h3>
+  <ul class="fd-ratios">
+    {ratios.map((r) => (
+      <li>
+        <div class="fd-ratio" style={`aspect-ratio:var(--ratio-${r})`}>
+          <BlockImage image={home.featured.image} sizes="12rem" />
+        </div>
+        <code>--ratio-{r}</code>
+      </li>
+    ))}
+  </ul>
+
+  <h3>Links</h3>
+  <p>
+    <a href="/design-system/">Inline text link</a> ·{' '}
+    <a class="link-editorial" href="/design-system/">
+      Editorial link
+    </a>
+  </p>
+  <p class="meta">
+    Grid, editorial and magazine compositions: <a href="/design-concepts/d/">homepage concept D</a>.
+  </p>
+</div>
+
+<style>
+  .fd {
+    max-width: var(--container);
+    margin-inline: auto;
+    padding: var(--section-y) var(--page-margin);
+  }
+
+  .fd ul {
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  .fd li {
+    margin: 0;
+  }
+
+  .fd code {
+    color: var(--color-meta);
+    font-size: var(--text-meta);
+  }
+
+  .fd-row,
+  .fd-ratios {
+    display: grid;
+    gap: var(--gutter);
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    align-items: start;
+  }
+
+  .fd-swatch {
+    display: block;
+    height: var(--space-8);
+    border: var(--rule-width) solid var(--color-rule);
+  }
+
+  .fd-type {
+    margin: 0 0 var(--space-3);
+    color: var(--color-heading);
+  }
+
+  .fd-scale li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: var(--space-6);
+  }
+
+  .fd-bar {
+    display: block;
+    height: var(--space-3);
+    background: var(--color-brand);
+  }
+
+  .fd-section {
+    background: var(--color-bg-alt);
+    text-align: center;
+  }
+
+  .fd-ratio {
+    overflow: hidden;
+    margin-bottom: var(--space-2);
+  }
+
+  .fd-ratio :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

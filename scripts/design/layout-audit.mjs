@@ -1,0 +1,121 @@
+/* global document, getComputedStyle, innerWidth, scrollY */
+// Layout geometry audit (docs/design/GLOBAL-DESIGN-SYSTEM.md): measures the rendered boxes of each route
+// at seven widths and reports objective failures. It does not judge taste; that needs a person.
+//   node scripts/design/layout-audit.mjs --base http://127.0.0.1:4322 --routes /,/about/ --out report.json
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
+import { chromium } from '@playwright/test';
+
+const { values } = parseArgs({
+  options: {
+    base: { type: 'string', default: 'http://127.0.0.1:4322' },
+    routes: { type: 'string', default: '/' },
+    out: { type: 'string', default: 'layout-audit.json' },
+  },
+});
+const WIDTHS = [1920, 1440, 1280, 1024, 768, 390, 320];
+
+/** Runs in the page: returns a list of "rule: detail" strings. */
+function inspect() {
+  const found = [];
+  const box = (e) => e.getBoundingClientRect();
+  const shown = (e) => {
+    const b = box(e);
+    return b.width > 1 && b.height > 1 && getComputedStyle(e).visibility !== 'hidden';
+  };
+  const all = (s) => [...document.querySelectorAll(s)].filter(shown);
+  const spread = (xs) => Math.max(...xs) - Math.min(...xs);
+
+  const over = document.documentElement.scrollWidth - innerWidth;
+  if (over > 0) found.push(`overflow: ${over}px wider than the viewport`);
+
+  // Section headings start on the same left edge as the logo (the page grid).
+  const logo = document.querySelector('.site-header .logo');
+  if (logo) {
+    const edge = box(logo).left;
+    for (const h of all(
+      'main .hc-wrap > h2, main .hc-wrap h1, main .pg-wrap h1, main .block-inner > h2',
+    )) {
+      if (h.closest('.visually-hidden') || getComputedStyle(h).textAlign === 'center') continue;
+      const off = Math.round(box(h).left - edge);
+      if (Math.abs(off) > 2)
+        found.push(`align: "${h.textContent.trim().slice(0, 40)}" is ${off}px off the grid edge`);
+    }
+  }
+
+  // Section padding stays within the feature maximum (96px).
+  for (const s of all('main .hc-section, main .pg-section, main .block, .cta-pair')) {
+    const c = getComputedStyle(s);
+    for (const side of ['paddingTop', 'paddingBottom'])
+      if (parseFloat(c[side]) > 97)
+        found.push(`spacing: ${s.className.split(' ')[0]} ${side} ${c[side]}`);
+  }
+
+  // Cards of one family: covers the same size; cards in a row start at the same height.
+  const covers = all('.issue-cover img');
+  if (
+    covers.length > 1 &&
+    (spread(covers.map((e) => box(e).width)) > 1 || spread(covers.map((e) => box(e).height)) > 1)
+  )
+    found.push('cards: magazine covers differ in size');
+  for (const family of ['.issue', '.hc-story, .hc-lead', '.pg-grid3 > li', '.hc-panel']) {
+    const items = all(family);
+    for (let i = 1; i < items.length; i++) {
+      const a = box(items[i - 1]);
+      const b = box(items[i]);
+      const sameRow = b.left > a.right - 1 && b.top < a.bottom - 1;
+      if (sameRow && Math.abs(a.top - b.top) > 1)
+        found.push(`cards: ${family} tops differ by ${Math.round(Math.abs(a.top - b.top))}px`);
+    }
+  }
+
+  // A tall band of the page with nothing to see in it.
+  const marks = [...document.querySelectorAll('main *, .site-footer *, .cta-band *')].filter(
+    (e) =>
+      shown(e) &&
+      (/^(IMG|VIDEO|IFRAME|INPUT|SELECT|TEXTAREA|BUTTON|SUMMARY|HR)$/.test(e.tagName) ||
+        [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())),
+  );
+  const spans = marks
+    .map((e) => [box(e).top + scrollY, box(e).bottom + scrollY])
+    .sort((a, b) => a[0] - b[0]);
+  let bottom = spans.length ? spans[0][1] : 0;
+  for (const [top, end] of spans) {
+    if (top - bottom > 220)
+      found.push(`blank: ${Math.round(top - bottom)}px empty at y=${Math.round(bottom)}`);
+    bottom = Math.max(bottom, end);
+  }
+
+  for (const i of all('img'))
+    if (i.complete && i.naturalWidth === 0) found.push(`media: broken ${i.currentSrc}`);
+  return [...new Set(found)];
+}
+
+const browser = await chromium.launch({ channel: 'msedge' });
+const report = existsSync(values.out) ? JSON.parse(readFileSync(values.out, 'utf8')) : {};
+for (const route of values.routes.split(',')) {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  report[route] = {};
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(values.base + route, { waitUntil: 'domcontentloaded' });
+    await page.evaluate(async () => {
+      const imgs = [...document.images];
+      for (const i of imgs) i.loading = 'eager';
+      await Promise.race([
+        Promise.all(imgs.map((i) => i.decode().catch(() => {}))),
+        new Promise((r) => setTimeout(r, 15000)),
+      ]);
+      await document.fonts.ready;
+    });
+    const found = await page.evaluate(inspect);
+    if (found.length) report[route][width] = found;
+  }
+  await context.close();
+  const bad = Object.entries(report[route]);
+  console.log(route, bad.length ? '' : 'clean');
+  for (const [w, list] of bad) console.log(`  ${w}: ${list.join(' | ')}`);
+  writeFileSync(values.out, JSON.stringify(report, null, 1));
+}
+await browser.close();

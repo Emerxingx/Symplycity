@@ -4,6 +4,7 @@
 // sitemap in reverse): getStaticPaths returns nothing for a production build, so it is never in the
 // production dist. noindex always. Sample text is review filler, not site copy.
 import Base from '../../layouts/Base.astro';
+import Foundations from '../../components/page/Foundations.astro';
 import BlockRenderer from '../../components/blocks/BlockRenderer.astro';
 import { blockSchema } from '../../lib/blocks';
 import { deployTarget } from '../../lib/deploy-target';
@@ -113,6 +114,8 @@ const blocks = [
     file="src/pages/design-system/[...preview].astro"
     city="maple-meadows"
   />
+
+  <Foundations />
 
   <section class="block" id="cards" aria-labelledby="controls-light">
     <div class="block-inner measure">

@@ -129,7 +129,21 @@
   --space-4h: 1.25rem; /* new: 20 */
   --space-6h: 2.5rem; /* new: 40 */
   --space-8h: 5rem; /* new: 80 */
-  --section-y: clamp(2.5rem, 1.6176rem + 3.9216vw, 3.5rem); /* 40 mobile → 56 tablet; md block */
+
+  /* Section padding, per side (docs/design/GLOBAL-DESIGN-SYSTEM.md §2). Compact 20→40, standard
+     28→64, major feature 40→96, growing with the viewport. */
+  --space-section-compact: clamp(1.25rem, 0.75rem + 1.7vw, 2.5rem);
+  --section-y: clamp(1.75rem, 1rem + 3.3vw, 4rem);
+  --space-section-feature: clamp(2.5rem, 1.5rem + 4vw, 6rem);
+  --space-component: var(--space-5);
+  --space-heading: var(--space-4);
+
+  /* Image ratios, one per component family. */
+  --ratio-editorial: 3 / 2;
+  --ratio-panel: 4 / 3;
+  --ratio-cover: 17 / 22; /* 8.5 x 11 in */
+  --ratio-portrait: 4 / 5;
+  --ratio-video: 16 / 9;
   --gutter: 1rem;
   --page-margin: 1rem;
   --container: 87.5rem; /* 1400 px max width */
@@ -170,7 +184,6 @@
     --text-footer-link: 0.9375rem;
     --text-author: 0.9375rem;
     --text-kicker: 0.875rem;
-    --section-y: clamp(3.5rem, 1.25rem + 4.6875vw, 5rem); /* 56 → 80 */
     --gutter: 1.25rem;
     --page-margin: 1.5rem;
   }
@@ -179,7 +192,7 @@
 @media (width >= 64em) {
   :root {
     --gutter: 1.5rem;
-    --page-margin: 2rem;
+    --page-margin: 2.5rem;
   }
 }
 

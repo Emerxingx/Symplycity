@@ -329,6 +329,16 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
+/* Editorial "read on" and archive links: heading colour with a red underline, so red text stays for
+   inline links and calls to action. Still underlined: never colour alone. */
+.link-editorial {
+  color: var(--color-heading);
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-decoration-color: var(--color-brand);
+}
+
 :focus-visible {
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: var(--focus-offset);

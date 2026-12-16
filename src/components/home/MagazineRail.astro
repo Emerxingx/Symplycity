@@ -36,7 +36,12 @@ const drift = rail.editions.length >= 6;
         </button>
       </div>
     </div>
-    <div class="rail" data-rail data-rail-drift={drift ? '' : undefined}>
+    <div
+      class:list={['rail', { 'is-few': rail.editions.length <= 4 }]}
+      style={`--issues:${rail.editions.length}`}
+      data-rail
+      data-rail-drift={drift ? '' : undefined}
+    >
       <ul
         class="rail-track"
         data-rail-track
@@ -55,7 +60,7 @@ const drift = rail.editions.length >= 6;
               {e.status === 'upcoming' ? e.community + ' · ' : ''}
               <time datetime={e.month}>{monthName(e.month)}</time>
             </p>
-            <a href={e.href}>
+            <a class="link-editorial" href={e.href}>
               {e.action}
               <span class="visually-hidden">
                 : {e.title}, {monthName(e.month)}
@@ -66,7 +71,9 @@ const drift = rail.editions.length >= 6;
       </ul>
     </div>
     <p class="meta">
-      <a href={PAGES.albionLife.path}>Archive: Albion Life</a>
+      <a class="link-editorial" href={PAGES.albionLife.path}>
+        Archive: Albion Life
+      </a>
     </p>
   </div>
 </section>

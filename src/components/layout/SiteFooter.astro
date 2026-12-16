@@ -25,7 +25,9 @@ const { path } = Astro.props;
 const onCityPage = path.startsWith('/maple-meadows/');
 // Hidden on every booking page: /book/ and a city's /<city>/book/ (ux-spec G3, D22). Also hidden where
 // it would repeat the page's own action (advertise) or sit under a utility page.
+// The homepage and its concepts have their own nominate, advertise and publisher sections.
 const showCtaPair =
+  !/^\/(design-concepts\/[a-d]\/)?$/.test(path) &&
   !/^\/(([a-z0-9-]+\/)?(book|advertise|advertise\/thanks)|privacy|terms|read|media-credits|portal-preview(\/[a-z-]+)?)\/$/.test(
     path,
   );

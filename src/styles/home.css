@@ -1,7 +1,7 @@
 /* Homepage and concepts A-D (directive §09; supplementary §03-05). Tokens only, regular-weight
    Broadsheet-style headings. Cascade order: base components first, then layout, then variants. */
 .home {
-  --hc-pad: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+  --hc-pad: var(--section-y);
   --hc-scrim-strong: color-mix(in srgb, var(--black) 82%, transparent);
   --hc-scrim-mid: color-mix(in srgb, var(--black) 55%, transparent);
   --hc-scrim-soft: color-mix(in srgb, var(--black) 20%, transparent);
@@ -204,6 +204,7 @@
 .hc-hero-full .hc-hero-grid {
   position: relative;
   align-self: end;
+  width: 100%;
 }
 
 .hc-hero-full h1,
@@ -233,6 +234,10 @@
 /* Split (A): image above the text on small screens, beside it on desktop. */
 .hc-hero-split {
   display: grid;
+}
+
+.hc-hero-split .hc-hero-grid {
+  width: 100%;
 }
 
 .hc-hero-split .hc-hero-media {
@@ -317,8 +322,8 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
+  aspect-ratio: var(--ratio-cover);
+  object-fit: contain;
 }
 
 .issue-title {
@@ -336,7 +341,9 @@
 
 .hc-panel {
   position: relative;
-  aspect-ratio: 4 / 5;
+  width: 100%;
+  min-height: 20rem;
+  aspect-ratio: var(--ratio-panel);
   overflow: hidden;
   background: var(--color-bg-inverse);
   color: var(--color-text-inverse);
@@ -384,17 +391,17 @@
 }
 
 .hc-feature-img img {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: var(--ratio-panel);
 }
 
 .hc-story-img img {
-  aspect-ratio: 3 / 2;
+  aspect-ratio: var(--ratio-editorial);
 }
 
 .hc-grid {
   display: grid;
   gap: var(--space-6) var(--gutter);
-  margin-block: var(--space-6);
+  margin-block: var(--space-5);
 }
 
 .hc-lead h3 {
@@ -402,7 +409,9 @@
   line-height: var(--leading-h2);
 }
 
+.hc-lead,
 .hc-story {
+  margin: 0;
   padding-top: var(--space-4);
   border-top: var(--rule-width) solid var(--color-rule);
 }
@@ -474,6 +483,40 @@
   .issue {
     flex-basis: 17rem;
   }
+
+  .rail.is-few .rail-track {
+    display: grid;
+    grid-template-columns: repeat(var(--issues), minmax(0, 1fr));
+    grid-template-rows: repeat(5, auto);
+    gap: 0 var(--gutter);
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .rail.is-few .issue {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .rail.is-few .issue-cover {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-bottom: var(--space-4);
+    padding: var(--space-5);
+    background: var(--color-bg);
+  }
+
+  .rail.is-few + .meta {
+    text-align: center;
+  }
+
+  .rail.is-few .issue-cover picture {
+    width: min(100%, 15rem);
+  }
 }
 
 @media (width >= 64em) {
@@ -514,6 +557,13 @@
     grid-row: 1;
     grid-template-columns: 1fr;
     align-content: center;
+
+    /* The split column still starts on the page grid's left edge. */
+    padding-left: max(
+      var(--page-margin),
+      calc((100vw - var(--container)) / 2 + var(--page-margin))
+    );
+    max-width: none;
   }
 
   .hc-hero-split .hc-hero-text,
@@ -522,6 +572,7 @@
   }
 
   .hc-split {
+    align-items: center;
     grid-template-columns: repeat(12, 1fr);
     column-gap: var(--gutter);
   }
@@ -542,9 +593,31 @@
     grid-template-columns: repeat(12, 1fr);
   }
 
+  /* The lead fills both rows: its photo takes the height the two supporting cards set. */
   .hc-lead {
+    display: flex;
+    flex-direction: column;
     grid-column: 1 / span 6;
     grid-row: span 2;
+  }
+
+  .hc-lead .hc-card-link {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .hc-lead .hc-story-img {
+    position: relative;
+    flex: 1;
+    min-height: 16rem;
+  }
+
+  .hc-lead .hc-story-img img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
   }
 
   .hc-story {

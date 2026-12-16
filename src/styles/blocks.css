@@ -14,8 +14,10 @@
   padding-inline: var(--page-margin);
 }
 
-.block-inner.measure {
-  max-width: calc(var(--measure) + 2 * var(--page-margin));
+/* A text column starts on the page grid's left edge, like the hero above it, and keeps the reading
+   measure; it is not centred on its own. */
+.block-inner.measure > * {
+  max-width: var(--measure);
 }
 
 .block h2 {

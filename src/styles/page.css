@@ -7,7 +7,7 @@
 }
 
 .pg-section {
-  padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+  padding-block: var(--section-y);
   border-top: var(--rule-width) solid var(--color-rule);
 }
 
