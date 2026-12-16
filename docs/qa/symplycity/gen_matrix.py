@@ -154,7 +154,7 @@ for did, exp in [
     add(id=did, route_pattern="all built pages", test_url="dist/**", template="guard", role="any", state="build", viewport="390 and 1440", engine="chromium",
         owner="QA", baseline="n/a", expected=exp, status="failed" if did == "d7-09" else "untested",
         actual="src/pages/404.astro links Nominate a story to /contact/" if did == "d7-09" else "",
-        evidence="404.astro on 3230ee4 (UI/UX D7-09)" if did == "d7-09" else "", notes="docs/qa/symplycity/d7-ia-spec.md " + did.upper())
+        evidence="404.astro on 3230ee4 (UI/UX D7-09)" if did == "d7-09" else "", notes="docs/qa/symplycity/d7-ia-spec.md " + did.upper() + ("; defect DEF-WEB-2 (QA defects.csv)" if did == "d7-09" else ""))
 
 # Surfaces raised by review
 add(id="links", route_pattern="/links/", test_url="/links/", template="links (noindex)", role="reader", state="default", viewport="390", engine="chromium",
@@ -188,7 +188,7 @@ if len(sys.argv) > 2:
 ids = [r["id"] for r in rows]
 assert len(ids) == len(set(ids)), "duplicate ids"
 with open(sys.argv[1], "w", newline="", encoding="utf-8") as f:
-    w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+    w = csv.DictWriter(f, fieldnames=list(rows[0].keys()), lineterminator='\n')
     w.writeheader(); w.writerows(rows)
 
 inscope = [r for r in rows if r["status"] != "excluded"]
