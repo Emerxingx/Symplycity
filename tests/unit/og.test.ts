@@ -13,7 +13,7 @@ describe('link-preview cards', () => {
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([c.width, c.height]);
     const row = register.split('\n').find((l) => l.startsWith(`public${c.path},`));
     expect(row, `${c.path} is not in docs/media/register.csv`).toBeDefined();
-    const alt = row!.match(/"alt: (.*?) D21 template/)?.[1].replaceAll('""', '"');
+    const alt = row!.match(/"alt: (.*?) D21 template/)?.[1]?.replaceAll('""', '"');
     expect(c.alt).toBe(alt);
   });
 
