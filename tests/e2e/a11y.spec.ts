@@ -37,10 +37,18 @@ for (const row of urls.pages) {
     });
   }
 
-  test(`axe ${row.path} forced-colors`, async ({ page }) => {
+  test(`axe ${row.path} forced-colors`, async ({ page, browserName }) => {
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 360, height: 900 });
     await visit(page, row.path);
+    // Never a vacuous pass: where the engine can't emulate forced colours the run is skipped (and
+    // reported as skipped), and in Chromium, where it can, the emulation must have taken effect.
+    const forced = await page.evaluate(() => matchMedia('(forced-colors: active)').matches);
+    test.skip(
+      !forced && browserName !== 'chromium',
+      `${browserName} can't emulate forced colours in Playwright`,
+    );
+    expect(forced, 'forced-colors emulation took effect').toBe(true);
     // Under forced colours the system palette replaces author colours, so axe's colour-contrast
     // maths (read from author styles) no longer describes what is drawn: skip that one rule here.
     await axe(page, `${row.path} forced-colors`, ['color-contrast']);
