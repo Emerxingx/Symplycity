@@ -75,6 +75,12 @@ const List = style === 'numbered' ? 'ol' : 'ul';
     letter-spacing: var(--tracking-heading);
   }
 
+  /* A linked card title reads as a title; the red underline says it is a link. */
+  .card h3 a {
+    color: var(--color-heading);
+    text-decoration-color: var(--color-brand);
+  }
+
   .card p {
     margin-bottom: 0;
   }

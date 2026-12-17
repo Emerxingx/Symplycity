@@ -255,6 +255,15 @@ const fields = [
     font-weight: 600;
   }
 
+  /* Hints and errors sit under their control, so paired controls line up across columns. */
+  .field .hint {
+    order: 1;
+  }
+
+  .field .field-error {
+    order: 2;
+  }
+
   input,
   select,
   textarea {

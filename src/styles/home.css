@@ -1,7 +1,6 @@
 /* Homepage and concepts A-D (directive §09; supplementary §03-05). Tokens only, regular-weight
    Broadsheet-style headings. Cascade order: base components first, then layout, then variants. */
 .home {
-  --hc-pad: var(--section-y);
   --hc-scrim-strong: color-mix(in srgb, var(--black) 82%, transparent);
   --hc-scrim-mid: color-mix(in srgb, var(--black) 55%, transparent);
   --hc-scrim-soft: color-mix(in srgb, var(--black) 20%, transparent);
@@ -15,7 +14,7 @@
 }
 
 .hc-section {
-  padding-block: var(--hc-pad);
+  padding-block: var(--section-y);
   border-top: var(--rule-width) solid var(--color-rule);
 }
 
@@ -154,7 +153,7 @@
 .hc-hero-grid {
   display: grid;
   gap: var(--space-7);
-  padding-block: var(--hc-pad);
+  padding-block: var(--section-y);
 }
 
 .hc-hero h1 {

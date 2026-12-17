@@ -21,7 +21,8 @@ function inspect() {
   const box = (e) => e.getBoundingClientRect();
   const shown = (e) => {
     const b = box(e);
-    return b.width > 1 && b.height > 1 && getComputedStyle(e).visibility !== 'hidden';
+    // checkVisibility also rules out the content of a closed <details>, which still has a box.
+    return b.width > 1 && b.height > 1 && e.checkVisibility({ visibilityProperty: true });
   };
   const all = (s) => [...document.querySelectorAll(s)].filter(shown);
   const spread = (xs) => Math.max(...xs) - Math.min(...xs);
@@ -84,6 +85,30 @@ function inspect() {
     if (top - bottom > 220)
       found.push(`blank: ${Math.round(top - bottom)}px empty at y=${Math.round(bottom)}`);
     bottom = Math.max(bottom, end);
+  }
+
+  // Where the ground changes (photo or #111 band, grey footer), content keeps clear of the edge.
+  const bands = all('main .block, main .pg-section, main .hc-section, .cta-band, .site-footer');
+  const ground = (e) =>
+    e.querySelector(':scope img[class*="backdrop"], :scope .backdrop, :scope .hv, :scope .ph-media')
+      ? 'photo'
+      : getComputedStyle(e).backgroundColor.replace('rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)');
+  const inside = (s) => marks.filter((m) => s.contains(m)).map(box);
+  for (let i = 1; i < bands.length; i++) {
+    const [a, b] = [bands[i - 1], bands[i]];
+    if (a.contains(b) || ground(a) === ground(b)) continue;
+    const above = inside(a);
+    const below = inside(b);
+    if (ground(a) !== 'photo' && above.length) {
+      const gap = box(a).bottom - Math.max(...above.map((r) => r.bottom));
+      if (gap < 16)
+        found.push(`edge: ${a.className.split(' ')[0]} content ${Math.round(gap)}px from its end`);
+    }
+    if (ground(b) !== 'photo' && below.length) {
+      const gap = Math.min(...below.map((r) => r.top)) - box(b).top;
+      if (gap < 16)
+        found.push(`edge: ${b.className.split(' ')[0]} content ${Math.round(gap)}px from its top`);
+    }
   }
 
   for (const i of all('img'))

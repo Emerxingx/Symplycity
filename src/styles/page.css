@@ -375,6 +375,7 @@
 
 /* --- Development drafts and portal prototypes (never built in production) ---------------------------- */
 .draft-banner {
+  margin: 0;
   padding: var(--space-3) var(--gutter);
   background: var(--color-heading);
   color: var(--color-bg);
@@ -456,6 +457,7 @@
 
 .pg-tile .pg-cover {
   max-width: 14rem;
+  margin: 0 0 var(--space-4);
 }
 
 .pg-grid3 > li {
