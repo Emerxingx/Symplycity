@@ -97,16 +97,16 @@ describe('new-city scaffold', () => {
     expect(() => scaffold({ ...args, 'colourway-from': '../../package' }, dir)).toThrow(/city id/);
     expect(() => scaffold({ ...args, 'colourway-from': 'nowhere' }, dir)).toThrow(/no city/);
   });
-  it('titles pages "… | SymplyCity.com" in 60 characters, cut at a word (QA, D21)', () => {
-    expect(seoTitle('Testville')).toBe('Testville | SymplyCity.com');
+  it('titles pages "… | SymplyCity" in 60 characters, cut at a word (QA, D21)', () => {
+    expect(seoTitle('Testville')).toBe('Testville | SymplyCity');
     const long = seoTitle('Advertise in Langley City and Surrounding Township Communities');
     expect(long.length).toBeLessThanOrEqual(60);
-    expect(long).toBe('Advertise in Langley City and Surrounding… | SymplyCity.com');
+    expect(long).toBe('Advertise in Langley City and Surrounding… | SymplyCity');
     expect(fit('one two three', 9)).toBe('one two…');
     expect(fit('short', 9)).toBe('short');
     const files = scaffold(args, repo());
     expect(pageSchema.parse(files['src/content/pages/testville/index.json']).seo?.title).toBe(
-      'Testville | SymplyCity.com',
+      'Testville | SymplyCity',
     );
   });
   it('lists every schema problem and prefix clash before writing (QA)', () => {

@@ -1,17 +1,17 @@
 ---
-// Header (ux-spec 01 §3.1–3.2, 04 §6.1; D21 BRAND-GUIDELINES §3, P13). No JS: below 1024 px the menu is
-// a native <details> disclosure. The home link is the SymplyCity.com wordmark, plus the city line in
-// city context (Wordmark.astro names the link).
+// Corporate masthead (owner decision, Dec 16). It names the company, never one city or magazine: the approved
+// SymplyCity logo, with the exact tagline directly beneath it, then the primary navigation, Home first.
+// A city or magazine page carries its own title beneath (PageHero), not here. No phone number.
+// No JS: below 1360 px the menu is a native <details> disclosure.
 import { site } from '../../lib/site';
-import { PAGES } from '../../lib/seo';
+import logo from '../../assets/brand/symplycity-logo-horizontal.svg';
 import Icon from '../Icon.astro';
-import Wordmark from '../Wordmark.astro';
+import { PAGES } from '../../lib/seo';
 import {
-  ADVERTISE_HREF,
   headerBookHref,
-  headerCity,
   isCurrent,
   navAdvertiseHref,
+  ADVERTISE_HREF,
   PRIMARY_NAV,
 } from '../../lib/nav';
 
@@ -19,20 +19,22 @@ interface Props {
   path: string;
 }
 const { path } = Astro.props;
-const city = headerCity(path);
 const bookHref = headerBookHref(path);
-// Advertise follows the page's city, like the city line and Book a call (DEF-ARCH-6).
+// Advertise follows the page's city, as before (DEF-ARCH-6).
 const advertiseHref = navAdvertiseHref(path);
 const nav = PRIMARY_NAV.map((item) =>
   item.href === ADVERTISE_HREF ? { ...item, href: advertiseHref } : item,
 );
+// Drawn 40 px tall; width from the artwork's aspect (4072.5 x 1080).
+const logoWidth = Math.round((logo.width / logo.height) * 40);
 ---
 
 <header class="site-header">
   <div class="bar">
-    <div class="logo">
-      <Wordmark href="/" city={city} />
-    </div>
+    <a class="brand" href="/" aria-label={`${site.brandName}, home`}>
+      <img src={logo.src} width={logoWidth} height="40" alt="" />
+    </a>
+    <p class="tagline">{site.tagline}</p>
 
     <nav class="nav-desktop" aria-label="Main">
       <ul>
@@ -46,10 +48,6 @@ const nav = PRIMARY_NAV.map((item) =>
       </ul>
     </nav>
 
-    <a class="cta book-top" href={bookHref}>
-      Book a call
-    </a>
-
     <details class="menu">
       <summary>
         <Icon name="menu" class="icon-open" />
@@ -57,9 +55,6 @@ const nav = PRIMARY_NAV.map((item) =>
         <span class="menu-label">Menu</span>
       </summary>
       <nav class="menu-panel" aria-label="Menu">
-        <a class="cta" href={bookHref}>
-          Book a call
-        </a>
         <ul>
           {nav.map((item) => (
             <li>
@@ -69,13 +64,10 @@ const nav = PRIMARY_NAV.map((item) =>
             </li>
           ))}
         </ul>
+        <a class="cta" href={bookHref}>
+          Book a call
+        </a>
         <ul class="menu-contact">
-          <li>
-            <a href={PAGES.contact.path}>Contact</a>
-          </li>
-          <li>
-            <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a>
-          </li>
           <li>
             <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
           </li>
@@ -93,18 +85,42 @@ const nav = PRIMARY_NAV.map((item) =>
   }
 
   .bar {
-    display: flex;
+    display: grid;
+    grid-template-areas:
+      'brand menu'
+      'tag tag';
+    grid-template-columns: 1fr auto;
     align-items: center;
-    gap: var(--space-4);
+    column-gap: var(--space-4);
     max-width: var(--container);
-    min-height: 4.5rem;
     margin-inline: auto;
-    padding-inline: var(--page-margin);
+    padding: var(--space-3) var(--page-margin);
   }
 
-  .logo {
-    flex: none;
-    margin-inline-end: auto;
+  .brand {
+    grid-area: brand;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+    justify-self: start;
+  }
+
+  .brand img {
+    display: block;
+    width: auto;
+    height: 2.5rem;
+  }
+
+  .tagline {
+    grid-area: tag;
+    margin: 0;
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    font-size: var(--text-subnav);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    line-height: var(--leading-ui);
+    white-space: nowrap;
   }
 
   ul {
@@ -122,16 +138,15 @@ const nav = PRIMARY_NAV.map((item) =>
     text-decoration: none;
   }
 
-  .nav-desktop,
-  .book-top {
+  .nav-desktop {
     display: none;
   }
 
-  /* D21 nav (DC-12), set to Broadsheet's measured treatment (13 px, 500, uppercase, 0.78 px tracking = 0.06em):
-     DM Sans 500, black. The mobile menu keeps the 16 px sentence-case list. */
+  /* Nav type follows the Broadsheet treatment (13 px, 500, uppercase, 0.06em); eight items fit from 1360 px. */
   .nav-desktop ul {
     display: flex;
-    gap: var(--space-6);
+    flex-wrap: nowrap;
+    gap: var(--space-5);
     font-family: var(--font-ui);
     font-size: 0.8125rem;
     font-weight: 500;
@@ -144,64 +159,72 @@ const nav = PRIMARY_NAV.map((item) =>
     align-items: center;
     min-height: var(--target-min);
     color: var(--color-nav);
+    white-space: nowrap;
+  }
+
+  .nav-desktop a[aria-current='page'] {
+    color: var(--color-nav-active);
+    text-decoration: underline 2px var(--color-brand);
+    text-underline-offset: 0.4em;
+  }
+
+  .menu {
+    grid-area: menu;
   }
 
   .menu summary {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    min-width: var(--target-min);
     min-height: var(--target-min);
     padding-inline: var(--space-3);
-    border: 2px solid var(--color-text);
+    border: var(--rule-width) solid var(--color-text);
     border-radius: var(--radius-md);
-    font-family: var(--font-ui);
-    font-weight: 600;
     cursor: pointer;
+    font-family: var(--font-ui);
+    font-weight: 500;
     list-style: none;
-  }
-
-  /* Below 360 px the wordmark leaves room only for a 44 px icon button; "Menu" stays its name. */
-  @media (width < 22.5em) {
-    .menu summary {
-      justify-content: center;
-      padding-inline: 0;
-    }
-
-    .menu-label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
   }
 
   .menu summary::-webkit-details-marker {
     display: none;
   }
 
-  .menu-panel {
-    position: absolute;
-    inset: 100% 0 auto;
-    z-index: 50;
-    display: grid;
-    gap: var(--space-4);
-    padding: var(--space-4) var(--page-margin) var(--space-6);
-    border-bottom: 1px solid var(--color-rule);
-    background: var(--color-surface-raised);
-    box-shadow: var(--shadow-card);
+  .menu .icon-close,
+  .menu[open] .icon-open {
+    display: none;
   }
 
-  .menu-panel ul a {
+  .menu[open] .icon-close {
+    display: inline-block;
+  }
+
+  .menu-panel {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 20;
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--page-margin) var(--space-5);
+    border-top: 1px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-rule);
+    background: var(--color-bg);
+  }
+
+  .menu-panel li a {
     display: flex;
     align-items: center;
-    min-height: 3rem;
-    color: var(--color-nav);
+    min-height: var(--target-min);
     font-family: var(--font-ui);
-    font-size: var(--text-nav);
-    font-weight: 500;
+    font-size: 1rem;
+  }
+
+  .menu-panel a[aria-current='page'] {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-brand);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
   }
 
   .menu-contact {
@@ -209,40 +232,25 @@ const nav = PRIMARY_NAV.map((item) =>
     border-top: 1px solid var(--color-rule);
   }
 
-  /* Secondary menu links (Contact, phone, email): DM Sans 500 like the primary ones (DC-12). */
-  .menu-panel .menu-contact a {
-    color: var(--color-nav);
-    font-family: var(--font-ui);
-    font-weight: 500;
-  }
-
-  .nav-desktop a:hover,
-  .menu-panel ul a:hover,
-  a[aria-current='page'] {
-    text-decoration: underline 2px var(--color-brand);
-    text-underline-offset: 0.35em;
-  }
-
-  /* The current page (DC-13, architect): red text plus the 2 px underline, so colour is not the
-     only cue, with aria-current="page". */
-  .nav-desktop a[aria-current='page'],
-  .menu-panel ul a[aria-current='page'] {
-    color: var(--color-nav-active);
-  }
-
-  @media (width >= 30em) {
-    .book-top {
-      display: inline-flex;
-    }
-
-    .menu-panel > .cta {
-      display: none;
+  @media (width >= 48em) {
+    .brand img {
+      height: 3rem;
     }
   }
 
-  @media (width >= 64em) {
+  @media (width >= 85em) {
+    .bar {
+      grid-template-areas:
+        'brand nav'
+        'tag nav';
+      grid-template-columns: auto 1fr;
+      row-gap: 0;
+    }
+
     .nav-desktop {
+      grid-area: nav;
       display: block;
+      justify-self: end;
     }
 
     .menu {

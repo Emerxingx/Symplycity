@@ -1,71 +1,81 @@
 ---
 import BrandText from '../../components/BrandText.astro';
-import Figure from '../../components/page/Figure.astro';
+import EnquiryForm from '../../components/page/EnquiryForm.astro';
 import PageHero from '../../components/page/PageHero.astro';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../lib/site';
-import { BOOK_HREF } from '../../lib/nav';
+import { PUBLISHER_HREF, ADVERTISE_HREF, NOMINATE_HREF } from '../../lib/nav';
 import { organization, ORG_ID, PAGES, webPage } from '../../lib/seo';
 
 const page = PAGES.contact;
 const graph = [organization(), webPage(page, 'ContactPage', ORG_ID)];
+const fields = [
+  { id: 'first_name', label: 'First name', auto: 'given-name', required: true },
+  { id: 'last_name', label: 'Last name', auto: 'family-name', required: true },
+  { id: 'email', label: 'Email address', type: 'email', auto: 'email', required: true, max: 254 },
+  { id: 'community', label: 'City or community', auto: 'address-level2', required: false },
+  {
+    id: 'enquiry_type',
+    label: 'Enquiry type',
+    type: 'select',
+    required: true,
+    options: [
+      'General enquiry',
+      'Magazine and distribution',
+      'Community stories',
+      'Advertising',
+      'Publisher opportunities',
+      'Community partnerships',
+      'Editorial enquiries',
+      'Other',
+    ],
+  },
+  { id: 'subject', label: 'Subject', required: true, max: 150 },
+  { id: 'message', label: 'Message', type: 'textarea', required: true, wide: true },
+] as const;
 ---
 
 <Base page={page} graph={graph} wide>
-  <PageHero band="contact" kicker="Contact">
+  <PageHero band="contact" kicker="Contact us">
     <Fragment slot="title">
       Contact <BrandText text={site.name} />
     </Fragment>
     <Fragment slot="lede">
-      Talk to us about a story, advertising or publishing. Book a 30-minute call with your local
-      publisher, or send us an email.
+      Have a question about SymplyCity, our magazines, community stories or publishing
+      opportunities? We would love to hear from you. Tell us how we can help, and your enquiry will
+      be directed to the appropriate team.
     </Fragment>
   </PageHero>
 
-  <section class="pg-section" aria-labelledby="s-reach">
-    <div class="pg-wrap">
-      <h2 id="s-reach">Talk to us</h2>
-      <ul class="pg-tiles">
-        <li class="pg-tile">
-          <h3>Phone and email</h3>
-          <a class="pg-big" href={site.contact.phoneHref}>
-            {site.contact.phoneDisplay}
-          </a>
-          <a class="pg-big" href={`mailto:${site.contact.email}`}>
-            {site.contact.email}
-          </a>
-        </li>
-        <li class="pg-tile">
-          <h3>Book a call</h3>
-          <p>
-            Local business in Maple Ridge or Pitt Meadows? Book a call to talk about the Founding
-            Partner program.
-          </p>
-          <a class="cta" href={BOOK_HREF}>
-            Book a Founding Partner call
-          </a>
-        </li>
-        <li class="pg-tile">
-          <h3>Share a story</h3>
-          <p>
-            Email us who the story is about and why it matters. Please leave out home addresses,
-            children's names and health details.
-          </p>
-          <a class="cta secondary" href={`mailto:${site.contact.email}`}>
-            Email the editorial team
-          </a>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="pg-section" aria-labelledby="s-who">
-    <div class="pg-wrap pg-split">
-      <div class="pg-prose">
-        <h2 id="s-who">Who answers</h2>
+  <section class="pg-section" aria-labelledby="enquiry-heading">
+    <div class="pg-wrap pg-split is-form">
+      <EnquiryForm
+        kind="contact"
+        heading="Send us a message"
+        fields={fields as never}
+        submitLabel="Send message"
+        consent={`I agree that ${site.name} (EmerXing Media) may use these details to reply to my enquiry. We never share them for marketing.`}
+        returnPath="/contact/"
+      />
+      <aside class="pg-prose" aria-labelledby="more-ways">
+        <h2 id="more-ways">More ways to reach us</h2>
+        <p>
+          Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
+        </p>
+        <ul>
+          <li>
+            <a href={ADVERTISE_HREF}>Advertise With Us</a>: reach readers across your city.
+          </li>
+          <li>
+            <a href={PUBLISHER_HREF}>Become a Publisher</a>: bring SymplyCity to your city.
+          </li>
+          <li>
+            <a href={NOMINATE_HREF}>Nominate a story</a>: tell us about a local family, person,
+            business or organization.
+          </li>
+        </ul>
         <p>{site.publisherLine}</p>
-      </div>
-      <Figure name="community" ratio="3x2" />
+      </aside>
     </div>
   </section>
 </Base>

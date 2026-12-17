@@ -4,13 +4,13 @@
   "status": "published",
   "noindex": true,
   "seo": {
-    "title": "Links | SymplyCity.com",
-    "description": "Quick links from SymplyCity.com: read local stories from Maple Ridge & Pitt Meadows, nominate a story, see Albion Life, or advertise your business."
+    "title": "Links | SymplyCity",
+    "description": "Quick links from SymplyCity: read local stories from Maple Ridge & Pitt Meadows, nominate a story, see Albion Life, or advertise your business."
   },
   "blocks": [
     {
       "type": "hero",
-      "heading": "SymplyCity.com links",
+      "heading": "SymplyCity links",
       "lede": "Local stories from Maple Ridge and Pitt Meadows, and ways to take part."
     },
     {

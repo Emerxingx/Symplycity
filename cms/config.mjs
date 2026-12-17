@@ -61,7 +61,7 @@ export const image = (name = 'image', label = 'Image') => ({
   ],
 });
 
-export const TARGET_KINDS = ['internal', 'book', 'phone', 'email', 'link'];
+export const TARGET_KINDS = ['internal', 'book', 'email', 'link'];
 export const target = (name = 'target', label = 'Link to') => ({
   name,
   label,
@@ -70,7 +70,6 @@ export const target = (name = 'target', label = 'Link to') => ({
     select('kind', 'Kind', [
       { label: 'A page on this site', value: 'internal' },
       { label: 'Book a call (from Settings)', value: 'book' },
-      { label: 'Phone (from Settings)', value: 'phone' },
       { label: 'Email (from Settings)', value: 'email' },
       { label: 'A registered link code', value: 'link' },
     ]),
@@ -452,7 +451,7 @@ export function cmsConfig({ cityIds = cities(), siteUrl = SITE_URL } = {}) {
     publish_mode: { type: 'editorial_workflow', direct_publish: false },
     site_url: siteUrl,
     // D21: the sign-in screen and header show the SymplyCity mark (copied by scripts/build-cms.mjs).
-    app_title: 'SymplyCity.com CMS',
+    app_title: 'SymplyCity CMS',
     logo: { src: './symplycity-mark.svg' },
     media_folder: 'src/assets/media',
     public_folder: 'media',

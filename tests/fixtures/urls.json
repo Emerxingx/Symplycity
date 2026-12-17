@@ -50,6 +50,12 @@
       "indexable": true
     },
     {
+      "path": "/become-a-publisher/",
+      "seo": "publisher",
+      "template": "story",
+      "indexable": true
+    },
+    {
       "path": "/about/standards/",
       "cms": "site/about/standards",
       "template": "story",
@@ -115,7 +121,6 @@
   "devOnly": [
     "/design-system/",
     "/advisor-pages/",
-    "/become-a-publisher/",
     "/privacy/",
     "/terms/",
     "/stories/",

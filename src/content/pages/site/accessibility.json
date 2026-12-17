@@ -3,8 +3,8 @@
   "city": "site",
   "status": "published",
   "seo": {
-    "title": "Accessibility Statement | SymplyCity.com",
-    "description": "How SymplyCity.com aims to meet WCAG 2.2 AA, what we test on every page, the limits we know about, and how to tell us about a problem."
+    "title": "Accessibility Statement | SymplyCity",
+    "description": "How SymplyCity aims to meet WCAG 2.2 AA, what we test on every page, the limits we know about, and how to tell us about a problem."
   },
   "blocks": [
     {
@@ -41,7 +41,7 @@
       "heading": "Tell us about a problem",
       "text": "If something on the site doesn't work for you, email or call us. Say which page you were on and what happened, and we'll work on a fix.",
       "cta": { "label": "Email us", "target": { "kind": "email" } },
-      "cta_secondary": { "label": "Call us", "target": { "kind": "phone" } }
+      "cta_secondary": { "label": "Contact us", "target": { "kind": "internal", "path": "/contact/" } }
     }
   ]
 }

@@ -105,7 +105,7 @@ describe('Book a call with a publisher calendar (D22)', () => {
 
   it('keeps the city booking title and description within limits, with the v4.1 fallbacks', () => {
     const page = cityBookPage(withCalendar);
-    expect(page.title).toBe('Book a Call in Maple Meadows | SymplyCity.com');
+    expect(page.title).toBe('Book a Call in Maple Meadows | SymplyCity');
     expect(page.description).toContain('Test Publisher Media');
     const long = citySchema.parse({
       ...withCalendar,

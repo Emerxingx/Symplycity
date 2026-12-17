@@ -3,7 +3,7 @@
   "city": "site",
   "status": "published",
   "seo": {
-    "title": "Editorial Standards: Stories Before Sales | SymplyCity.com",
+    "title": "Editorial Standards: Stories Before Sales | SymplyCity",
     "description": "How SymplyCity chooses covers, labels paid content, writes buying guides and protects the privacy of the people it features."
   },
   "blocks": [
@@ -73,7 +73,7 @@
       "heading": "Questions about our standards?",
       "text": "Email or call us, and we'll answer them.",
       "cta": { "label": "Email us", "target": { "kind": "email" } },
-      "cta_secondary": { "label": "Call us", "target": { "kind": "phone" } }
+      "cta_secondary": { "label": "Contact us", "target": { "kind": "internal", "path": "/contact/" } }
     }
   ]
 }

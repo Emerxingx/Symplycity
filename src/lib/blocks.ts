@@ -73,7 +73,7 @@ export const imageSchema = z
  */
 export const targetSchema = z
   .object({
-    kind: z.enum(['internal', 'book', 'phone', 'email', 'link']),
+    kind: z.enum(['internal', 'book', 'email', 'link']),
     path: z.string().regex(INTERNAL_PATH, 'a site path like /maple-meadows/advertise/').optional(),
     code: z.string().optional(),
   })

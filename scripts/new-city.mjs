@@ -14,7 +14,7 @@ import { pathToFileURL } from 'node:url';
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Place names: letters (any script), spaces and & ' . - only, so no markup reaches a page. */
 const PLACE = /^\p{L}[\p{L}\p{M} &'.-]*$/u;
-const BRAND = 'SymplyCity.com'; // D21: the official name, exactly so, in page titles
+const BRAND = 'SymplyCity'; // D21: the official name, exactly so, in page titles
 
 /** Shortens text to at most `max` characters at a word boundary, ending in … when cut. */
 export function fit(text, max) {
@@ -23,7 +23,7 @@ export function fit(text, max) {
   const space = cut.lastIndexOf(' ');
   return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,.&:;-]+$/, '')}…`;
 }
-/** A page title: the lead, then " | SymplyCity.com", in 60 characters; only the lead is shortened. */
+/** A page title: the lead, then " | SymplyCity", in 60 characters; only the lead is shortened. */
 export const seoTitle = (lead) => `${fit(lead, 60 - ` | ${BRAND}`.length)} | ${BRAND}`;
 
 /** Reads --flag value pairs. */

@@ -93,7 +93,7 @@ describe('dist audit', { timeout: 30_000 }, () => {
       { body: '<p class="lede">SymplyCity. Your City. Your Community. Your Story.</p>' },
     ],
     ['brand-y', 'without the red ys', { body: '<h2>About SymplyCity</h2>' }],
-    ['contact', 'is not 778-887-8465', { body: '<a href="tel:+16045550100">call</a>' }],
+    ['contact', 'retired corporate phone number', { body: '<a href="tel:+17788878465">call</a>' }],
     ['alt', 'filename alt', { body: '<img src="/a.jpg" alt="IMG_4031.jpg" width="1" height="1">' }],
     ['cls', 'without width/height', { body: '<img src="/a.jpg" alt="A family on a porch">' }],
     [

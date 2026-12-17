@@ -1,6 +1,6 @@
 // On-page SEO for the launch pages (handoff §6.3, Appendix I): titles, descriptions, canonicals,
 // robots.txt, the sitemap and JSON-LD. One registry, so the sitemap, the pages and the length
-// tests all read the same titles. D21: titles and schema names use site.brandName ("SymplyCity.com");
+// tests all read the same titles. D21: titles and schema names use site.brandName ("SymplyCity");
 // descriptions are prose and keep the plain noun.
 import type { DeployTarget } from './deploy-target';
 import { ALBION_LIFE, type PastEdition } from './past-editions';
@@ -60,8 +60,14 @@ export const PAGES = {
   },
   contact: {
     path: '/contact/',
-    title: `Contact ${site.brandName} | Book a Call or Share a Story`,
-    description: `Call or email ${site.title}, book a call about the Founding Partner program, or tell us about a local story worth sharing.`,
+    title: `Contact Us | ${site.brandName}`,
+    description: `Send ${site.brandName} a question about our magazines, advertising, community stories or publishing. We reply by email.`,
+  },
+  publisher: {
+    path: '/become-a-publisher/',
+    title: `Become a Publisher | ${site.brandName}`,
+    description:
+      'Interested in publishing a community magazine in your city? Tell us about yourself and your community, and we will reply by email.',
   },
   magazines: {
     path: '/magazines/',
@@ -186,7 +192,6 @@ export function organization() {
     url: `${ORIGIN}/`,
     slogan: site.tagline,
     email: site.contact.email,
-    telephone: site.contact.phoneHref.replace(/^tel:/, ''),
     areaServed: places,
     parentOrganization: { '@type': 'Organization', name: 'EmerXing Media' },
   };

@@ -20,7 +20,7 @@ interface Props {
 const { city, returnPath, intro } = Astro.props;
 
 /** The wording version recorded with each consent (copy-deck v3 §D, Dec 14). */
-const CONSENT_V = '2026-12-14';
+const CONSENT_V = '2026-12-16';
 const POSTAL =
   '[ABCEGHJ-NPRSTVXYabceghj-nprstvxy][0-9][ABCEGHJ-NPRSTV-Zabceghj-nprstv-z] ?[0-9][ABCEGHJ-NPRSTV-Zabceghj-nprstv-z][0-9]|[0-9]{5}(-[0-9]{4})?';
 
@@ -55,8 +55,9 @@ const fields = [
     type: 'tel',
     auto: 'tel',
     max: 20,
-    error: 'Please enter a phone number we can call.',
-    hint: 'So your local team can call you back.',
+    error: 'Please enter a phone number like 604 555 0100, or leave it empty.',
+    hint: 'Optional. We reply by email.',
+    optional: true,
   },
   {
     id: 'postal',
@@ -102,7 +103,7 @@ const fields = [
           type={f.type}
           autocomplete={f.auto}
           maxlength={f.max}
-          required
+          required={!('optional' in f)}
           inputmode={f.id === 'postal' ? 'text' : undefined}
           pattern={'pattern' in f ? f.pattern : undefined}
           aria-describedby={['hint' in f ? `${f.id}-hint` : '', `${f.id}-error`].join(' ').trim()}
@@ -175,7 +176,7 @@ const fields = [
     />
     <label for="consent">
       Yes, {site.name} (EmerXing Media) and the {site.name} publisher for my city may contact me by
-      email or phone about advertising.
+      email about advertising.
     </label>
   </div>
   <p class="hint" id="consent-note">
@@ -183,7 +184,7 @@ const fields = [
     or write to <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
   </p>
   <button class="cta" type="submit">
-    Get started
+    Request advertising information
   </button>
 </form>
 

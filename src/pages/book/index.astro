@@ -21,8 +21,7 @@ const graph = [organization(), website(), webPage(page)];
     </Fragment>
     <Fragment slot="lede">
       Talk to us about advertising in your city's magazine, or about publishing {site.name} in
-      yours. Pick a time below and tell us which it's about, or call{' '}
-      <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a> if you'd rather talk now.
+      yours. Pick a time below and tell us which it's about.
     </Fragment>
   </PageHero>
 
@@ -45,7 +44,7 @@ const graph = [organization(), website(), webPage(page)];
       </div>
       <div>
         <p class="fallback">
-          Prefer to call? <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a> ·{' '}
+          Calendar not loading?{' '}
           <a href={site.booking.url} target="_blank" rel="noopener">
             Open the calendar in a new tab
           </a>

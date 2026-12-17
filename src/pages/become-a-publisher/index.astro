@@ -1,0 +1,88 @@
+---
+import EnquiryForm from '../../components/page/EnquiryForm.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../lib/site';
+import { organization, ORG_ID, PAGES, webPage } from '../../lib/seo';
+
+// No prices, earnings, circulation, territory or licence terms appear here: none are approved. Terms are
+// discussed after an enquiry (owner decision, Dec 16).
+const page = PAGES.publisher;
+const graph = [organization(), webPage(page, 'WebPage', ORG_ID)];
+const fields = [
+  { id: 'full_name', label: 'Full name', auto: 'name', required: true },
+  { id: 'email', label: 'Email address', type: 'email', auto: 'email', required: true, max: 254 },
+  { id: 'city', label: 'City or community of interest', auto: 'address-level2', required: true },
+  { id: 'organization', label: 'Business or organization', auto: 'organization', required: false },
+  {
+    id: 'background',
+    label: 'Relevant background or experience',
+    type: 'textarea',
+    required: false,
+    hint: 'Publishing, sales, community work, media, business: whatever you think is relevant.',
+  },
+  {
+    id: 'why',
+    label: 'Why are you interested in publishing in your community?',
+    type: 'textarea',
+    required: true,
+  },
+  {
+    id: 'timeline',
+    label: 'When would you like to start?',
+    type: 'select',
+    required: false,
+    options: ['As soon as possible', 'Within six months', 'Within a year', 'Just exploring'],
+  },
+] as const;
+---
+
+<Base page={page} graph={graph} wide>
+  <PageHero band="about" kicker="Publishers">
+    <Fragment slot="title">Become a Publisher</Fragment>
+    <Fragment slot="lede">
+      SymplyCity is a series of community magazines, one title for each city, telling local stories
+      and helping local businesses be known. If you care about your community and want to explore
+      publishing in it, we would like to hear from you.
+    </Fragment>
+  </PageHero>
+
+  <section class="pg-section" aria-labelledby="s-what">
+    <div class="pg-wrap pg-prose">
+      <h2 id="s-what">What a publisher does</h2>
+      <p>
+        A SymplyCity publisher brings the magazine to their own city. They find the local people,
+        families, businesses and community groups whose stories fill each edition, and they work
+        with the local businesses that make a free magazine possible.
+      </p>
+      <h2 id="s-who">Who this is for</h2>
+      <p>
+        People who live in or know their community well, enjoy meeting people, and want to build
+        something local that lasts.
+      </p>
+      <h2 id="s-next">What happens next</h2>
+      <ol>
+        <li>You tell us about yourself and your community.</li>
+        <li>We read it and reply by email.</li>
+        <li>If it looks like a fit, we talk through the model, standards and terms together.</li>
+      </ol>
+      <p>
+        We do not publish terms, fees or earnings here. They are discussed directly, once we know
+        your community.
+      </p>
+    </div>
+  </section>
+
+  <section class="pg-section" aria-labelledby="enquiry-heading">
+    <div class="pg-wrap">
+      <EnquiryForm
+        kind="publisher"
+        heading="Tell us about yourself"
+        fields={fields as never}
+        submitLabel="Send publisher enquiry"
+        consent={`I agree that ${site.name} (EmerXing Media) may use these details to reply to my enquiry.`}
+        returnPath="/become-a-publisher/"
+      />
+    </div>
+  </section>
+</Base>

@@ -204,10 +204,10 @@ describe('CMS workflow and admin build', () => {
   });
   it('shows the SymplyCity mark and name on sign-in, from its own origin (D21)', () => {
     const config = cmsConfig({ cityIds: ['maple-meadows'] });
-    expect(config.app_title).toBe('SymplyCity.com CMS');
+    expect(config.app_title).toBe('SymplyCity CMS');
     expect(config.logo).toEqual({ src: './symplycity-mark.svg' });
     expect(LOGO).toBe('src/assets/brand/symplycity-mark.svg');
-    expect(INDEX_HTML).toContain('<title>SymplyCity.com CMS</title>');
+    expect(INDEX_HTML).toContain('<title>SymplyCity CMS</title>');
   });
   it('serves only dist-cms locally: 400 for a URL that does not decode, 404 outside (QA)', () => {
     expect(resolveCmsUrl('/%E0%A4%A')).toEqual({ status: 400 });

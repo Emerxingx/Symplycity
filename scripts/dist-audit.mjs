@@ -6,6 +6,7 @@
 // the entry in the PR that fixes it, and the check becomes an error.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { RETIRED_PHONE } from './retired-phone.mjs';
 
 // Optional first argument: another build folder (the unit test points it at a fixture).
 const DIST = process.argv[2] ?? 'dist';
@@ -116,6 +117,7 @@ for (const [path, file] of built) {
     .replace(/<script\b[\s\S]*?<\/script>/gi, '')
     .replace(/<style\b[\s\S]*?<\/style>/gi, '');
   const text = decode(body.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+  if (RETIRED_PHONE.test(html)) report('contact', path, 'the retired corporate phone number is on this page');
 
   // Structure and accessibility basics.
   if (!/<html\b[^>]*\slang="en-CA"/i.test(html)) report('lang', path, 'missing lang="en-CA"');
@@ -292,8 +294,8 @@ for (const [path, file] of built) {
       } else if (!/\.[a-z0-9]+$/i.test(target) && !target.endsWith('/')) {
         report('links', path, `no trailing slash ${href}`);
       }
-    } else if (/^tel:/i.test(href) && href !== 'tel:+17788878465') {
-      report('contact', path, `phone ${href} is not 778-887-8465`);
+    } else if (RETIRED_PHONE.test(href)) {
+      report('contact', path, `retired corporate phone number in a link: ${href}`);
     } else if (/^mailto:/i.test(href) && /[?&]body=/i.test(href)) {
       report('contact', path, 'mailto with a body');
     }

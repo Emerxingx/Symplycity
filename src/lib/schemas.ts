@@ -15,7 +15,7 @@ const https = z.string().url().startsWith('https://');
 export const settingsSchema = z
   .object({
     series_name: z.string(),
-    // D21 brand rule (copy-deck v4): the brand itself is "SymplyCity.com" (titles, OG, schema, wordmark,
+    // D21 brand rule (copy-deck v4): the brand itself is "SymplyCity" (titles, OG, schema, wordmark,
     // footer); prose and attributive uses say "SymplyCity".
     brand_name: z.string().min(1),
     brand_noun: z.string().min(1),
@@ -26,8 +26,6 @@ export const settingsSchema = z
     contact: z
       .object({
         email: z.string().email(),
-        phone_display: z.string(),
-        phone_href: z.string().regex(/^tel:\+\d{11}$/),
         mailing_address: z.string().optional(),
       })
       .strict(),

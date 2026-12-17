@@ -1,6 +1,6 @@
 // Avi (Dec 16): every "y" of SymplyCity is brand red in headings and logos. brandParts splits a heading's
 // text so that only those letters are wrapped (BrandText.astro); every other letter, the text, its
-// accessible name and a copy-paste stay as written. "SymplyCity.com" is covered, being the name plus ".com".
+// accessible name and a copy-paste stay as written. "SymplyCity" is covered, being the name plus ".com".
 
 export type BrandPart = { text: string; y: boolean };
 

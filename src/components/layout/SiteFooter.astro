@@ -6,8 +6,7 @@ import { devOnly } from '../../lib/dev-only';
 import { site } from '../../lib/site';
 // Avi (Dec 16): the ys of SymplyCity are red in every logo, the footer's included. A logotype is exempt
 // from the text contrast rule (WCAG 1.4.3); the letters stay white.
-import lockup from '../../assets/brand/symplycity-lockup-inverse-red-y.svg';
-import Tagline from '../Tagline.astro';
+import lockup from '../../assets/brand/symplycity-logo-footer-dark.svg';
 import { now } from '../../lib/now';
 import {
   ADVERTISE_HREF,
@@ -36,7 +35,7 @@ const bookHref = headerBookHref(path);
 const advertiseHref = navAdvertiseHref(path);
 const year = now().getUTCFullYear();
 // D21 footer brand: the inverse lockup (medallion and wordmark), then the tagline artwork.
-const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
+const lockupWidth = Math.round((lockup.width / lockup.height) * 96);
 ---
 
 <footer class="site-footer">
@@ -64,8 +63,8 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
   <div class="inverse">
     <div class="columns">
       <div class="brand">
-        <img class="lockup" src={lockup.src} width={lockupWidth} height="48" alt={site.brandName} />
-        <Tagline variant="inverse" />
+        <img class="lockup" src={lockup.src} width={lockupWidth} height="96" alt={site.brandName} />
+        <p class="footer-tagline">{site.tagline}</p>
         <p>{site.publisherLine}</p>
       </div>
       {FOOTER_COLUMNS.map((col) => (
@@ -93,9 +92,6 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
       <div>
         <h2>Contact</h2>
         <ul>
-          <li>
-            <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a>
-          </li>
           <li>
             <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
           </li>
@@ -239,6 +235,13 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
     max-width: 100%;
     height: auto;
     margin-bottom: var(--space-3);
+  }
+
+  .footer-tagline {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-ui);
+    font-weight: 500;
+    letter-spacing: 0.03em;
   }
 
   .legal p,

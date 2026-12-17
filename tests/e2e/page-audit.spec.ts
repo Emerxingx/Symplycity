@@ -132,11 +132,8 @@ for (const row of urls.pages) {
 
     test('contact links come from settings', async ({ page }) => {
       await visit(page, row.path);
-      for (const h of await page
-        .locator('a[href^="tel:"]')
-        .evaluateAll((as) => as.map((a) => a.getAttribute('href')))) {
-        expect(h).toBe(expected.contact.phoneHref);
-      }
+      // The corporate phone number was retired (owner, Dec 16): no tel: link on any page.
+      expect(await page.locator('a[href^="tel:"]').count()).toBe(0);
       for (const h of await page
         .locator('a[href^="mailto:"]')
         .evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) {

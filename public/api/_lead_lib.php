@@ -20,7 +20,7 @@ function lead_fields(): array
         'name' => [100, true],
         'business' => [150, true],
         'email' => [254, true],
-        'phone' => [20, true],
+        'phone' => [20, false], // optional (owner, Dec 16): no phone number is required
         'postal' => [10, true],
         'city' => [60, true],
         'message' => [2000, false],

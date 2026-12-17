@@ -22,36 +22,45 @@ export const NOMINATE_HREF = `${PAGES.city.path}#nominate`;
 /** The national Advertise page; in a city's context the header, menu and footer swap in navAdvertiseHref. */
 export const ADVERTISE_HREF = PAGES.advertiseNational.path;
 
+export const STORIES_HREF = '/stories/';
+export const PUBLISHER_HREF = '/become-a-publisher/';
+
+/** Corporate navigation (owner decision, Dec 16): Home first, then audience-oriented destinations. */
 export const PRIMARY_NAV: NavItem[] = [
-  { href: PAGES.city.path, label: 'Stories' },
-  { href: PAGES.magazines.path, label: 'Magazines' },
-  { href: NOMINATE_HREF, label: 'Nominate' },
-  { href: ADVERTISE_HREF, label: 'Advertise' },
-  { href: PAGES.about.path, label: 'About' },
+  { href: '/', label: 'Home' },
+  { href: PAGES.communities.path, label: 'Our Communities' },
+  { href: PAGES.magazines.path, label: 'Our Magazines' },
+  { href: STORIES_HREF, label: 'Stories & Lifestyle' },
+  { href: ADVERTISE_HREF, label: 'Advertise With Us' },
+  { href: PUBLISHER_HREF, label: 'Become a Publisher' },
+  { href: PAGES.about.path, label: 'About Us' },
+  { href: PAGES.contact.path, label: 'Contact Us' },
 ];
 
 export const FOOTER_COLUMNS: { heading: string; items: NavItem[] }[] = [
   {
-    heading: 'Read',
+    heading: 'Explore',
     items: [
-      { href: PAGES.city.path, label: 'Stories' },
-      { href: PAGES.magazines.path, label: 'Magazines' },
-      { href: PAGES.communities.path, label: 'Find your community' },
+      { href: '/', label: 'Home' },
+      { href: PAGES.communities.path, label: 'Our Communities' },
+      { href: PAGES.magazines.path, label: 'Our Magazines' },
+      { href: STORIES_HREF, label: 'Stories & Lifestyle' },
       { href: NOMINATE_HREF, label: 'Nominate a story' },
     ],
   },
   {
     heading: 'For businesses',
     items: [
-      { href: ADVERTISE_HREF, label: 'Advertise' },
+      { href: ADVERTISE_HREF, label: 'Advertise With Us' },
+      { href: PUBLISHER_HREF, label: 'Become a Publisher' },
       { href: BOOK_HREF, label: 'Book a call' },
     ],
   },
   {
     heading: 'About',
     items: [
-      { href: PAGES.about.path, label: 'About us' },
-      { href: PAGES.contact.path, label: 'Contact' },
+      { href: PAGES.about.path, label: 'About Us' },
+      { href: PAGES.contact.path, label: 'Contact Us' },
       { href: PAGES.faq.path, label: 'FAQs' },
       { href: STANDARDS_HREF, label: 'Editorial standards' },
       { href: ACCESSIBILITY_HREF, label: 'Accessibility' },
@@ -102,5 +111,7 @@ export function navAdvertiseHref(pagePath: string, list: City[] = cities): strin
 
 /** aria-current for a nav item: exact page match; anchors (#nominate) are never "current". */
 export function isCurrent(itemHref: string, pagePath: string): boolean {
-  return !itemHref.includes('#') && itemHref === pagePath;
+  if (itemHref.includes('#')) return false;
+  if (itemHref === '/') return pagePath === '/'; // Home is only itself
+  return pagePath === itemHref || pagePath.startsWith(itemHref); // a section stays current on its subpages
 }

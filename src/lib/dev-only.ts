@@ -6,7 +6,7 @@ import { deployTarget } from './deploy-target';
 
 export const devOnly = (): boolean => deployTarget() !== 'production';
 
-export const DRAFT_SLUGS = ['advisor-pages', 'become-a-publisher', 'privacy', 'terms'] as const;
+export const DRAFT_SLUGS = ['advisor-pages', 'privacy', 'terms'] as const;
 
 export const STORY_CATS = [
   ['people', 'People', 'Local families and neighbours, in their own words.'],

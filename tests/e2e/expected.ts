@@ -6,6 +6,6 @@ export const expected = JSON.parse(raw) as {
   origin: string;
   pages: Record<string, Seo>;
   canonical: Record<string, string>;
-  contact: { email: string; phoneDisplay: string; phoneHref: string };
+  contact: { email: string };
   bookingUrl: string;
 };

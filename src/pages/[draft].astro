@@ -2,8 +2,6 @@
 // Development-only drafts of pages that wait on owner facts or legal review (never in production):
 // Sponsored advisor pages, Become a Publisher, Privacy, Terms. Each carries a visible draft banner and states what
 // is missing. Nothing here invents terms, prices, figures or legal wording.
-import { getEntry } from 'astro:content';
-import BlockRenderer from '../components/blocks/BlockRenderer.astro';
 import DraftBanner from '../components/page/DraftBanner.astro';
 import Figure from '../components/page/Figure.astro';
 import PageHero from '../components/page/PageHero.astro';
@@ -19,7 +17,6 @@ export function getStaticPaths() {
 const slug = Astro.params.draft as (typeof DRAFT_SLUGS)[number];
 const titles = {
   'advisor-pages': 'Sponsored advisor pages',
-  'become-a-publisher': 'Become a publisher',
   privacy: 'Privacy policy',
   terms: 'Terms and conditions',
 } as const;
@@ -28,8 +25,6 @@ const page = {
   title: `${titles[slug]} (draft) | ${site.brandName}`,
   description: `Development draft of the ${titles[slug].toLowerCase()} page. Not published: it waits on owner facts or legal review.`,
 };
-const publisher =
-  slug === 'become-a-publisher' ? await getEntry('pages', 'site/become-a-publisher') : undefined;
 const legal = {
   privacy: [
     [
@@ -68,13 +63,6 @@ const md = (s: string) => s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1
     kind="draft"
     note="Layout and wording for review. Not published, not in the sitemap, and absent from production builds."
   />
-
-  {slug === 'become-a-publisher' && publisher && (
-    <BlockRenderer
-      blocks={publisher.data.blocks}
-      file="src/content/pages/site/become-a-publisher.json"
-    />
-  )}
 
   {slug === 'advisor-pages' && (
     <>

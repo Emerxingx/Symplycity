@@ -1,0 +1,215 @@
+---
+// Enquiry form (owner directive Dec 16: Contact Us and Become a Publisher). Accessible, email-first, no phone
+// number asked for. It posts to /api/enquiry.php, a server handler that DOES NOT EXIST YET, so this form is
+// honest about it: nothing says "sent" unless a handler answered. Until the handler is built and tested, the
+// page shows the email address instead in production builds, and the form only in the dev preview, with a notice.
+// No JavaScript: the browser's own validation runs first. The honeypot field is hidden from people.
+import { devOnly } from '../../lib/dev-only';
+import { site } from '../../lib/site';
+
+export interface Field {
+  id: string;
+  label: string;
+  type?: 'text' | 'email' | 'textarea' | 'select';
+  auto?: string;
+  required?: boolean;
+  hint?: string;
+  max?: number;
+  options?: string[];
+  wide?: boolean;
+}
+interface Props {
+  kind: 'contact' | 'publisher';
+  heading: string;
+  fields: Field[];
+  submitLabel: string;
+  /** The privacy and consent sentence shown with the checkbox. */
+  consent: string;
+  returnPath: string;
+}
+const { kind, heading, fields, submitLabel, consent, returnPath } = Astro.props;
+---
+
+{!devOnly() && (
+  <div class="enquiry">
+    <h2>{heading}</h2>
+    <p>
+      Please email us at <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> and tell
+      us how we can help. We reply by email.
+    </p>
+  </div>
+)}
+{devOnly() && (
+  <form class="enquiry" id="enquiry-form" action="/api/enquiry.php" method="post">
+    <h2>{heading}</h2>
+    {devOnly() && (
+      <p class="notice-dev" role="note">
+        Preview: the enquiry handler is not connected yet, so this form does not send anything here.
+        Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> in the meantime.
+      </p>
+    )}
+    <input type="hidden" name="kind" value={kind} />
+    <input type="hidden" name="return" value={returnPath} />
+    <div class="grid">
+      {fields.map((f) => (
+        <div class:list={['field', { wide: f.wide || f.type === 'textarea' }]}>
+          <label for={`e-${f.id}`}>
+            {f.label}
+            {f.required ? '' : ' (optional)'}
+          </label>
+          {f.hint && (
+            <p class="hint" id={`e-${f.id}-hint`}>
+              {f.hint}
+            </p>
+          )}
+          {f.type === 'textarea' ? (
+            <textarea
+              id={`e-${f.id}`}
+              name={f.id}
+              rows="5"
+              maxlength={f.max ?? 2000}
+              required={f.required}
+              aria-describedby={f.hint ? `e-${f.id}-hint` : undefined}
+            />
+          ) : f.type === 'select' ? (
+            <select
+              id={`e-${f.id}`}
+              name={f.id}
+              required={f.required}
+              aria-describedby={f.hint ? `e-${f.id}-hint` : undefined}
+            >
+              <option value="">Choose one</option>
+              {f.options?.map((o) => (
+                <option value={o}>{o}</option>
+              ))}
+            </select>
+          ) : (
+            <input
+              id={`e-${f.id}`}
+              name={f.id}
+              type={f.type ?? 'text'}
+              autocomplete={f.auto}
+              maxlength={f.max ?? 150}
+              required={f.required}
+              aria-describedby={f.hint ? `e-${f.id}-hint` : undefined}
+            />
+          )}
+        </div>
+      ))}
+    </div>
+    <div class="trap" aria-hidden="true">
+      <label for="e-company_website">Leave this empty</label>
+      <input
+        id="e-company_website"
+        name="company_website"
+        type="text"
+        tabindex="-1"
+        autocomplete="off"
+      />
+    </div>
+    <div class="consent">
+      <input type="checkbox" id="e-privacy" name="privacy" value="yes" required />
+      <label for="e-privacy">{consent}</label>
+    </div>
+    <button class="cta" type="submit">
+      {submitLabel}
+    </button>
+  </form>
+)}
+
+<style>
+  .enquiry {
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-6);
+    border: var(--rule-width) solid var(--color-rule);
+    background: var(--color-surface-raised);
+  }
+
+  .enquiry h2 {
+    margin: 0;
+  }
+
+  .grid {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .field {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+
+  .field label,
+  .consent label {
+    font-family: var(--font-ui);
+    font-weight: 600;
+  }
+
+  .consent label {
+    font-weight: 400;
+  }
+
+  .hint {
+    order: 1;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+  }
+
+  input:not([type='checkbox']),
+  select,
+  textarea {
+    width: 100%;
+    min-height: var(--target-min);
+    padding: var(--space-2) var(--space-3);
+    border: var(--rule-width) solid var(--color-text);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+  }
+
+  .consent {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+  }
+
+  .consent input {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: 0.125rem;
+  }
+
+  .trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .notice-dev {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border-inline-start: 4px solid var(--color-brand);
+    background: var(--color-bg-alt);
+  }
+
+  .cta {
+    justify-self: start;
+  }
+
+  @media (width >= 48em) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
