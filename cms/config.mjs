@@ -550,7 +550,7 @@ const siteDataCollection = () => ({
             str('url', 'Profile address', { pattern: ['^https://', 'must start with https://'] }),
             str('name', 'Display name'),
             select('owner', 'Owner', ['corporate', 'publication']),
-            opt(str('city', 'City id (publication accounts only)', { default: null })),
+            opt(str('city', 'City id (publication accounts only)')),
             select('status', 'Status', ['active', 'inactive']),
             bool('verified', 'Verified by the owner'),
             { name: 'order', label: 'Order', widget: 'number', value_type: 'int', default: 1 },

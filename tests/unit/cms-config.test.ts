@@ -293,3 +293,18 @@ describe('menu and footer data', () => {
     ]);
   });
 });
+
+describe('Sveltia accepts the config (found by loading it in the real admin)', () => {
+  it('has no null defaults and every string default is a string', () => {
+    const walk = (node: any, path: string) => {
+      if (Array.isArray(node)) return node.forEach((n, i) => walk(n, `${path}[${i}]`));
+      if (node && typeof node === 'object') {
+        if ('default' in node && node.widget === 'string')
+          expect(typeof node.default, `${path} default`).toBe('string');
+        expect(node.default, `${path} default`).not.toBeNull();
+        for (const [k, v] of Object.entries(node)) walk(v, `${path}.${k}`);
+      }
+    };
+    walk(cmsConfig({ cityIds: ['maple-meadows'] }), 'config');
+  });
+});
