@@ -1,0 +1,132 @@
+---
+// /mission-and-vision/: corporate storytelling page (owner directive Dec 17). Text is the Brief's vision,
+// mission and promise, public wording only: British Columbia and Canada, no unresolved decisions.
+import Figure from '../../components/page/Figure.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import Base from '../../layouts/Base.astro';
+import { PAGES, organization, webPage } from '../../lib/seo';
+import { STANDARDS_HREF } from '../../lib/nav';
+
+const page = PAGES.mission;
+const promise = [
+  [
+    'Your City.',
+    'One title per city, named for it. Over a year, each title reaches every community in its city.',
+  ],
+  [
+    'Your Community.',
+    "Each month's edition goes to a different community and carries that community's people, events and businesses.",
+  ],
+  [
+    'Your Story.',
+    'The cover and the centre story always belong to a local family, person, business or organization, told in their own words.',
+  ],
+] as const;
+const principles = [
+  'Everyone we feature signs a story and photo release.',
+  "Children appear only with a parent's or guardian's consent.",
+  'Paid content is always labelled.',
+  'We never print home addresses.',
+] as const;
+---
+
+<Base page={page} graph={[organization(), webPage(page)]} wide>
+  <PageHero band="about" kicker="Who we are" layout="split">
+    <Fragment slot="title">Mission and vision</Fragment>
+    <Fragment slot="lede">One magazine for each city, built community by community.</Fragment>
+    <Fragment slot="actions">
+      <a class="cta" href={PAGES.magazines.path}>
+        See our magazines
+      </a>
+    </Fragment>
+  </PageHero>
+
+  <section class="pg-section" aria-labelledby="s-vm">
+    <div class="pg-wrap mv-grid">
+      <div class="pg-prose">
+        <p class="kicker">Our vision</p>
+        <h2 id="s-vm">The trusted local voice of every city we serve</h2>
+        <p>
+          Across British Columbia and Canada, residents will know the people, neighbours, thought
+          leaders, change makers, political and city leadership, programs and businesses that make
+          their city home. Local businesses will grow by earning their neighbours' trust.
+        </p>
+      </div>
+      <div class="pg-prose">
+        <p class="kicker">Our mission</p>
+        <h2>One magazine for each city</h2>
+        <p>
+          Twelve monthly editions reach homes, each month in a different community, and one Annual
+          City Edition stays in public places all year. YouTube series and our social pages carry
+          every story further.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-section" aria-labelledby="s-promise">
+    <div class="pg-wrap">
+      <p class="kicker">Our promise</p>
+      <h2 id="s-promise">Your City. Your Community. Your Story.</h2>
+      <ol class="pg-cards mv-cards">
+        {promise.map(([h, t]) => (
+          <li>
+            <h3>{h}</h3>
+            <p>{t}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="pg-section pg-dark" aria-labelledby="s-honest">
+    <div class="pg-wrap pg-split">
+      <div class="pg-prose">
+        <p class="kicker">How we work</p>
+        <h2 id="s-honest">Stories before sales</h2>
+        <p>The cover and the centre story are never a display ad.</p>
+        <ul class="mv-list">
+          {principles.map((t) => (
+            <li>{t}</li>
+          ))}
+        </ul>
+        <p>
+          <a href={STANDARDS_HREF}>Read our editorial standards</a>
+        </p>
+      </div>
+      <Figure name="community" ratio="3x2" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .mv-grid {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .mv-list {
+    display: grid;
+    gap: var(--space-3);
+    margin: var(--space-4) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mv-cards h3 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-card);
+    font-weight: 400;
+  }
+
+  @media (width >= 48em) {
+    .mv-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gutter);
+    }
+
+    .mv-cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

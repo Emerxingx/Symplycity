@@ -1,6 +1,6 @@
 ---
-// Enquiry form (owner directive Dec 16: Contact Us and Become a Publisher). Accessible, email-first, no phone
-// number asked for. It posts to /api/enquiry.php, a server handler that DOES NOT EXIST YET, so this form is
+// Enquiry form (owner directive Dec 16: Contact Us and Become a Publisher). Accessible, email-first. A field can be
+// type tel with a pattern (the publisher enquiry asks for a mandatory, format-checked phone number, Dec 17). It posts to /api/enquiry.php, a server handler that DOES NOT EXIST YET, so this form is
 // honest about it: nothing says "sent" unless a handler answered. Until the handler is built and tested, the
 // page shows the email address instead in production builds, and the form only in the dev preview, with a notice.
 // No JavaScript: the browser's own validation runs first. The honeypot field is hidden from people.
@@ -10,7 +10,9 @@ import { site } from '../../lib/site';
 export interface Field {
   id: string;
   label: string;
-  type?: 'text' | 'email' | 'textarea' | 'select';
+  type?: 'text' | 'email' | 'tel' | 'textarea' | 'select';
+  pattern?: string;
+  error?: string;
   auto?: string;
   required?: boolean;
   hint?: string;
@@ -91,6 +93,8 @@ const { kind, heading, fields, submitLabel, consent, returnPath } = Astro.props;
               autocomplete={f.auto}
               maxlength={f.max ?? 150}
               required={f.required}
+              pattern={f.pattern}
+              title={f.error}
               aria-describedby={f.hint ? `e-${f.id}-hint` : undefined}
             />
           )}

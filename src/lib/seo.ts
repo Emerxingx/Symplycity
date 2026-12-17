@@ -81,6 +81,12 @@ export const PAGES = {
     description:
       'Maple Ridge and Pitt Meadows are the first community SymplyCity serves. More cities will appear here once their magazines are ready.',
   },
+  mission: {
+    path: '/mission-and-vision/',
+    title: `Mission and Vision | ${site.brandName}`,
+    description:
+      'What SymplyCity is for: one magazine for each city, built community by community, and the trusted local voice of every city it serves.',
+  },
   faq: {
     path: '/faq/',
     title: `Questions and Answers | ${site.brandName}`,

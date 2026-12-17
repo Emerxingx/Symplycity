@@ -7,6 +7,7 @@
 // jump to #lead-form, which can run after a deferred script and reset focus (DEF-ARCH-4). Its 2 kB
 // cap is checked by the dist audit, so the explanation lives here.
 import { advertisingCities } from '../../lib/cities';
+import { PHONE_ERROR, PHONE_PATTERN } from '../../lib/phone';
 import { site } from '../../lib/site';
 
 interface Props {
@@ -51,13 +52,13 @@ const fields = [
   },
   {
     id: 'phone',
-    label: 'Phone',
+    label: 'Phone number',
     type: 'tel',
     auto: 'tel',
     max: 20,
-    error: 'Please enter a phone number like 604 555 0100, or leave it empty.',
-    hint: 'Optional. We reply by email.',
-    optional: true,
+    error: PHONE_ERROR,
+    hint: 'Required. We check the number before you send. We reply by email unless you ask us to call.',
+    pattern: PHONE_PATTERN,
   },
   {
     id: 'postal',

@@ -500,3 +500,40 @@
 .pg-card .kicker {
   margin-top: var(--space-3);
 }
+
+/* --- Channel list (publishing model, advertising formats) ---------------------------------------- */
+.pg-channels {
+  display: grid;
+  gap: var(--space-6) var(--gutter);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-channels > li {
+  padding-top: var(--space-4);
+  border-top: var(--rule-width) solid currentcolor;
+}
+
+.pg-channels h3 {
+  margin: 0 0 var(--space-2);
+  font-weight: 400;
+  color: inherit;
+}
+
+.pg-status {
+  font-size: var(--text-meta);
+  opacity: 0.85;
+}
+
+@media (width >= 48em) {
+  .pg-channels {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (width >= 64em) {
+  .pg-channels {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

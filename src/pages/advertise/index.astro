@@ -19,6 +19,28 @@ const page = PAGES.advertiseNational;
 const graph = [organization(), website(), webPage(page)];
 const brand = site.name;
 
+const channels = [
+  [
+    'Monthly magazine',
+    'A place in the monthly edition delivered to homes, beside local stories.',
+    'Albion Life is published; Maple Meadows follows.',
+  ],
+  [
+    'Annual City Edition',
+    'A year-long place in the guide kept in libraries, cafés, recreation centres and other public places.',
+    'Planned: January 2027 for Maple Meadows.',
+  ],
+  [
+    'Social media',
+    'Advertisers are promoted on SymplyCity social pages.',
+    'Facebook is live; other platforms follow.',
+  ],
+  [
+    'Video and podcasts',
+    'A YouTube series for each city, with local experts.',
+    'Planned, not yet in production.',
+  ],
+] as const;
 const faq = [
   ['How much does it cost?', 'Ask us. We go through rates with you on your call.'],
   [
@@ -112,6 +134,22 @@ const faq = [
       ],
     }}
   />
+
+  <section class="pg-section" aria-labelledby="s-channels">
+    <div class="pg-wrap">
+      <p class="kicker">Where you appear</p>
+      <h2 id="s-channels">One city, four channels</h2>
+      <ul class="pg-channels">
+        {channels.map(([name, what, status]) => (
+          <li>
+            <h3>{name}</h3>
+            <p>{what}</p>
+            <p class="pg-status">{status}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 
   <section class="pg-section" aria-labelledby="s-mags">
     <div class="pg-wrap pg-split">

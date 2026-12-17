@@ -7,6 +7,7 @@ import Base from '../../layouts/Base.astro';
 import { cardText } from '../../lib/editions';
 import { home } from '../../lib/home';
 import { site } from '../../lib/site';
+import { PHONE_ERROR, PHONE_PATTERN } from '../../lib/phone';
 import { STANDARDS_HREF } from '../../lib/nav';
 import { organization, ORG_ID, PAGES, webPage } from '../../lib/seo';
 import '../../styles/blocks.css';
@@ -20,6 +21,17 @@ const graph = [organization(), webPage(page, 'WebPage', ORG_ID)];
 const fields = [
   { id: 'full_name', label: 'Full name', auto: 'name', required: true },
   { id: 'email', label: 'Email address', type: 'email', auto: 'email', required: true, max: 254 },
+  {
+    id: 'phone',
+    label: 'Phone number',
+    type: 'tel',
+    auto: 'tel',
+    required: true,
+    max: 20,
+    pattern: PHONE_PATTERN,
+    error: PHONE_ERROR,
+    hint: 'Required. We check the number before you send.',
+  },
   { id: 'city', label: 'City or community of interest', auto: 'address-level2', required: true },
   { id: 'organization', label: 'Business or organization', auto: 'organization', required: false },
   {
@@ -153,12 +165,12 @@ const faq = [
     <div class="pg-wrap">
       <p class="kicker">The model</p>
       <h2 id="s-model">One city, four channels</h2>
-      <ul class="pub-channels">
+      <ul class="pg-channels">
         {channels.map(([name, what, status]) => (
           <li>
             <h3>{name}</h3>
             <p>{what}</p>
-            <p class="pub-status">{status}</p>
+            <p class="pg-status">{status}</p>
           </li>
         ))}
       </ul>
@@ -269,30 +281,6 @@ const faq = [
     list-style: none;
   }
 
-  .pub-channels {
-    display: grid;
-    gap: var(--space-6) var(--gutter);
-    margin: var(--space-6) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .pub-channels li {
-    padding-top: var(--space-4);
-    border-top: var(--rule-width) solid var(--color-text-inverse);
-  }
-
-  .pub-channels li h3 {
-    margin: 0 0 var(--space-2);
-    font-weight: 400;
-    color: var(--color-text-inverse);
-  }
-
-  .pub-status {
-    font-size: var(--text-meta);
-    opacity: 0.85;
-  }
-
   .pub-covers {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -322,17 +310,9 @@ const faq = [
     .pg-cards-3 {
       grid-template-columns: repeat(3, 1fr);
     }
-
-    .pub-channels {
-      grid-template-columns: repeat(2, 1fr);
-    }
   }
 
   @media (width >= 64em) {
-    .pub-channels {
-      grid-template-columns: repeat(4, 1fr);
-    }
-
     .pub-covers {
       grid-template-columns: repeat(4, 1fr);
     }

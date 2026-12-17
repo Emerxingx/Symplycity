@@ -20,7 +20,7 @@ function lead_fields(): array
         'name' => [100, true],
         'business' => [150, true],
         'email' => [254, true],
-        'phone' => [20, false], // optional (owner, Dec 16): no phone number is required
+        'phone' => [20, true], // mandatory and format-checked (owner, Dec 17)
         'postal' => [10, true],
         'city' => [60, true],
         'message' => [2000, false],
@@ -88,7 +88,8 @@ function lead_validate(array $post, array $routes): array
     if ($clean['email'] !== '' && filter_var($clean['email'], FILTER_VALIDATE_EMAIL) === false) {
         $errors[] = 'email-format';
     }
-    if ($clean['phone'] !== '' && !preg_match('/^[0-9 +().-]{7,20}$/', $clean['phone'])) {
+    // Same expression as PHONE_PATTERN in src/lib/phone.ts (a unit test keeps them identical).
+    if ($clean['phone'] !== '' && !preg_match('/^(\+?1[ .\-]?)?\(?[2-9][0-9]{2}\)?[ .\-]?[2-9][0-9]{2}[ .\-]?[0-9]{4}$|^\+[0-9][0-9 .\-\(\)]{7,18}$/', trim($clean['phone']))) {
         $errors[] = 'phone-format';
     }
     if ($clean['postal'] !== '') {

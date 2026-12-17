@@ -99,9 +99,9 @@
     },
     {
       "path": "/mission-and-vision/",
-      "cms": "site/mission-and-vision",
       "template": "story",
-      "indexable": true
+      "indexable": true,
+      "seo": "mission"
     }
   ],
   "machine": [
