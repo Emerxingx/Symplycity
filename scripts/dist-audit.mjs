@@ -361,6 +361,8 @@ const CLIENT_JS = new Map([
   ['js/share.js', /^\/(maple-meadows|albion-life\/\d{4}-\d{2})\/$/],
   // Menu (owner-approved hamburger, Dec 17): Escape closes it and returns focus. Same-origin, on every page.
   ['js/menu.js', /^\//],
+  // Site search (Dec 17): filters /search-index.json in the browser, only on /search/.
+  ['js/search.js', /^\/search\/$/],
 ]);
 // rail.js carries the marquee experiment (Dec 17, owner): 12 kB until the owner decides whether it ships.
 const CAP = new Map([
@@ -368,6 +370,7 @@ const CAP = new Map([
   ['js/rail.js', 12288],
   ['js/reader.js', 6144],
   ['js/share.js', 2048],
+  ['js/search.js', 3072],
 ]);
 // The development-only portal sandbox ships an Astro-bundled script; its pages never reach production.
 const PROTOTYPE_JS = /^_astro\/ProofSandbox\.astro_astro_type_script/;

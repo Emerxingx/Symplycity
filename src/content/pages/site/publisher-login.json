@@ -1,0 +1,44 @@
+{
+  "title": "Publisher sign-in",
+  "city": "site",
+  "status": "published",
+  "seo": {
+    "title": "Publisher Sign-in | SymplyCity",
+    "description": "Publisher sign-in for SymplyCity is not open yet. Tell us about publishing a magazine in your city."
+  },
+  "blocks": [
+    {
+      "type": "hero",
+      "heading": "Publisher sign-in",
+      "lede": "A sign-in for publishers is not open yet."
+    },
+    {
+      "type": "section-heading",
+      "heading": "In the meantime"
+    },
+    {
+      "type": "rich-text",
+      "body": "If you are interested in publishing a SymplyCity magazine in your city, tell us about yourself and your community. We reply by email."
+    },
+    {
+      "type": "cta-band",
+      "heading": "Become a publisher",
+      "text": "Start with a short form, or book a call.",
+      "cta": {
+        "label": "Become a publisher",
+        "target": {
+          "kind": "internal",
+          "path": "/become-a-publisher/"
+        }
+      },
+      "cta_secondary": {
+        "label": "Book a call",
+        "target": {
+          "kind": "internal",
+          "path": "/book/"
+        }
+      }
+    }
+  ],
+  "noindex": true
+}

@@ -35,6 +35,19 @@ const groups = menuGroups(advertiseHref);
         <span class="menu-label">Menu</span>
       </summary>
       <nav class="menu-panel" aria-label="Menu">
+        <form class="menu-search" role="search" action="/search/" method="get">
+          <label for="menu-q" class="visually-hidden">
+            Search SymplyCity
+          </label>
+          <input
+            id="menu-q"
+            name="q"
+            type="search"
+            placeholder="Search SymplyCity"
+            autocomplete="off"
+          />
+          <button type="submit">Search</button>
+        </form>
         <div class="menu-groups">
           {groups.map((g, n) => (
             <div class="menu-group">
@@ -207,6 +220,33 @@ const groups = menuGroups(advertiseHref);
   .menu-place {
     margin-inline-start: var(--space-2);
     color: var(--color-meta);
+  }
+
+  .menu-search {
+    display: flex;
+    gap: var(--space-2);
+    max-width: 28rem;
+  }
+
+  .menu-search input {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--target-min);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-secondary-border);
+    border-radius: var(--radius-sm);
+    font: inherit;
+  }
+
+  .menu-search button {
+    min-height: var(--target-min);
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-text);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    cursor: pointer;
   }
 
   .menu-groups {

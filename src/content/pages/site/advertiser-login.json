@@ -1,0 +1,44 @@
+{
+  "title": "Advertiser sign-in",
+  "city": "site",
+  "status": "published",
+  "seo": {
+    "title": "Advertiser Sign-in | SymplyCity",
+    "description": "Advertiser sign-in for SymplyCity is not open yet. Book a call or contact us to manage an advertising plan."
+  },
+  "blocks": [
+    {
+      "type": "hero",
+      "heading": "Advertiser sign-in",
+      "lede": "A sign-in for advertisers is not open yet."
+    },
+    {
+      "type": "section-heading",
+      "heading": "In the meantime"
+    },
+    {
+      "type": "rich-text",
+      "body": "To plan a place in a magazine, change an advertisement or ask about a campaign, book a call or contact the team. We reply by email."
+    },
+    {
+      "type": "cta-band",
+      "heading": "Talk to us",
+      "text": "Book a call with the SymplyCity team, or send a message.",
+      "cta": {
+        "label": "Book a call",
+        "target": {
+          "kind": "internal",
+          "path": "/book/"
+        }
+      },
+      "cta_secondary": {
+        "label": "Contact us",
+        "target": {
+          "kind": "internal",
+          "path": "/contact/"
+        }
+      }
+    }
+  ],
+  "noindex": true
+}

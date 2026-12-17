@@ -96,6 +96,12 @@
       "seo": "albionLifeOct",
       "template": "story",
       "indexable": true
+    },
+    {
+      "path": "/mission-and-vision/",
+      "cms": "site/mission-and-vision",
+      "template": "story",
+      "indexable": true
     }
   ],
   "machine": [
@@ -114,10 +120,21 @@
     {
       "path": "/api/editions.json",
       "status": 200
+    },
+    {
+      "path": "/search-index.json",
+      "status": 200
     }
   ],
   "notFound": ["/this-page-does-not-exist/", "/maple-meadows/no-such-story/"],
-  "noindex": ["/advertise/thanks/", "/maple-meadows/advertise/thanks/", "/links/"],
+  "noindex": [
+    "/advertise/thanks/",
+    "/maple-meadows/advertise/thanks/",
+    "/links/",
+    "/advertiser-login/",
+    "/publisher-login/",
+    "/search/"
+  ],
   "devOnly": [
     "/design-system/",
     "/advisor-pages/",

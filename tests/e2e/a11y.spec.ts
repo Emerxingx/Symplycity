@@ -165,6 +165,9 @@ test('the menu lists every destination, shows the active page, and Escape closes
     'About Us',
     'Contact Us',
     'Magazine Archive',
+    'Mission and Vision',
+    'Advertiser Login',
+    'Publisher Login',
     'Editorial Standards',
     'FAQs',
   ]) {

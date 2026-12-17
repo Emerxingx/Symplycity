@@ -42,7 +42,7 @@ export const PRIMARY_NAV: NavItem[] = [
 const inProduction = (item: NavItem) => devOnly() || item.href !== STORIES_HREF;
 
 /** The expanded Menu, grouped (owner directive Dec 17). Every destination already exists; Home stays first.
- *  Not listed because no page exists yet: Search, Advertiser and Publisher login, Mission and Vision. */
+ *  The login pages are honest "not open yet" pages (no portal exists). */
 export function menuGroups(advertiseHref: string): { heading: string; items: NavItem[] }[] {
   const pick = (href: string, label?: string): NavItem => ({
     href,
@@ -61,12 +61,18 @@ export function menuGroups(advertiseHref: string): { heading: string; items: Nav
     },
     {
       heading: 'For businesses',
-      items: [{ href: advertiseHref, label: 'Advertise With Us' }, pick(PUBLISHER_HREF)],
+      items: [
+        { href: advertiseHref, label: 'Advertise With Us' },
+        pick(PUBLISHER_HREF),
+        { href: '/advertiser-login/', label: 'Advertiser Login' },
+        { href: '/publisher-login/', label: 'Publisher Login' },
+      ],
     },
     {
       heading: 'About SymplyCity',
       items: [
         pick(PAGES.about.path),
+        { href: '/mission-and-vision/', label: 'Mission and Vision' },
         { href: STANDARDS_HREF, label: 'Editorial Standards' },
         pick(PAGES.contact.path),
         { href: PAGES.faq.path, label: 'FAQs' },
@@ -98,6 +104,7 @@ export const FOOTER_COLUMNS: { heading: string; items: NavItem[] }[] = [
     heading: 'About',
     items: [
       { href: PAGES.about.path, label: 'About SymplyCity' },
+      { href: '/mission-and-vision/', label: 'Mission and Vision' },
       { href: STANDARDS_HREF, label: 'Editorial standards' },
       { href: PAGES.faq.path, label: 'FAQs' },
       { href: ACCESSIBILITY_HREF, label: 'Accessibility' },
