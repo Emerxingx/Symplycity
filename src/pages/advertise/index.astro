@@ -5,7 +5,9 @@
 import BrandText from '../../components/BrandText.astro';
 import '../../styles/blocks.css';
 import HeroBackdrop from '../../components/page/HeroBackdrop.astro';
-import Figure from '../../components/page/Figure.astro';
+import BlockImage from '../../components/blocks/BlockImage.astro';
+import { cardText } from '../../lib/editions';
+import { home } from '../../lib/home';
 import Base from '../../layouts/Base.astro';
 import CardGrid from '../../components/blocks/CardGrid.astro';
 import CtaBand from '../../components/blocks/CtaBand.astro';
@@ -19,6 +21,9 @@ const page = PAGES.advertiseNational;
 const graph = [organization(), website(), webPage(page)];
 const brand = site.name;
 
+const covers = home.rail.editions.flatMap((e) =>
+  e.cover ? [{ cover: e.cover, t: cardText(e) }] : [],
+);
 const channels = [
   [
     'Monthly magazine',
@@ -72,10 +77,9 @@ const faq = [
           Advertise with <BrandText text={site.brandName} />
         </h1>
         <p class="lede">
-          Local businesses advertise in {brand} to be known across their city, beside the stories of
-          the people who live there, in a free community magazine. {brand} is starting in British
-          Columbia. Find your city's magazine, or send us your details and postal/ZIP code, and the
-          team for your area will be in touch.
+          Reach your neighbours in a free community magazine, beside the stories of the people who
+          live there. {brand} is starting in British Columbia. Find your city's magazine, or send us
+          your details and the team for your area will be in touch.
         </p>
         <p>
           <a href="#find">Find your {brand} magazine</a>
@@ -121,7 +125,7 @@ const faq = [
       cards: [
         {
           title: 'Tell us where you are.',
-          text: 'Pick your city, or send your details and postal/ZIP code.',
+          text: 'Pick your city, or send your details and postal code.',
         },
         {
           title: 'Talk to your publisher.',
@@ -152,15 +156,24 @@ const faq = [
   </section>
 
   <section class="pg-section" aria-labelledby="s-mags">
-    <div class="pg-wrap pg-split">
-      <div class="pg-prose">
-        <p class="kicker">Our magazines</p>
-        <h2 id="s-mags">Every edition is built around the people of its city.</h2>
-        <p>
-          <a href={PAGES.albionLife.path}>See the editions</a>
-        </p>
-      </div>
-      <Figure name="advertise" ratio="3x2" />
+    <div class="pg-wrap">
+      <p class="kicker">Our magazines</p>
+      <h2 id="s-mags">Every edition is built around the people of its city</h2>
+      <ul class="pg-covers">
+        {covers.map(({ cover, t }) => (
+          <li>
+            <figure>
+              <BlockImage image={cover} sizes="(width >= 64em) 14rem, 45vw" />
+              <figcaption>
+                {t.title}, {t.edition}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+      <p>
+        <a href={PAGES.magazines.path}>See all our magazines</a>
+      </p>
     </div>
   </section>
 
