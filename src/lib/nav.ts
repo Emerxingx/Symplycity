@@ -1,6 +1,7 @@
 // Site navigation (ux-spec 01 §3). One list for the header, the mobile menu and the footer, so a
 // page added or renamed in PAGES moves everywhere at once.
 import { bookingPath, cities, cityForPath, takesAdvertising } from './cities';
+import { devOnly } from './dev-only';
 import type { City } from './schemas';
 import { PAGES } from './seo';
 import { site } from './site';
@@ -35,7 +36,10 @@ export const PRIMARY_NAV: NavItem[] = [
   { href: PUBLISHER_HREF, label: 'Become a Publisher' },
   { href: PAGES.about.path, label: 'About Us' },
   { href: PAGES.contact.path, label: 'Contact Us' },
-];
+].filter((item) => devOnly() || item.href !== STORIES_HREF);
+
+/** Routes that exist only outside production (lib/dev-only.ts): a production nav never links to them. */
+const inProduction = (item: NavItem) => devOnly() || item.href !== STORIES_HREF;
 
 export const FOOTER_COLUMNS: { heading: string; items: NavItem[] }[] = [
   {
@@ -45,7 +49,7 @@ export const FOOTER_COLUMNS: { heading: string; items: NavItem[] }[] = [
       { href: PAGES.communities.path, label: 'Our Communities' },
       { href: PAGES.magazines.path, label: 'Our Magazines' },
       { href: STORIES_HREF, label: 'Stories & Lifestyle' },
-      { href: NOMINATE_HREF, label: 'Nominate a story' },
+      { href: PAGES.albionLife.path, label: 'Magazine archive' },
     ],
   },
   {
@@ -59,14 +63,20 @@ export const FOOTER_COLUMNS: { heading: string; items: NavItem[] }[] = [
   {
     heading: 'About',
     items: [
-      { href: PAGES.about.path, label: 'About Us' },
-      { href: PAGES.contact.path, label: 'Contact Us' },
-      { href: PAGES.faq.path, label: 'FAQs' },
+      { href: PAGES.about.path, label: 'About SymplyCity' },
       { href: STANDARDS_HREF, label: 'Editorial standards' },
+      { href: PAGES.faq.path, label: 'FAQs' },
       { href: ACCESSIBILITY_HREF, label: 'Accessibility' },
     ],
   },
-];
+  {
+    heading: 'Connect',
+    items: [
+      { href: PAGES.contact.path, label: 'Contact Us' },
+      { href: NOMINATE_HREF, label: 'Submit a story' },
+    ],
+  },
+].map((col) => ({ ...col, items: col.items.filter(inProduction) }));
 
 /**
  * The page's city context (ux-spec 04 §11.1, P13; architect, ux-spec 07): a city's own pages belong to

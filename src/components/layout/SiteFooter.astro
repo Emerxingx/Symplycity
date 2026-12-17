@@ -56,14 +56,12 @@ const year = now().getUTCFullYear();
     </div>
   )}
 
-  <div class="brand-band">
-    <div class="brand-inner">
-      <BrandLockup size="footer" />
-    </div>
-  </div>
-
-  <div class="inverse">
-    <div class="columns">
+  <div class="main">
+    <div class="grid">
+      <div class="brand">
+        <BrandLockup size="footer" />
+        <p class="attribution">{site.publisherLine}</p>
+      </div>
       {FOOTER_COLUMNS.map((col) => (
         <nav aria-label={col.heading}>
           <h2>{col.heading}</h2>
@@ -86,14 +84,6 @@ const year = now().getUTCFullYear();
           </ul>
         </nav>
       ))}
-      <div>
-        <h2>Contact</h2>
-        <ul>
-          <li>
-            <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
-          </li>
-        </ul>
-      </div>
     </div>
     <div class="legal">
       {onCityPage && (
@@ -102,9 +92,9 @@ const year = now().getUTCFullYear();
           affiliated with, the City of Maple Ridge or the City of Pitt Meadows.
         </p>
       )}
-      <p class="attribution">{site.publisherLine}</p>
       <p>
-        © {year} {site.brandName}, published by EmerXing Media
+        © {year} {site.brandName}, published by EmerXing Media.{' '}
+        <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
         {devOnly() && (
           <span>
             {' '}
@@ -127,24 +117,6 @@ const year = now().getUTCFullYear();
 </footer>
 
 <style>
-  /* Light brand area (owner directive Dec 16): the black name and tagline never sit on the dark band. */
-  .brand-band {
-    border-top: 1px solid var(--color-rule);
-    background: var(--color-bg);
-  }
-
-  .brand-inner {
-    max-width: var(--container);
-    margin-inline: auto;
-    padding: var(--space-5) var(--page-margin);
-  }
-
-  .legal .attribution {
-    font-size: 0.8125rem;
-    font-weight: 400;
-    line-height: 1.5;
-  }
-
   .cta-band {
     border-top: 1px solid var(--color-rule);
     background: var(--color-bg-alt);
@@ -181,88 +153,100 @@ const year = now().getUTCFullYear();
     margin-top: 0;
   }
 
-  /* #111 band (D21): white focus ring with a #111 gap, white link underlines, all DM Sans (DC-14). */
-  .inverse {
-    --color-focus: var(--color-focus-inverse);
-    --color-bg: var(--color-bg-inverse);
-
-    background: var(--color-bg-inverse);
-    color: var(--color-text-inverse);
+  /* One light, unified footer (owner directive Dec 17): brand and link columns share a grid, a hairline
+     separates the legal row, and the black brand lettering sits on light ground. */
+  .main {
+    border-top: 1px solid var(--color-rule);
+    background: var(--color-bg);
     font-family: var(--font-ui);
-    font-size: var(--text-footer-link);
-    line-height: 1.35;
+    font-size: 0.875rem;
+    line-height: 1.4;
   }
 
-  .columns,
+  .grid,
   .legal {
     display: grid;
-    gap: var(--space-6);
     max-width: var(--container);
     margin-inline: auto;
     padding-inline: var(--page-margin);
   }
 
-  .columns {
-    padding-block: var(--space-7) var(--space-6);
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-5) var(--gutter);
+    padding-block: var(--space-6) var(--space-5);
   }
 
-  .legal {
-    gap: var(--space-2);
-    padding-block: var(--space-5) var(--space-6);
-    border-top: 1px solid var(--color-text-inverse-muted);
-    color: var(--color-text-inverse-muted);
+  .brand {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: var(--space-3);
+    align-content: start;
   }
 
-  /* Footer headings: Broadsheet's label style (DM Sans 500, uppercase, 0.06em), not a heavy weight. */
-  .inverse h2 {
-    margin: 0 0 var(--space-3);
-    color: var(--color-text-inverse);
+  .attribution {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+
+  .main nav h2 {
+    margin: 0 0 var(--space-2);
+    color: var(--color-heading);
     font-family: var(--font-ui);
-    font-size: var(--text-kicker);
-    font-weight: 500;
-    line-height: 1.35;
-    letter-spacing: var(--tracking-kicker);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
-  .inverse ul {
+  ul {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .inverse li + li {
-    margin-top: 0;
+  .main .legal a {
+    color: inherit;
   }
 
-  /* Footer links: DM Sans 400, 14/15/15. */
-  .inverse a {
+  .main nav a {
     display: inline-flex;
     align-items: center;
-    min-height: var(--target-min);
-    color: var(--color-text-inverse);
-    font-size: var(--text-footer-link);
-    font-weight: 400;
-    text-decoration-color: currentcolor;
+    min-height: 1.75rem;
+    color: var(--color-text);
+    text-decoration: none;
   }
 
-  /* The lockup's medallion has its own white disc; the wordmark is white with red ys (Avi, Dec 16). */
+  .main nav a:hover {
+    color: var(--color-link-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .legal {
+    gap: var(--space-1);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--color-rule);
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+  }
+
   .legal p,
   .legal address {
     margin: 0;
-  }
-
-  .legal address {
     font-style: normal;
   }
 
-  @media (width >= 48em) {
-    .cta-pair {
-      grid-template-columns: 1fr 1fr;
+  @media (width >= 64em) {
+    .grid {
+      grid-template-columns: 1.4fr repeat(4, 1fr);
+      padding-block: var(--space-7) var(--space-6);
     }
 
-    .columns {
-      grid-template-columns: repeat(4, 1fr);
+    .brand {
+      grid-column: auto;
     }
   }
 </style>

@@ -476,30 +476,75 @@
   color: var(--color-text-inverse);
 }
 
-.hc-links {
+.hc-participate {
+  padding-block: var(--space-section-compact);
+}
+
+.hc-part-grid {
   display: grid;
-  margin: var(--space-6) 0;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.hc-participate .hc-part-grid h2 {
+  margin-bottom: var(--space-2);
+}
+
+.hc-part-grid p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.hc-engage {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.hc-links li {
+.hc-engage li {
   margin: 0;
-  border-top: var(--rule-width) solid var(--color-rule);
 }
 
-.hc-links a {
+.hc-engage a {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   min-height: var(--target-min);
-  padding-block: var(--space-4);
-  font-size: var(--text-card);
+  padding: var(--space-3) var(--space-4);
+  border: var(--rule-width) solid var(--color-rule);
+  background: var(--color-bg);
   color: var(--color-heading);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 500;
   text-decoration: none;
 }
 
-.hc-links a:hover {
+.hc-engage a:hover {
+  border-color: var(--color-brand);
   color: var(--color-link-hover);
+}
+
+.hc-engage a span {
+  color: var(--color-brand);
+  transition: transform 0.15s ease;
+}
+
+.hc-engage a:hover span {
+  transform: translateX(0.25rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hc-engage a span {
+    transition: none;
+  }
+
+  .hc-engage a:hover span {
+    transform: none;
+  }
 }
 
 /* --- Breakpoints ------------------------------------------------------------------------------- */
@@ -509,9 +554,8 @@
     column-gap: var(--gutter);
   }
 
-  .hc-links {
+  .hc-engage {
     grid-template-columns: repeat(2, 1fr);
-    column-gap: var(--gutter);
   }
 
   .issue {
@@ -555,6 +599,11 @@
 }
 
 @media (width >= 64em) {
+  .hc-part-grid {
+    grid-template-columns: 1fr 1.4fr;
+    column-gap: var(--space-7);
+  }
+
   .hc-panels {
     grid-template-columns: repeat(3, 1fr);
   }

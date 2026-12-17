@@ -97,3 +97,10 @@ Permanent rules; city launches inherit them from data, with no per-city code.
 - **Publisher attribution** ("A SymplyCity publication by EmerXing Media.") is secondary text: about 13 px, regular weight, muted, in the footer legal block.
 - **Magazine cards:** one component, `MagazineCard.astro`, wording from `lib/editions.ts`. Top label: the communities covered (monthly, historical) or `ANNUAL EDITION: [year]`. Then the publication's own title (never "SymplyCity: ..."), the edition line (month and year, or "Annual City Edition"), and one action. No "First Edition" labels. A title with no approved cover shows the coming-soon panel and no Read action. Data lives in `home.json` `rail.editions` (`edition_type`: monthly, annual, historical).
 - **Enforced by:** `tests/unit/brand-compliance.test.ts` and the dist audit's `[brand-y]`, `[tagline]` and phone rules.
+
+## Spacing, density and footer (owner directive, Dec 17, 2026)
+
+- Spacing uses the token scale only (4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96 px): `--space-1..9`, `--section-y` for major sections, `--space-section-compact` for short sections such as the engagement strip. No fixed-height or min-height boxes to create space.
+- The engagement section ("Every community has a story.") is a compact two-column strip: heading and one line on the left, four bordered action links with an arrow on the right (`.hc-engage`). Links read as controls, never as large headings.
+- **Footer:** one light, unified component. Brand lockup and four link columns (Explore, For businesses, About, Connect) share one grid; a hairline separates the legal row. Headings 13 px, links 14 px, attribution and legal 13 px. It links only to routes that exist in production (dev-only routes such as `/stories/` are filtered by `lib/nav.ts`). No unapproved social accounts, and no phone number.
+- Review at 320, 390, 768, 1024, 1280, 1440 and 1920 px with screenshots, not tests alone.

@@ -235,20 +235,35 @@ const full = variant !== 'a';
 
       {key === 'participate' && (
         <section class="hc-section hc-participate" aria-labelledby="hc-part">
-          <div class="hc-wrap">
-            <h2 id="hc-part">Every community has a story.</h2>
-            <ul class="hc-links">
+          <div class="hc-wrap hc-part-grid">
+            <div>
+              <h2 id="hc-part">Every community has a story.</h2>
+              <p>Know a family, a business or a story worth telling? Start here.</p>
+            </div>
+            <ul class="hc-engage">
               <li>
-                <a href={mail('Nominate a family')}>Nominate a family</a>
+                <a href={mail('Nominate a family')}>
+                  Nominate a family
+                  <span aria-hidden="true">→</span>
+                </a>
               </li>
               <li>
-                <a href={mail('Submit a story')}>Submit a story</a>
+                <a href={mail('Submit a story')}>
+                  Submit a story
+                  <span aria-hidden="true">→</span>
+                </a>
               </li>
               <li>
-                <a href={mail('Suggest a local business')}>Suggest a local business</a>
+                <a href={mail('Suggest a local business')}>
+                  Suggest a local business
+                  <span aria-hidden="true">→</span>
+                </a>
               </li>
               <li>
-                <a href={PAGES.contact.path}>Contact the editorial team</a>
+                <a href={PAGES.contact.path}>
+                  Contact our editorial team
+                  <span aria-hidden="true">→</span>
+                </a>
               </li>
             </ul>
           </div>
