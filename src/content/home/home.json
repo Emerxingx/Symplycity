@@ -46,32 +46,28 @@
     "heading": "Discover our magazines",
     "editions": [
       {
-        "title": "SymplyCity: Maple Meadows",
+        "title": "Maple Meadows",
         "community": "Maple Ridge & Pitt Meadows",
         "month": "2027-01",
         "status": "upcoming",
-        "cover": {
-          "src": "dev-placeholder/dev-ph-cover-maple-meadows-2701.jpg",
-          "alt": "Development placeholder cover for SymplyCity: Maple Meadows, January 2027",
-          "decorative": false,
-          "focus": "top"
-        },
         "href": "/maple-meadows/",
-        "action": "About the magazine"
+        "action": "Coming soon",
+        "edition_type": "annual"
       },
       {
-        "title": "SymplyCity: Maple Meadows",
-        "community": "Maple Ridge & Pitt Meadows",
+        "title": "Maple Meadows",
+        "community": "Albion and Kanaka Creek, Maple Ridge",
         "month": "2026-12",
         "status": "upcoming",
         "cover": {
           "src": "magazine-preview/maple-meadows-2026-12-cover.jpg",
-          "alt": "Cover of SymplyCity: Maple Meadows, December 2026: The Smile Makers, the team of Maple Ridge Ortho in an autumn park",
+          "alt": "Cover of Maple Meadows, December 2026: The Smile Makers, the team of Maple Ridge Ortho in an autumn park",
           "decorative": false,
           "focus": "top"
         },
         "href": "/maple-meadows/",
-        "action": "About the magazine"
+        "action": "About the magazine",
+        "edition_type": "monthly"
       },
       {
         "title": "Albion Life",
@@ -85,7 +81,8 @@
           "focus": "top"
         },
         "href": "/albion-life/",
-        "action": "About this edition"
+        "action": "About this edition",
+        "edition_type": "historical"
       },
       {
         "title": "Albion Life",
@@ -99,7 +96,8 @@
           "focus": "top"
         },
         "href": "/albion-life/",
-        "action": "About this edition"
+        "action": "About this edition",
+        "edition_type": "historical"
       }
     ]
   },

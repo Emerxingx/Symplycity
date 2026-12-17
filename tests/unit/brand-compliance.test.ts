@@ -23,7 +23,11 @@ describe('corporate brand and contact', () => {
   });
 
   it('has no tel: link in the site source', () => {
-    expect(files.filter((f) => /["'`]tel:/i.test(read(f)) && !f.endsWith('blocks.ts') && !f.endsWith('.css'))).toEqual([]);
+    expect(
+      files.filter(
+        (f) => /["'`]tel:/i.test(read(f)) && !f.endsWith('blocks.ts') && !f.endsWith('.css'),
+      ),
+    ).toEqual([]);
   });
 
   it('never misspells the brand', () => {
@@ -45,5 +49,42 @@ describe('corporate brand and contact', () => {
     const s = JSON.parse(read('src/content/settings/site.json'));
     expect(s.tagline).toBe('Your City. Your Community. Your Story.');
     expect(s.brand_name).toBe('SymplyCity');
+  });
+
+  it('removed the editorial contact wording and the First Edition label', () => {
+    const phrase = /children['’]s names and health details/i;
+    expect(files.filter((f) => phrase.test(read(f)) && !f.includes('tests'))).toEqual([]);
+    expect(
+      files.filter(
+        (f) =>
+          /First edition/i.test(read(f)) &&
+          !/tests|editions\.ts|seo\.ts/.test(f) /* seo.ts: Albion Life's own history */,
+      ),
+    ).toEqual([]);
+  });
+
+  it('magazine cards carry the publication title and a generated label, never the corporate prefix', async () => {
+    const { cardText } = await import('../../src/lib/editions');
+    const base = {
+      title: 'Maple Meadows',
+      community: 'Maple Ridge & Pitt Meadows',
+      month: '2027-01',
+      status: 'upcoming',
+      href: '/maple-meadows/',
+      action: 'x',
+    } as const;
+    const annual = cardText({ ...base, edition_type: 'annual' });
+    expect(annual.label).toBe('ANNUAL EDITION: 2027');
+    expect(annual.geography).toBe('Maple Ridge & Pitt Meadows');
+    expect(annual.edition).toBe('Annual City Edition');
+    const monthly = cardText({
+      ...base,
+      edition_type: 'monthly',
+      month: '2026-12',
+      community: 'Albion and Kanaka Creek, Maple Ridge',
+    });
+    expect(monthly.label).toBe('Albion and Kanaka Creek, Maple Ridge');
+    expect(monthly.edition).toBe('December 2026');
+    expect(monthly.title).not.toMatch(/^SymplyCity/);
   });
 });

@@ -39,7 +39,7 @@ const promises = [
     </Fragment>
   </PageHero>
 
-  {december && (
+  {december?.cover && (
     <section class="pg-section" aria-labelledby="s-cover">
       <div class="pg-wrap pg-split is-cover">
         <figure class="pg-cover">
@@ -92,8 +92,7 @@ const promises = [
         <h2 id="s-nominate">Know someone whose story should be told?</h2>
         <p>
           Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> with who they are
-          and why. Please leave out home addresses, children's names and health details. We contact
-          them before anything is published.
+          and why, or use <a href={PAGES.contact.path}>our contact form</a>.
         </p>
       </div>
       <Figure name="nominate" ratio="3x2" />

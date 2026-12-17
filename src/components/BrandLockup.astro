@@ -1,0 +1,110 @@
+---
+// The corporate lockup (owner directive Dec 16): the approved seal, the name SymplyCity and the tagline.
+// One component for the masthead and the footer, so both carry the same treatment: the three Ys of the name
+// and the three initial Ys of the tagline in the brand red, every other letter black. It is for LIGHT grounds
+// only: black lettering never sits on a dark band (the footer has a light brand area for it). The seal is
+// the approved artwork, unmodified; its own ring lettering is decorative, so the image has no alt text and
+// the name beside it is the accessible name. Never place this where the name or tagline already shows.
+import seal from '../assets/brand/symplycity-seal.svg';
+import BrandText from './BrandText.astro';
+import TaglineText from './TaglineText.astro';
+import { site } from '../lib/site';
+
+interface Props {
+  /** 'header' is the compact masthead; 'footer' is a little larger. */
+  size?: 'header' | 'footer';
+  /** Wrap in a link to the homepage (the masthead). */
+  href?: string;
+}
+const { size = 'header', href } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+
+<Tag
+  class:list={['lockup', `is-${size}`]}
+  href={href}
+  aria-label={href ? `${site.brandName}, home` : undefined}
+>
+  <img class="seal" src={seal.src} width="64" height="64" alt="" />
+  <span class="text">
+    <span class="name">
+      <BrandText text={site.brandName} />
+    </span>
+    <span class="tag">
+      <TaglineText />
+    </span>
+  </span>
+</Tag>
+
+<style>
+  .lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--black);
+    text-decoration: none;
+  }
+
+  .seal {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .text {
+    display: grid;
+    gap: 0.125rem;
+  }
+
+  .name {
+    font-family: var(--font-heading);
+    font-size: 1.625rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+  }
+
+  .tag {
+    color: var(--black);
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .is-footer .seal {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .is-footer .name {
+    font-size: 2rem;
+  }
+
+  .is-footer .tag {
+    font-size: 0.9375rem;
+  }
+
+  /* Phones: the tagline may wrap to two lines so the menu button always fits. */
+  @media (width <= 30em) {
+    .seal {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    .name {
+      font-size: 1.375rem;
+    }
+
+    .tag {
+      font-size: 0.6875rem;
+      white-space: normal;
+    }
+
+    .text {
+      min-width: 0;
+    }
+  }
+</style>

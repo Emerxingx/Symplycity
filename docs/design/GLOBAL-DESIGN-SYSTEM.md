@@ -87,3 +87,13 @@ These catch objective faults. Visual quality still needs a person, and owner app
 GLOBAL-DESIGN-SYSTEM, SPACING-AND-LAYOUT, TYPOGRAPHY, IMAGE-AND-MEDIA, COMPONENT-INVENTORY and
 DESIGN-EXCEPTIONS: this file (with the three documents above). PAGE-COVERAGE-MATRIX, VISUAL-COMPLIANCE,
 VISUAL-REGRESSION and PRODUCTION-READINESS: the planning folder `C:\dev\symplycity-planning`.
+
+## Corporate brand and magazine presentation (owner directive, Dec 16, 2026)
+
+Permanent rules; city launches inherit them from data, with no per-city code.
+
+- **Brand treatment:** the name is SymplyCity, the tagline "Your City. Your Community. Your Story." Both are live text (`BrandText`, `TaglineText`) in black with only the three Ys of the name and the three initial Ys of the tagline in the brand red (`--color-brand`). The corporate lockup (`BrandLockup.astro`: approved seal, name, tagline) is used by the masthead and the footer and only on light grounds. Never put black or navy brand lettering on a dark band; the footer has a light brand area above its dark link columns.
+- **Masthead:** corporate only, no city or magazine name, no phone. Home is the first tab.
+- **Publisher attribution** ("A SymplyCity publication by EmerXing Media.") is secondary text: about 13 px, regular weight, muted, in the footer legal block.
+- **Magazine cards:** one component, `MagazineCard.astro`, wording from `lib/editions.ts`. Top label: the communities covered (monthly, historical) or `ANNUAL EDITION: [year]`. Then the publication's own title (never "SymplyCity: ..."), the edition line (month and year, or "Annual City Edition"), and one action. No "First Edition" labels. A title with no approved cover shows the coming-soon panel and no Read action. Data lives in `home.json` `rail.editions` (`edition_type`: monthly, annual, historical).
+- **Enforced by:** `tests/unit/brand-compliance.test.ts` and the dist audit's `[brand-y]`, `[tagline]` and phone rules.

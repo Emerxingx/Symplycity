@@ -45,12 +45,17 @@ export const homeSchema = z
           .array(
             z
               .object({
+                /** The publication's own title, never prefixed with the corporate brand ("Maple Meadows"). */
                 title: text(60),
+                /** Monthly and historical editions: the community or communities covered. Annual: the city's geography. */
                 community: text(60),
+                /** monthly = one community zone's monthly edition; annual = the Annual City Edition; historical = a past title. */
+                edition_type: z.enum(['monthly', 'annual', 'historical']).default('monthly'),
                 month,
                 /** "upcoming" tiles show no reading action: the issue is not published yet. */
                 status: z.enum(['published', 'archive', 'upcoming']),
-                cover: imageSchema,
+                /** Omitted while no approved cover exists: the card shows a clearly labelled coming-soon panel. */
+                cover: imageSchema.optional(),
                 href: z.string().regex(/^\/[a-z0-9/-]*$/),
                 action: text(40),
               })
@@ -129,7 +134,7 @@ const used: string[] = [
   home.hero.image.src,
   home.hero.image_mobile?.src,
   home.hero.video?.poster.src,
-  ...home.rail.editions.map((e) => e.cover.src),
+  ...home.rail.editions.flatMap((e) => (e.cover ? [e.cover.src] : [])),
   ...home.panels.map((p) => p.image.src),
   home.featured.image.src,
   ...Object.values(home.bands).map((b) => b.src),

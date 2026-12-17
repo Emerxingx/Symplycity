@@ -4,9 +4,7 @@ import { devOnly } from '../../lib/dev-only';
 // booking page. Links to pages that don't exist yet (standards, privacy, publisher) are added by the
 // rows that build them, so nothing here 404s.
 import { site } from '../../lib/site';
-// Avi (Dec 16): the ys of SymplyCity are red in every logo, the footer's included. A logotype is exempt
-// from the text contrast rule (WCAG 1.4.3); the letters stay white.
-import lockup from '../../assets/brand/symplycity-logo-footer-dark.svg';
+import BrandLockup from '../BrandLockup.astro';
 import { now } from '../../lib/now';
 import {
   ADVERTISE_HREF,
@@ -34,8 +32,6 @@ const showCtaPair =
 const bookHref = headerBookHref(path);
 const advertiseHref = navAdvertiseHref(path);
 const year = now().getUTCFullYear();
-// D21 footer brand: the inverse lockup (medallion and wordmark), then the tagline artwork.
-const lockupWidth = Math.round((lockup.width / lockup.height) * 96);
 ---
 
 <footer class="site-footer">
@@ -60,13 +56,14 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 96);
     </div>
   )}
 
+  <div class="brand-band">
+    <div class="brand-inner">
+      <BrandLockup size="footer" />
+    </div>
+  </div>
+
   <div class="inverse">
     <div class="columns">
-      <div class="brand">
-        <img class="lockup" src={lockup.src} width={lockupWidth} height="96" alt={site.brandName} />
-        <p class="footer-tagline">{site.tagline}</p>
-        <p>{site.publisherLine}</p>
-      </div>
       {FOOTER_COLUMNS.map((col) => (
         <nav aria-label={col.heading}>
           <h2>{col.heading}</h2>
@@ -105,6 +102,7 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 96);
           affiliated with, the City of Maple Ridge or the City of Pitt Meadows.
         </p>
       )}
+      <p class="attribution">{site.publisherLine}</p>
       <p>
         © {year} {site.brandName}, published by EmerXing Media
         {devOnly() && (
@@ -129,6 +127,24 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 96);
 </footer>
 
 <style>
+  /* Light brand area (owner directive Dec 16): the black name and tagline never sit on the dark band. */
+  .brand-band {
+    border-top: 1px solid var(--color-rule);
+    background: var(--color-bg);
+  }
+
+  .brand-inner {
+    max-width: var(--container);
+    margin-inline: auto;
+    padding: var(--space-5) var(--page-margin);
+  }
+
+  .legal .attribution {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
   .cta-band {
     border-top: 1px solid var(--color-rule);
     background: var(--color-bg-alt);
@@ -231,19 +247,6 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 96);
   }
 
   /* The lockup's medallion has its own white disc; the wordmark is white with red ys (Avi, Dec 16). */
-  .lockup {
-    max-width: 100%;
-    height: auto;
-    margin-bottom: var(--space-3);
-  }
-
-  .footer-tagline {
-    margin: 0 0 var(--space-2);
-    font-family: var(--font-ui);
-    font-weight: 500;
-    letter-spacing: 0.03em;
-  }
-
   .legal p,
   .legal address {
     margin: 0;
@@ -259,7 +262,7 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 96);
     }
 
     .columns {
-      grid-template-columns: 2fr repeat(4, 1fr);
+      grid-template-columns: repeat(4, 1fr);
     }
   }
 </style>

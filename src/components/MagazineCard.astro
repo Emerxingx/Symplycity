@@ -1,0 +1,46 @@
+---
+// The one magazine card (owner directive Dec 16), used by the homepage rail, /magazines/ and every archive.
+// Hierarchy: community label (or ANNUAL EDITION: year), publication title, edition line, one action.
+// Text comes from lib/editions.ts, so a new city's card needs only data. A title with no approved cover
+// shows a clearly labelled coming-soon panel; nothing here fakes a cover or offers "Read" without a reader.
+import BlockImage from './blocks/BlockImage.astro';
+import seal from '../assets/brand/symplycity-seal.svg';
+import { cardText, type RailEdition } from '../lib/editions';
+
+interface Props {
+  edition: RailEdition;
+  /** The image `sizes` for the cover. */
+  sizes?: string;
+}
+const { edition: e, sizes = '(width >= 64em) 18rem, 60vw' } = Astro.props;
+const t = cardText(e);
+---
+
+<li class="issue">
+  <a class="issue-cover" href={e.href} tabindex="-1" aria-hidden="true">
+    {e.cover ? (
+      <BlockImage image={e.cover} sizes={sizes} />
+    ) : (
+      <span class="cover-soon">
+        <img src={seal.src} width="96" height="96" alt="" />
+        <span>Coming soon</span>
+      </span>
+    )}
+  </a>
+  <p class="kicker">{t.label}</p>
+  <p class="issue-title">{t.title}</p>
+  <p class="meta">
+    {t.geography && <span class="issue-geo">{t.geography}</span>}
+    <time datetime={t.datetime}>{t.edition}</time>
+  </p>
+  {e.cover ? (
+    <a class="link-editorial" href={e.href}>
+      {e.action}
+      <span class="visually-hidden">
+        : {t.title}, {t.label}, {t.edition}
+      </span>
+    </a>
+  ) : (
+    <p class="soon-note">Coming soon</p>
+  )}
+</li>

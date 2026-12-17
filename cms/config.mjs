@@ -343,14 +343,17 @@ export const homeCollection = () => ({
               max: 24,
               fields: [
                 str('title', 'Magazine title'),
-                str('community', 'Community'),
+                str('community', 'Communities covered (annual: the city geography)'),
+                select('edition_type', 'Edition type', ['monthly', 'annual', 'historical'], {
+                  hint: 'annual shows ANNUAL EDITION: [year] automatically.',
+                }),
                 str('month', 'Month (yyyy-mm)', {
                   pattern: ['^\\d{4}-\\d{2}$', 'like 2027-01'],
                 }),
                 select('status', 'Status', ['published', 'archive', 'upcoming'], {
                   hint: 'upcoming = no reading action yet.',
                 }),
-                homeImage('cover', 'Cover (3:4, at least 1200 x 1600)'),
+                { ...homeImage('cover', 'Cover (3:4, at least 1200 x 1600)'), required: false, hint: 'Leave empty until an approved cover exists: the card shows a coming-soon panel.' },
                 str('href', 'Link', { hint: 'A site path, like /albion-life/' }),
                 str('action', 'Link text'),
               ],

@@ -2,9 +2,9 @@
 // Corporate masthead (owner decision, Dec 16). It names the company, never one city or magazine: the approved
 // SymplyCity logo, with the exact tagline directly beneath it, then the primary navigation, Home first.
 // A city or magazine page carries its own title beneath (PageHero), not here. No phone number.
-// No JS: below 1360 px the menu is a native <details> disclosure.
+// No JS: below 1440 px the menu is a native <details> disclosure.
 import { site } from '../../lib/site';
-import logo from '../../assets/brand/symplycity-logo-horizontal.svg';
+import BrandLockup from '../BrandLockup.astro';
 import Icon from '../Icon.astro';
 import { PAGES } from '../../lib/seo';
 import {
@@ -25,16 +25,13 @@ const advertiseHref = navAdvertiseHref(path);
 const nav = PRIMARY_NAV.map((item) =>
   item.href === ADVERTISE_HREF ? { ...item, href: advertiseHref } : item,
 );
-// Drawn 40 px tall; width from the artwork's aspect (4072.5 x 1080).
-const logoWidth = Math.round((logo.width / logo.height) * 40);
 ---
 
 <header class="site-header">
   <div class="bar">
-    <a class="brand" href="/" aria-label={`${site.brandName}, home`}>
-      <img src={logo.src} width={logoWidth} height="40" alt="" />
-    </a>
-    <p class="tagline">{site.tagline}</p>
+    <div class="brand">
+      <BrandLockup href="/" size="header" />
+    </div>
 
     <nav class="nav-desktop" aria-label="Main">
       <ul>
@@ -86,9 +83,7 @@ const logoWidth = Math.round((logo.width / logo.height) * 40);
 
   .bar {
     display: grid;
-    grid-template-areas:
-      'brand menu'
-      'tag tag';
+    grid-template-areas: 'brand menu';
     grid-template-columns: 1fr auto;
     align-items: center;
     column-gap: var(--space-4);
@@ -99,28 +94,9 @@ const logoWidth = Math.round((logo.width / logo.height) * 40);
 
   .brand {
     grid-area: brand;
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--target-min);
+    min-width: 0;
     justify-self: start;
-  }
-
-  .brand img {
-    display: block;
-    width: auto;
-    height: 2.5rem;
-  }
-
-  .tagline {
-    grid-area: tag;
-    margin: 0;
-    color: var(--color-text);
-    font-family: var(--font-ui);
-    font-size: var(--text-subnav);
-    font-weight: 500;
-    letter-spacing: 0.03em;
-    line-height: var(--leading-ui);
-    white-space: nowrap;
+    min-height: var(--target-min);
   }
 
   ul {
@@ -142,11 +118,11 @@ const logoWidth = Math.round((logo.width / logo.height) * 40);
     display: none;
   }
 
-  /* Nav type follows the Broadsheet treatment (13 px, 500, uppercase, 0.06em); eight items fit from 1360 px. */
+  /* Nav type follows the Broadsheet treatment (13 px, 500, uppercase, 0.06em); eight items fit from 1440 px. */
   .nav-desktop ul {
     display: flex;
     flex-wrap: nowrap;
-    gap: var(--space-5);
+    gap: var(--space-4);
     font-family: var(--font-ui);
     font-size: 0.8125rem;
     font-weight: 500;
@@ -232,19 +208,10 @@ const logoWidth = Math.round((logo.width / logo.height) * 40);
     border-top: 1px solid var(--color-rule);
   }
 
-  @media (width >= 48em) {
-    .brand img {
-      height: 3rem;
-    }
-  }
-
-  @media (width >= 85em) {
+  @media (width >= 90em) {
     .bar {
-      grid-template-areas:
-        'brand nav'
-        'tag nav';
+      grid-template-areas: 'brand nav';
       grid-template-columns: auto 1fr;
-      row-gap: 0;
     }
 
     .nav-desktop {

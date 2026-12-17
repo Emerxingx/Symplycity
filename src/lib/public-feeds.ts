@@ -24,7 +24,8 @@ export function homeFeed() {
       month: e.month,
       status: e.status,
       href: e.href,
-      cover: img(e.cover),
+      edition_type: e.edition_type,
+      cover: e.cover ? img(e.cover) : null,
     })),
     panels: home.panels.map((p) => ({ heading: p.heading })),
   };
