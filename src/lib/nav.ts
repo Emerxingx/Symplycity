@@ -42,7 +42,7 @@ export const PRIMARY_NAV: NavItem[] = [
 const inProduction = (item: NavItem) => devOnly() || item.href !== STORIES_HREF;
 
 /** The expanded Menu, grouped (owner directive Dec 17). Every destination already exists; Home stays first.
- *  The login pages are honest "not open yet" pages (no portal exists). */
+ *  Advertiser and Publisher Login are left out until the portals and the user-portal integration are ready (owner, Dec 17); their pages are drafts. */
 export function menuGroups(advertiseHref: string): { heading: string; items: NavItem[] }[] {
   const pick = (href: string, label?: string): NavItem => ({
     href,
@@ -61,12 +61,7 @@ export function menuGroups(advertiseHref: string): { heading: string; items: Nav
     },
     {
       heading: 'For businesses',
-      items: [
-        { href: advertiseHref, label: 'Advertise With Us' },
-        pick(PUBLISHER_HREF),
-        { href: '/advertiser-login/', label: 'Advertiser Login' },
-        { href: '/publisher-login/', label: 'Publisher Login' },
-      ],
+      items: [{ href: advertiseHref, label: 'Advertise With Us' }, pick(PUBLISHER_HREF)],
     },
     {
       heading: 'About SymplyCity',
