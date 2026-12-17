@@ -10,3 +10,8 @@ Passing tests is not visual approval.
 Media production standards (photography, video, graphics, focal points, media workflow): `docs/design/MEDIA-PRODUCTION-STANDARDS.md`,
 with the owner's complete directive (Sections 27-42) in `docs/design/MEDIA-PRODUCTION-DIRECTIVE-27-42.md`. Read both before touching
 images, video or covers. Photos are edited once from masters kept outside the repo; run `npm run media:qa` after a build.
+
+OWNER-APPROVED DESIGN BASELINE (Dec 17, 2026, permanent): the masthead keeps its right-aligned hamburger Menu with the
+visible "Menu" label at every width (never horizontal tabs), and the Discover our magazines showcase keeps its approved
+layout. Read `docs/design/OWNER-APPROVED-DESIGN-BASELINE.md` before touching the header, the magazine rail or cards, and run
+`npx playwright test visual-baseline` after any CSS or component change. Agent design preferences never override it.

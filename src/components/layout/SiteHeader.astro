@@ -2,9 +2,11 @@
 // Corporate masthead (owner decision, Dec 16). It names the company, never one city or magazine: the approved
 // SymplyCity logo, with the exact tagline directly beneath it, then the primary navigation, Home first.
 // A city or magazine page carries its own title beneath (PageHero), not here. No phone number.
-// No JS. Full navigation from 1152 px: on its own row under the brand from 1152 px, beside it from 1360 px.
-// Below 1152 px the menu is a native <details> disclosure.
+// OWNER-APPROVED (Dec 17): the right-aligned hamburger Menu with its visible "Menu" label at EVERY width,
+// desktop, tablet and phone. Never replace it with horizontal tabs. The menu is a native <details>; a small
+// script (public/js/menu.js) adds Escape-to-close with focus returned to the button.
 import { site } from '../../lib/site';
+import { advertisingCities } from '../../lib/cities';
 import BrandLockup from '../BrandLockup.astro';
 import Icon from '../Icon.astro';
 import {
@@ -22,6 +24,7 @@ const { path } = Astro.props;
 const bookHref = headerBookHref(path);
 // Advertise follows the page's city, as before (DEF-ARCH-6).
 const advertiseHref = navAdvertiseHref(path);
+const communities = advertisingCities;
 const nav = PRIMARY_NAV.map((item) =>
   item.href === ADVERTISE_HREF ? { ...item, href: advertiseHref } : item,
 );
@@ -32,18 +35,6 @@ const nav = PRIMARY_NAV.map((item) =>
     <div class="brand">
       <BrandLockup href="/" size="header" />
     </div>
-
-    <nav class="nav-desktop" aria-label="Main">
-      <ul>
-        {nav.map((item) => (
-          <li>
-            <a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
 
     <details class="menu">
       <summary>
@@ -61,6 +52,26 @@ const nav = PRIMARY_NAV.map((item) =>
             </li>
           ))}
         </ul>
+        {communities.length > 0 && (
+          <div class="menu-communities">
+            <p class="menu-heading" id="menu-communities-h">
+              Choose your community
+            </p>
+            <ul aria-labelledby="menu-communities-h">
+              {communities.map((c) => (
+                <li>
+                  <a
+                    href={`/${c.id}/`}
+                    aria-current={path.startsWith(`/${c.id}/`) ? 'true' : undefined}
+                  >
+                    {c.title_name}
+                    <span class="menu-place">{c.seo_place_label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <a class="cta" href={bookHref}>
           Book a call
         </a>
@@ -73,6 +84,7 @@ const nav = PRIMARY_NAV.map((item) =>
     </details>
   </div>
 </header>
+<script is:inline src="/js/menu.js" defer></script>
 
 <style>
   .site-header {
@@ -112,37 +124,6 @@ const nav = PRIMARY_NAV.map((item) =>
   a:not(.cta) {
     color: var(--color-text);
     text-decoration: none;
-  }
-
-  .nav-desktop {
-    display: none;
-  }
-
-  /* Nav type follows the Broadsheet treatment (13 px, 500, uppercase, 0.06em). Eight items need about 925 px:
-     they fit on their own row from 1152 px and beside the brand from 1360 px. */
-  .nav-desktop ul {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: var(--space-3);
-    font-family: var(--font-ui);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  .nav-desktop a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--target-min);
-    color: var(--color-nav);
-    white-space: nowrap;
-  }
-
-  .nav-desktop a[aria-current='page'] {
-    color: var(--color-nav-active);
-    text-decoration: underline 2px var(--color-brand);
-    text-underline-offset: 0.4em;
   }
 
   .menu {
@@ -204,51 +185,28 @@ const nav = PRIMARY_NAV.map((item) =>
     text-underline-offset: 0.3em;
   }
 
-  .menu-contact {
+  .menu-communities {
     padding-top: var(--space-3);
     border-top: 1px solid var(--color-rule);
   }
 
-  @media (width >= 72em) {
-    .bar {
-      grid-template-areas:
-        'brand'
-        'nav';
-      grid-template-columns: 1fr;
-      row-gap: var(--space-2);
-    }
-
-    .nav-desktop {
-      grid-area: nav;
-      display: block;
-      padding-top: var(--space-1);
-      border-top: 1px solid var(--color-rule);
-    }
-
-    .nav-desktop ul {
-      justify-content: space-between;
-    }
-
-    .menu {
-      display: none;
-    }
+  .menu-heading {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-meta);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-brand);
   }
 
-  @media (width >= 85em) {
-    .bar {
-      grid-template-areas: 'brand nav';
-      grid-template-columns: auto 1fr;
-      row-gap: 0;
-    }
+  .menu-place {
+    margin-inline-start: var(--space-2);
+    color: var(--color-meta);
+  }
 
-    .nav-desktop {
-      padding-top: 0;
-      border-top: 0;
-      justify-self: end;
-    }
-
-    .nav-desktop ul {
-      justify-content: flex-end;
-    }
+  .menu-contact {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-rule);
   }
 </style>

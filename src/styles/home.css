@@ -234,12 +234,6 @@
 }
 
 /* --- Magazine rail ---------------------------------------------------------------------------- */
-.hc-magazines .rail + .meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
-}
-
 .rail-head {
   display: flex;
   flex-wrap: wrap;
@@ -582,7 +576,6 @@
   }
 
   .rail.is-few + .meta {
-    justify-content: center;
     text-align: center;
   }
 

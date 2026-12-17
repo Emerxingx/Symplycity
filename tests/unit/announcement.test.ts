@@ -34,7 +34,7 @@ describe('edition announcement', () => {
     expect(latestReleased([...list, e({ title: 'Next', month: '2027-02' })])?.title).toBe('Next');
   });
 
-  it('lists the next upcoming edition (earliest first) and marks it Coming soon with no reading link', () => {
+  it('never announces an upcoming edition as available: the line is the latest released edition only', () => {
     const list = [
       e({ title: 'Annual', month: '2027-01', status: 'upcoming', edition_type: 'annual' }),
       e({ title: 'Dec', month: '2026-12', status: 'upcoming' }),
@@ -42,9 +42,8 @@ describe('edition announcement', () => {
     ];
     expect(upcomingEditions(list).map((x) => x.title)).toEqual(['Dec', 'Annual']);
     const rows = announcements(list);
-    expect(rows.map((r) => r.label)).toEqual(['Latest edition', 'Coming soon']);
-    const soon = rows.filter((r) => r.upcoming);
-    for (const r of soon) expect(r.links.map((l) => l.label)).toEqual(['About the magazine']);
+    expect(rows.map((r) => r.label)).toEqual(['Latest edition']);
+    expect(rows[0]?.title).toBe('Nov');
   });
 
   it('uses the edition and archive destinations when given, and the magazines index otherwise', () => {

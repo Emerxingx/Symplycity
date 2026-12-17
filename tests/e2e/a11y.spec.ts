@@ -146,22 +146,54 @@ test('edition announcement links have usable targets (24 px minimum, WCAG 2.5.8)
   expect(hrefs).toContain('/albion-life/');
 });
 
-test('desktop shows the full navigation, not a hamburger, from 1152 px', async ({ page }) => {
-  for (const width of [1152, 1280, 1440]) {
+// OWNER-APPROVED (Dec 17): the right-aligned hamburger Menu with its "Menu" label at every width; no horizontal tabs.
+test('the Menu button is right-aligned at every width, with no horizontal navigation tabs', async ({
+  page,
+}) => {
+  for (const width of [360, 820, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await visit(page, '/');
-    await expect(page.locator('.nav-desktop')).toBeVisible();
-    await expect(page.locator('.menu')).toBeHidden();
+    const button = page.locator('.menu summary');
+    await expect(button).toBeVisible();
+    await expect(button).toContainText('Menu');
+    await expect(page.locator('.nav-desktop')).toHaveCount(0);
+    const box = (await button.boundingBox())!;
+    const bar = (await page.locator('.bar').boundingBox())!;
+    expect(box.x + box.width, `right-aligned at ${width}`).toBeGreaterThan(
+      bar.x + bar.width * 0.85,
+    );
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
     expect(overflow, `no horizontal overflow at ${width}`).toBe(false);
-    const fits = await page
-      .locator('.nav-desktop ul')
-      .evaluate((ul) => ul.scrollWidth <= ul.clientWidth + 1);
-    expect(fits, `nav fits at ${width}`).toBe(true);
   }
-  await page.setViewportSize({ width: 1024, height: 900 });
-  await visit(page, '/');
-  await expect(page.locator('.menu')).toBeVisible();
+});
+
+test('the menu lists every destination, shows the active page, and Escape closes it and returns focus', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await visit(page, '/magazines/');
+  const button = page.locator('.menu summary');
+  await button.click();
+  const panel = page.locator('.menu-panel');
+  await expect(panel).toBeVisible();
+  for (const name of [
+    'Home',
+    'Our Communities',
+    'Our Magazines',
+    'Advertise With Us',
+    'Become a Publisher',
+    'About Us',
+    'Contact Us',
+  ]) {
+    await expect(panel.getByRole('link', { name, exact: true })).toBeVisible();
+  }
+  await expect(panel.locator('a[aria-current="page"]')).toHaveText('Our Magazines');
+  await expect(panel.getByText('Choose your community')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(button).toBeFocused();
+  const open = await page.locator('.menu').evaluate((d) => (d as HTMLDetailsElement).open);
+  expect(open).toBe(false);
 });

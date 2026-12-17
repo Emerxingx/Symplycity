@@ -23,7 +23,9 @@ export interface Announcement {
 }
 
 export const ARCHIVE_FALLBACK = '/magazines/';
-const MAX_UPCOMING = 1; // the next title; the cards below carry the rest
+// One compact line (owner directive Dec 17): upcoming titles are never announced as available; the cards
+// below already show them as Coming soon.
+const MAX_UPCOMING = 0;
 
 const released = (e: RailEdition) => e.status !== 'upcoming';
 const rank = (e: RailEdition) => (e.status === 'published' ? 1 : 0);
