@@ -1,8 +1,6 @@
 // The photo-editing decisions and the media budget classifier (docs/design/MEDIA-PRODUCTION-STANDARDS.md).
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error plain .mjs script
 import { plan } from '../../scripts/media/enhance.mjs';
-// @ts-expect-error plain .mjs script
 import { BUDGET_KB, TARGET_PX, kindOf } from '../../scripts/media/qa.mjs';
 import treatments from '../../scripts/media/photo-treatments.json';
 
@@ -56,6 +54,7 @@ describe('media budget classifier', () => {
   });
 
   it('measures each kind at a width it really loads', () => {
-    for (const k of Object.keys(BUDGET_KB)) expect(TARGET_PX[k]).toBeGreaterThan(0);
+    for (const k of Object.keys(BUDGET_KB))
+      expect((TARGET_PX as Record<string, number>)[k]).toBeGreaterThan(0);
   });
 });

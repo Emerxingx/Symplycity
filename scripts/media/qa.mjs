@@ -12,7 +12,7 @@ const DIST = 'dist';
 export const BUDGET_KB = { hero: 500, large: 350, feature: 250, card: 150, cover: 200, thumb: 60 };
 
 /** The budget kind of one picture, from how it is placed. */
-export function kindOf({ priority, className = '', src = '' }) {
+export function kindOf({ priority = false, className = '', src = '' }) {
   if (priority) return 'hero';
   if (/hc-story-img|pg-card/.test(className)) return 'card';
   if (/hc-feature-img|hc-panel-img/.test(className)) return 'feature';
