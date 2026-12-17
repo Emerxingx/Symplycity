@@ -117,3 +117,11 @@ Permanent rules; city launches inherit them from data, with no per-city code.
 
 - A promotional cover is full-bleed original photography at US Letter proportions (8.5 x 11, 2000 x 2588 px), never a white strip or a card-coloured edge. The SymplyCity lockup sits in an intentional white badge with safe margins, the masthead is the publication title in the editorial serif, and COMING SOON is always on the artwork and the card. It is never presented as the finished cover.
 - `scripts/media/annual-promo.mjs` renders three compositions (a: centred badge and masthead, b: left-aligned masthead, c: framed) from the owner's photograph and the approved seal; `a` is delivered. Reuse the script for each new city's Annual City Edition.
+
+## Social media and sharing (owner directive, Dec 17, 2026)
+
+- **One source:** `src/data/social.json` (parsed by `src/lib/social.ts`). Each account has platform, https profile URL, display name, owner (corporate or publication), city, status, verified, order and source. Only `active` and `verified` accounts are shown or put in Organization `sameAs`; the schema rejects platform home pages, wrong hosts and unverified entries from display. No URL is typed anywhere else.
+- **Follow us** is in the footer's Connect column (`FollowUs.astro`): static SVG marks (Simple Icons, CC0; LinkedIn drawn locally), 22 px glyph in a 44 x 44 target, black, red on hover and focus, `aria-label` "<name> (opens in a new tab)", `rel="noopener noreferrer"`. It renders nothing when no account is verified. A city page also shows "Follow <title>" for that city's own verified accounts, never under the corporate heading. Not in the masthead.
+- **Sharing:** `ShareBar.astro` (Facebook, LinkedIn, WhatsApp, Email, plus Copy link and device Share when the browser supports them via `public/js/share.js`, 2 kB cap, announced politely). It shares the canonical URL. Instagram is a Follow link only. Used on edition pages and the Maple Meadows page; add it to story pages when they publish.
+- **Adding an account:** append to `social.json` with `verified: true` once the owner has confirmed the profile; the footer, `sameAs` and tests follow automatically. Future cities add `owner: publication` and their `city` id.
+- Not done yet: CMS editing of the file, per-city share graphics, and the "SymplyCity.com" share-card images (waiting on re-render).

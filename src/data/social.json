@@ -1,0 +1,16 @@
+{
+  "accounts": [
+    {
+      "id": "corporate-facebook",
+      "platform": "facebook",
+      "url": "https://www.facebook.com/symplycitymedia/",
+      "name": "SymplyCity on Facebook",
+      "owner": "corporate",
+      "city": null,
+      "status": "active",
+      "verified": true,
+      "order": 1,
+      "source": "docs/social/accounts.md: Page created and edited by the owner, Dec 15, 2026"
+    }
+  ]
+}

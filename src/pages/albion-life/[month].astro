@@ -1,4 +1,5 @@
 ---
+import ShareBar from '../../components/ShareBar.astro';
 // /albion-life/2026-11/ and /albion-life/2026-10/: one page per archive edition, from past-editions.ts.
 import BlockImage from '../../components/blocks/BlockImage.astro';
 import PageHero from '../../components/page/PageHero.astro';
@@ -65,4 +66,5 @@ const others = ALBION_LIFE.editions.filter((e) => e.month !== edition.month);
       </section>
     )}
   </div>
+  <ShareBar what="this edition" path={page.path} title={page.title} />
 </Base>

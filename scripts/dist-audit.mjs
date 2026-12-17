@@ -357,11 +357,14 @@ const CLIENT_JS = new Map([
   ['js/hero-video.js', /^\/(design-concepts\/[a-d]\/)?$/],
   ['js/rail.js', /^\/(magazines\/|design-concepts\/([a-d]\/)?)?$/],
   ['js/reader.js', /^\/(read|design-concepts\/reader)\/$/],
+  // Share bar (Dec 17 social directive): Copy link and device Share, same-origin, no tracking.
+  ['js/share.js', /^\/(maple-meadows|albion-life\/\d{4}-\d{2})\/$/],
 ]);
 const CAP = new Map([
   ['js/hero-video.js', 6144],
   ['js/rail.js', 6144],
   ['js/reader.js', 6144],
+  ['js/share.js', 2048],
 ]);
 // The development-only portal sandbox ships an Astro-bundled script; its pages never reach production.
 const PROTOTYPE_JS = /^_astro\/ProofSandbox\.astro_astro_type_script/;

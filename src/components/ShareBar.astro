@@ -1,0 +1,173 @@
+---
+// "Share this ..." for approved public content (owner directive Dec 17). Standard share-intent links to
+// the page's CANONICAL URL (never a dev or staging address), plus Copy link and Share (device sheet) that
+// public/js/share.js reveals only when the browser supports them. No tracking, no widgets, not floating.
+// Instagram has no web share URL, so it is not offered here: it is a Follow link in the footer.
+import { canonical } from '../lib/seo';
+import { iconPath, shareTargets } from '../lib/social';
+
+interface Props {
+  /** What is shared, e.g. "this edition". */
+  what: string;
+  /** The page path, e.g. /albion-life/2026-11/. */
+  path: string;
+  title: string;
+}
+const { what, path, title } = Astro.props;
+const url = canonical(path);
+const targets = shareTargets(url, title);
+---
+
+<section
+  class="share"
+  aria-labelledby="share-h"
+  data-share
+  data-share-url={url}
+  data-share-title={title}
+>
+  <h2 id="share-h">Share {what}</h2>
+  <ul>
+    {targets.map((t) => (
+      <li>
+        <a
+          href={t.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Share ${what} on ${t.label} (opens in a new tab)`}
+        >
+          {iconPath(t.id) ? (
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+              <path d={iconPath(t.id)} fill="currentColor" />
+            </svg>
+          ) : (
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              aria-hidden="true"
+              focusable="false"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="m3 7 9 6 9-6" />
+            </svg>
+          )}
+          <span>{t.label}</span>
+        </a>
+      </li>
+    ))}
+    <li>
+      <button type="button" data-share-copy hidden>
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          aria-hidden="true"
+          focusable="false"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+          <path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 10 18.7l1-1" />
+        </svg>
+        <span>Copy link</span>
+      </button>
+    </li>
+    <li>
+      <button type="button" data-share-native hidden>
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          aria-hidden="true"
+          focusable="false"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 3v12M8 7l4-4 4 4" />
+          <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+        </svg>
+        <span>Share</span>
+      </button>
+    </li>
+  </ul>
+  <p class="status" role="status" aria-live="polite" data-share-status></p>
+</section>
+<script is:inline src="/js/share.js" defer></script>
+
+<style>
+  .share {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: var(--space-4) var(--page-margin);
+    border-top: 1px solid var(--color-rule);
+    font-family: var(--font-ui);
+  }
+
+  h2 {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-heading);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    margin: 0;
+  }
+
+  a,
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--target-min);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--black);
+    font: inherit;
+    font-size: 0.875rem;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  a:hover,
+  button:hover {
+    color: var(--color-brand);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  button[hidden] {
+    display: none;
+  }
+
+  .status {
+    min-height: 1.25rem;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+  }
+</style>

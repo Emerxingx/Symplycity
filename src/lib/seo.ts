@@ -6,6 +6,7 @@ import type { DeployTarget } from './deploy-target';
 import { ALBION_LIFE, type PastEdition } from './past-editions';
 import type { City } from './schemas';
 import { site } from './site';
+import { sameAs } from './social';
 
 export const ORIGIN = 'https://www.symplycity.com';
 export const TITLE_MAX = 60;
@@ -194,6 +195,7 @@ export function organization() {
     email: site.contact.email,
     areaServed: places,
     parentOrganization: { '@type': 'Organization', name: 'EmerXing Media' },
+    ...(sameAs().length ? { sameAs: sameAs() } : {}),
   };
 }
 

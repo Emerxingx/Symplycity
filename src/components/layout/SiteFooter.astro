@@ -5,6 +5,8 @@ import { devOnly } from '../../lib/dev-only';
 // rows that build them, so nothing here 404s.
 import { site } from '../../lib/site';
 import BrandLockup from '../BrandLockup.astro';
+import FollowUs from '../FollowUs.astro';
+import { cityAccounts, corporateAccounts } from '../../lib/social';
 import { now } from '../../lib/now';
 import {
   ADVERTISE_HREF,
@@ -31,6 +33,11 @@ const showCtaPair =
 // Book a call follows the page's city, like the header (D22).
 const bookHref = headerBookHref(path);
 const advertiseHref = navAdvertiseHref(path);
+// Corporate pages show the corporate accounts; a city's own pages show that city's verified accounts too,
+// under their own heading, never under the corporate one.
+const cityId = path.startsWith('/maple-meadows/') ? 'maple-meadows' : undefined;
+const corporate = corporateAccounts();
+const local = cityId ? cityAccounts(cityId) : [];
 const year = now().getUTCFullYear();
 ---
 
@@ -82,6 +89,15 @@ const year = now().getUTCFullYear();
               </li>
             ))}
           </ul>
+          {col.heading === 'Connect' && (
+            <>
+              <FollowUs accounts={corporate} heading="Follow us" />
+              <FollowUs
+                accounts={local}
+                heading={`Follow ${site.title.replace(/^SymplyCity: /, '')}`}
+              />
+            </>
+          )}
         </nav>
       ))}
     </div>
