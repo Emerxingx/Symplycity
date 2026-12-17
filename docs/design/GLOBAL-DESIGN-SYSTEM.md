@@ -1,0 +1,89 @@
+# Global design system: layout, type and media standards
+
+Applies to every page, template and future city. Issued by the owner's global design directive of Dec 16, 2026.
+It adds layout rules to the existing system: colour and type detail stay in `DESIGN-SYSTEM.md`,
+`COLOUR-PALETTE.md` and `TYPOGRAPHY-GUIDELINES.md`. The single source of values is `src/styles/tokens.css`.
+Live showcase (development only): `/design-system/`.
+
+## 1. Spacing scale
+
+| Directive step | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| px | 4 | 8 | 12 | 16 | 24 | 32 | 40 | 48 | 64 | 80 | 96 | 128 |
+| token | `--space-1` | `-2` | `-3` | `-4` | `-5` | `-6` | `-6h` | `-7` | `-8` | `-8h` | `-9` | `-10` |
+
+Token names predate this table and are kept. Semantic tokens: `--space-component` (24), `--space-heading` (16),
+`--gutter` (16 → 32), `--page-margin` (16 mobile, 24 tablet, 40 desktop). No `px` spacing in components.
+
+## 2. Section rhythm (padding per side)
+
+| Token | Range | Use |
+|---|---|---|
+| `--space-section-compact` | 20 → 40 | closely related strips |
+| `--section-y` | 28 → 64 | every ordinary section (`.hc-section`, `.pg-section`, `.block`, footer pair) |
+| `--space-section-feature` | 40 → 96 | a major editorial transition |
+
+A heading block has no bottom padding: it belongs to the block that follows. No spacer elements. One
+call-to-action section per intent on a page; the footer pair is left off pages that already carry it.
+
+## 3. Grid and containers
+
+Content width `--container` (1400 px) with `--page-margin` outside it. Header, headings, text columns, cards and
+footer start on the same left edge. Text columns keep the reading measure (`--measure`) but are not centred on
+their own. Desktop compositions use 12 columns; below 64em sections stack or use 2 to 3 columns.
+
+## 4. Type
+
+The approved pairing only (Source Serif 4, DM Sans), self-hosted. Sizes come from `--text-*`: hero 38 → 64,
+page 32 → 42, section 28 → 36, card 20 → 22, body 16 → 18, meta and labels 13 → 14. Headings are weight 400.
+Red Y in the wordmark stays; on photographs and black bands it takes the text colour.
+
+## 5. Images and video
+
+| Family | Ratio token |
+|---|---|
+| Story and article cards | `--ratio-editorial` 3:2 |
+| Audience, commercial and feature panels | `--ratio-panel` 4:3 |
+| Magazine covers | `--ratio-cover` 8.5:11, never cropped |
+| Portraits | `--ratio-portrait` 4:5 |
+| Video | `--ratio-video` 16:9 |
+
+The lead story photo is the one exception: it takes the height of the two rows beside it.
+Licensing: see `docs/media/README.md`. Unapproved media blocks a production build.
+
+## 6. Components and links
+
+Buttons: `.cta`, `.cta.secondary`, `.cta.cta-inverse`. Links: inline links stay red and underlined; "read on" and
+archive links use `.link-editorial` (heading colour, red underline). Targets are at least 44 px.
+
+| Component | File |
+|---|---|
+| Inner-page hero, backdrop, figure, draft banner, foundations | `src/components/page/` |
+| Magazine showcase (grid up to 4 issues, scrolling rail above that or below 48em) | `src/components/home/MagazineRail.astro` |
+| Homepage sections | `src/components/home/HomeConcept.astro` |
+| CMS blocks | `src/components/blocks/` |
+| Header, footer | `src/components/layout/` |
+
+## 7. Enforcement
+
+- `tests/e2e/layout.spec.ts`: overflow, grid edge, equal covers, aligned story rows.
+- `node scripts/design/layout-audit.mjs`: the same plus section padding, blank bands and broken media at
+  1920, 1440, 1280, 1024, 768, 390 and 320 px.
+- Stylelint (tokens only), `page-audit.mjs` (axe, palette, fonts).
+
+These catch objective faults. Visual quality still needs a person, and owner approval is separate.
+
+## 8. Exceptions register
+
+| Exception | Reason |
+|---|---|
+| No separate 8-column tablet and 4-column mobile grid utility | sections stack or use 2 to 3 columns; a second grid system would add nothing yet |
+| Lead story photo ignores 3:2 on desktop | fills two rows beside the supporting cards |
+| Concept A split hero photo bleeds to the right edge | intentional full-bleed; its text is on the grid |
+| Portal, CMS and authentication interfaces | the real applications do not exist; static prototypes only |
+
+## 9. Where the directive's document names live
+
+GLOBAL-DESIGN-SYSTEM, SPACING-AND-LAYOUT, TYPOGRAPHY, IMAGE-AND-MEDIA, COMPONENT-INVENTORY and
+DESIGN-EXCEPTIONS: this file (with the three documents above). PAGE-COVERAGE-MATRIX, VISUAL-COMPLIANCE,
+VISUAL-REGRESSION and PRODUCTION-READINESS: the planning folder `C:\dev\symplycity-planning`.

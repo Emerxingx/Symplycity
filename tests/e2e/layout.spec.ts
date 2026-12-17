@@ -2,6 +2,9 @@
 // seven-width sweep over every route is scripts/design/layout-audit.mjs.
 import { expect, test, type Page } from '@playwright/test';
 
+// Geometry does not depend on motion, and the hero video stalls Playwright WebKit on Windows.
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
 const HOME = '/design-concepts/d/';
 
 const boxes = (page: Page, selector: string) =>
@@ -16,7 +19,6 @@ for (const width of [320, 768, 1024, 1440]) {
   test(`home holds the grid at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(HOME, { waitUntil: 'domcontentloaded' });
-    await page.evaluate(() => document.fonts.ready);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(over, 'horizontal overflow').toBeLessThanOrEqual(0);
     const [logo] = await boxes(page, '.site-header .logo');
