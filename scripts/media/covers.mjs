@@ -5,7 +5,7 @@
 // alters the artwork: no colour change, no sharpening, no crop inside the trim. The result is checked to have
 // the print proportions.
 //   node scripts/media/covers.mjs <masters-dir>
-import { writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import sharp from 'sharp';
 
@@ -68,10 +68,13 @@ if (process.argv[1]?.endsWith('covers.mjs')) {
   const jobs = [
     ['albion-final-oct31', 'albion-life-2026-10-cover'],
     ['albion-november', 'albion-life-2026-11-cover'],
+    // The owner's exported page JPG (publication-assets/MapleMeadows-Dec-2026, page 1) is already the trimmed 8.5x11 page, so no trim.
+    ['maple-meadows-2026-12-page1', 'maple-meadows-2026-12-cover', { trim: false }],
   ];
   const log = {};
-  for (const [src, name] of jobs) {
-    const r = await trimCover(`${dir}/${src}.png`, `${out}/${name}.jpg`);
+  for (const [src, name, opts] of jobs) {
+    const input = existsSync(`${dir}/${src}.jpg`) ? `${dir}/${src}.jpg` : `${dir}/${src}.png`;
+    const r = await trimCover(input, `${out}/${name}.jpg`, opts);
     const ratio = +(r.width / r.height).toFixed(4);
     log[name] = {
       master: `${src}.png (rendered from the owner's PDF, outside the repo)`,

@@ -478,6 +478,20 @@
   margin: 0 0 var(--space-4);
 }
 
+.pg-split.is-cover > .pg-cover {
+  max-width: 22rem;
+}
+
+@media (width >= 64em) {
+  .pg-split.is-cover > :first-child {
+    grid-column: 1 / span 3;
+  }
+
+  .pg-split.is-cover > :last-child {
+    grid-column: 5 / span 6;
+  }
+}
+
 .pg-grid3 > li {
   margin: 0;
 }

@@ -28,5 +28,14 @@
    "bytes": 1058447,
    "ratio": 0.7773
   }
+ },
+ "maple-meadows-2026-12-cover": {
+  "master": "maple-meadows-2026-12-page1.png (rendered from the owner's PDF, outside the repo)",
+  "output": {
+   "width": 2000,
+   "height": 2588,
+   "bytes": 770738,
+   "ratio": 0.7728
+  }
  }
 }

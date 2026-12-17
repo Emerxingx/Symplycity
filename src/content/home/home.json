@@ -60,6 +60,20 @@
         "action": "About the magazine"
       },
       {
+        "title": "SymplyCity: Maple Meadows",
+        "community": "Maple Ridge & Pitt Meadows",
+        "month": "2026-12",
+        "status": "upcoming",
+        "cover": {
+          "src": "magazine-preview/maple-meadows-2026-12-cover.jpg",
+          "alt": "Cover of SymplyCity: Maple Meadows, December 2026: The Smile Makers, the team of Maple Ridge Ortho in an autumn park",
+          "decorative": false,
+          "focus": "top"
+        },
+        "href": "/maple-meadows/",
+        "action": "About the magazine"
+      },
+      {
         "title": "Albion Life",
         "community": "Albion and Kanaka Creek, Maple Ridge",
         "month": "2026-11",
@@ -286,8 +300,8 @@
       "focus": "centre"
     },
     "advertise": {
-      "src": "stock-preview/stock-alouette-kayak-rack.jpg",
-      "alt": "Kayaks racked beside Alouette Lake",
+      "src": "magazine-preview/mockup-three-covers.jpg",
+      "alt": "Three SymplyCity and Albion Life magazine covers: Maple Meadows December 2026, Albion Life October and November 2026",
       "decorative": false,
       "focus": "centre"
     },

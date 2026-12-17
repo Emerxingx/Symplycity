@@ -1,13 +1,19 @@
 ---
 import PageHero from '../../components/page/PageHero.astro';
 import Figure from '../../components/page/Figure.astro';
+import BlockImage from '../../components/blocks/BlockImage.astro';
 import Base from '../../layouts/Base.astro';
+import { home } from '../../lib/home';
 import { NOMINATE_HREF } from '../../lib/nav';
 import { site } from '../../lib/site';
 import { longDate, organization, PAGES, PERIODICAL_ID, periodical, webPage } from '../../lib/seo';
 
 const page = PAGES.city;
 const graph = [organization(), periodical(), webPage(page, 'CollectionPage', PERIODICAL_ID)];
+// The December 2026 cover is the owner's own artwork, in local preview until its web releases are in.
+const december = home.rail.editions.find(
+  (e) => e.href === PAGES.city.path && e.month === '2026-12',
+);
 const promises = [
   'Everyone we feature signs a story and photo release before anything is published.',
   "Children appear only with a parent's or guardian's consent.",
@@ -32,6 +38,24 @@ const promises = [
       </a>
     </Fragment>
   </PageHero>
+
+  {december && (
+    <section class="pg-section" aria-labelledby="s-cover">
+      <div class="pg-wrap pg-split is-cover">
+        <figure class="pg-cover">
+          <BlockImage image={december.cover} sizes="(width >= 64em) 22rem, 100vw" />
+        </figure>
+        <div>
+          <p class="kicker">December 2026 edition</p>
+          <h2 id="s-cover">The Smile Makers</h2>
+          <p class="pg-prose">
+            The cover story is the team at Maple Ridge Ortho, an all-female team whose story fills
+            the centre pages.
+          </p>
+        </div>
+      </div>
+    </section>
+  )}
 
   <section class="pg-section" aria-labelledby="s-stories">
     <div class="pg-wrap pg-split">
