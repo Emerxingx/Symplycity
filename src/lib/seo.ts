@@ -34,7 +34,7 @@ export const PAGES = {
     path: '/advertise/',
     title: `Advertise in Your Local Community Magazine | ${site.brandName}`,
     description:
-      "Advertise in SymplyCity, the free community magazine built around local stories. Find your city's magazine or tell us your postal/ZIP code. Rates: ask us.",
+      "Advertise in SymplyCity, the free community magazine built around local stories. Find your city's magazine or tell us your postal code. Rates: ask us.",
   },
   advertise: {
     path: '/maple-meadows/advertise/',
