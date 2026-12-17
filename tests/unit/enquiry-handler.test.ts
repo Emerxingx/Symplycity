@@ -28,9 +28,25 @@ describe('api/enquiry.php (static checks; NOT a runtime test)', () => {
     expect(php).toContain('422');
     expect(php).toContain('privacy consent is required');
   });
+  it('shows the thanks page once, only after the enquiry was stored or mailed', () => {
+    const thanks = [...php.matchAll(/enq_redirect\('\/enquiry\/thanks\/'\)/g)];
+    expect(thanks).toHaveLength(1);
+    expect(thanks[0].index).toBeGreaterThan(php.indexOf('if (!$stored && !$sent)'));
+  });
+  it('answers bot trap, link filter and rate limit with a page that says nothing was sent', () => {
+    for (const marker of [
+      'We could not accept this message',
+      'Too many messages came from this connection',
+    ]) {
+      expect(php).toContain(marker);
+    }
+    expect(php.match(/Nothing was sent/g)?.length).toBeGreaterThanOrEqual(4);
+    expect(php).toContain('429');
+    expect(php).not.toMatch(/enq_redirect\([^)]*\); \/\/ (the one silent drop|link spam)/);
+  });
   it('only redirects to fixed paths (no open redirect)', () => {
-    const targets = [...php.matchAll(/enq_redirect\(([^)]*)\)/g)].map((m) => m[1]);
-    for (const t of targets) expect(t).toMatch(/^'\/enquiry\/thanks\/'$|^string \$path$|^\$/);
+    for (const m of php.matchAll(/enq_redirect\(([^)]*)\)/g))
+      expect(m[1]).toMatch(/^'\/enquiry\/thanks\/'$|^string \$path$/);
     expect(php).toContain("'/become-a-publisher/' : '/contact/'");
   });
   it('matches the form field ids', () => {

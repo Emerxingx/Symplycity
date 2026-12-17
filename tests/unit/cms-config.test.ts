@@ -252,7 +252,8 @@ describe('owner-only site data collections', () => {
     const { readFileSync } = await import('node:fs');
     const site = JSON.parse(readFileSync('src/content/settings/site.json', 'utf8'));
     const cmsKeys = file('settings').fields.map((f: any) => f.name);
-    for (const k of Object.keys(site)) if (k !== 'social') expect(cmsKeys).toContain(k);
+    for (const k of Object.keys(site)) expect(cmsKeys).toContain(k); // every key, no exclusions
+    expect(site.social).toBeUndefined(); // deprecated: official accounts live in src/data/social.json
     const social = JSON.parse(readFileSync('src/data/social.json', 'utf8'));
     const accountKeys = file('social').fields[0].fields.map((f: any) => f.name);
     for (const k of Object.keys(social.accounts[0])) expect(accountKeys).toContain(k);

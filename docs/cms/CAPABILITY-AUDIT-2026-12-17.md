@@ -13,13 +13,13 @@ Read-only audit of the worktree by a subagent, spot-checked by the orchestrator.
 | 5 | Photos and videos | PARTIAL | Image widget (alt, credit, focus) and video file widget exist. Editor must also add a row in `docs/media/register.csv`. |
 | 6 | Navigation, banners, buttons, links | PARTIAL | Banners and button targets editable. Menu, footer and link register are code. |
 | 7 | SEO and AEO metadata | PARTIAL | Per-page SEO on CMS pages only. Coded pages use `PAGES` in `seo.ts`. No AEO fields. |
-| 8 | Social links | OUTSTANDING (as CMS) | `src/data/social.json` is validated but not a CMS collection. |
-| 9 | Advertising and publisher enquiries | PARTIAL | Routing data in `cities/*.json` and `settings/site.json`, not CMS collections. Advertiser handler `lead.php` exists (untested without PHP); `enquiry.php` written, untested. |
+| 8 | Social links | PARTIAL (config only) | Editable in CMS collection `site-data` > Official social accounts (owner only), validated by `social.ts` at build. Not demonstrated through a signed-in admin; the unused `social` key in settings was removed (deprecated). |
+| 9 | Advertising and publisher enquiries | PARTIAL | Routing data in `cities/*.json` and `settings/site.json`, not CMS collections. Advertiser handler `lead.php` exists (untested without PHP); `enquiry.php` written, untested. Recipients and `city` routing still live in `cities/*.json` (owner-only, not a CMS collection). |
 | 10 | Users, roles, approvals | PARTIAL | Editorial workflow exists; users are GitHub accounts invited by the owner; required checks and code-owner rules not enforced yet (GitHub plan cost). |
 | 11 | Preview, schedule, publish, roll back | PARTIAL | Preview not run; schedule only for banner dates; rollback via `deploy.yml` `rollback_sha` or git revert. |
 
 ## Feasible inside the existing architecture (priority order)
-1. CMS file collections for files that already exist and are schema-validated: `settings/site.json`, `cities`, `src/data/social.json`, `team`, `links` (owner-only in `cms-scope`).
+1. CMS file collections for existing validated files. DONE: settings, social, navigation, team. STILL TO DO: `cities` (publisher lead_email, status) and `links`.
 2. Data-driven navigation and footer (one JSON file; keep the approved masthead and Menu).
 3. Move About, Advertise, Contact, Mission and Vision, Become a Publisher copy into CMS entries while keeping coded templates.
 4. `seo-overrides` collection read by `seo.ts`.

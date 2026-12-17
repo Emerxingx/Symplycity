@@ -10,7 +10,8 @@
     "email": "info@emerxing.com",
     "mailing_address": "EmerXing Media. Vancouver, BC, Canada"
   },
-  "booking": { "calendly_url": "https://calendly.com/emerxing" },
-  "social": {},
+  "booking": {
+    "calendly_url": "https://calendly.com/emerxing"
+  },
   "legal_entity": "EmerXing Media"
 }

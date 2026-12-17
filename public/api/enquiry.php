@@ -1,7 +1,8 @@
 <?php
 // POST /api/enquiry.php: the Contact Us and Become a Publisher enquiry forms (owner directive Dec 17).
 // Same rules as lead.php: validate on the server, store first, mail through the cPanel server's own mail,
-// and say "thanks" ONLY after the enquiry was stored or mailed. Nothing is claimed otherwise.
+// and show the thanks page ONLY after the enquiry was stored or mailed. Every other outcome (bad input, bot trap,
+// link filter, rate limit, no storage and no mail) is answered with a page that says nothing was sent.
 // Server-only settings live in ~/symplycity-private/config.php (never in git; shared with lead.php):
 //   <?php return ['salt' => '<40+ random characters>'];
 // Enquiries and rate-limit files: ~/symplycity-private/{enquiries,ratelimit}/ (staging/ off production).
@@ -126,7 +127,8 @@ if (array_diff(array_keys($_POST), array_keys($allowed))) {
 }
 $return = ($_POST['return'] ?? '') === '/become-a-publisher/' ? '/become-a-publisher/' : '/contact/'; // never an open redirect
 if (trim((string) ($_POST['company_website'] ?? '')) !== '') {
-    enq_redirect('/enquiry/thanks/'); // the one silent drop: a bot filled the hidden field
+    // A bot filled the hidden field. Dropped, but never confirmed: the answer says nothing was sent.
+    enq_page(422, 'We could not accept this message', '<p>Nothing was sent. If you are a person, please email <a href="mailto:' . ENQ_HQ_EMAIL . '">' . ENQ_HQ_EMAIL . '</a> instead.</p>');
 }
 $clean = [];
 $problems = [];
@@ -155,7 +157,8 @@ if (($clean['privacy'] ?? '') !== 'yes') {
     $problems[] = 'privacy consent is required';
 }
 if (preg_match_all('#https?://|www\.#i', implode(' ', $clean)) > 3) {
-    enq_redirect('/enquiry/thanks/'); // link spam: dropped quietly, like the honeypot
+    // Link spam: dropped, and honestly answered (nothing was sent).
+    enq_page(422, 'We could not accept this message', '<p>Nothing was sent: the message has too many web links. Please remove some, or email <a href="mailto:' . ENQ_HQ_EMAIL . '">' . ENQ_HQ_EMAIL . '</a>.</p>');
 }
 if ($problems) {
     $li = implode('', array_map(fn($p) => '<li>' . htmlspecialchars($p, ENT_QUOTES, 'UTF-8') . '</li>', array_unique($problems)));
@@ -168,7 +171,8 @@ $staging = !(isset($config['production']) && $config['production'] === true);
 $data = $staging ? "$dir/staging" : $dir;
 @mkdir($data, 0700);
 if (enq_throttled($data, $salt, $now)) {
-    enq_redirect('/enquiry/thanks/');
+    header('Retry-After: 3600');
+    enq_page(429, 'Please try again later', '<p>Nothing was sent. Too many messages came from this connection. Please try again in an hour, or email <a href="mailto:' . ENQ_HQ_EMAIL . '">' . ENQ_HQ_EMAIL . '</a>.</p>');
 }
 
 // 5. Store first (one JSON line, mode 0600), then mail.
