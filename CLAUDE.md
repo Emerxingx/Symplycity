@@ -15,3 +15,6 @@ OWNER-APPROVED DESIGN BASELINE (Dec 17, 2026, permanent): the masthead keeps its
 visible "Menu" label at every width (never horizontal tabs), and the Discover our magazines showcase keeps its approved
 layout. Read `docs/design/OWNER-APPROVED-DESIGN-BASELINE.md` before touching the header, the magazine rail or cards, and run
 `npx playwright test visual-baseline` after any CSS or component change. Agent design preferences never override it.
+
+OWNER CORRECTION (Dec 17): the Latest edition announcement strip is removed everywhere (above the masthead and inside Discover our
+magazines). Never restore or relocate it during audits or redesigns; the showcase layout is the approved baseline.

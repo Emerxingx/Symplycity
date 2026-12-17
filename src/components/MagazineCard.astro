@@ -17,7 +17,7 @@ const t = cardText(e);
 ---
 
 <li class="issue">
-  <a class="issue-cover" href={e.href} tabindex="-1" aria-hidden="true">
+  <a class="issue-cover" href={e.edition_href ?? e.href} tabindex="-1" aria-hidden="true">
     {e.cover ? (
       <BlockImage image={e.cover} sizes={sizes} />
     ) : (
@@ -34,7 +34,7 @@ const t = cardText(e);
     <time datetime={t.datetime}>{t.edition}</time>
   </p>
   {!(t.upcoming && t.annual) ? (
-    <a class="link-editorial" href={e.href}>
+    <a class="link-editorial" href={e.edition_href ?? e.href}>
       {e.action}
       <span class="visually-hidden">
         : {t.title}, {t.label}, {t.edition}

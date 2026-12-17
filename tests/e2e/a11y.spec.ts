@@ -93,10 +93,8 @@ for (const row of urls.pages) {
   });
 }
 
-const PHONE = { width: 360, height: 740 };
 
-// Edition announcement (owner directive Dec 17): no strip above the masthead; the static announcement sits in
-// the Discover our magazines section, between the heading and the cards.
+// No strip above the masthead (owner directive Dec 17); the announcement that replaced it was removed too.
 test('no announcement strip above the masthead; the header is the first landmark', async ({
   page,
 }) => {
@@ -109,41 +107,21 @@ test('no announcement strip above the masthead; the header is the first landmark
   expect(firstTop, 'masthead starts at the top of the page').toBeLessThanOrEqual(1);
 });
 
-test('edition announcement sits between the section heading and the cards, and never moves', async ({
+// Owner correction (Dec 17): the Latest edition announcement is removed for good; the showcase is the approved one.
+test('no latest-edition announcement anywhere on the homepage; cards link to their own editions', async ({
   page,
 }) => {
-  await page.setViewportSize(PHONE);
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await visit(page, '/');
-  const order = await page.evaluate(() => {
-    const y = (sel: string) => document.querySelector(sel)!.getBoundingClientRect().top;
-    return { head: y('#hc-mag'), notice: y('.edition-notice'), cards: y('.rail') };
-  });
-  expect(order.head).toBeLessThan(order.notice);
-  expect(order.notice).toBeLessThan(order.cards);
-  const motion = await page
-    .locator('.edition-notice')
-    .evaluate((el) =>
-      [el, ...el.querySelectorAll('*')].some((n) => getComputedStyle(n).animationName !== 'none'),
-    );
-  expect(motion).toBe(false);
-});
-
-test('edition announcement links have usable targets (24 px minimum, WCAG 2.5.8) and go to their own destinations', async ({
-  page,
-}) => {
-  await page.setViewportSize(PHONE);
-  await visit(page, '/');
-  const links = page.locator('.edition-notice a');
-  const n = await links.count();
-  expect(n).toBeGreaterThan(0);
-  for (let i = 0; i < n; i++) {
-    const box = (await links.nth(i).boundingBox())!;
-    expect.soft(box.height, `target height of link ${i}`).toBeGreaterThanOrEqual(24);
-  }
-  const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  await expect(page.locator('.edition-notice')).toHaveCount(0);
+  const text = await page.locator('.hc-magazines').innerText();
+  expect(text).not.toMatch(/latest edition/i);
+  expect(text).not.toMatch(/view edition/i);
+  const hrefs = await page
+    .locator('.hc-magazines .rail-track a.link-editorial')
+    .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   expect(hrefs).toContain('/albion-life/2026-11/');
-  expect(hrefs).toContain('/albion-life/');
+  expect(hrefs).toContain('/albion-life/2026-10/');
+  await expect(page.locator('.hc-magazines a[href="/albion-life/"]')).toHaveCount(1);
 });
 
 // OWNER-APPROVED (Dec 17): the right-aligned hamburger Menu with its "Menu" label at every width; no horizontal tabs.

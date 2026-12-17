@@ -6,7 +6,6 @@
 import type { Home } from '../../lib/home';
 import { PAGES } from '../../lib/seo';
 import MagazineCard from '../MagazineCard.astro';
-import EditionAnnouncement from './EditionAnnouncement.astro';
 
 interface Props {
   rail: Home['rail'];
@@ -31,7 +30,6 @@ const drift = rail.editions.length >= 6;
         </button>
       </div>
     </div>
-    <EditionAnnouncement editions={rail.editions} />
     <div
       class:list={['rail', { 'is-few': rail.editions.length <= 4 }]}
       style={`--issues:${rail.editions.length}`}

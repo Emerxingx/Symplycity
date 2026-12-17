@@ -3,7 +3,7 @@
 // rendered design changed. If the change is an AUTHORISED content update (a new edition, a new cover), review
 // the diff and refresh with `npx playwright test visual-baseline --update-snapshots`; if it is a design change,
 // it needs the owner's approval first (docs/design/OWNER-APPROVED-DESIGN-BASELINE.md).
-// The edition announcement line is excluded from the rail shots so a new release does not look like a regression.
+// The showcase has no announcement line (removed by the owner, Dec 17); do not restore it.
 import { expect, test } from '@playwright/test';
 import { visit } from './support';
 

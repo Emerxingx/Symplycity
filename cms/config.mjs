@@ -362,13 +362,7 @@ export const homeCollection = () => ({
                 str('action', 'Link text'),
                 {
                   ...str('edition_href', "This edition's own page", {
-                    hint: 'Optional site path, like /albion-life/2026-11/. The homepage announcement\'s "View edition" link; falls back to the link above.',
-                  }),
-                  required: false,
-                },
-                {
-                  ...str('archive_href', "This title's archive", {
-                    hint: 'Optional site path, like /albion-life/. The announcement\'s "Magazine archive" link; falls back to /magazines/.',
+                    hint: 'Optional site path, like /albion-life/2026-11/. The card links here; falls back to the link above.',
                   }),
                   required: false,
                 },

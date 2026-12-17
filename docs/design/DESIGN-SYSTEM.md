@@ -60,7 +60,7 @@
 | Component | D21 |
 |---|---|
 | Header | white, wordmark lockup (BRAND §3); nav DM Sans 500 16 px black; active item red with a 2 px underline; "Book a call" primary button |
-| Edition announcement (EditionAnnouncement) | Light, static, in Discover our magazines under the heading: red uppercase label, black serif title, hairline rules, underlined links; no black or red band, no motion (replaced the black running banner, Dec 17) |
+| Edition announcement | None. The black running banner and the light announcement line that replaced it were both removed by the owner (Dec 17); do not restore either |
 | Hero | `--color-bg-alt` band or white; serif display headline at 700; lede in serif `--text-dek` |
 | Kicker | DM Sans 700, uppercase, 0.06em, red; **no decorative bar** |
 | Buttons | primary: #BC0000, white label, hover #900000, radius 4. Secondary: white, black 2 px border, black label, hover #F5F5F5. On #111: the primary is a white fill with a #111 label, hovering to #E2E2E2, and the secondary is transparent with a white border and label, hovering to #333. Red on #111 does not appear |
