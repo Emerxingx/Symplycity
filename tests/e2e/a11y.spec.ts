@@ -93,64 +93,75 @@ for (const row of urls.pages) {
   });
 }
 
-// Banner rules: ux-spec 06 §3 and 07 D10 (the PR #20 behaviour is canonical). The banner moves on
-// phones; checks run at 360 px, where it has to move and still be readable.
 const PHONE = { width: 360, height: 740 };
-const animation = (page: Page) =>
-  page
-    .locator('aside[aria-label] a')
-    .first()
-    .evaluate((el) => getComputedStyle(el.parentElement!).animationName);
 
-test('running banner moves, and a visible control stops it (2.2.2)', async ({ page }) => {
+// Edition announcement (owner directive Dec 17): no strip above the masthead; the static announcement sits in
+// the Discover our magazines section, between the heading and the cards.
+test('no announcement strip above the masthead; the header is the first landmark', async ({
+  page,
+}) => {
+  await visit(page, '/');
+  await expect(page.locator('aside.ticker')).toHaveCount(0);
+  const firstTop = await page.evaluate(() => {
+    const header = document.querySelector('header.site-header')!;
+    return header.getBoundingClientRect().top;
+  });
+  expect(firstTop, 'masthead starts at the top of the page').toBeLessThanOrEqual(1);
+});
+
+test('edition announcement sits between the section heading and the cards, and never moves', async ({
+  page,
+}) => {
   await page.setViewportSize(PHONE);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await visit(page, '/');
-  expect(await animation(page)).not.toBe('none');
-  // The label is the visible control (the checkbox itself may be visually hidden).
-  const pause = page.locator('aside[aria-label] label').first();
-  await expect(pause).toBeVisible();
-  await expect(pause).toHaveText(/pause/i);
-  await pause.click();
-  expect(await animation(page)).toBe('none');
+  const order = await page.evaluate(() => {
+    const y = (sel: string) => document.querySelector(sel)!.getBoundingClientRect().top;
+    return { head: y('#hc-mag'), notice: y('.edition-notice'), cards: y('.rail') };
+  });
+  expect(order.head).toBeLessThan(order.notice);
+  expect(order.notice).toBeLessThan(order.cards);
+  const motion = await page
+    .locator('.edition-notice')
+    .evaluate((el) =>
+      [el, ...el.querySelectorAll('*')].some((n) => getComputedStyle(n).animationName !== 'none'),
+    );
+  expect(motion).toBe(false);
 });
 
-test('running banner stops on link focus', async ({ page }) => {
+test('edition announcement links have usable targets (24 px minimum, WCAG 2.5.8) and go to their own destinations', async ({
+  page,
+}) => {
   await page.setViewportSize(PHONE);
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await visit(page, '/');
-  await page.locator('aside[aria-label] a').first().focus();
-  expect(await animation(page)).toBe('none');
+  const links = page.locator('.edition-notice a');
+  const n = await links.count();
+  expect(n).toBeGreaterThan(0);
+  for (let i = 0; i < n; i++) {
+    const box = (await links.nth(i).boundingBox())!;
+    expect.soft(box.height, `target height of link ${i}`).toBeGreaterThanOrEqual(24);
+  }
+  const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  expect(hrefs).toContain('/albion-life/2026-11/');
+  expect(hrefs).toContain('/albion-life/');
 });
 
-test('running banner pause target is at least 44 px (spec 06 §3)', async ({ page }) => {
-  await page.setViewportSize(PHONE);
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
+test('desktop shows the full navigation, not a hamburger, from 1152 px', async ({ page }) => {
+  for (const width of [1152, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await visit(page, '/');
+    await expect(page.locator('.nav-desktop')).toBeVisible();
+    await expect(page.locator('.menu')).toBeHidden();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(overflow, `no horizontal overflow at ${width}`).toBe(false);
+    const fits = await page
+      .locator('.nav-desktop ul')
+      .evaluate((ul) => ul.scrollWidth <= ul.clientWidth + 1);
+    expect(fits, `nav fits at ${width}`).toBe(true);
+  }
+  await page.setViewportSize({ width: 1024, height: 900 });
   await visit(page, '/');
-  const label = page.locator('aside[aria-label] label').first();
-  const box = (await label.boundingBox())!;
-  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
-});
-
-test('running banner text slot is readable on a phone (architect, M3 review)', async ({ page }) => {
-  await page.setViewportSize(PHONE);
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await visit(page, '/');
-  const slot = (await page
-    .locator('aside[aria-label] a')
-    .first()
-    .evaluate((a) => {
-      return a.closest('aside')!.querySelector('.ticker-window, a')!.getBoundingClientRect().width;
-    })) as number;
-  expect(slot, 'visible text width at 360 px').toBeGreaterThanOrEqual(280);
-});
-
-test('running banner never moves under reduced motion; no pause control', async ({ page }) => {
-  await page.setViewportSize(PHONE);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await visit(page, '/');
-  expect(await animation(page)).toBe('none');
-  const banner = page.locator('aside[aria-label]').first();
-  await expect(banner.locator('input[type="checkbox"]')).toBeHidden();
-  await expect(banner.locator('label')).toBeHidden();
+  await expect(page.locator('.menu')).toBeVisible();
 });

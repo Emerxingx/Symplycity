@@ -60,15 +60,15 @@
 | Component | D21 |
 |---|---|
 | Header | white, wordmark lockup (BRAND §3); nav DM Sans 500 16 px black; active item red with a 2 px underline; "Book a call" primary button |
-| Running banner (EditionTicker) | #111, white text in DM Sans; "New edition" badge red with white text |
+| Edition announcement (EditionAnnouncement) | Light, static, in Discover our magazines under the heading: red uppercase label, black serif title, hairline rules, underlined links; no black or red band, no motion (replaced the black running banner, Dec 17) |
 | Hero | `--color-bg-alt` band or white; serif display headline at 700; lede in serif `--text-dek` |
 | Kicker | DM Sans 700, uppercase, 0.06em, red; **no decorative bar** |
-| Buttons | primary: #BC0000, white label, hover #900000, radius 4. Secondary: white, black 2 px border, black label, hover #F5F5F5. On #111: the primary is a white fill with a #111 label, hovering to #E2E2E2, and the secondary is transparent with a white border and label, hovering to #333. Red on #111 appears only on the NEW EDITION pill |
+| Buttons | primary: #BC0000, white label, hover #900000, radius 4. Secondary: white, black 2 px border, black label, hover #F5F5F5. On #111: the primary is a white fill with a #111 label, hovering to #E2E2E2, and the secondary is transparent with a white border and label, hovering to #333. Red on #111 does not appear |
 | Advertise CTA order (architect, D21 final) | national /advertise/: "Find your magazine" is the primary, routing to the city publisher (03 P4a), and "Book a call" (HQ) is the secondary fallback. On /{city}/advertise/ the order flips: "Book a call" is the primary |
 | Cards | white, 1 px `--color-rule` border, radius 4, no shadow, **no coloured top stripe**; hover turns the border black; titles in serif at `--text-card` |
 | Cover tiles | as cards; month label is the kicker style |
 | Forms | DM Sans labels at 600, inputs 16 px with a #6F6F6F border, radius 2, focus ring 2 px #BC0000 with a 2 px white offset (white on #111); errors #900000 with text and an icon |
-| Inverse bands and ticker | #111, white headings and text, #A7A8AB secondary text, links white and underlined, white focus ring; red only on the NEW EDITION pill (white on #BC0000) |
+| Inverse bands | #111, white headings and text, #A7A8AB secondary text, links white and underlined, white focus ring |
 | Footer | #111, inverse wordmark and tagline, DM Sans headings 700 and links, legal line #A7A8AB |
 | OG cards | BRAND §7 |
 | City colourway | no longer changes the UI (`--city-accent` = brand red). `City.colourway` stays in the CMS schema, unused by the theme |

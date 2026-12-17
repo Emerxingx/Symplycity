@@ -4,7 +4,7 @@
 // and the three initial Ys of the tagline in the brand red, every other letter black. It is for LIGHT grounds
 // only: black lettering never sits on a dark band (the footer has a light brand area for it). The seal is
 // the approved artwork, unmodified; its own ring lettering is decorative, so the image has no alt text and
-// the name beside it is the accessible name. Never place this where the name or tagline already shows.
+// the name beside it is the accessible name. The masthead link has no aria-label, so its name is the visible words (WCAG 2.5.3) plus a hidden ", home". Never place this where the name or tagline already shows.
 import seal from '../assets/brand/symplycity-seal.svg';
 import BrandText from './BrandText.astro';
 import TaglineText from './TaglineText.astro';
@@ -20,11 +20,7 @@ const { size = 'header', href } = Astro.props;
 const Tag = href ? 'a' : 'div';
 ---
 
-<Tag
-  class:list={['lockup', `is-${size}`]}
-  href={href}
-  aria-label={href ? `${site.brandName}, home` : undefined}
->
+<Tag class:list={['lockup', `is-${size}`]} href={href}>
   <img class="seal" src={seal.src} width="64" height="64" alt="" />
   <span class="text">
     <span class="name">
@@ -33,6 +29,7 @@ const Tag = href ? 'a' : 'div';
     <span class="tag">
       <TaglineText />
     </span>
+    {href && <span class="visually-hidden">, home</span>}
   </span>
 </Tag>
 

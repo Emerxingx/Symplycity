@@ -1,3 +1,4 @@
+/* global document */
 // Promotional cover for the Maple Meadows 2027 Annual City Edition (owner directive Dec 17). It is clearly a
 // coming-soon promotion, not the published cover. Photo: the owner's own Pitt Meadows autumn trees (master kept
 // outside the repo), cropped to the 17:22 cover ratio and lightly corrected; the SymplyCity seal is the approved
@@ -8,7 +9,8 @@ import sharp from 'sharp';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const MASTER = 'C:/dev/symplycity-planning/media-library/masters-selected/pitt-meadows-autumn-trees.jpg';
+const MASTER =
+  'C:/dev/symplycity-planning/media-library/masters-selected/pitt-meadows-autumn-trees.jpg';
 const WORK = 'C:/dev/symplycity-planning/media-library/working-promo';
 const OUT = 'src/assets/promo/maple-meadows-2027-annual-promo-cover.jpg';
 mkdirSync(WORK, { recursive: true });
@@ -75,5 +77,8 @@ const render = async (key) => {
 };
 for (const k of Object.keys(variants)) await render(k);
 // The chosen variation (default a) becomes the delivered artwork; all three stay in the working folder.
-await sharp(`${WORK}/promo-${pick ?? 'a'}.png`).resize(2000, 2588).jpeg({ quality: 86, mozjpeg: true }).toFile(OUT);
+await sharp(`${WORK}/promo-${pick ?? 'a'}.png`)
+  .resize(2000, 2588)
+  .jpeg({ quality: 86, mozjpeg: true })
+  .toFile(OUT);
 console.log('wrote', OUT, 'variation', pick ?? 'a');

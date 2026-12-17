@@ -39,7 +39,6 @@ const mail = (subject: string) =>
   `mailto:${site.contact.email}?subject=${encodeURIComponent(subject)}`;
 const book = headerBookHref('/');
 const [lead, ...rest] = home.stories;
-const latest = home.rail.editions.find((e) => e.status !== 'upcoming') ?? home.rail.editions[0]!;
 const full = variant !== 'a';
 ---
 
@@ -69,17 +68,6 @@ const full = variant !== 'a';
           </TargetLink>
         </p>
       </div>
-      <aside class="hc-hero-side" aria-label="Latest edition">
-        <p class="kicker">Latest edition</p>
-        <p class="hc-edition-name">
-          {latest.title}, {monthName(latest.month)}
-        </p>
-        <p>
-          <a class="hc-edition-link" href={latest.href}>
-            {latest.action}
-          </a>
-        </p>
-      </aside>
     </div>
   </section>
 

@@ -87,6 +87,8 @@
           "focus": "top"
         },
         "href": "/albion-life/",
+        "edition_href": "/albion-life/2026-11/",
+        "archive_href": "/albion-life/",
         "action": "About this edition",
         "edition_type": "historical"
       },
@@ -102,6 +104,8 @@
           "focus": "top"
         },
         "href": "/albion-life/",
+        "edition_href": "/albion-life/2026-10/",
+        "archive_href": "/albion-life/",
         "action": "About this edition",
         "edition_type": "historical"
       }

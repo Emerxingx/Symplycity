@@ -353,9 +353,25 @@ export const homeCollection = () => ({
                 select('status', 'Status', ['published', 'archive', 'upcoming'], {
                   hint: 'upcoming = no reading action yet.',
                 }),
-                { ...homeImage('cover', 'Cover (3:4, at least 1200 x 1600)'), required: false, hint: 'Leave empty until an approved cover exists: the card shows a coming-soon panel.' },
+                {
+                  ...homeImage('cover', 'Cover (3:4, at least 1200 x 1600)'),
+                  required: false,
+                  hint: 'Leave empty until an approved cover exists: the card shows a coming-soon panel.',
+                },
                 str('href', 'Link', { hint: 'A site path, like /albion-life/' }),
                 str('action', 'Link text'),
+                {
+                  ...str('edition_href', "This edition's own page", {
+                    hint: 'Optional site path, like /albion-life/2026-11/. The homepage announcement\'s "View edition" link; falls back to the link above.',
+                  }),
+                  required: false,
+                },
+                {
+                  ...str('archive_href', "This title's archive", {
+                    hint: 'Optional site path, like /albion-life/. The announcement\'s "Magazine archive" link; falls back to /magazines/.',
+                  }),
+                  required: false,
+                },
               ],
             },
           ],

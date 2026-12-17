@@ -2,11 +2,11 @@
 // Corporate masthead (owner decision, Dec 16). It names the company, never one city or magazine: the approved
 // SymplyCity logo, with the exact tagline directly beneath it, then the primary navigation, Home first.
 // A city or magazine page carries its own title beneath (PageHero), not here. No phone number.
-// No JS: below 1440 px the menu is a native <details> disclosure.
+// No JS. Full navigation from 1152 px: on its own row under the brand from 1152 px, beside it from 1360 px.
+// Below 1152 px the menu is a native <details> disclosure.
 import { site } from '../../lib/site';
 import BrandLockup from '../BrandLockup.astro';
 import Icon from '../Icon.astro';
-import { PAGES } from '../../lib/seo';
 import {
   headerBookHref,
   isCurrent,
@@ -118,11 +118,12 @@ const nav = PRIMARY_NAV.map((item) =>
     display: none;
   }
 
-  /* Nav type follows the Broadsheet treatment (13 px, 500, uppercase, 0.06em); eight items fit from 1440 px. */
+  /* Nav type follows the Broadsheet treatment (13 px, 500, uppercase, 0.06em). Eight items need about 925 px:
+     they fit on their own row from 1152 px and beside the brand from 1360 px. */
   .nav-desktop ul {
     display: flex;
     flex-wrap: nowrap;
-    gap: var(--space-4);
+    gap: var(--space-3);
     font-family: var(--font-ui);
     font-size: 0.8125rem;
     font-weight: 500;
@@ -208,20 +209,46 @@ const nav = PRIMARY_NAV.map((item) =>
     border-top: 1px solid var(--color-rule);
   }
 
-  @media (width >= 90em) {
+  @media (width >= 72em) {
     .bar {
-      grid-template-areas: 'brand nav';
-      grid-template-columns: auto 1fr;
+      grid-template-areas:
+        'brand'
+        'nav';
+      grid-template-columns: 1fr;
+      row-gap: var(--space-2);
     }
 
     .nav-desktop {
       grid-area: nav;
       display: block;
-      justify-self: end;
+      padding-top: var(--space-1);
+      border-top: 1px solid var(--color-rule);
+    }
+
+    .nav-desktop ul {
+      justify-content: space-between;
     }
 
     .menu {
       display: none;
+    }
+  }
+
+  @media (width >= 85em) {
+    .bar {
+      grid-template-areas: 'brand nav';
+      grid-template-columns: auto 1fr;
+      row-gap: 0;
+    }
+
+    .nav-desktop {
+      padding-top: 0;
+      border-top: 0;
+      justify-self: end;
+    }
+
+    .nav-desktop ul {
+      justify-content: flex-end;
     }
   }
 </style>

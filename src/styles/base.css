@@ -295,24 +295,14 @@ hr {
 }
 
 /* Icon swaps in the shell. Global because the <svg> is rendered by Icon.astro, outside the scoped
-   styles of EditionTicker and SiteHeader. */
-.ticker-label .icon-play,
-.ticker-pause:checked + .ticker-label .icon-pause,
+   styles of SiteHeader. */
 .menu .icon-close,
 .menu[open] .icon-open {
   display: none;
 }
 
-.ticker-pause:checked + .ticker-label .icon-play,
 .menu[open] .icon-close {
   display: block;
-}
-
-/* Below 360 px the Pause label drops its icons so the first banner row fits beside the kicker. */
-@media (width < 22.5em) {
-  .ticker-label .icon {
-    display: none !important;
-  }
 }
 
 /* --- Links and focus ---------------------------------------------------------------------------- */

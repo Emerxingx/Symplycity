@@ -134,9 +134,12 @@ for (const row of urls.pages) {
       await visit(page, row.path);
       // The corporate phone number was retired (owner, Dec 16): no tel: link on any page.
       expect(await page.locator('a[href^="tel:"]').count()).toBe(0);
+      // The share bar's Email option is a share intent with no address (ShareBar.astro); it is not a contact link.
       for (const h of await page
         .locator('a[href^="mailto:"]')
-        .evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) {
+        .evaluateAll((as) =>
+          as.filter((a) => !a.closest('[data-share]')).map((a) => a.getAttribute('href')!),
+        )) {
         expect(h.replace(/^mailto:/, '').split('?')[0]).toBe(expected.contact.email);
         expect(h, 'mailto carries a subject at most, never a body').not.toMatch(/[?&]body=/i);
       }
@@ -184,7 +187,11 @@ for (const row of urls.pages) {
 test('book a call is one click away on every page', async ({ page }) => {
   for (const row of urls.pages) {
     await visit(page, row.path);
-    await expect(page.locator('a[href="/book/"]').first(), row.path).toBeVisible();
+    // The desktop masthead has no Book a call (corporate nav, Dec 16); the menu panel and the footer carry it.
+    await expect(
+      page.locator('a[href="/book/"]:visible, a[href$="/book/"]:visible').first(),
+      row.path,
+    ).toBeVisible();
   }
 });
 

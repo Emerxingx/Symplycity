@@ -178,19 +178,6 @@
   max-width: 32em;
 }
 
-.hc-hero-side {
-  align-self: end;
-  padding-top: var(--space-4);
-  border-top: var(--rule-width) solid var(--color-heading);
-}
-
-.hc-edition-name {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-card-featured);
-  line-height: var(--leading-card);
-  color: var(--color-heading);
-}
-
 /* Full-bleed (B, C, D): media behind, scrim, white text bottom-left. */
 .hc-hero-full {
   /* A red letter disappears on a darkened photo, as on the black bands. */
@@ -214,14 +201,8 @@
 .hc-hero-full h1,
 .hc-hero-full .kicker,
 .hc-hero-full .hc-tagline,
-.hc-hero-full .hc-edition-name,
-.hc-hero-full .hc-y,
-.hc-hero-full .hc-hero-side .hc-edition-link {
+.hc-hero-full .hc-y {
   color: var(--color-text-inverse);
-}
-
-.hc-hero-full .hc-hero-side {
-  border-color: var(--color-text-inverse);
 }
 
 .hc-hero-full .cta:not(.secondary) {
@@ -253,6 +234,12 @@
 }
 
 /* --- Magazine rail ---------------------------------------------------------------------------- */
+.hc-magazines .rail + .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
 .rail-head {
   display: flex;
   flex-wrap: wrap;
@@ -595,6 +582,7 @@
   }
 
   .rail.is-few + .meta {
+    justify-content: center;
     text-align: center;
   }
 
@@ -621,10 +609,6 @@
 
   .hc-hero-text {
     grid-column: 1 / span 8;
-  }
-
-  .hc-hero-side {
-    grid-column: 10 / span 3;
   }
 
   .hc-hero-full .hc-hero-grid {
@@ -656,8 +640,7 @@
     max-width: none;
   }
 
-  .hc-hero-split .hc-hero-text,
-  .hc-hero-split .hc-hero-side {
+  .hc-hero-split .hc-hero-text {
     grid-column: 1;
   }
 

@@ -58,6 +58,16 @@ export const homeSchema = z
                 cover: imageSchema.optional(),
                 href: z.string().regex(/^\/[a-z0-9/-]*$/),
                 action: text(40),
+                /** The edition's own page, where one exists (the announcement's "View edition"). Falls back to href. */
+                edition_href: z
+                  .string()
+                  .regex(/^\/[a-z0-9/-]*$/)
+                  .optional(),
+                /** The title's own archive, where one exists (the announcement's "Magazine archive"). Falls back to /magazines/. */
+                archive_href: z
+                  .string()
+                  .regex(/^\/[a-z0-9/-]*$/)
+                  .optional(),
               })
               .strict(),
           )
