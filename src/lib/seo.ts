@@ -79,7 +79,7 @@ export const PAGES = {
     path: '/communities/',
     title: `Find Your Community | ${site.brandName}`,
     description:
-      'Maple Ridge and Pitt Meadows are the first community SymplyCity serves. More cities will appear here once their magazines are ready.',
+      'Maple Ridge and Pitt Meadows are the community SymplyCity serves today. More cities will appear here once their magazines are ready.',
   },
   mission: {
     path: '/mission-and-vision/',
@@ -102,7 +102,7 @@ export const PAGES = {
     path: '/albion-life/2026-10/',
     title: `Albion Life, October 2026 Launch Edition | ${site.brandName}`,
     description:
-      'Inside the first edition of Albion Life: a family-run Albion market, a guide to shopping local and the start of a new sports column.',
+      'Inside the October 2026 edition of Albion Life: a family-run Albion market, a guide to shopping local and the start of a new sports column.',
   },
 } as const satisfies Record<string, PageSeo>;
 

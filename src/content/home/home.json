@@ -163,7 +163,7 @@
     }
   ],
   "featured": {
-    "kicker": "Our first city magazine",
+    "kicker": "Our city magazine",
     "heading": "Introducing Maple Meadows",
     "dek": "Two communities. One shared story.",
     "text": "SymplyCity: Maple Meadows is the free community magazine for Maple Ridge and Pitt Meadows. Every cover and centre story features a local family, person, business or organization, in their own words. Paid content is always labelled, and we never print a home address.",
@@ -300,8 +300,8 @@
       "focus": "centre"
     },
     "nominate": {
-      "src": "stock-preview/stock-alouette-picnic.jpg",
-      "alt": "Picnic tables beside Alouette Lake",
+      "src": "original-photos/kanaka-creek-wetland.jpg",
+      "alt": "A quiet creek wetland under a cloudy sky, grassy bank and trees reflected in still water",
       "decorative": false,
       "focus": "centre"
     },
@@ -318,8 +318,8 @@
       "focus": "centre"
     },
     "archive": {
-      "src": "stock-preview/stock-pitt-river-bridge-1915.jpg",
-      "alt": "A historic photograph of the provincial bridge over the Pitt River, opened in 1915",
+      "src": "original-photos/fraser-river-boats-bridge.jpg",
+      "alt": "A fishing boat and a floating boathouse on the Fraser River with a long cable-stayed bridge behind",
       "decorative": false,
       "focus": "centre"
     }
