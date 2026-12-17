@@ -20,18 +20,18 @@ for (const v of WIDTHS) {
     test.use({ viewport: { width: v.width, height: v.height } });
 
     test('corporate masthead with the right-aligned Menu', async ({ page }) => {
-      await visit(page, '/');
+      await visit(page, '/?rail=static');
       await expect(page.locator('.site-header')).toHaveScreenshot(`masthead-${v.name}.png`, SHOT);
     });
 
     test('the Menu opened', async ({ page }) => {
-      await visit(page, '/');
+      await visit(page, '/?rail=static');
       await page.locator('.menu summary').click();
       await expect(page.locator('.site-header')).toHaveScreenshot(`menu-open-${v.name}.png`, SHOT);
     });
 
     test('Discover our magazines: heading and the magazine cards', async ({ page }) => {
-      await visit(page, '/');
+      await visit(page, '/?rail=static');
       await page.locator('.hc-magazines').scrollIntoViewIfNeeded();
       // Covers are lazy: load and decode every one so a blank panel can never become the baseline.
       await page.locator('.hc-magazines .rail img').evaluateAll((imgs) =>
@@ -58,7 +58,7 @@ for (const v of WIDTHS) {
 // The approved structure, independent of pixels: four equal columns on a wide desktop, covers uncropped.
 test('wide desktop keeps four equal-width cards and uncropped covers', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await visit(page, '/');
+  await visit(page, '/?rail=static');
   const cards = page.locator('.hc-magazines .rail-track > li');
   expect(await cards.count()).toBe(4);
   const widths = await cards.evaluateAll((els) =>

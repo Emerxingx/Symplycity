@@ -359,10 +359,13 @@ const CLIENT_JS = new Map([
   ['js/reader.js', /^\/(read|design-concepts\/reader)\/$/],
   // Share bar (Dec 17 social directive): Copy link and device Share, same-origin, no tracking.
   ['js/share.js', /^\/(maple-meadows|albion-life\/\d{4}-\d{2})\/$/],
+  // Menu (owner-approved hamburger, Dec 17): Escape closes it and returns focus. Same-origin, on every page.
+  ['js/menu.js', /^\//],
 ]);
+// rail.js carries the marquee experiment (Dec 17, owner): 12 kB until the owner decides whether it ships.
 const CAP = new Map([
   ['js/hero-video.js', 6144],
-  ['js/rail.js', 6144],
+  ['js/rail.js', 12288],
   ['js/reader.js', 6144],
   ['js/share.js', 2048],
 ]);

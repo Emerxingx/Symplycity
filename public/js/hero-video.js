@@ -1,7 +1,7 @@
 // Hero video (supplementary directive §04). The poster/photo underneath is always the first paint (and
 // the LCP). This script only starts the loop when it is welcome: no reduced-motion preference, no
 // Save-Data, and the browser actually plays it muted and inline. Otherwise the still stays. A visible
-// button pauses and resumes (WCAG 2.2.2); the choice is not stored.
+// icon button (named Pause video / Play video) pauses and resumes (WCAG 2.2.2); the choice is not stored.
 (function () {
   var root = document.querySelector('[data-hero-video]');
   if (!root) return;
@@ -15,7 +15,7 @@
 
   function setState(playing) {
     button.setAttribute('aria-pressed', playing ? 'false' : 'true');
-    button.textContent = playing ? 'Pause video' : 'Play video';
+    button.setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
     root.classList.toggle('is-playing', playing);
   }
 

@@ -13,9 +13,13 @@ test.describe('hero video', () => {
     await expect(page.locator('.hv')).toHaveClass(/is-playing/);
     const toggle = page.locator('[data-hero-toggle]');
     await expect(toggle).toBeVisible();
+    // a discreet icon control, named for assistive technology rather than labelled with text
+    expect(await toggle.innerText()).toBe('');
+    await expect(toggle).toHaveAttribute('aria-label', 'Pause video');
     await toggle.click();
     await expect(video).toHaveJSProperty('paused', true);
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(toggle).toHaveAttribute('aria-label', 'Play video');
     await toggle.click();
     await expect(video).toHaveJSProperty('paused', false);
   });
@@ -35,24 +39,23 @@ test.describe('hero video', () => {
 test.describe('magazine rail', () => {
   test.use({ viewport: { width: 360, height: 800 } });
 
-  test('buttons and arrow keys move the rail on a narrow screen', async ({ page }) => {
+  test('arrow keys and swiping move the rail on a narrow screen, with no arrow buttons', async ({
+    page,
+  }) => {
     await page.goto(HOME);
     const left = () =>
       page.evaluate(() => Math.round(document.querySelector('[data-rail-track]')!.scrollLeft));
-    await expect(page.locator('[data-rail-next]')).toBeVisible();
-    await expect(page.locator('[data-rail-prev]')).toBeDisabled();
-    await page.locator('[data-rail-next]').click();
-    await expect.poll(left).toBeGreaterThan(100);
-    await expect(page.locator('[data-rail-prev]')).toBeEnabled();
+    await expect(page.locator('[data-rail-prev], [data-rail-next]')).toHaveCount(0);
     await page.locator('[data-rail-track]').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(left).toBeGreaterThan(100);
     await page.keyboard.press('ArrowLeft');
     await expect.poll(left).toBe(0);
   });
 
   test('a rail that fits is static: no controls', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(HOME);
-    await expect(page.locator('[data-rail-next]')).toBeHidden();
+    await page.goto(`${HOME}?rail=static`); // MODE A, the approved static grid
     await expect(page.locator('[data-rail-auto]')).toBeHidden();
   });
 });

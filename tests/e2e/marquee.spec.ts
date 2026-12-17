@@ -1,0 +1,196 @@
+// Magazine showcase experiment (owner directive Dec 17, 2026): MODE B, the slow infinite marquee, is the local
+// preview; MODE A (static grid) stays the approved fallback and is what a production build ships.
+// These run against the non-production e2e build, where the marquee is the default and ?rail= switches mode.
+import { expect, test, type Page } from '@playwright/test';
+import { visit } from './support';
+
+const offset = (page: Page) =>
+  page.evaluate(() => {
+    const t = document.querySelector('[data-rail-track]')!;
+    return -new DOMMatrix(getComputedStyle(t).transform).m41;
+  });
+const state = (page: Page) => page.locator('[data-rail]').getAttribute('data-state');
+
+test.describe('marquee at desktop width', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('glides at about 15 px a second, with aria-hidden, untabbable copies and no duplicate image loads', async ({
+    page,
+  }) => {
+    const covers: string[] = [];
+    page.on('request', (r) => {
+      if (/\.(webp|avif|jpe?g|png)(\?|$)/.test(r.url()) && r.resourceType() === 'image')
+        covers.push(r.url());
+    });
+    await visit(page, '/');
+    await page.locator('.hc-magazines').scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-rail]')).toHaveClass(/is-marquee/);
+    const a = await offset(page);
+    await page.waitForTimeout(3000);
+    const speed = ((await offset(page)) - a) / 3;
+    expect(speed, `px/s ${speed}`).toBeGreaterThan(11);
+    expect(speed).toBeLessThan(19);
+    const copies = await page.locator('[data-rail-track] > li[data-clone]').count();
+    expect(copies).toBe(4);
+    const bad = await page.evaluate(() => {
+      const cl = [...document.querySelectorAll('[data-clone]')];
+      return {
+        notHidden: cl.filter((c) => c.getAttribute('aria-hidden') !== 'true').length,
+        tabbable: cl
+          .flatMap((c) => [...c.querySelectorAll<HTMLElement>('a,button')])
+          .filter((e) => e.tabIndex >= 0).length,
+      };
+    });
+    expect(bad).toEqual({ notHidden: 0, tabbable: 0 });
+    expect(new Set(covers).size, 'each cover file is requested once').toBe(covers.length);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(false);
+  });
+
+  test("pauses on hover and keyboard focus; the visitor's Pause is never overridden", async ({
+    page,
+  }) => {
+    await visit(page, '/');
+    await page.locator('.hc-magazines').scrollIntoViewIfNeeded();
+    await page.mouse.move(700, 450);
+    await page.waitForTimeout(400);
+    const h1 = await offset(page);
+    await page.waitForTimeout(1200);
+    expect(Math.abs((await offset(page)) - h1)).toBeLessThan(0.5);
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(1200);
+    expect(await offset(page)).toBeGreaterThan(h1 + 8);
+    // keyboard focus
+    await page.locator('[data-rail-track] > li:not([data-clone]) a.link-editorial').first().focus();
+    await page.waitForTimeout(400);
+    const f1 = await offset(page);
+    await page.waitForTimeout(1000);
+    expect(Math.abs((await offset(page)) - f1)).toBeLessThan(2);
+    // explicit pause survives leaving and re-entering
+    await page.locator('[data-rail-auto]').click();
+    await page.mouse.move(700, 450);
+    await page.mouse.move(5, 5);
+    await page.locator('body').click({ position: { x: 5, y: 300 } });
+    await page.waitForTimeout(400);
+    const p1 = await offset(page);
+    await page.waitForTimeout(1200);
+    expect(Math.abs((await offset(page)) - p1)).toBeLessThan(0.5);
+    await expect(page.locator('[data-rail-auto]')).toHaveAttribute(
+      'aria-label',
+      'Resume scrolling',
+    );
+    expect(await state(page)).toBe('paused');
+  });
+
+  test('arrow keys and the wheel glide the row by hand, also while paused, and the loop never shows a gap', async ({
+    page,
+  }) => {
+    await visit(page, '/');
+    await page.locator('.hc-magazines').scrollIntoViewIfNeeded();
+    await page.locator('[data-rail-auto]').click();
+    await page.mouse.move(5, 5);
+    const gapFree = () =>
+      page.evaluate(() => {
+        const r = document.querySelector('[data-rail]')!.getBoundingClientRect();
+        const li = [...document.querySelectorAll('[data-rail-track] > li')].map((e) =>
+          e.getBoundingClientRect(),
+        );
+        return (
+          Math.min(...li.map((b) => b.left)) <= r.left + 1 &&
+          Math.max(...li.map((b) => b.right)) >= r.right - 1
+        );
+      });
+    await page.locator('[data-rail-track]').focus();
+    const start = await offset(page);
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('ArrowRight');
+      await page.waitForTimeout(900);
+      expect(await gapFree(), `no gap after right ${i + 1}`).toBe(true);
+    }
+    expect(await offset(page)).not.toBeCloseTo(start, 0);
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('ArrowLeft');
+      await page.waitForTimeout(900);
+      expect(await gapFree(), `no gap after left ${i + 1}`).toBe(true);
+    }
+    expect(Math.abs((await offset(page)) - start)).toBeLessThan(2);
+    // a horizontal wheel or trackpad gesture over the row
+    await page.mouse.move(700, 450);
+    const w0 = await offset(page);
+    await page.mouse.wheel(300, 0);
+    await page.waitForTimeout(900);
+    expect(await offset(page)).toBeGreaterThan(w0 + 150);
+  });
+
+  test('one discreet icon control, no arrows and no text buttons, and the first frame is the approved four cards', async ({
+    page,
+  }) => {
+    await visit(page, '/');
+    const toggle = page.getByRole('button', { name: 'Pause scrolling' });
+    await expect(toggle).toBeVisible();
+    expect(await toggle.innerText(), 'icon only, no text').toBe('');
+    const box = (await toggle.boundingBox())!;
+    expect(box.width).toBeLessThanOrEqual(48);
+    expect(box.height).toBeGreaterThanOrEqual(24);
+    await expect(page.locator('[data-rail-prev], [data-rail-next]')).toHaveCount(0);
+    await expect(page.locator('.hc-magazines').getByRole('button')).toHaveCount(1);
+    await toggle.click();
+    await expect(page.getByRole('button', { name: 'Resume scrolling' })).toBeVisible();
+    const rail = (await page.locator('[data-rail]').boundingBox())!;
+    const cards = await page
+      .locator('[data-rail-track] > li:not([data-clone])')
+      .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+    expect(new Set(cards).size, 'equal card widths').toBe(1);
+    expect(cards.length).toBe(4);
+    expect(rail.width).toBeGreaterThan(1000);
+  });
+});
+
+test('reduced motion: no animation, no copies, a stationary navigable row', async ({ browser }) => {
+  const ctx = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: 'reduce',
+  });
+  const page = await ctx.newPage();
+  await visit(page, '/');
+  await expect(page.locator('[data-rail]')).not.toHaveClass(/is-marquee/);
+  expect(await page.locator('[data-clone]').count()).toBe(0);
+  await expect(page.locator('[data-rail-auto]')).toBeHidden();
+  await ctx.close();
+});
+
+for (const width of [820, 390]) {
+  test(`at ${width} px the marquee is off: a plain swipeable row`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await visit(page, '/');
+    await expect(page.locator('[data-rail]')).not.toHaveClass(/is-marquee/);
+    expect(await page.locator('[data-clone]').count()).toBe(0);
+    const scrolls = await page
+      .locator('[data-rail-track]')
+      .evaluate((t) => t.scrollWidth > t.clientWidth);
+    expect(scrolls).toBe(true);
+  });
+}
+
+test('MODE A is still there: ?rail=static gives the approved static grid, no motion, no copies', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await visit(page, '/?rail=static');
+  await expect(page.locator('[data-rail]')).toHaveClass(/is-few/);
+  await expect(page.locator('[data-rail]')).not.toHaveClass(/is-marquee/);
+  expect(await page.locator('[data-clone]').count()).toBe(0);
+  await expect(page.locator('[data-rail-auto]')).toBeHidden();
+});
+
+test('MODE C is the swipeable carousel: ?rail=carousel, no motion, same cards', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await visit(page, '/?rail=carousel');
+  await expect(page.locator('[data-rail]')).not.toHaveClass(/is-marquee/);
+  expect(await page.locator('[data-clone]').count()).toBe(0);
+  expect(await page.locator('[data-rail-track] > li').count()).toBe(4);
+});

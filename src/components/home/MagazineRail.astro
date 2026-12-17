@@ -1,39 +1,43 @@
 ---
 // Magazine running rail (§05): CMS-managed covers (src/content/home/home.json), static when there are
-// too few issues to scroll, never duplicated to fake inventory. Controls appear only when the track
-// overflows (JS sets .is-scrollable); automatic drift only with 6+ issues (data-rail-drift) and a
-// Pause button. Keyboard: Tab to the list, Left/Right to move. Touch: native swipe.
+// too few issues to scroll, never duplicated to fake inventory. The only control is a discreet play/pause
+// icon, shown when the rail moves by itself. Keyboard: Tab to the list, Left/Right to move. Touch: native swipe.
 import type { Home } from '../../lib/home';
 import { PAGES } from '../../lib/seo';
+import Icon from '../Icon.astro';
 import MagazineCard from '../MagazineCard.astro';
+import { devOnly } from '../../lib/dev-only';
+import { RAIL_SPEED, RAIL_SPEEDS, type RailMode } from '../../lib/rail-mode';
 
 interface Props {
   rail: Home['rail'];
+  /** The presentation mode (lib/rail-mode.ts). Pages that do not pass one keep the approved static grid. */
+  mode?: RailMode;
 }
-const { rail } = Astro.props;
-const drift = rail.editions.length >= 6;
+const { rail, mode = 'static' } = Astro.props;
+const isStatic = mode === 'static';
+const drift = isStatic && rail.editions.length >= 6;
 ---
 
 <section class="hc-section hc-magazines" aria-labelledby="hc-mag">
   <div class="hc-wrap">
     <div class="rail-head">
       <h2 id="hc-mag">{rail.heading}</h2>
-      <div class="rail-controls" data-rail-controls>
-        <button type="button" class="rail-btn" data-rail-auto hidden aria-pressed="false">
-          Pause scrolling
-        </button>
-        <button type="button" class="rail-btn" data-rail-prev aria-label="Previous issues" disabled>
-          <span aria-hidden="true">&larr;</span>
-        </button>
-        <button type="button" class="rail-btn" data-rail-next aria-label="Next issues">
-          <span aria-hidden="true">&rarr;</span>
+      <div class="rail-controls">
+        <button type="button" class="ctl" data-rail-auto hidden aria-label="Pause scrolling">
+          <Icon name="pause" class="ic-pause" />
+          <Icon name="play" class="ic-play" />
         </button>
       </div>
     </div>
     <div
-      class:list={['rail', { 'is-few': rail.editions.length <= 4 }]}
+      class:list={['rail', { 'is-few': isStatic && rail.editions.length <= 4 }]}
       style={`--issues:${rail.editions.length}`}
       data-rail
+      data-mode={mode}
+      data-layout={isStatic ? undefined : 'row'}
+      data-speed={RAIL_SPEEDS[RAIL_SPEED]}
+      data-rail-preview={devOnly() ? '' : undefined}
       data-rail-drift={drift ? '' : undefined}
     >
       <ul

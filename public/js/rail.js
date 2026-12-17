@@ -1,80 +1,284 @@
-// Magazine rail (supplementary directive §05): native horizontal scrolling with scroll-snap (touch
-// swipe, trackpad, wheel), plus previous/next buttons, arrow keys on the focused list, and an optional
-// automatic drift that only runs with enough issues, no reduced-motion preference and a Pause button.
+// Magazine showcase. Native horizontal scrolling with scroll-snap (swipe, trackpad, wheel) and arrow keys on
+// the focused list, plus two optional behaviours (the only control is one discreet play/pause icon):
+//  - static mode with 6+ issues: the original stepped drift (Pause button; stops on hover and focus).
+//  - marquee mode (owner experiment): from 64em, with motion welcome, the cards glide right to left at a
+//    fixed speed (data-speed, px/s) through ONE extra copy of the cards, aria-hidden and not tabbable, so
+//    the loop has no gap and no duplicate content for assistive technology. Pauses on hover, keyboard focus,
+//    touch, an off-screen gallery and a hidden tab; the play/pause icon is the visitor's own choice and is
+//    never overridden. Arrow keys, a horizontal wheel or trackpad, and touch drags move it by hand. Smaller screens and reduced motion keep the plain swipeable row.
 (function () {
+  var qs = new URLSearchParams(location.search);
   document.querySelectorAll('[data-rail]').forEach(function (rail) {
     var track = rail.querySelector('[data-rail-track]');
-    // The controls sit in the section header, above the rail element.
     var scope = rail.closest('section') || rail;
-    var prev = scope.querySelector('[data-rail-prev]');
-    var next = scope.querySelector('[data-rail-next]');
     var auto = scope.querySelector('[data-rail-auto]');
     if (!track) return;
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var wide = window.matchMedia('(min-width: 64em)');
+    var mode = rail.getAttribute('data-mode');
+    var speed = +rail.getAttribute('data-speed') || 15;
+    if (rail.hasAttribute('data-rail-preview')) {
+      var m = qs.get('rail');
+      if (m === 'static' || m === 'marquee' || m === 'carousel') mode = m;
+      var sp = +qs.get('speed');
+      if (sp === 10 || sp === 15 || sp === 25) speed = sp;
+      var count = track.querySelectorAll('li').length;
+      rail.setAttribute('data-mode', mode);
+      if (mode === 'static') rail.removeAttribute('data-layout');
+      else rail.setAttribute('data-layout', 'row');
+      rail.classList.toggle('is-few', mode === 'static' && count <= 4);
+    }
+    var live = false; // the marquee is running its machinery
     var step = function () {
       var item = track.querySelector('li');
-      return item ? item.getBoundingClientRect().width + 16 : 300;
+      return item
+        ? item.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 16)
+        : 300;
     };
     var behavior = function () {
       return reduce.matches ? 'auto' : 'smooth';
     };
-    var move = function (dir) {
+    var scrollMove = function (dir) {
       track.scrollBy({ left: dir * step(), behavior: behavior() });
     };
-    var update = function () {
-      var max = track.scrollWidth - track.clientWidth;
-      var scrolls = max > 4;
-      rail.classList.toggle('is-scrollable', scrolls);
-      if (prev) prev.disabled = track.scrollLeft <= 2;
-      if (next) next.disabled = track.scrollLeft >= max - 2;
+
+    // ---- marquee ------------------------------------------------------------------------------
+    var offset = 0;
+    var pending = 0; // distance still to glide for previous/next and swipes
+    var setW = 0;
+    var userPaused = false;
+    var hold = false; // hover, focus or touch
+    var inView = true;
+    var raf = 0;
+    var last = 0;
+    var clones = [];
+    var moveBy = function (dir) {
+      if (live) {
+        pending += dir * step();
+        kick();
+      } else scrollMove(dir);
     };
-    if (prev)
-      prev.addEventListener('click', function () {
-        move(-1);
+    var paint = function () {
+      track.style.transform = 'translate3d(' + -offset + 'px,0,0)';
+    };
+    var running = function () {
+      return live && !userPaused && !hold && inView && !document.hidden;
+    };
+    var frame = function (t) {
+      raf = 0;
+      var dt = Math.min(last ? t - last : 16, 100);
+      last = t;
+      var d = 0;
+      if (running()) d += (speed * dt) / 1000;
+      if (pending) {
+        var part = pending * (1 - Math.exp(-dt / 140));
+        if (Math.abs(pending) < 0.5) part = pending;
+        pending -= part;
+        d += part;
+      }
+      if (d) {
+        offset = (((offset + d) % setW) + setW) % setW;
+        paint();
+      }
+      if (running() || pending) raf = requestAnimationFrame(frame);
+      else last = 0;
+    };
+    var kick = function () {
+      if (live && !raf && (running() || pending)) raf = requestAnimationFrame(frame);
+    };
+    var label = function () {
+      rail.setAttribute('data-state', running() ? 'playing' : 'paused');
+      if (!auto) return;
+      auto.setAttribute('aria-label', userPaused ? 'Resume scrolling' : 'Pause scrolling');
+      auto.toggleAttribute('data-paused', userPaused);
+    };
+    var measure = function () {
+      var first = track.querySelector('li');
+      var c = track.querySelector('li[data-clone]');
+      setW = c ? c.offsetLeft - first.offsetLeft : 0;
+    };
+    var start = function () {
+      if (live) return;
+      var items = Array.prototype.slice.call(track.querySelectorAll('li'));
+      if (!items.length) return;
+      live = true;
+      rail.classList.add('is-marquee');
+      track.scrollLeft = 0;
+      // Four cards fill the row, so one extra copy loops seamlessly; fewer cards need more copies.
+      var sets = Math.ceil(4 / items.length) + 1;
+      for (var s = 1; s < sets; s++)
+        items.forEach(function (li) {
+          var c = li.cloneNode(true);
+          c.setAttribute('aria-hidden', 'true');
+          c.setAttribute('data-clone', '');
+          c.querySelectorAll('[id]').forEach(function (e) {
+            e.removeAttribute('id');
+          });
+          c.querySelectorAll('a,button').forEach(function (a) {
+            a.setAttribute('tabindex', '-1');
+          });
+          track.appendChild(c);
+          clones.push(c);
+        });
+      measure();
+      if (auto) auto.hidden = false;
+      label();
+      kick();
+    };
+    var stop = function () {
+      if (!live) return;
+      live = false;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      clones.forEach(function (c) {
+        c.remove();
       });
-    if (next)
-      next.addEventListener('click', function () {
-        move(1);
-      });
+      clones = [];
+      track.style.transform = '';
+      rail.classList.remove('is-marquee');
+      offset = 0;
+      pending = 0;
+      if (auto) auto.hidden = true;
+    };
+    var evaluate = function () {
+      if (mode === 'marquee' && wide.matches && !reduce.matches) start();
+      else stop();
+    };
+
     track.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight') {
-        move(1);
+        moveBy(1);
         e.preventDefault();
       } else if (e.key === 'ArrowLeft') {
-        move(-1);
+        moveBy(-1);
         e.preventDefault();
       }
     });
-    track.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    update();
+    window.addEventListener('resize', function () {
+      if (!live) return;
+      measure();
+      offset %= setW || 1;
+      paint();
+    });
 
-    // Automatic movement: only when the server marked the rail (6+ issues) and motion is welcome.
+    if (mode === 'marquee') {
+      var hint = function (on) {
+        hold = on;
+        label();
+        kick();
+      };
+      rail.addEventListener('mouseenter', function () {
+        hint(true);
+      });
+      rail.addEventListener('mouseleave', function () {
+        hint(false);
+      });
+      rail.addEventListener('focusin', function (e) {
+        hint(true);
+        // overflow is clipped, so bring a tabbed-to card into view by gliding the row.
+        var li = live && e.target.closest ? e.target.closest('li') : null;
+        if (!li) return;
+        var a = li.getBoundingClientRect();
+        var b = rail.getBoundingClientRect();
+        if (a.left < b.left) pending -= b.left - a.left;
+        else if (a.right > b.right) pending += a.right - b.right;
+        kick();
+      });
+      rail.addEventListener('focusout', function (e) {
+        if (!rail.contains(e.relatedTarget)) hint(false);
+      });
+      // The Pause button sits in the header, outside the rail: focusing it must not matter to the rail.
+      if (auto)
+        auto.addEventListener('click', function () {
+          userPaused = !userPaused;
+          label();
+          kick();
+        });
+      // Touch and pen: drag the row by hand. The pointer is held while the finger is down.
+      var drag = null;
+      var moved = false;
+      rail.addEventListener('pointerdown', function (e) {
+        if (!live || e.pointerType === 'mouse') return;
+        drag = { x: e.clientX, o: offset };
+        moved = false;
+        hint(true);
+        pending = 0;
+      });
+      rail.addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        var dx = drag.x - e.clientX;
+        if (Math.abs(dx) > 6) moved = true;
+        offset = (((drag.o + dx) % setW) + setW) % setW;
+        paint();
+      });
+      var release = function () {
+        if (!drag) return;
+        drag = null;
+        hint(false);
+      };
+      rail.addEventListener('pointerup', release);
+      rail.addEventListener('pointercancel', release);
+      rail.addEventListener(
+        'click',
+        function (e) {
+          if (moved) {
+            e.preventDefault();
+            e.stopPropagation();
+            moved = false;
+          }
+        },
+        true,
+      );
+      rail.addEventListener(
+        'wheel',
+        function (e) {
+          if (!live || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+          e.preventDefault();
+          pending += e.deltaX;
+          kick();
+        },
+        { passive: false },
+      );
+      document.addEventListener('visibilitychange', function () {
+        label();
+        kick();
+      });
+      if ('IntersectionObserver' in window)
+        new IntersectionObserver(function (entries) {
+          inView = entries[0].isIntersecting;
+          label();
+          kick();
+        }).observe(rail);
+      wide.addEventListener('change', evaluate);
+      reduce.addEventListener('change', evaluate);
+      evaluate();
+    }
+
+    // Original stepped drift (static mode, 6+ issues, motion welcome): unchanged behaviour.
     if (auto && rail.hasAttribute('data-rail-drift') && !reduce.matches) {
       var timer = null;
-      var running = false;
+      var going = false;
       var tick = function () {
         var max = track.scrollWidth - track.clientWidth;
         if (track.scrollLeft >= max - 2) track.scrollTo({ left: 0, behavior: 'smooth' });
-        else move(1);
+        else scrollMove(1);
       };
       var setRun = function (on) {
-        running = on;
-        auto.setAttribute('aria-pressed', on ? 'false' : 'true');
-        auto.textContent = on ? 'Pause scrolling' : 'Resume scrolling';
+        going = on;
+        auto.setAttribute('aria-label', on ? 'Pause scrolling' : 'Resume scrolling');
+        auto.toggleAttribute('data-paused', !on);
         if (timer) clearInterval(timer);
         timer = on ? setInterval(tick, 4000) : null;
       };
       auto.hidden = false;
       auto.addEventListener('click', function () {
-        setRun(!running);
+        setRun(!going);
       });
-      // Never move under the pointer or the keyboard.
       rail.addEventListener('mouseenter', function () {
-        if (running) setRun(false);
+        if (going) setRun(false);
       });
       rail.addEventListener('focusin', function () {
-        if (running) setRun(false);
+        if (going) setRun(false);
       });
       setRun(true);
     }

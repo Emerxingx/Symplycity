@@ -125,24 +125,14 @@
   );
 }
 
-.hv-toggle {
+.hv-toggle.ctl {
   position: absolute;
   right: var(--page-margin);
   bottom: var(--space-4);
   z-index: 1;
-  min-height: var(--target-min);
-  padding: var(--space-2) var(--space-4);
-  border: 2px solid var(--color-text-inverse);
-  border-radius: var(--radius-md);
   background: var(--color-bg-inverse);
   color: var(--color-text-inverse);
-  font-family: var(--font-ui);
-  font-size: var(--text-small);
-  cursor: pointer;
-}
-
-.hv-toggle[hidden] {
-  display: none;
+  border-color: var(--color-text-inverse);
 }
 
 /* --- Hero text and layout ---------------------------------------------------------------------- */
@@ -242,40 +232,38 @@
   gap: var(--space-4);
 }
 
-.rail-controls {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.rail-btn {
-  min-width: var(--target-min);
-  min-height: var(--target-min);
-  padding: var(--space-2) var(--space-4);
+/* One discreet icon control (hero video and rail): a 44 px round target, a 1 px line, a 20 px icon. */
+.ctl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
   border: 1px solid var(--color-secondary-border);
-  border-radius: var(--radius-md);
-  background: var(--color-secondary-bg);
+  border-radius: 50%;
+  background: transparent;
   color: var(--color-heading);
-  font-family: var(--font-ui);
-  font-size: var(--text-small);
   cursor: pointer;
 }
 
-.rail-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
+.ctl .icon {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
-.rail-controls [data-rail-prev],
-.rail-controls [data-rail-next] {
+.ctl .ic-play,
+.ctl[aria-pressed='true'] .ic-pause,
+.ctl[data-paused] .ic-pause {
   display: none;
 }
 
-.hc-magazines:has(.is-scrollable) [data-rail-prev],
-.hc-magazines:has(.is-scrollable) [data-rail-next] {
-  display: inline-flex;
+.ctl[aria-pressed='true'] .ic-play,
+.ctl[data-paused] .ic-play {
+  display: block;
 }
 
-.rail-btn[hidden] {
+.ctl[hidden] {
   display: none;
 }
 
@@ -703,4 +691,61 @@
 
 .home-b .hc-feature-img img {
   aspect-ratio: 3 / 2;
+}
+
+/* --- Magazine showcase: MODES B and C (owner experiment, Dec 17, 2026) -------------------------------
+   Mode A (the approved static grid) is the .is-few rules above and is untouched. Modes B (marquee) and C
+   (carousel) use the same card, laid out as one row of four on a wide screen; below 64em they are the plain
+   swipeable row. The marquee only moves when rail.js adds .is-marquee (motion welcome, 64em and up). */
+@media (width >= 64em) {
+  .rail[data-layout='row'] .rail-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 3 * var(--gutter)) / 4);
+    grid-template-rows: repeat(5, auto);
+    gap: 0 var(--gutter);
+    padding-bottom: 0;
+  }
+
+  .rail[data-layout='row'] .issue {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .rail[data-layout='row'] .issue-cover {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-bottom: var(--space-4);
+    padding: var(--space-5);
+    background: var(--color-bg);
+  }
+
+  .rail[data-layout='row'] .issue-cover picture,
+  .rail[data-layout='row'] .cover-soon {
+    width: min(100%, 15rem);
+  }
+
+  .rail[data-layout='row'] + .meta {
+    text-align: center;
+  }
+
+  /* The marquee: the row clips at the section edge, nothing else moves. */
+  .rail.is-marquee {
+    overflow: clip;
+    touch-action: pan-y;
+  }
+
+  .rail.is-marquee .rail-track {
+    overflow: visible;
+    scroll-snap-type: none;
+    will-change: transform;
+  }
+
+  .rail.is-marquee a:focus-visible {
+    outline-offset: -2px;
+  }
 }

@@ -93,7 +93,6 @@ for (const row of urls.pages) {
   });
 }
 
-
 // No strip above the masthead (owner directive Dec 17); the announcement that replaced it was removed too.
 test('no announcement strip above the masthead; the header is the first landmark', async ({
   page,

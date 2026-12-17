@@ -14,6 +14,7 @@ import BlockImage from '../blocks/BlockImage.astro';
 import TargetLink from '../blocks/TargetLink.astro';
 import HeroMedia from './HeroMedia.astro';
 import MagazineRail from './MagazineRail.astro';
+import { railMode } from '../../lib/rail-mode';
 
 type Variant = 'a' | 'b' | 'c' | 'd';
 interface Props {
@@ -73,7 +74,7 @@ const full = variant !== 'a';
 
   {order[variant].map((key) => (
     <>
-      {key === 'magazines' && <MagazineRail rail={home.rail} />}
+      {key === 'magazines' && <MagazineRail rail={home.rail} mode={railMode()} />}
 
       {key === 'audiences' && (
         <section class="hc-section hc-audiences" aria-labelledby="hc-aud">

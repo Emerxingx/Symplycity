@@ -136,3 +136,11 @@ Permanent rules; city launches inherit them from data, with no per-city code.
 ## Owner-approved design baseline (owner directive, Dec 17, 2026)
 
 The decisions, protected components and change procedure are in `docs/design/OWNER-APPROVED-DESIGN-BASELINE.md`. In short: the corporate masthead with the right-aligned hamburger Menu (visible "Menu" label, every width, never horizontal tabs) and the Discover our magazines showcase are approved baselines. They change only with the owner's approval; functional, accessibility, security and performance fixes are allowed if the look is preserved. `tests/e2e/visual-baseline.spec.ts` guards them.
+
+## Magazine showcase modes: the marquee experiment (owner directive, Dec 17, 2026)
+
+An EXPERIMENT for owner evaluation, not an approval to replace the static gallery. Three presentations share one card (`MagazineCard`), set in `src/lib/rail-mode.ts` (internal; no public control):
+- **MODE A, static:** the approved grid. Never removed. A production build ships this until the owner approves another mode.
+- **MODE B, marquee:** the local preview default. From 64 em, with motion welcome, the cards glide right to left at 15 px/s (configurable 10, 15, 25) through one aria-hidden, untabbable copy of the cards (`public/js/rail.js`), so the loop has no gap and screen readers hear each magazine once. It pauses on hover, keyboard focus, touch, an off-screen gallery and a hidden tab; the one control is a discreet round play/pause icon beside the heading (the visitor's own choice, never overridden); there are no Previous/Next arrows or text buttons (owner correction, Dec 17): arrow keys work on the list, a horizontal wheel or trackpad glides it, touch and pen can drag. The hero video's control is the same icon button, named Pause video / Play video. Below 64 em and with reduced motion it is the plain swipeable row with no movement. First frame equals the approved four-card composition.
+- **MODE C, carousel:** the swipeable row, no movement.
+Outside production, `/?rail=static|marquee|carousel` and `&speed=10|15|25` switch the preview (a production page ignores them). Tests: `tests/e2e/marquee.spec.ts`; the visual baseline renders MODE A with `?rail=static`. `rail.js` cap in the dist audit is 12 kB for this experiment.
