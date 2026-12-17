@@ -12,11 +12,10 @@ const monthName = (m: string) =>
   });
 
 export interface CardText {
-  /** Top label: the communities covered (monthly, historical) or ANNUAL EDITION: [year]. */
+  /** Top label: the communities or geography covered (all edition types). */
   label: string;
   /** The publication's own title. */
   title: string;
-  /** Second line: the geography of an annual edition (empty otherwise). */
   geography: string;
   /** Edition line, as text. */
   edition: string;
@@ -24,17 +23,19 @@ export interface CardText {
   datetime: string;
   /** Whether the card is for a title not yet published. */
   upcoming: boolean;
+  annual: boolean;
 }
 
 export function cardText(e: RailEdition): CardText {
   const year = e.month.slice(0, 4);
   const annual = e.edition_type === 'annual';
   return {
-    label: annual ? `ANNUAL EDITION: ${year}` : e.community,
+    label: e.community,
     title: e.title,
-    geography: annual ? e.community : '',
-    edition: annual ? 'Annual City Edition' : monthName(e.month),
+    geography: '',
+    edition: annual ? `Annual City Edition: ${year}` : monthName(e.month),
     datetime: annual ? year : e.month,
     upcoming: e.status === 'upcoming',
+    annual,
   };
 }

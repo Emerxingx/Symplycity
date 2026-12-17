@@ -1,6 +1,6 @@
 ---
 // The one magazine card (owner directive Dec 16), used by the homepage rail, /magazines/ and every archive.
-// Hierarchy: community label (or ANNUAL EDITION: year), publication title, edition line, one action.
+// Hierarchy: community or geography label (red), publication title, edition line, one action.
 // Text comes from lib/editions.ts, so a new city's card needs only data. A title with no approved cover
 // shows a clearly labelled coming-soon panel; nothing here fakes a cover or offers "Read" without a reader.
 import BlockImage from './blocks/BlockImage.astro';
@@ -33,7 +33,7 @@ const t = cardText(e);
     {t.geography && <span class="issue-geo">{t.geography}</span>}
     <time datetime={t.datetime}>{t.edition}</time>
   </p>
-  {e.cover ? (
+  {!(t.upcoming && t.annual) ? (
     <a class="link-editorial" href={e.href}>
       {e.action}
       <span class="visually-hidden">

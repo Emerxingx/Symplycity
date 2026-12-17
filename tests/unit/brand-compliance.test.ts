@@ -74,9 +74,8 @@ describe('corporate brand and contact', () => {
       action: 'x',
     } as const;
     const annual = cardText({ ...base, edition_type: 'annual' });
-    expect(annual.label).toBe('ANNUAL EDITION: 2027');
-    expect(annual.geography).toBe('Maple Ridge & Pitt Meadows');
-    expect(annual.edition).toBe('Annual City Edition');
+    expect(annual.label).toBe('Maple Ridge & Pitt Meadows');
+    expect(annual.edition).toBe('Annual City Edition: 2027');
     const monthly = cardText({
       ...base,
       edition_type: 'monthly',

@@ -51,8 +51,14 @@
         "month": "2027-01",
         "status": "upcoming",
         "href": "/maple-meadows/",
-        "action": "Coming soon",
-        "edition_type": "annual"
+        "action": "About the magazine",
+        "edition_type": "annual",
+        "cover": {
+          "src": "promo/maple-meadows-2027-annual-promo-cover.jpg",
+          "alt": "Promotional cover, Maple Meadows Annual City Edition 2027, coming soon: autumn trees in Pitt Meadows",
+          "decorative": false,
+          "focus": "top"
+        }
       },
       {
         "title": "Maple Meadows",
