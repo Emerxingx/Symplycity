@@ -21,3 +21,8 @@ magazines). Never restore or relocate it during audits or redesigns; the showcas
 
 OWNER DECISION (Dec 17): the Discover our magazines marquee (MODE B) is APPROVED for production; MODE A (static grid) stays as the
 reversible fallback. Config in `src/lib/rail-mode.ts` (`RAIL_DEFAULT`). Do not remove MODE A.
+
+OWNER DIRECTIVE (Dec 17): portal-wide page architecture. No one narrow article template for every page; pick the family for the visitor's
+goal (see `docs/design/PAGE-ARCHITECTURE-INVENTORY-2026-12-17.md`, benchmark in `REFERENCE-BENCHMARK-2026-12-17.md`). Commercial pages need
+a real hero, structured sections, approved media and a clear next action; never invent fees, territories, training, circulation or outcomes.
+Render at 1440/820/390 (`RENDER_EVIDENCE=<folder> npx playwright test render-evidence`) and judge the picture, not just the tests.
