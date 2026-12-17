@@ -7,10 +7,20 @@ import PageHero from '../../components/page/PageHero.astro';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../lib/site';
 import { organization, ORG_ID, PAGES, webPage, website } from '../../lib/seo';
+import { STANDARDS_HREF } from '../../lib/nav';
 
 const page = PAGES.about;
 const graph = [organization(), website(), webPage(page, 'AboutPage', ORG_ID)];
 const team = (await getCollection('team')).map((t) => t.data).sort((a, b) => a.order - b.order);
+const channels = [
+  [
+    'Print',
+    'Twelve monthly editions reach homes, plus one Annual City Edition kept in public places.',
+  ],
+  ['Digital', 'Editions and stories are published online at this site.'],
+  ['Social', 'Our Facebook page and other social pages carry each story further.'],
+  ['Video', 'YouTube series are planned to bring the stories to life.'],
+] as const;
 const promises = [
   'Every cover and centre story features a local family, person, business or organization, in their own words.',
   'Paid content is always labelled.',
@@ -21,12 +31,18 @@ const promises = [
 ---
 
 <Base page={page} graph={graph} wide>
-  <PageHero band="about" kicker="About">
+  <PageHero band="about" kicker="About" layout="split">
     <Fragment slot="title">
       About <BrandText text={site.name} />
     </Fragment>
     <Fragment slot="lede">
       <TaglineText />
+    </Fragment>
+    <Fragment slot="actions">
+      <a class="cta" href={PAGES.magazines.path}>
+        See our magazines
+      </a>
+      <a href={PAGES.mission.path}>Mission and vision</a>
     </Fragment>
   </PageHero>
 
@@ -34,36 +50,56 @@ const promises = [
     <div class="pg-wrap pg-split">
       <div class="pg-prose">
         <p class="kicker">Who we are</p>
-        <h2 id="s-what">
-          What <BrandText text={site.name} /> is
-        </h2>
+        <h2 id="s-what">A community magazine for every city, published by EmerXing Media</h2>
         <p>
-          {site.name} is a series of community city magazines by EmerXing Media. Our first title,{' '}
-          <a href={PAGES.city.path}>{site.title}</a>, covers Maple Ridge and Pitt Meadows, BC. It
-          grew out of Albion Life, after neighbouring communities asked to be included.
+          <BrandText text={site.name} /> is a series of community city magazines, one for each city
+          we serve. <a href={PAGES.city.path}>{site.title}</a> covers Maple Ridge and Pitt Meadows,
+          BC. It grew out of Albion Life, after neighbouring communities asked to be included.
+        </p>
+        <p>
+          Each month's edition goes to a different community and carries that community's people,
+          events and businesses.
         </p>
       </div>
-      <Figure name="team" ratio="3x2" />
+      <Figure name="community" ratio="3x2" />
     </div>
   </section>
 
-  <section class="pg-section" aria-labelledby="s-how">
+  <section class="pg-section" aria-labelledby="s-do">
     <div class="pg-wrap">
-      <h2 id="s-how">How we tell stories</h2>
-      <ol class="pg-cards">
-        {promises.map((t) => (
+      <p class="kicker">What we publish</p>
+      <h2 id="s-do">One city, four ways to be found</h2>
+      <ul class="pg-channels">
+        {channels.map(([h, t]) => (
           <li>
+            <h3>{h}</h3>
             <p>{t}</p>
           </li>
         ))}
-      </ol>
+      </ul>
+    </div>
+  </section>
+
+  <section class="pg-section pg-dark" aria-labelledby="s-how">
+    <div class="pg-wrap">
+      <p class="kicker">How we tell stories</p>
+      <h2 id="s-how">Stories before sales</h2>
+      <ul class="about-list">
+        {promises.map((t) => (
+          <li>{t}</li>
+        ))}
+      </ul>
+      <p>
+        <a href={STANDARDS_HREF}>Read our editorial standards</a>
+      </p>
     </div>
   </section>
 
   <section class="pg-section" aria-labelledby="s-team">
     <div class="pg-wrap">
+      <p class="kicker">The people behind it</p>
       <h2 id="s-team">The team</h2>
-      <ul class="pg-tiles">
+      <ul class="pg-tiles is-two">
         {team.map((person) => (
           <li class="pg-tile">
             <h3>{person.name}</h3>
@@ -74,15 +110,32 @@ const promises = [
     </div>
   </section>
 
-  <section class="pg-section pg-dark" aria-labelledby="s-touch">
+  <section class="pg-section" aria-labelledby="s-touch">
     <div class="pg-wrap pg-split">
-      <h2 id="s-touch">Get in touch</h2>
+      <div class="pg-prose">
+        <h2 id="s-touch">Take part</h2>
+        <p>
+          Tell us a story from your community, advertise to your neighbours, or ask about publishing
+          in your own city.
+        </p>
+      </div>
       <p class="pg-actions">
         <a class="cta" href={PAGES.contact.path}>
           Share a story
         </a>
-        <a href={PAGES.advertise.path}>Advertise in Maple Ridge &amp; Pitt Meadows</a>
+        <a href={PAGES.advertise.path}>Advertise with us</a>
+        <a href={PAGES.publisher.path}>Become a publisher</a>
       </p>
     </div>
   </section>
 </Base>
+
+<style>
+  .about-list {
+    display: grid;
+    gap: var(--space-3);
+    margin: var(--space-4) 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

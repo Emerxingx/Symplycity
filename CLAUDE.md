@@ -26,3 +26,9 @@ OWNER DIRECTIVE (Dec 17): portal-wide page architecture. No one narrow article t
 goal (see `docs/design/PAGE-ARCHITECTURE-INVENTORY-2026-12-17.md`, benchmark in `REFERENCE-BENCHMARK-2026-12-17.md`). Commercial pages need
 a real hero, structured sections, approved media and a clear next action; never invent fees, territories, training, circulation or outcomes.
 Render at 1440/820/390 (`RENDER_EVIDENCE=<folder> npx playwright test render-evidence`) and judge the picture, not just the tests.
+
+OWNER DIRECTIVE (Dec 17): incremental live preview. The owner's preview is `http://127.0.0.1:4322/` (an `astro dev` process started from this worktree; never stop,
+replace or move it, and run automated tests on other ports such as 4323). Every finished visible change must be visible there at the next checkpoint, with the page
+URL given to the owner, before/after renders (`render-evidence`), and the git revision. Code, docs, a green build or green tests do not make a visible requirement
+complete: it must be rendered in that preview, inspected, and independently verified by Codex. Before reporting, confirm the server's working directory
+(`Get-NetTCPConnection -LocalPort 4322`, then the process command line) matches the worktree being edited.
