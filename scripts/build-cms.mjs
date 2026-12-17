@@ -249,7 +249,22 @@ export async function main(out = 'dist-cms', cache = 'node_modules/.cache/svelti
     rmSync(tmp, { recursive: true, force: true });
     throw err;
   }
-  renameSync(tmp, out);
+  // Windows: antivirus or the indexer can hold a handle on the fresh folder (EPERM). Retry, then copy instead.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      renameSync(tmp, out);
+      break;
+    } catch (err) {
+      if (err.code !== 'EPERM' && err.code !== 'EBUSY') throw err;
+      if (attempt < 5) {
+        await new Promise((r) => setTimeout(r, 400 * attempt));
+        continue;
+      }
+      cpSync(tmp, out, { recursive: true });
+      rmSync(tmp, { recursive: true, force: true });
+      break;
+    }
+  }
   console.log(`CMS admin built in ${out}/ (Sveltia CMS ${SVELTIA.version}, integrity verified)`);
 }
 
