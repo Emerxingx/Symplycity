@@ -117,7 +117,8 @@ for (const [path, file] of built) {
     .replace(/<script\b[\s\S]*?<\/script>/gi, '')
     .replace(/<style\b[\s\S]*?<\/style>/gi, '');
   const text = decode(body.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
-  if (RETIRED_PHONE.test(html)) report('contact', path, 'the retired corporate phone number is on this page');
+  if (RETIRED_PHONE.test(html))
+    report('contact', path, 'the retired corporate phone number is on this page');
 
   // Structure and accessibility basics.
   if (!/<html\b[^>]*\slang="en-CA"/i.test(html)) report('lang', path, 'missing lang="en-CA"');
@@ -256,6 +257,24 @@ for (const [path, file] of built) {
     const wrapped = (h[2].match(/class="[^"]*\bbrand-y\b[^"]*"[^>]*>y<\/span>/g) ?? []).length;
     if (names > 0 && wrapped < names * 3)
       report('brand-y', path, `<${h[1]}> "${said.trim()}" without the red ys; use BrandText.astro`);
+  }
+
+  // Owner wording rules (Dec 17): public text names British Columbia and Canada only (never the United
+  // States, "USA" or ZIP codes) and makes no "first edition" or "the first community we serve" claims.
+  {
+    const visible = decode(
+      body.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' '),
+    );
+    const meta = decode(metaContent(html, 'name', 'description') ?? '');
+    for (const [re, what] of [
+      [/\bUnited States\b|\bUSA\b|\bU\.S\.A?\b/, 'names the United States'],
+      [/\bZIP\b/, 'mentions ZIP codes'],
+      [/\bfirst (edition|issue)\b/i, 'claims a "first edition"'],
+      [/\bthe first (community|city|title|magazine)\b/i, 'claims "the first" community or title'],
+    ]) {
+      const hit = (visible + ' ' + meta).match(re);
+      if (hit) report('wording', path, `${what}: "${hit[0]}"`);
+    }
   }
 
   // Security and markup hygiene.

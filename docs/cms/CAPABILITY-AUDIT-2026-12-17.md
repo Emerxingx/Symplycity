@@ -29,3 +29,9 @@ Read-only audit of the worktree by a subagent, spot-checked by the orchestrator.
 
 ## Owner-blocked (not buildable by agents)
 Hosted CMS address, OAuth app (optional), GitHub plan and required checks, real Sveltia preview, editor invitations, production deploy approval.
+
+## Update (Dec 17, later): what was implemented and checked
+- Menu and footer links are now data (`src/data/navigation.json`, validated by `navigationSchema` in `src/lib/nav.ts`) and have a CMS entry (Site settings > Menu and footer links, owner only). A unit test checks every address points at a built page. Row 6 moves from "code" to PARTIAL-OPERATIONAL for navigation; banners and buttons were already editable.
+- CMS collections `site-data` (settings, navigation, social accounts) and `team` added, owner-only per `scripts/check-cms-scope.mjs`. Row 8 (social links) becomes editable in the CMS; row 9 recipients remain in `cities/*.json` (still not a collection).
+- The real Sveltia admin was loaded (`scripts/serve-cms.mjs`, port 4329, then stopped). It first REJECTED the configuration (a null default on a city field); fixed and a test added. After the fix the admin shows its sign-in screen ("Work with Local Repository" / access token). Editing a record through the admin was NOT demonstrated: local repository mode needs a native folder picker that automation cannot operate. Treat rows 1 to 11 as read from code unless marked above.
+- Automatic wording gate added to `scripts/dist-audit.mjs` (rule `wording`): fails a build whose public text names the United States, mentions ZIP codes, or claims a "first edition" or "the first community/city/title/magazine".
