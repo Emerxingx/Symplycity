@@ -150,3 +150,13 @@ Outside production, `/?rail=static|marquee|carousel` and `&speed=10|15|25` switc
 - **Menu:** the right-aligned hamburger Menu is unchanged; its panel is grouped (`menuGroups()` in `src/lib/nav.ts`): **Discover** (Home first, Our Communities, Our Magazines, Stories & Lifestyle outside production, Magazine Archive), **For businesses** (Advertise With Us, Become a Publisher), **About SymplyCity** (About Us, Editorial Standards, Contact Us, FAQs), then **Choose your community**, Book a call and the email. Three columns from 48 em. **Not built, so not listed:** Search, Advertiser login, Publisher login, Mission and Vision. They are added when the pages exist.
 - **Rail:** a compact text link "View all magazines" (to /magazines/) sits beside the play/pause icon in the heading row, so every publication is reachable without waiting for the marquee. Keyboard focus into the rail pauses it until the visitor presses Resume (hover pause is transient). The "Archive: Albion Life" link under the cards was removed (owner, Dec 17).
 - **Benchmarking** against broadsheet.com.au, bestversionmedia.com, n2co.com and citylifestyle.com: NOT yet done as rendered comparisons; recorded as open in the coordination status.
+
+## Page families, shared sections and live preview (owner directives, Dec 17 2026)
+
+- Pick the page family for the visitor's goal (see `PAGE-ARCHITECTURE-INVENTORY-2026-12-17.md`). Commercial and corporate pages use a photo `PageHero`, then structured sections in this order of preference: why or what, how it works, the four channels (`.pg-channels`, with live or planned status in `.pg-status`), real covers (`.pg-covers`), numbered steps (`.pg-cards`), FAQ, then one clear action or form.
+- Shared classes live in `src/styles/page.css`. Lists in a grid must not inherit the global `li + li` margin: set `margin-top: 0` on grid items (this caused the misaligned channel columns).
+- Dark bands (`.pg-dark`) use plain text lists, never the light card style (axe contrast).
+- Photography: owned originals or approved covers only. `stock-preview` images are preview-only and must not appear on new compositions.
+- Public text names British Columbia and Canada only. Postal fields say "Postal code" with a Canadian example.
+- Forms: phone is mandatory and format-checked in the browser and on the server; nothing may say "sent" unless the handler stored or mailed the message. Production shows the email address until `api/enquiry.php` is tested on staging.
+- Every finished visible change appears at `http://127.0.0.1:4322/` at the next checkpoint and is rendered at 1440, 820 and 390 (`RENDER_EVIDENCE=<folder> RENDER_PAGES=/a/ npx playwright test render-evidence`). Tests and documents do not close a visual requirement.
