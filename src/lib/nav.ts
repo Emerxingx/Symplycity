@@ -41,6 +41,40 @@ export const PRIMARY_NAV: NavItem[] = [
 /** Routes that exist only outside production (lib/dev-only.ts): a production nav never links to them. */
 const inProduction = (item: NavItem) => devOnly() || item.href !== STORIES_HREF;
 
+/** The expanded Menu, grouped (owner directive Dec 17). Every destination already exists; Home stays first.
+ *  Not listed because no page exists yet: Search, Advertiser and Publisher login, Mission and Vision. */
+export function menuGroups(advertiseHref: string): { heading: string; items: NavItem[] }[] {
+  const pick = (href: string, label?: string): NavItem => ({
+    href,
+    label: label ?? PRIMARY_NAV.find((i) => i.href === href)?.label ?? href,
+  });
+  return [
+    {
+      heading: 'Discover',
+      items: [
+        pick('/'),
+        pick(PAGES.communities.path),
+        pick(PAGES.magazines.path),
+        ...(devOnly() ? [pick(STORIES_HREF)] : []),
+        { href: PAGES.albionLife.path, label: 'Magazine Archive' },
+      ],
+    },
+    {
+      heading: 'For businesses',
+      items: [{ href: advertiseHref, label: 'Advertise With Us' }, pick(PUBLISHER_HREF)],
+    },
+    {
+      heading: 'About SymplyCity',
+      items: [
+        pick(PAGES.about.path),
+        { href: STANDARDS_HREF, label: 'Editorial Standards' },
+        pick(PAGES.contact.path),
+        { href: PAGES.faq.path, label: 'FAQs' },
+      ],
+    },
+  ];
+}
+
 export const FOOTER_COLUMNS: { heading: string; items: NavItem[] }[] = [
   {
     heading: 'Explore',

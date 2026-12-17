@@ -232,6 +232,16 @@
   gap: var(--space-4);
 }
 
+.rail-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.rail-all {
+  font-size: var(--text-small);
+}
+
 /* One discreet icon control (hero video and rail): a 44 px round target, a 1 px line, a 20 px icon. */
 .ctl {
   display: inline-flex;

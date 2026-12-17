@@ -175,6 +175,11 @@
       });
       rail.addEventListener('focusin', function (e) {
         hint(true);
+        // keyboard use stops the movement until the visitor presses Resume (WCAG 2.2.2, directive Dec 17)
+        if (!userPaused && live && e.target.matches && e.target.matches(':focus-visible')) {
+          userPaused = true;
+          label();
+        }
         // overflow is clipped, so bring a tabbed-to card into view by gliding the row.
         var li = live && e.target.closest ? e.target.closest('li') : null;
         if (!li) return;

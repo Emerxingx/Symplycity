@@ -120,7 +120,8 @@ test('no latest-edition announcement anywhere on the homepage; cards link to the
     .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   expect(hrefs).toContain('/albion-life/2026-11/');
   expect(hrefs).toContain('/albion-life/2026-10/');
-  await expect(page.locator('.hc-magazines a[href="/albion-life/"]')).toHaveCount(1);
+  // the archive link under the showcase was removed by the owner (Dec 17); the footer and /magazines/ carry it
+  await expect(page.locator('.hc-magazines a[href="/albion-life/"]')).toHaveCount(0);
 });
 
 // OWNER-APPROVED (Dec 17): the right-aligned hamburger Menu with its "Menu" label at every width; no horizontal tabs.
@@ -163,11 +164,15 @@ test('the menu lists every destination, shows the active page, and Escape closes
     'Become a Publisher',
     'About Us',
     'Contact Us',
+    'Magazine Archive',
+    'Editorial Standards',
+    'FAQs',
   ]) {
     await expect(panel.getByRole('link', { name, exact: true })).toBeVisible();
   }
   await expect(panel.locator('a[aria-current="page"]')).toHaveText('Our Magazines');
-  await expect(panel.getByText('Choose your community')).toBeVisible();
+  for (const h of ['Discover', 'For businesses', 'About SymplyCity', 'Choose your community'])
+    await expect(panel.getByText(h, { exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(button).toBeFocused();

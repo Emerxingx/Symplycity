@@ -9,13 +9,7 @@ import { site } from '../../lib/site';
 import { advertisingCities } from '../../lib/cities';
 import BrandLockup from '../BrandLockup.astro';
 import Icon from '../Icon.astro';
-import {
-  headerBookHref,
-  isCurrent,
-  navAdvertiseHref,
-  ADVERTISE_HREF,
-  PRIMARY_NAV,
-} from '../../lib/nav';
+import { headerBookHref, isCurrent, navAdvertiseHref, menuGroups } from '../../lib/nav';
 
 interface Props {
   path: string;
@@ -25,9 +19,7 @@ const bookHref = headerBookHref(path);
 // Advertise follows the page's city, as before (DEF-ARCH-6).
 const advertiseHref = navAdvertiseHref(path);
 const communities = advertisingCities;
-const nav = PRIMARY_NAV.map((item) =>
-  item.href === ADVERTISE_HREF ? { ...item, href: advertiseHref } : item,
-);
+const groups = menuGroups(advertiseHref);
 ---
 
 <header class="site-header">
@@ -43,15 +35,27 @@ const nav = PRIMARY_NAV.map((item) =>
         <span class="menu-label">Menu</span>
       </summary>
       <nav class="menu-panel" aria-label="Menu">
-        <ul>
-          {nav.map((item) => (
-            <li>
-              <a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>
-                {item.label}
-              </a>
-            </li>
+        <div class="menu-groups">
+          {groups.map((g, n) => (
+            <div class="menu-group">
+              <p class="menu-heading" id={`menu-g${n}`}>
+                {g.heading}
+              </p>
+              <ul aria-labelledby={`menu-g${n}`}>
+                {g.items.map((item) => (
+                  <li>
+                    <a
+                      href={item.href}
+                      aria-current={isCurrent(item.href, path) ? 'page' : undefined}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
+        </div>
         {communities.length > 0 && (
           <div class="menu-communities">
             <p class="menu-heading" id="menu-communities-h">
@@ -203,6 +207,18 @@ const nav = PRIMARY_NAV.map((item) =>
   .menu-place {
     margin-inline-start: var(--space-2);
     color: var(--color-meta);
+  }
+
+  .menu-groups {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  @media (width >= 48em) {
+    .menu-groups {
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-5);
+    }
   }
 
   .menu-contact {

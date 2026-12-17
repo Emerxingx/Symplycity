@@ -19,6 +19,5 @@ layout. Read `docs/design/OWNER-APPROVED-DESIGN-BASELINE.md` before touching the
 OWNER CORRECTION (Dec 17): the Latest edition announcement strip is removed everywhere (above the masthead and inside Discover our
 magazines). Never restore or relocate it during audits or redesigns; the showcase layout is the approved baseline.
 
-OWNER EXPERIMENT (Dec 17): the Discover our magazines marquee (MODE B) runs outside production for evaluation; MODE A (static grid)
-is the approved fallback and production default. Config in `src/lib/rail-mode.ts`. Do not remove MODE A or promote the marquee
-to production without the owner's approval.
+OWNER DECISION (Dec 17): the Discover our magazines marquee (MODE B) is APPROVED for production; MODE A (static grid) stays as the
+reversible fallback. Config in `src/lib/rail-mode.ts` (`RAIL_DEFAULT`). Do not remove MODE A.

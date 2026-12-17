@@ -1,5 +1,5 @@
 // Magazine showcase experiment (owner directive Dec 17, 2026): MODE B, the slow infinite marquee, is the local
-// preview; MODE A (static grid) stays the approved fallback and is what a production build ships.
+// approved for production (owner, Dec 17); MODE A (static grid) stays as the reversible fallback.
 // These run against the non-production e2e build, where the marquee is the default and ?rail= switches mode.
 import { expect, test, type Page } from '@playwright/test';
 import { visit } from './support';
@@ -68,6 +68,13 @@ test.describe('marquee at desktop width', () => {
     const f1 = await offset(page);
     await page.waitForTimeout(1000);
     expect(Math.abs((await offset(page)) - f1)).toBeLessThan(2);
+    // keyboard use keeps it paused until Resume is pressed
+    await expect(page.locator('[data-rail-auto]')).toHaveAttribute(
+      'aria-label',
+      'Resume scrolling',
+    );
+    await page.locator('[data-rail-auto]').click(); // Resume
+    await expect(page.locator('[data-rail-auto]')).toHaveAttribute('aria-label', 'Pause scrolling');
     // explicit pause survives leaving and re-entering
     await page.locator('[data-rail-auto]').click();
     await page.mouse.move(700, 450);
@@ -136,6 +143,10 @@ test.describe('marquee at desktop width', () => {
     expect(box.height).toBeGreaterThanOrEqual(24);
     await expect(page.locator('[data-rail-prev], [data-rail-next]')).toHaveCount(0);
     await expect(page.locator('.hc-magazines').getByRole('button')).toHaveCount(1);
+    await expect(page.getByRole('link', { name: 'View all magazines' })).toHaveAttribute(
+      'href',
+      '/magazines/',
+    );
     await toggle.click();
     await expect(page.getByRole('button', { name: 'Resume scrolling' })).toBeVisible();
     const rail = (await page.locator('[data-rail]').boundingBox())!;

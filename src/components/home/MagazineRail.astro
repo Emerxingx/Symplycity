@@ -24,6 +24,9 @@ const drift = isStatic && rail.editions.length >= 6;
     <div class="rail-head">
       <h2 id="hc-mag">{rail.heading}</h2>
       <div class="rail-controls">
+        <a class="link-editorial rail-all" href={PAGES.magazines.path}>
+          View all magazines
+        </a>
         <button type="button" class="ctl" data-rail-auto hidden aria-label="Pause scrolling">
           <Icon name="pause" class="ic-pause" />
           <Icon name="play" class="ic-play" />
@@ -52,11 +55,6 @@ const drift = isStatic && rail.editions.length >= 6;
         ))}
       </ul>
     </div>
-    <p class="meta">
-      <a class="link-editorial" href={PAGES.albionLife.path}>
-        Archive: Albion Life
-      </a>
-    </p>
   </div>
 </section>
 <script is:inline src="/js/rail.js" defer></script>
