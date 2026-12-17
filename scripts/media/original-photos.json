@@ -1,0 +1,20 @@
+{
+  "photos": {
+    "pitt-meadows-fields-mountains": "landscape",
+    "pitt-meadows-autumn-trees": "landscape",
+    "pitt-meadows-fields-red-trees": "landscape",
+    "kanaka-creek-wetland": "landscape",
+    "fraser-river-boats-bridge": "landscape",
+    "maple-ridge-lake-reflection": "landscape"
+  },
+  "crops": {
+    "pitt-meadows-fields-mountains": [
+      {
+        "name": "pitt-meadows-fields-mountains-mobile",
+        "ratio": [4, 5],
+        "x": 0.42,
+        "y": 0.5
+      }
+    ]
+  }
+}

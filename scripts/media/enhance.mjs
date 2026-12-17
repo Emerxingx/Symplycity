@@ -37,11 +37,18 @@ export function plan(stats, cls) {
 if (process.argv[1]?.endsWith('enhance.mjs')) {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { only: { type: 'string' } },
+    options: {
+      only: { type: 'string' },
+      photos: { type: 'string' },
+      out: { type: 'string', default: 'src/assets/stock-preview' },
+      source: { type: 'string', default: 'media-masters (outside the repo, not edited)' },
+    },
   });
   const dir = positionals[0];
   if (!dir) throw new Error('usage: enhance.mjs <masters-dir> [--only a,b]');
   const treat = JSON.parse(readFileSync('scripts/media/photo-treatments.json', 'utf8'));
+  // --photos <json>: another photo list ({photos:{name:class}, crops:{...}}) using the same classes.
+  if (values.photos) Object.assign(treat, JSON.parse(readFileSync(values.photos, 'utf8')));
   const LOG = 'docs/media/processing-log.json';
   const log = JSON.parse(readFileSync(LOG, 'utf8').trim() || '{}');
   const only = values.only?.split(',');
@@ -73,10 +80,10 @@ if (process.argv[1]?.endsWith('enhance.mjs')) {
         .jpeg({ quality: 86, mozjpeg: true })
         .toFile(out);
     };
-    const out = `src/assets/stock-preview/${name}.jpg`;
+    const out = `${values.out}/${name}.jpg`;
     const info = await render(null, out);
     for (const crop of treat.crops?.[name] ?? []) {
-      const o = `src/assets/stock-preview/${crop.name}.jpg`;
+      const o = `${values.out}/${crop.name}.jpg`;
       const ci = await render(crop, o);
       log[crop.name] = {
         cropOf: name,
@@ -94,7 +101,7 @@ if (process.argv[1]?.endsWith('enhance.mjs')) {
     const after = await photoStats(out);
     log[name] = {
       class: clsName,
-      master: 'media-masters (outside the repo, not edited)',
+      master: values.source,
       steps: p.steps.length ? p.steps : ['none needed; resized and encoded once'],
       sharpen: p.sharpen,
       before,

@@ -1,25 +1,5 @@
 [
   {
-    "file": "stock-golden-ears-fields",
-    "alt": "The Golden Ears peaks above fields and homes in the Fraser Valley",
-    "creator": "The High Fin Sperm Whale",
-    "licence": "CC BY-SA 3.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Golden_Ears_again.JPG",
-    "slot": "hero.image,hero.video poster,bands.maple_meadows",
-    "local": true
-  },
-  {
-    "file": "stock-alouette-lake-canoes",
-    "alt": "Canoes on the shore of Alouette Lake",
-    "creator": "Loneshieling",
-    "licence": "CC BY-SA 4.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Voyageur_canoes_Alouette_Lake.jpg",
-    "slot": "bands.about",
-    "local": true
-  },
-  {
     "file": "stock-golden-ears-bridge-dusk",
     "alt": "The Golden Ears Bridge over the Fraser River at dusk",
     "creator": "Theodor",
@@ -27,16 +7,6 @@
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Barnston_Island_Regional_Park.jpg",
     "slot": "bands.contact",
-    "local": true
-  },
-  {
-    "file": "stock-alouette-beach-path",
-    "alt": "A path beside the beach at Alouette Lake",
-    "creator": "GoToVan",
-    "licence": "CC BY 2.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Golden_Ears_Provincial_Park_-_Alouette_Lake_(7278092932).jpg",
-    "slot": "figures.community",
     "local": true
   },
   {
@@ -50,16 +20,6 @@
     "local": true
   },
   {
-    "file": "stock-pitt-river-valley",
-    "alt": "The forested Pitt River valley and mountains",
-    "creator": "flightlog (original author)",
-    "licence": "CC BY 2.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Pitt_River_Valley,_British_Columbia_(2011).jpg",
-    "slot": "figures.publisher",
-    "local": true
-  },
-  {
     "file": "stock-golden-ears-winter",
     "alt": "The Golden Ears in winter light, seen across bare shrubs",
     "creator": "The High Fin Sperm Whale",
@@ -67,16 +27,6 @@
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Golden_Ears_Peaks.jpg",
     "slot": "featured",
-    "local": true
-  },
-  {
-    "file": "stock-kanaka-creek-oxbow",
-    "alt": "An oxbow on Kanaka Creek in Maple Ridge",
-    "creator": "Kiwibirdman",
-    "licence": "CC BY 3.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Kanaka_Creek_Oxbow_-_panoramio.jpg",
-    "slot": "stories.0,bands.albion_life",
     "local": true
   },
   {
@@ -180,16 +130,6 @@
     "local": false
   },
   {
-    "file": "stock-pitt-river-bridge",
-    "alt": "The Pitt River Bridge and log booms on the Pitt River",
-    "creator": "Dllu",
-    "licence": "CC BY-SA 4.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Pitt_River_Bridge_2016.jpg",
-    "slot": "stories.1",
-    "local": true
-  },
-  {
     "file": "stock-pitt-river-bridge-1915",
     "alt": "A historic photograph of the provincial bridge over the Pitt River, opened in 1915",
     "creator": "Thomson Stuart",
@@ -240,13 +180,13 @@
     "local": false
   },
   {
-    "file": "stock-golden-ears-fields-mobile",
-    "alt": "The Golden Ears peaks above fields and homes in the Fraser Valley",
-    "creator": "The High Fin Sperm Whale",
-    "licence": "CC BY-SA 3.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Golden_Ears_again.JPG",
-    "slot": "hero.image_mobile",
+    "file": "stock-pitt-river-valley",
+    "alt": "The forested Pitt River valley and mountains",
+    "creator": "flightlog (original author)",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pitt_River_Valley,_British_Columbia_(2011).jpg",
+    "slot": "figures.publisher",
     "local": true
   }
 ]

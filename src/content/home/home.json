@@ -18,14 +18,14 @@
       }
     },
     "image": {
-      "src": "stock-preview/stock-golden-ears-fields.jpg",
-      "alt": "The snow-capped Golden Ears peaks above fields and homes in the Fraser Valley",
+      "src": "original-photos/pitt-meadows-fields-mountains.jpg",
+      "alt": "Autumn fields below snow-dusted mountains in the Pitt Meadows area, with red maples and a low white building",
       "decorative": false,
       "focus": "centre"
     },
     "image_mobile": {
-      "src": "stock-preview/stock-golden-ears-fields-mobile.jpg",
-      "alt": "The snow-capped Golden Ears peaks above fields and homes in the Fraser Valley",
+      "src": "original-photos/pitt-meadows-fields-mountains-mobile.jpg",
+      "alt": "Autumn fields below snow-dusted mountains in the Pitt Meadows area, with red maples and a low white building",
       "decorative": false,
       "focus": "centre"
     },
@@ -33,8 +33,8 @@
       "mp4": "/media/video/stock-preview-hero.mp4",
       "webm": "/media/video/stock-preview-hero.webm",
       "poster": {
-        "src": "stock-preview/stock-golden-ears-fields.jpg",
-        "alt": "The snow-capped Golden Ears peaks above fields and homes in the Fraser Valley",
+        "src": "original-photos/pitt-meadows-fields-mountains.jpg",
+        "alt": "Autumn fields below snow-dusted mountains in the Pitt Meadows area, with red maples and a low white building",
         "decorative": false,
         "focus": "centre"
       },
@@ -183,8 +183,8 @@
       "source": "Albion Life, November 2026",
       "href": "/albion-life/",
       "image": {
-        "src": "stock-preview/stock-kanaka-creek-oxbow.jpg",
-        "alt": "An oxbow on Kanaka Creek in Maple Ridge",
+        "src": "original-photos/kanaka-creek-wetland.jpg",
+        "alt": "A grassy island in the calm wetland channel of Kanaka Creek under a cloudy sky",
         "decorative": false,
         "focus": "centre"
       }
@@ -196,8 +196,8 @@
       "source": "Albion Life, November 2026",
       "href": "/albion-life/",
       "image": {
-        "src": "stock-preview/stock-pitt-river-bridge.jpg",
-        "alt": "The Pitt River Bridge and log booms on the Pitt River",
+        "src": "original-photos/fraser-river-boats-bridge.jpg",
+        "alt": "Boats moored on a calm stretch of the Fraser River, with a bridge in the distance",
         "decorative": false,
         "focus": "centre"
       }
@@ -244,14 +244,14 @@
   ],
   "bands": {
     "maple_meadows": {
-      "src": "stock-preview/stock-golden-ears-fields.jpg",
-      "alt": "The Golden Ears peaks above fields and homes in the Fraser Valley",
+      "src": "original-photos/pitt-meadows-fields-red-trees.jpg",
+      "alt": "A grass field with a row of red autumn trees and mountains beyond",
       "decorative": false,
       "focus": "centre"
     },
     "about": {
-      "src": "stock-preview/stock-alouette-lake-canoes.jpg",
-      "alt": "Canoes on the shore of Alouette Lake",
+      "src": "original-photos/maple-ridge-lake-reflection.jpg",
+      "alt": "A calm lake reflecting clouds and forested hills in Maple Ridge",
       "decorative": false,
       "focus": "centre"
     },
@@ -268,16 +268,16 @@
       "focus": "centre"
     },
     "albion_life": {
-      "src": "stock-preview/stock-kanaka-creek-oxbow.jpg",
-      "alt": "An oxbow on Kanaka Creek in Maple Ridge",
+      "src": "original-photos/kanaka-creek-wetland.jpg",
+      "alt": "A grassy island in the calm wetland channel of Kanaka Creek under a cloudy sky",
       "decorative": false,
       "focus": "centre"
     }
   },
   "figures": {
     "community": {
-      "src": "stock-preview/stock-alouette-beach-path.jpg",
-      "alt": "A path beside the beach at Alouette Lake",
+      "src": "original-photos/pitt-meadows-autumn-trees.jpg",
+      "alt": "A tree-lined park road in autumn, yellow and red leaves, with mountains behind",
       "decorative": false,
       "focus": "centre"
     },

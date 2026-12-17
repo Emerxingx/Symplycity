@@ -299,5 +299,262 @@
    "white point 214"
   ],
   "date": "2026-12-16"
+ },
+ "pitt-meadows-fields-mountains-mobile": {
+  "cropOf": "pitt-meadows-fields-mountains",
+  "crop": {
+   "ratio": "4:5",
+   "x": 0.42,
+   "y": 0.5
+  },
+  "output": {
+   "width": 1920,
+   "height": 2400,
+   "bytes": 718436
+  },
+  "steps": [
+   "saturation -5%"
+  ],
+  "date": "2026-12-16"
+ },
+ "pitt-meadows-fields-mountains": {
+  "class": "landscape",
+  "master": "media-library/masters-selected (HEIC original converted once to JPEG q95 outside the repo; original untouched)",
+  "steps": [
+   "saturation -5%"
+  ],
+  "sharpen": 0.5,
+  "before": {
+   "mean": 0.513,
+   "p1": 6,
+   "p99": 250,
+   "clipLow": 0.007,
+   "clipHigh": 0.0071,
+   "sat": 0.512,
+   "cast": {
+    "r": 0.864,
+    "g": 1.067,
+    "b": 1.069
+   }
+  },
+  "after": {
+   "mean": 0.515,
+   "p1": 6,
+   "p99": 250,
+   "clipLow": 0.0066,
+   "clipHigh": 0.0067,
+   "sat": 0.474,
+   "cast": {
+    "r": 0.872,
+    "g": 1.06,
+    "b": 1.068
+   }
+  },
+  "output": {
+   "width": 2400,
+   "height": 1695,
+   "bytes": 722632
+  },
+  "date": "2026-12-16"
+ },
+ "pitt-meadows-autumn-trees": {
+  "class": "landscape",
+  "master": "media-library/masters-selected (HEIC original converted once to JPEG q95 outside the repo; original untouched)",
+  "steps": [
+   "saturation -5%"
+  ],
+  "sharpen": 0.5,
+  "before": {
+   "mean": 0.545,
+   "p1": 8,
+   "p99": 232,
+   "clipLow": 0.0065,
+   "clipHigh": 0.0006,
+   "sat": 0.41,
+   "cast": {
+    "r": 1.123,
+    "g": 1.071,
+    "b": 0.806
+   }
+  },
+  "after": {
+   "mean": 0.546,
+   "p1": 8,
+   "p99": 232,
+   "clipLow": 0.0063,
+   "clipHigh": 0.0006,
+   "sat": 0.386,
+   "cast": {
+    "r": 1.115,
+    "g": 1.065,
+    "b": 0.82
+   }
+  },
+  "output": {
+   "width": 2400,
+   "height": 1800,
+   "bytes": 1597699
+  },
+  "date": "2026-12-16"
+ },
+ "pitt-meadows-fields-red-trees": {
+  "class": "landscape",
+  "master": "media-library/masters-selected (HEIC original converted once to JPEG q95 outside the repo; original untouched)",
+  "steps": [
+   "saturation -5%"
+  ],
+  "sharpen": 0.5,
+  "before": {
+   "mean": 0.467,
+   "p1": 1,
+   "p99": 229,
+   "clipLow": 0.0194,
+   "clipHigh": 0.0001,
+   "sat": 0.523,
+   "cast": {
+    "r": 0.819,
+    "g": 1.039,
+    "b": 1.142
+   }
+  },
+  "after": {
+   "mean": 0.469,
+   "p1": 1,
+   "p99": 229,
+   "clipLow": 0.0185,
+   "clipHigh": 0.0001,
+   "sat": 0.486,
+   "cast": {
+    "r": 0.83,
+    "g": 1.033,
+    "b": 1.137
+   }
+  },
+  "output": {
+   "width": 2400,
+   "height": 1800,
+   "bytes": 626980
+  },
+  "date": "2026-12-16"
+ },
+ "kanaka-creek-wetland": {
+  "class": "landscape",
+  "master": "media-library/masters-selected (HEIC original converted once to JPEG q95 outside the repo; original untouched)",
+  "steps": [
+   "none needed; resized and encoded once"
+  ],
+  "sharpen": 0.5,
+  "before": {
+   "mean": 0.516,
+   "p1": 6,
+   "p99": 234,
+   "clipLow": 0.0062,
+   "clipHigh": 0,
+   "sat": 0.196,
+   "cast": {
+    "r": 0.961,
+    "g": 1.022,
+    "b": 1.017
+   }
+  },
+  "after": {
+   "mean": 0.516,
+   "p1": 6,
+   "p99": 234,
+   "clipLow": 0.0061,
+   "clipHigh": 0,
+   "sat": 0.194,
+   "cast": {
+    "r": 0.962,
+    "g": 1.021,
+    "b": 1.018
+   }
+  },
+  "output": {
+   "width": 2400,
+   "height": 1800,
+   "bytes": 384508
+  },
+  "date": "2026-12-16"
+ },
+ "fraser-river-boats-bridge": {
+  "class": "landscape",
+  "master": "media-library/masters-selected (HEIC original converted once to JPEG q95 outside the repo; original untouched)",
+  "steps": [
+   "none needed; resized and encoded once"
+  ],
+  "sharpen": 0.5,
+  "before": {
+   "mean": 0.536,
+   "p1": 3,
+   "p99": 227,
+   "clipLow": 0.0113,
+   "clipHigh": 0.0002,
+   "sat": 0.29,
+   "cast": {
+    "r": 0.849,
+    "g": 0.999,
+    "b": 1.152
+   }
+  },
+  "after": {
+   "mean": 0.536,
+   "p1": 3,
+   "p99": 227,
+   "clipLow": 0.0112,
+   "clipHigh": 0.0002,
+   "sat": 0.291,
+   "cast": {
+    "r": 0.849,
+    "g": 0.998,
+    "b": 1.152
+   }
+  },
+  "output": {
+   "width": 2400,
+   "height": 1800,
+   "bytes": 523874
+  },
+  "date": "2026-12-16"
+ },
+ "maple-ridge-lake-reflection": {
+  "class": "landscape",
+  "master": "media-library/masters-selected (HEIC original converted once to JPEG q95 outside the repo; original untouched)",
+  "steps": [
+   "black point 18"
+  ],
+  "sharpen": 0.5,
+  "before": {
+   "mean": 0.517,
+   "p1": 22,
+   "p99": 240,
+   "clipLow": 0.0001,
+   "clipHigh": 0.0001,
+   "sat": 0.143,
+   "cast": {
+    "r": 1.014,
+    "g": 1.002,
+    "b": 0.983
+   }
+  },
+  "after": {
+   "mean": 0.479,
+   "p1": 5,
+   "p99": 238,
+   "clipLow": 0.0067,
+   "clipHigh": 0.0001,
+   "sat": 0.189,
+   "cast": {
+    "r": 1.017,
+    "g": 1.001,
+    "b": 0.982
+   }
+  },
+  "output": {
+   "width": 2400,
+   "height": 1800,
+   "bytes": 365193
+  },
+  "date": "2026-12-16"
  }
 }

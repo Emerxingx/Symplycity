@@ -90,3 +90,9 @@ motion, readable overlays (scrim), no layout shift. `a11y.spec.ts` covers axe at
 
 ## 10. Status (Dec 16, 2026)
 See `C:\dev\symplycity-planning\coordination\MEDIA-VISUAL-QA-REGISTER.md` for counts, defects and open approvals.
+
+## Budget exceptions (directive Section 40: justified exceptions are documented)
+
+| File | Where | Size vs budget | Reason |
+|---|---|---|---|
+| `original-photos/pitt-meadows-autumn-trees.jpg` | Maple Meadows page figure, stories pages | 412 KB at about 1200 px, against 350 KB (large editorial) | The whole frame is leaves, which compress badly. Compressing harder would smear the detail that makes the photo; a calmer photo would lose the autumn subject. Review once the AVIF derivative is added. |
