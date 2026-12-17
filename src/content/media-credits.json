@@ -30,16 +30,6 @@
     "local": true
   },
   {
-    "file": "stock-fraser-from-kanaka-park",
-    "alt": "The Fraser River seen from Kanaka Creek Regional Park",
-    "creator": "Kiwibirdman",
-    "licence": "CC BY 3.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:View_of_the_Fraser_River_from_Kanaka_Creek_Park_-_panoramio.jpg",
-    "slot": "bands.albion_life",
-    "local": true
-  },
-  {
     "file": "stock-alouette-beach-path",
     "alt": "A path beside the beach at Alouette Lake",
     "creator": "GoToVan",
@@ -86,7 +76,7 @@
     "licence": "CC BY 3.0",
     "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Kanaka_Creek_Oxbow_-_panoramio.jpg",
-    "slot": "stories.0",
+    "slot": "stories.0,bands.albion_life",
     "local": true
   },
   {

@@ -19,6 +19,12 @@ The source of truth is `docs/HANDOFF.md` (handoff v2). This file is the short ve
 9. Time: never call `new Date()` / `Date.now()` outside `now()` in `src/lib/now.ts`; `SYMPLY_NOW` freezes it (never in production).
 10. Wording: "Stories", never "News".
 
+## Media (directive Sections 27-42)
+Read `docs/design/MEDIA-PRODUCTION-STANDARDS.md` before touching an image, video or cover. Edit photos only with
+`scripts/media/enhance.mjs` from masters outside the repo; never filter blindly; no panoramas in tall frames; never
+fabricate or crop covers; `sizes` states the real displayed size. Run `npm run build && npm run media:qa`, and look at
+the rendered page: automated passes are not art-direction approval.
+
 ## Commands
 | Command | What it does |
 |---|---|

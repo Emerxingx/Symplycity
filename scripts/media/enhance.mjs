@@ -14,17 +14,6 @@ import { parseArgs } from 'node:util';
 import sharp from 'sharp';
 import { photoStats } from './photo-stats.mjs';
 
-const { positionals, values } = parseArgs({
-  allowPositionals: true,
-  options: { only: { type: 'string' } },
-});
-const dir = positionals[0];
-if (!dir) throw new Error('usage: enhance.mjs <masters-dir> [--only a,b]');
-const treat = JSON.parse(readFileSync('scripts/media/photo-treatments.json', 'utf8'));
-const LOG = 'docs/media/processing-log.json';
-const log = JSON.parse(readFileSync(LOG, 'utf8').trim() || '{}');
-const only = values.only?.split(',');
-
 /** Decides the edit from measured statistics. Pure, so the tests can pin it. */
 export function plan(stats, cls) {
   const steps = [];
@@ -46,6 +35,16 @@ export function plan(stats, cls) {
 }
 
 if (process.argv[1]?.endsWith('enhance.mjs')) {
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    options: { only: { type: 'string' } },
+  });
+  const dir = positionals[0];
+  if (!dir) throw new Error('usage: enhance.mjs <masters-dir> [--only a,b]');
+  const treat = JSON.parse(readFileSync('scripts/media/photo-treatments.json', 'utf8'));
+  const LOG = 'docs/media/processing-log.json';
+  const log = JSON.parse(readFileSync(LOG, 'utf8').trim() || '{}');
+  const only = values.only?.split(',');
   for (const [name, clsName] of Object.entries(treat.photos)) {
     if (only && !only.includes(name)) continue;
     const master = `${dir}/${name}.jpg`;

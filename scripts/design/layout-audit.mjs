@@ -1,3 +1,4 @@
+/* global createImageBitmap */
 /* global document, getComputedStyle, innerWidth, scrollY */
 // Layout geometry audit (docs/design/GLOBAL-DESIGN-SYSTEM.md): measures the rendered boxes of each route
 // at seven widths and reports objective failures. It does not judge taste; that needs a person.
@@ -16,7 +17,7 @@ const { values } = parseArgs({
 const WIDTHS = [1920, 1440, 1280, 1024, 768, 390, 320];
 
 /** Runs in the page: returns a list of "rule: detail" strings. */
-function inspect() {
+async function inspect() {
   const found = [];
   const box = (e) => e.getBoundingClientRect();
   const shown = (e) => {
@@ -109,6 +110,34 @@ function inspect() {
       if (gap < 16)
         found.push(`edge: ${b.className.split(' ')[0]} content ${Math.round(gap)}px from its top`);
     }
+  }
+
+  // Media: no photo shown at more than 1.5x its real source pixels (soft, enlarged), none stretched.
+  // naturalWidth is density-corrected for width-based srcset, so the file the browser chose is decoded.
+  for (const i of all('img')) {
+    if (!i.complete || !i.currentSrc || new URL(i.currentSrc).pathname.endsWith('.svg')) continue;
+    const bmp = await createImageBitmap(await (await fetch(i.currentSrc)).blob()).catch(() => null);
+    if (!bmp) {
+      found.push(`media: broken ${i.currentSrc}`);
+      continue;
+    }
+    const [nw, nh] = [bmp.width, bmp.height];
+    bmp.close();
+    const r = box(i);
+    const fit = getComputedStyle(i).objectFit;
+    const scale =
+      fit === 'contain'
+        ? Math.min(r.width / nw, r.height / nh)
+        : Math.max(r.width / nw, r.height / nh);
+    const url = new URL(i.currentSrc);
+    const name = `${(url.searchParams.get('href') ?? url.pathname)
+      .split('/')
+      .pop()
+      .replace(/\.[A-Za-z0-9_-]{6,}.*$/, '')
+      .slice(0, 36)} (${nw}px file in ${Math.round(r.width)}x${Math.round(r.height)} box)`;
+    if (scale > 1.5) found.push(`media: ${name} shown at ${scale.toFixed(1)}x its source size`);
+    if (fit === 'fill' && Math.abs(r.width / r.height / (nw / nh) - 1) > 0.03)
+      found.push(`media: ${name} is stretched`);
   }
 
   for (const i of all('img'))

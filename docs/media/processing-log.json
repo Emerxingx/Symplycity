@@ -120,46 +120,6 @@
   },
   "date": "2026-12-16"
  },
- "stock-fraser-from-kanaka-park": {
-  "class": "landscape",
-  "master": "media-masters (outside the repo, not edited)",
-  "steps": [
-   "none needed; resized and encoded once"
-  ],
-  "sharpen": 0.5,
-  "before": {
-   "mean": 0.418,
-   "p1": 0,
-   "p99": 235,
-   "clipLow": 0.027,
-   "clipHigh": 0.0026,
-   "sat": 0.244,
-   "cast": {
-    "r": 0.898,
-    "g": 1.011,
-    "b": 1.091
-   }
-  },
-  "after": {
-   "mean": 0.418,
-   "p1": 0,
-   "p99": 235,
-   "clipLow": 0.0269,
-   "clipHigh": 0.0026,
-   "sat": 0.239,
-   "cast": {
-    "r": 0.898,
-    "g": 1.01,
-    "b": 1.092
-   }
-  },
-  "output": {
-   "width": 2400,
-   "height": 590,
-   "bytes": 246944
-  },
-  "date": "2026-12-16"
- },
  "stock-alouette-beach-path": {
   "class": "landscape",
   "master": "media-masters (outside the repo, not edited)",

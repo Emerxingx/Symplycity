@@ -346,9 +346,27 @@
   overflow: hidden;
 }
 
+/* The photo covers a strip, not the whole hero: a hero that holds the lead form is 1,100 to 2,000 px
+   tall, and a landscape photo cover-fitted to that is enlarged up to 15x. Below the strip the hero's own
+   #111 shows, and the fade hides the join. */
 .backdrop {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  height: min(100%, 24rem);
+}
+
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 40%;
+  background: linear-gradient(to bottom, transparent, var(--color-bg-inverse));
+}
+
+@media (width >= 48em) {
+  .backdrop {
+    height: min(100%, 48rem);
+  }
 }
 
 .backdrop picture {

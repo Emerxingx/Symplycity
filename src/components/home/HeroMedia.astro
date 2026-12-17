@@ -7,8 +7,13 @@ import BlockImage from '../blocks/BlockImage.astro';
 
 interface Props {
   hero: Home['hero'];
+  /** Concept A's split hero is a tall frame beside the text, so it shows more of the photo magnified. */
+  split?: boolean;
 }
-const { hero } = Astro.props;
+const { hero, split = false } = Astro.props;
+const sizes = split
+  ? '(width < 48em) 100vw, (width < 64em) 120rem, 220vw'
+  : '(width < 48em) 100vw, (width < 64em) 120rem, 100vw';
 const video = hero.video;
 ---
 
@@ -17,7 +22,7 @@ const video = hero.video;
     class="hv-still"
     image={hero.image}
     mobile={hero.image_mobile}
-    sizes="100vw"
+    sizes={sizes}
     priority
   />
   {video && (

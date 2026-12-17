@@ -49,7 +49,7 @@ const full = variant !== 'a';
     aria-labelledby="hc-h1"
   >
     <div class="hc-hero-media">
-      <HeroMedia hero={hero} />
+      <HeroMedia hero={hero} split={!full} />
     </div>
     <div class="hc-wrap hc-hero-grid">
       <div class="hc-hero-text">
@@ -148,7 +148,7 @@ const full = variant !== 'a';
                   <BlockImage
                     class="hc-story-img"
                     image={lead!.image}
-                    sizes="(width >= 64em) 40rem, 100vw"
+                    sizes="(width >= 64em) 100rem, 190vw"
                   />
                   <p class="kicker">{lead!.category}</p>
                   <h3>{lead!.headline}</h3>
@@ -164,7 +164,7 @@ const full = variant !== 'a';
                     <BlockImage
                       class="hc-story-img"
                       image={s.image}
-                      sizes="(width >= 64em) 20rem, 50vw"
+                      sizes="(width >= 64em) 20rem, 100vw"
                     />
                     <p class="kicker">{s.category}</p>
                     <h3>{s.headline}</h3>

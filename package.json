@@ -20,6 +20,7 @@
     "format:check": "prettier --check \"**/*.{js,mjs,ts,astro,json}\"",
     "verify": "npm run lint && npm run lint:css && npm run format:check && npm run check && npm run test && npm run build",
     "preview:smoke": "node scripts/preview-smoke.mjs",
+    "media:qa": "node scripts/media/qa.mjs",
     "check:servers": "node scripts/check-servers.mjs",
     "check:branch": "node scripts/check-branch-name.mjs",
     "security:local": "node scripts/security-gate.mjs --stage static --target preview",

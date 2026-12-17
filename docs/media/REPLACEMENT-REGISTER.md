@@ -22,3 +22,6 @@ the three magazine covers and the eight development reader pages.
 
 ## Dec 16, 2026: hero photo replaced (media directive §29, §30)
 `stock-alouette-lake-peaks` (hero still, poster and mobile image) was retired: the Commons original is a heavy HDR rendering (haloed clouds, glassy water), which the photo standards exclude, and editing cannot undo it. The hero now uses `stock-golden-ears-fields` (natural colour, recognisable local landmark). The file, its register row and its credit were removed.
+
+## Dec 16, 2026: panorama retired (media directive §32)
+`stock-fraser-from-kanaka-park` (4:1) was retired. A 4:1 photograph cannot be cropped well for the phone hero (it was shown 7x enlarged). The Albion Life band now uses `stock-kanaka-creek-oxbow`, which also fits the page's subject.
