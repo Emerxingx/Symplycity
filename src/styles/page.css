@@ -511,6 +511,7 @@
 }
 
 .pg-channels > li {
+  margin-top: 0;
   padding-top: var(--space-4);
   border-top: var(--rule-width) solid currentcolor;
 }
