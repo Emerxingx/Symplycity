@@ -130,11 +130,13 @@
   --space-6h: 2.5rem; /* new: 40 */
   --space-8h: 5rem; /* new: 80 */
 
-  /* Section padding, per side (docs/design/GLOBAL-DESIGN-SYSTEM.md §2). Compact 20→40, standard
-     28→64, major feature 40→96, growing with the viewport. */
-  --space-section-compact: clamp(1.25rem, 0.75rem + 1.7vw, 2.5rem);
-  --section-y: clamp(1.75rem, 1rem + 3.3vw, 4rem);
-  --space-section-feature: clamp(2.5rem, 1.5rem + 4vw, 6rem);
+  /* Section spacing (owner directive Dec 17). OWNERSHIP: the visible gap between two plain sections is the
+     SUM of the two paddings (and the hairline), so --section-y is HALF the intended gap: standard 16→28 per
+     side = 32 (phone) to 56 (desktop) between sections. Compact: 12→16 per side. Filled bands (dark or tinted)
+     and heroes own their inner padding with --space-section-feature (24→40). Never add margins to sections. */
+  --space-section-compact: clamp(0.75rem, 0.5rem + 0.9vw, 1rem);
+  --section-y: clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
+  --space-section-feature: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
   --space-component: var(--space-5);
   --space-heading: var(--space-4);
 

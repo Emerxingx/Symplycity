@@ -21,7 +21,7 @@ for (const width of [320, 768, 1024, 1440]) {
     await page.goto(HOME, { waitUntil: 'domcontentloaded' });
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(over, 'horizontal overflow').toBeLessThanOrEqual(0);
-    const [logo] = await boxes(page, '.site-header .logo');
+    const [logo] = await boxes(page, '.site-header .brand');
     const [heading] = await boxes(page, '#hc-mag');
     expect(Math.abs(heading!.left - logo!.left), 'heading on the grid edge').toBeLessThanOrEqual(2);
   });
@@ -31,14 +31,14 @@ test('the magazine covers share one size and baseline, and fill the width', asyn
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(HOME, { waitUntil: 'domcontentloaded' });
   const covers = await boxes(page, '.issue-cover');
-  expect(covers.length).toBe(3);
+  expect(covers.length).toBe(4);
   for (const c of covers) {
     expect(Math.abs(c.width - covers[0]!.width)).toBeLessThanOrEqual(1);
     expect(Math.abs(c.height - covers[0]!.height)).toBeLessThanOrEqual(1);
     expect(Math.abs(c.top - covers[0]!.top)).toBeLessThanOrEqual(1);
   }
   const [wrap] = await boxes(page, '.rail-head');
-  expect(wrap!.right - covers[2]!.right, 'no empty column').toBeLessThanOrEqual(2);
+  expect(wrap!.right - covers[3]!.right, 'no empty column').toBeLessThanOrEqual(2);
 });
 
 test('stories in a row start at the same height', async ({ page }) => {

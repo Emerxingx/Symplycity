@@ -1,0 +1,934 @@
+[
+  {
+    "revision": "a42da56",
+    "checked": 69,
+    "failures": 56,
+    "failed": [
+      {
+        "route": "/",
+        "width": 390,
+        "component": "hc-section.hc-magazines -> hc-section.hc-audiences",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 76,
+        "ok": false
+      },
+      {
+        "route": "/",
+        "width": 390,
+        "component": "hc-section.hc-audiences -> hc-section.hc-featured",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 59,
+        "ok": false
+      },
+      {
+        "route": "/",
+        "width": 390,
+        "component": "hc-section.hc-featured -> hc-section.hc-stories",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 78,
+        "ok": false
+      },
+      {
+        "route": "/",
+        "width": 390,
+        "component": "hc-section.hc-advertise.tone",
+        "kind": "band padding",
+        "expected": [
+          16,
+          40
+        ],
+        "actual": 48,
+        "ok": false
+      },
+      {
+        "route": "/",
+        "width": 390,
+        "component": "hc-section.hc-publisher -> hc-section.hc-participate",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 69,
+        "ok": false
+      },
+      {
+        "route": "/",
+        "width": 768,
+        "component": "hc-section.hc-magazines -> hc-section.hc-audiences",
+        "kind": "section gap",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 100,
+        "ok": false
+      },
+      {
+        "route": "/",
+        "width": 768,
+        "component": "hc-section.hc-audiences -> hc-section.hc-featured",
+        "kind": "section gap",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 84,
+        "ok": false
+      },
+      {
+        "route": "/",
+        "width": 768,
+        "component": "hc-section.hc-featured -> hc-section.hc-stories",
+        "kind": "section gap",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 104,
+        "ok": false
+      },
+      {
+        "route": "/",
+        "width": 768,
+        "component": "hc-section.hc-advertise.tone",
+        "kind": "band padding",
+        "expected": [
+          20,
+          48
+        ],
+        "actual": 62,
+        "ok": false
+      },
+      {
+        "route": "/",
+        "width": 768,
+        "component": "hc-section.hc-publisher -> hc-section.hc-participate",
+        "kind": "section gap",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 88,
+        "ok": false
+      },
+      {
+        "route": "/",
+        "width": 1440,
+        "component": "hc-section.hc-magazines -> hc-section.hc-audiences",
+        "kind": "section gap",
+        "expected": [
+          32,
+          80
+        ],
+        "actual": 145,
+        "ok": false
+      },
+      {
+        "route": "/",
+        "width": 1440,
+        "component": "hc-section.hc-audiences -> hc-section.hc-featured",
+        "kind": "section gap",
+        "expected": [
+          32,
+          80
+        ],
+        "actual": 128,
+        "ok": false
+      },
+      {
+        "route": "/",
+        "width": 1440,
+        "component": "hc-section.hc-featured -> hc-section.hc-stories",
+        "kind": "section gap",
+        "expected": [
+          32,
+          80
+        ],
+        "actual": 128,
+        "ok": false
+      },
+      {
+        "route": "/",
+        "width": 1440,
+        "component": "hc-section.hc-advertise.tone",
+        "kind": "band padding",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 85,
+        "ok": false
+      },
+      {
+        "route": "/",
+        "width": 1440,
+        "component": "hc-section.hc-publisher -> hc-section.hc-participate",
+        "kind": "section gap",
+        "expected": [
+          32,
+          80
+        ],
+        "actual": 123,
+        "ok": false
+      },
+      {
+        "route": "/magazines/",
+        "width": 390,
+        "component": "pg-section -> hc-section.hc-magazines",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 107,
+        "ok": false
+      },
+      {
+        "route": "/magazines/",
+        "width": 768,
+        "component": "pg-section -> hc-section.hc-magazines",
+        "kind": "section gap",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 132,
+        "ok": false
+      },
+      {
+        "route": "/magazines/",
+        "width": 1440,
+        "component": "pg-section -> hc-section.hc-magazines",
+        "kind": "section gap",
+        "expected": [
+          32,
+          80
+        ],
+        "actual": 176,
+        "ok": false
+      },
+      {
+        "route": "/about/",
+        "width": 390,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 59,
+        "ok": false
+      },
+      {
+        "route": "/about/",
+        "width": 390,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 59,
+        "ok": false
+      },
+      {
+        "route": "/about/",
+        "width": 390,
+        "component": "pg-section.pg-dark",
+        "kind": "band padding",
+        "expected": [
+          16,
+          40
+        ],
+        "actual": 48,
+        "ok": false
+      },
+      {
+        "route": "/about/",
+        "width": 768,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 84,
+        "ok": false
+      },
+      {
+        "route": "/about/",
+        "width": 768,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 84,
+        "ok": false
+      },
+      {
+        "route": "/about/",
+        "width": 768,
+        "component": "pg-section.pg-dark",
+        "kind": "band padding",
+        "expected": [
+          20,
+          48
+        ],
+        "actual": 62,
+        "ok": false
+      },
+      {
+        "route": "/about/",
+        "width": 1440,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          32,
+          80
+        ],
+        "actual": 128,
+        "ok": false
+      },
+      {
+        "route": "/about/",
+        "width": 1440,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          32,
+          80
+        ],
+        "actual": 128,
+        "ok": false
+      },
+      {
+        "route": "/about/",
+        "width": 1440,
+        "component": "pg-section.pg-dark",
+        "kind": "band padding",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 83,
+        "ok": false
+      },
+      {
+        "route": "/advertise/",
+        "width": 390,
+        "component": "block.block-card-grid -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 59,
+        "ok": false
+      },
+      {
+        "route": "/advertise/",
+        "width": 390,
+        "component": "pg-section -> block.rates",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 58,
+        "ok": false
+      },
+      {
+        "route": "/advertise/",
+        "width": 768,
+        "component": "block.block-card-grid -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 84,
+        "ok": false
+      },
+      {
+        "route": "/advertise/",
+        "width": 768,
+        "component": "pg-section -> block.rates",
+        "kind": "section gap",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 83,
+        "ok": false
+      },
+      {
+        "route": "/advertise/",
+        "width": 1440,
+        "component": "block.city-locator -> block.block-card-grid",
+        "kind": "section gap",
+        "expected": [
+          32,
+          80
+        ],
+        "actual": 85,
+        "ok": false
+      },
+      {
+        "route": "/advertise/",
+        "width": 1440,
+        "component": "block.block-card-grid -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          32,
+          80
+        ],
+        "actual": 128,
+        "ok": false
+      },
+      {
+        "route": "/advertise/",
+        "width": 1440,
+        "component": "pg-section -> block.rates",
+        "kind": "section gap",
+        "expected": [
+          32,
+          80
+        ],
+        "actual": 127,
+        "ok": false
+      },
+      {
+        "route": "/advertise/",
+        "width": 1440,
+        "component": "block.rates -> block.faq",
+        "kind": "section gap",
+        "expected": [
+          32,
+          80
+        ],
+        "actual": 85,
+        "ok": false
+      },
+      {
+        "route": "/become-a-publisher/",
+        "width": 390,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 78,
+        "ok": false
+      },
+      {
+        "route": "/become-a-publisher/",
+        "width": 768,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 104,
+        "ok": false
+      },
+      {
+        "route": "/become-a-publisher/",
+        "width": 1440,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          32,
+          80
+        ],
+        "actual": 150,
+        "ok": false
+      },
+      {
+        "route": "/maple-meadows/",
+        "width": 390,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 78,
+        "ok": false
+      },
+      {
+        "route": "/maple-meadows/",
+        "width": 390,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 59,
+        "ok": false
+      },
+      {
+        "route": "/maple-meadows/",
+        "width": 390,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 59,
+        "ok": false
+      },
+      {
+        "route": "/maple-meadows/",
+        "width": 390,
+        "component": "pg-section.pg-dark",
+        "kind": "band padding",
+        "expected": [
+          16,
+          40
+        ],
+        "actual": 48,
+        "ok": false
+      },
+      {
+        "route": "/maple-meadows/",
+        "width": 768,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 104,
+        "ok": false
+      },
+      {
+        "route": "/maple-meadows/",
+        "width": 768,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 84,
+        "ok": false
+      },
+      {
+        "route": "/maple-meadows/",
+        "width": 768,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 84,
+        "ok": false
+      },
+      {
+        "route": "/maple-meadows/",
+        "width": 768,
+        "component": "pg-section.pg-dark",
+        "kind": "band padding",
+        "expected": [
+          20,
+          48
+        ],
+        "actual": 62,
+        "ok": false
+      },
+      {
+        "route": "/maple-meadows/",
+        "width": 1440,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          32,
+          80
+        ],
+        "actual": 128,
+        "ok": false
+      },
+      {
+        "route": "/maple-meadows/",
+        "width": 1440,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          32,
+          80
+        ],
+        "actual": 128,
+        "ok": false
+      },
+      {
+        "route": "/maple-meadows/",
+        "width": 1440,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          32,
+          80
+        ],
+        "actual": 128,
+        "ok": false
+      },
+      {
+        "route": "/maple-meadows/",
+        "width": 1440,
+        "component": "pg-section.pg-dark",
+        "kind": "band padding",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 85,
+        "ok": false
+      },
+      {
+        "route": "/albion-life/",
+        "width": 390,
+        "component": "pg-section.pg-dark",
+        "kind": "band padding",
+        "expected": [
+          16,
+          40
+        ],
+        "actual": 48,
+        "ok": false
+      },
+      {
+        "route": "/albion-life/",
+        "width": 768,
+        "component": "pg-section.pg-dark",
+        "kind": "band padding",
+        "expected": [
+          20,
+          48
+        ],
+        "actual": 62,
+        "ok": false
+      },
+      {
+        "route": "/albion-life/",
+        "width": 1440,
+        "component": "pg-section.pg-dark",
+        "kind": "band padding",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 85,
+        "ok": false
+      },
+      {
+        "route": "/communities/",
+        "width": 390,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 59,
+        "ok": false
+      },
+      {
+        "route": "/communities/",
+        "width": 768,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 84,
+        "ok": false
+      },
+      {
+        "route": "/communities/",
+        "width": 1440,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          32,
+          80
+        ],
+        "actual": 128,
+        "ok": false
+      }
+    ]
+  },
+  {
+    "revision": "a42da56",
+    "checked": 69,
+    "failures": 20,
+    "failed": [
+      {
+        "route": "/",
+        "width": 390,
+        "component": "hc-section.hc-magazines -> hc-section.hc-audiences",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 50,
+        "ok": false
+      },
+      {
+        "route": "/",
+        "width": 390,
+        "component": "hc-section.hc-featured -> hc-section.hc-stories",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 52,
+        "ok": false
+      },
+      {
+        "route": "/",
+        "width": 390,
+        "component": "hc-section.hc-advertise.tone",
+        "kind": "band padding",
+        "expected": [
+          16,
+          40
+        ],
+        "actual": 43,
+        "ok": false
+      },
+      {
+        "route": "/",
+        "width": 768,
+        "component": "hc-section.hc-advertise.tone",
+        "kind": "band padding",
+        "expected": [
+          20,
+          48
+        ],
+        "actual": 52,
+        "ok": false
+      },
+      {
+        "route": "/",
+        "width": 1440,
+        "component": "hc-section.hc-advertise.tone",
+        "kind": "band padding",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 66,
+        "ok": false
+      },
+      {
+        "route": "/magazines/",
+        "width": 390,
+        "component": "pg-section -> hc-section.hc-magazines",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 81,
+        "ok": false
+      },
+      {
+        "route": "/magazines/",
+        "width": 768,
+        "component": "pg-section -> hc-section.hc-magazines",
+        "kind": "section gap",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 88,
+        "ok": false
+      },
+      {
+        "route": "/magazines/",
+        "width": 1440,
+        "component": "pg-section -> hc-section.hc-magazines",
+        "kind": "section gap",
+        "expected": [
+          32,
+          80
+        ],
+        "actual": 105,
+        "ok": false
+      },
+      {
+        "route": "/about/",
+        "width": 390,
+        "component": "pg-section.pg-dark",
+        "kind": "band padding",
+        "expected": [
+          16,
+          40
+        ],
+        "actual": 43,
+        "ok": false
+      },
+      {
+        "route": "/about/",
+        "width": 768,
+        "component": "pg-section.pg-dark",
+        "kind": "band padding",
+        "expected": [
+          20,
+          48
+        ],
+        "actual": 52,
+        "ok": false
+      },
+      {
+        "route": "/advertise/",
+        "width": 768,
+        "component": "block.block-card-grid -> block.block-card-grid",
+        "kind": "section gap",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 20,
+        "ok": false
+      },
+      {
+        "route": "/advertise/",
+        "width": 1440,
+        "component": "block.block-card-grid -> block.block-card-grid",
+        "kind": "section gap",
+        "expected": [
+          32,
+          80
+        ],
+        "actual": 28,
+        "ok": false
+      },
+      {
+        "route": "/become-a-publisher/",
+        "width": 390,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 52,
+        "ok": false
+      },
+      {
+        "route": "/maple-meadows/",
+        "width": 390,
+        "component": "pg-section -> pg-section",
+        "kind": "section gap",
+        "expected": [
+          16,
+          48
+        ],
+        "actual": 52,
+        "ok": false
+      },
+      {
+        "route": "/maple-meadows/",
+        "width": 390,
+        "component": "pg-section.pg-dark",
+        "kind": "band padding",
+        "expected": [
+          16,
+          40
+        ],
+        "actual": 43,
+        "ok": false
+      },
+      {
+        "route": "/maple-meadows/",
+        "width": 768,
+        "component": "pg-section.pg-dark",
+        "kind": "band padding",
+        "expected": [
+          20,
+          48
+        ],
+        "actual": 52,
+        "ok": false
+      },
+      {
+        "route": "/maple-meadows/",
+        "width": 1440,
+        "component": "pg-section.pg-dark",
+        "kind": "band padding",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 66,
+        "ok": false
+      },
+      {
+        "route": "/albion-life/",
+        "width": 390,
+        "component": "pg-section.pg-dark",
+        "kind": "band padding",
+        "expected": [
+          16,
+          40
+        ],
+        "actual": 43,
+        "ok": false
+      },
+      {
+        "route": "/albion-life/",
+        "width": 768,
+        "component": "pg-section.pg-dark",
+        "kind": "band padding",
+        "expected": [
+          20,
+          48
+        ],
+        "actual": 52,
+        "ok": false
+      },
+      {
+        "route": "/albion-life/",
+        "width": 1440,
+        "component": "pg-section.pg-dark",
+        "kind": "band padding",
+        "expected": [
+          24,
+          64
+        ],
+        "actual": 66,
+        "ok": false
+      }
+    ]
+  },
+  {
+    "revision": "a42da56",
+    "checked": 161,
+    "failures": 0,
+    "failed": []
+  }
+]

@@ -4,10 +4,9 @@
   padding-block: var(--section-y);
 }
 
-/* Light blocks on the same ground share one gap; after a photo or #111 band the padding stays. */
-.block:not(.block-hero, .tone-inverse, .block-cta-band)
-  + .block:not(.tone-inverse, .block-cta-band) {
-  padding-top: 0;
+/* Spacing ownership: light blocks on the same ground share the gap made of both paddings (no override). */
+.block.tone-inverse {
+  padding-block: var(--space-section-feature);
 }
 
 .block-inner {

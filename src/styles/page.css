@@ -200,6 +200,7 @@
 
 /* --- Inverse band ------------------------------------------------------------------------------- */
 .pg-dark {
+  padding-block: var(--space-section-feature);
   background: var(--color-bg-inverse);
   color: var(--color-text-inverse);
 }

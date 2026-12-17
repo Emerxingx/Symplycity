@@ -104,3 +104,16 @@ Permanent rules; city launches inherit them from data, with no per-city code.
 - The engagement section ("Every community has a story.") is a compact two-column strip: heading and one line on the left, four bordered action links with an arrow on the right (`.hc-engage`). Links read as controls, never as large headings.
 - **Footer:** one light, unified component. Brand lockup and four link columns (Explore, For businesses, About, Connect) share one grid; a hairline separates the legal row. Headings 13 px, links 14 px, attribution and legal 13 px. It links only to routes that exist in production (dev-only routes such as `/stories/` are filtered by `lib/nav.ts`). No unapproved social accounts, and no phone number.
 - Review at 320, 390, 768, 1024, 1280, 1440 and 1920 px with screenshots, not tests alone.
+
+## Spacing ownership and enforcement (owner directive, Dec 17, 2026)
+
+- **One model.** The visible gap between two plain sections is the sum of their paddings plus the hairline, so `--section-y` is HALF the intended gap (16 px phone to 28 px desktop per side = 32 to 56 between sections). `--space-section-compact` (12 to 16) is for short strips. Filled bands (dark or tinted: `.pg-dark`, `.tone-inverse`, `.hc-advertise.tone`) and heroes own their inner padding with `--space-section-feature` (24 to 40). Sections never carry margins, and a section's first heading carries no top margin.
+- Scale: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96 px (`--space-*`). No competing system.
+- **Measured, not assumed.** `npm run design:spacing` (scripts/design/spacing-audit.mjs) renders each route at 320, 390, 768, 1024, 1280, 1440 and 1920 px, measures the real gap between consecutive sections and the padding of bands, and appends the run (route, component, viewport, expected range, actual, result, git revision) to `docs/design/spacing-register.json`. Measured gaps include the leading of the first and last line. Run it against a static preview of `dist` (port 4323, stop it by pid afterwards): the dev server is too slow for it.
+- Before the fix the audit found 56 of 69 measurements outside range (gaps of 128 to 176 px between sections on desktop); after it, 0 of 161.
+- Justified exceptions: heroes and the featured-edition composition. Record any other exception in the register notes.
+
+## Promotional covers for upcoming editions (owner directive, Dec 17, 2026)
+
+- A promotional cover is full-bleed original photography at US Letter proportions (8.5 x 11, 2000 x 2588 px), never a white strip or a card-coloured edge. The SymplyCity lockup sits in an intentional white badge with safe margins, the masthead is the publication title in the editorial serif, and COMING SOON is always on the artwork and the card. It is never presented as the finished cover.
+- `scripts/media/annual-promo.mjs` renders three compositions (a: centred badge and masthead, b: left-aligned masthead, c: framed) from the owner's photograph and the approved seal; `a` is delivered. Reuse the script for each new city's Annual City Edition.

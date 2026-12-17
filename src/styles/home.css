@@ -29,6 +29,11 @@
   margin-top: 0;
 }
 
+/* A section's first heading never adds its own top margin: the section padding owns that space. */
+.rail-head h2 {
+  margin-block: 0;
+}
+
 .home h3 {
   margin-top: var(--space-3);
   font-size: var(--text-card);
@@ -467,6 +472,7 @@
 
 /* --- Advertising band and participation -------------------------------------------------------- */
 .hc-advertise.tone {
+  padding-block: var(--space-section-feature);
   background: var(--color-bg-inverse);
   color: var(--color-text-inverse);
 }
