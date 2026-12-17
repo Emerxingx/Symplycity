@@ -1,7 +1,6 @@
 ---
 // /magazines/: the titles SymplyCity publishes and the archive that led to them. Facts only: one live
 // title (selling, bookings open 4 January 2027) and the Albion Life archive.
-import BlockImage from '../../components/blocks/BlockImage.astro';
 import BrandText from '../../components/BrandText.astro';
 import PageHero from '../../components/page/PageHero.astro';
 import MagazineRail from '../../components/home/MagazineRail.astro';
@@ -14,8 +13,6 @@ import { site } from '../../lib/site';
 
 const page = PAGES.magazines;
 const graph = [organization(), webPage(page, 'CollectionPage')];
-const mm = home.rail.editions.find((e) => e.href === PAGES.city.path);
-const al = home.rail.editions.find((e) => e.href === PAGES.albionLife.path);
 const titles = [
   {
     name: site.title,
@@ -23,7 +20,6 @@ const titles = [
     text: 'Two communities. One shared story. The free community magazine for Maple Ridge and Pitt Meadows.',
     href: PAGES.city.path,
     action: 'About the magazine',
-    cover: mm?.cover,
   },
   {
     name: ALBION_LIFE.name,
@@ -31,7 +27,6 @@ const titles = [
     text: `The archive. ${ALBION_LIFE.name} is the community magazine EmerXing Media published before SymplyCity.`,
     href: PAGES.albionLife.path,
     action: 'Browse the archive',
-    cover: al?.cover,
   },
 ];
 ---
@@ -59,11 +54,6 @@ const titles = [
       <ul class="pg-tiles is-two">
         {titles.map((t) => (
           <li class="pg-tile">
-            {t.cover && (
-              <figure class="pg-cover">
-                <BlockImage image={t.cover} sizes="(width >= 48em) 20rem, 70vw" />
-              </figure>
-            )}
             <p class="kicker">{t.where}</p>
             <h3>
               <BrandText text={t.name} />

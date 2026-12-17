@@ -65,8 +65,8 @@
         "month": "2026-11",
         "status": "archive",
         "cover": {
-          "src": "dev-placeholder/dev-ph-cover-albion-life-2611.jpg",
-          "alt": "Development placeholder cover for Albion Life, November 2026",
+          "src": "magazine-preview/albion-life-2026-11-cover.jpg",
+          "alt": "Cover of Albion Life, November 2026: volunteers of the Bell-Irving Hatchery on the fish fence bridge",
           "decorative": false,
           "focus": "top"
         },
@@ -79,8 +79,8 @@
         "month": "2026-10",
         "status": "archive",
         "cover": {
-          "src": "dev-placeholder/dev-ph-cover-albion-life-2610.jpg",
-          "alt": "Development placeholder cover for Albion Life, October 2026",
+          "src": "magazine-preview/albion-life-2026-10-cover.jpg",
+          "alt": "Cover of Albion Life, launch edition, October 2026: families gathered on a farm in Albion",
           "decorative": false,
           "focus": "top"
         },

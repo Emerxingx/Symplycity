@@ -2,6 +2,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'no
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import sharp from 'sharp';
+import { isPlaceholder } from '../../src/lib/placeholder';
 import { describe, expect, it } from 'vitest';
 import { metadataProblems, nameProblems, prepareImage } from '../../scripts/media/prepare.mjs';
 import { imageHasGps } from '../../scripts/security/static-checks.mjs';
@@ -83,22 +84,30 @@ describe('media register', () => {
           expect(r.licence_ref).toMatch(/^https:\/\//);
           expect(r.creator).not.toBe('');
         }
-        expect(r.status).toMatch(/^(active|withdrawn)$/);
+        expect(r.status).toMatch(/^(active|preview|withdrawn)$/);
+        // `preview` is local-preview-only media without clearance: it must sit where the production guard stops it.
+        if (r.status === 'preview')
+          expect(isPlaceholder(r.file!), 'a preview file must be blocked from production').toBe(
+            true,
+          );
         for (const yn of ['people', 'minors', 'ai_generated']) expect(r[yn]).toMatch(/^[yn]$/);
         expect(r.added).toMatch(/^\d{4}-\d{2}-\d{2}$/);
         expect(r.licence, 'licence').not.toBe('');
       });
 
       it('exists while active, and is gone once withdrawn', () => {
-        expect(existsSync(r.file!)).toBe(r.status === 'active');
+        expect(existsSync(r.file!)).toBe(r.status !== 'withdrawn');
       });
 
       it('has release references and a web scope for any person (G1)', () => {
-        if (r.people === 'y' || r.minors === 'y') {
+        // Only media that can ship needs releases now; `preview` media cannot ship (guard test above).
+        if (r.status === 'active' && (r.people === 'y' || r.minors === 'y')) {
           expect(r.release_refs, 'release_refs').not.toBe('');
           expect(r.release_scope).toMatch(/\bweb\b/);
         }
         if (r.minors === 'y') expect(r.people).toBe('y');
+        if (r.status === 'preview' && r.people === 'y')
+          expect(r.notes, 'says clearance is pending').toMatch(/clearance pending/i);
       });
 
       it('marks AI images in the name and never shows people in them', () => {

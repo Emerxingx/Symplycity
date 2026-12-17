@@ -5,6 +5,7 @@ describe('unapproved media guard', () => {
   it('treats drawn placeholders and preview stock as unshippable, and owned media as fine', () => {
     expect(isPlaceholder('dev-placeholder/x.jpg')).toBe(true);
     expect(isPlaceholder('stock-preview/x.jpg')).toBe(true);
+    expect(isPlaceholder('magazine-preview/x.jpg')).toBe(true);
     expect(isPlaceholder('cities/maple-meadows/scenery/x.jpg')).toBe(false);
   });
 

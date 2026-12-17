@@ -1,0 +1,32 @@
+{
+ "albion-life-2026-10-cover": {
+  "master": "albion-final-oct31.png (rendered from the owner's PDF, outside the repo)",
+  "crop": {
+   "left": 103,
+   "top": 103,
+   "width": 2345,
+   "height": 3018
+  },
+  "output": {
+   "width": 2000,
+   "height": 2574,
+   "bytes": 814318,
+   "ratio": 0.777
+  }
+ },
+ "albion-life-2026-11-cover": {
+  "master": "albion-november.png (rendered from the owner's PDF, outside the repo)",
+  "crop": {
+   "left": 95,
+   "top": 95,
+   "width": 2361,
+   "height": 3038
+  },
+  "output": {
+   "width": 2000,
+   "height": 2573,
+   "bytes": 1058447,
+   "ratio": 0.7773
+  }
+ }
+}

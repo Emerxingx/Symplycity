@@ -18,6 +18,13 @@ export function assertNotPlaceholderInProduction(what: string): void {
  *  approved for production, so they block a production build exactly like the drawn placeholders. */
 export const PREVIEW_STOCK_DIR = 'stock-preview/';
 
-/** Media that may not ship: drawn placeholders and unapproved preview stock. */
+/** The owner's own publication artwork (cover pages) shown in local preview only. It shows identifiable people,
+ *  including children, and has no web releases yet, so it blocks a production build until each is approved
+ *  and moved out of this folder (docs/media/README.md, status `preview`). */
+export const PREVIEW_COVERS_DIR = 'magazine-preview/';
+
+/** Media that may not ship: drawn placeholders, unapproved preview stock and unreleased preview covers. */
 export const isPlaceholder = (src: string): boolean =>
-  src.includes(PLACEHOLDER_DIR) || src.includes(PREVIEW_STOCK_DIR);
+  src.includes(PLACEHOLDER_DIR) ||
+  src.includes(PREVIEW_STOCK_DIR) ||
+  src.includes(PREVIEW_COVERS_DIR);

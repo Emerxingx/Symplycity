@@ -74,7 +74,7 @@ pipeline, not copies.
 | `release_refs`, `release_scope` | Release `record_ref`s and their scope (`web social video search print`); required when `people` = y |
 | `minors` | `y`/`n` (y needs guardian consent behind the release refs) |
 | `ai_generated` | `y`/`n`; y only with `source` = ai, an `ai-` filename and no people |
-| `status` | `active`, or `withdrawn` (the file must then be gone) |
+| `status` | `active`, `preview` (the owner's own artwork shown in local preview only, no web releases yet: must sit in `magazine-preview/` or `stock-preview/` so a production build refuses it, notes say "clearance pending") or `withdrawn` (the file must then be gone) |
 | `added` | `YYYY-MM-DD` |
 | `notes` | Free text. **Never** names of private people, emails, phone numbers or addresses |
 
