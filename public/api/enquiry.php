@@ -1,0 +1,212 @@
+<?php
+// POST /api/enquiry.php: the Contact Us and Become a Publisher enquiry forms (owner directive Dec 17).
+// Same rules as lead.php: validate on the server, store first, mail through the cPanel server's own mail,
+// and say "thanks" ONLY after the enquiry was stored or mailed. Nothing is claimed otherwise.
+// Server-only settings live in ~/symplycity-private/config.php (never in git; shared with lead.php):
+//   <?php return ['salt' => '<40+ random characters>'];
+// Enquiries and rate-limit files: ~/symplycity-private/{enquiries,ratelimit}/ (staging/ off production).
+// STATUS: written without a PHP runtime available; NOT YET TESTED. See docs/runbooks/enquiry-handler.md.
+declare(strict_types=1);
+
+const ENQ_HQ_EMAIL = 'info@emerxing.com';
+const ENQ_FROM = 'SymplyCity enquiries <leads@symplycity.com>';
+const ENQ_ENVELOPE = 'leads@symplycity.com';
+const ENQ_KEEP_MONTHS = 12;
+const ENQ_LIMIT_PER_HOUR = 5;
+
+header('Cache-Control: no-store');
+header('X-Robots-Tag: noindex');
+
+/** Allow-listed fields per kind: [max length, required]. Any other field name is refused. */
+function enq_fields(string $kind): array
+{
+    $common = ['kind' => [12, true], 'return' => [40, false], 'privacy' => [3, true], 'company_website' => [200, false], 'email' => [254, true]];
+    if ($kind === 'publisher') {
+        return $common + [
+            'full_name' => [100, true], 'phone' => [20, true], 'city' => [100, true], 'organization' => [150, false],
+            'background' => [2000, false], 'why' => [2000, true], 'timeline' => [40, false],
+        ];
+    }
+    return $common + [
+        'first_name' => [60, true], 'last_name' => [60, true], 'community' => [100, false], 'enquiry_type' => [40, true],
+        'subject' => [150, true], 'message' => [2000, true],
+    ];
+}
+
+function enq_page(int $status, string $title, string $body): never
+{
+    http_response_code($status);
+    header('Content-Type: text/html; charset=UTF-8');
+    $t = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
+    echo "<!doctype html><html lang=\"en-CA\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+        . "<meta name=\"robots\" content=\"noindex\"><title>$t | SymplyCity</title></head><body style=\"font:18px/1.5 Georgia,serif;max-width:40rem;margin:3rem auto;padding:0 1rem\">"
+        . "<h1>$t</h1>$body</body></html>\n";
+    exit;
+}
+
+function enq_redirect(string $path): never
+{
+    http_response_code(303);
+    header('Location: ' . $path);
+    exit;
+}
+
+function enq_private_dir(): ?string
+{
+    $c = [];
+    if (function_exists('posix_getpwuid') && function_exists('posix_geteuid')) {
+        $c[] = (posix_getpwuid(posix_geteuid())['dir'] ?? '') . '/symplycity-private';
+    }
+    $c[] = (getenv('HOME') ?: '') . '/symplycity-private';
+    foreach ($c as $dir) {
+        if ($dir !== '' && $dir[0] === '/' && is_dir($dir) && is_writable($dir)) {
+            return $dir;
+        }
+    }
+    return null;
+}
+
+function enq_clean_header(string $v): string
+{
+    return mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]+/', ' ', $v) ?? ''), 0, 200, 'UTF-8');
+}
+
+function enq_throttled(string $dir, string $salt, int $now): bool
+{
+    @mkdir("$dir/ratelimit", 0700);
+    $file = "$dir/ratelimit/" . hash('sha256', $salt . '|' . ($_SERVER['REMOTE_ADDR'] ?? '')) . '.enq.json';
+    $fh = @fopen($file, 'c+');
+    if ($fh === false) {
+        return false;
+    }
+    flock($fh, LOCK_EX);
+    $hits = json_decode(stream_get_contents($fh) ?: '[]', true) ?: [];
+    $hits = array_values(array_filter($hits, fn($t) => $t > $now - 3600));
+    $blocked = count($hits) >= ENQ_LIMIT_PER_HOUR;
+    if (!$blocked) {
+        $hits[] = $now;
+        ftruncate($fh, 0);
+        rewind($fh);
+        fwrite($fh, json_encode($hits));
+    }
+    flock($fh, LOCK_UN);
+    fclose($fh);
+    return $blocked;
+}
+
+// 1. Method, size, origin.
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    header('Allow: POST');
+    enq_page(405, 'Method not allowed', '<p>This address only accepts the enquiry forms.</p>');
+}
+if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 16384) {
+    enq_page(413, 'Too large', '<p>That message is too long. Please shorten it, or email us.</p>');
+}
+$self = 'https://' . ($_SERVER['HTTP_HOST'] ?? '');
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$referer = $_SERVER['HTTP_REFERER'] ?? '';
+if ($origin !== '' ? $origin !== $self : !str_starts_with($referer, $self . '/')) {
+    enq_page(403, 'Forbidden', '<p>This form can only be sent from our own pages.</p>');
+}
+
+// 2. Fail closed without a private folder and salt (the reason goes to the log, not the visitor).
+$dir = enq_private_dir();
+$config = ($dir !== null && is_file("$dir/config.php")) ? (require "$dir/config.php") : [];
+$salt = is_array($config) ? (string) ($config['salt'] ?? '') : '';
+if ($dir === null || strlen($salt) < 16) {
+    error_log('symplycity enquiry: refused; ~/symplycity-private/config.php is missing, unwritable or has no salt');
+    enq_page(500, 'We could not take your message', '<p>Please email <a href="mailto:' . ENQ_HQ_EMAIL . '">' . ENQ_HQ_EMAIL . '</a> instead.</p>');
+}
+
+// 3. Allow-list, honeypot, validation. Every failing field is listed.
+$kind = ($_POST['kind'] ?? '') === 'publisher' ? 'publisher' : 'contact';
+$allowed = enq_fields($kind);
+if (array_diff(array_keys($_POST), array_keys($allowed))) {
+    enq_page(400, 'Unexpected field', '<p>The form did not match what we expect. Please go back and try again.</p>');
+}
+$return = ($_POST['return'] ?? '') === '/become-a-publisher/' ? '/become-a-publisher/' : '/contact/'; // never an open redirect
+if (trim((string) ($_POST['company_website'] ?? '')) !== '') {
+    enq_redirect('/enquiry/thanks/'); // the one silent drop: a bot filled the hidden field
+}
+$clean = [];
+$problems = [];
+foreach ($allowed as $name => [$max, $required]) {
+    if ($name === 'company_website') {
+        continue;
+    }
+    $value = trim((string) ($_POST[$name] ?? ''));
+    if (is_array($_POST[$name] ?? null) || mb_strlen($value, 'UTF-8') > $max) {
+        $problems[] = "$name is too long or not text";
+        $value = '';
+    }
+    if ($required && $value === '') {
+        $problems[] = "$name is required";
+    }
+    $clean[$name] = $value;
+}
+if (($clean['email'] ?? '') !== '' && !filter_var($clean['email'], FILTER_VALIDATE_EMAIL)) {
+    $problems[] = 'email is not a valid address';
+}
+// Same expression as PHONE_PATTERN in src/lib/phone.ts (a unit test keeps them identical).
+if ($kind === 'publisher' && ($clean['phone'] ?? '') !== '' && !preg_match('/^(\+?1[ .\-]?)?\(?[2-9][0-9]{2}\)?[ .\-]?[2-9][0-9]{2}[ .\-]?[0-9]{4}$|^\+[0-9][0-9 .\-\(\)]{7,18}$/', $clean['phone'])) {
+    $problems[] = 'phone is not a valid phone number (for example 604 555 0100)';
+}
+if (($clean['privacy'] ?? '') !== 'yes') {
+    $problems[] = 'privacy consent is required';
+}
+if (preg_match_all('#https?://|www\.#i', implode(' ', $clean)) > 3) {
+    enq_redirect('/enquiry/thanks/'); // link spam: dropped quietly, like the honeypot
+}
+if ($problems) {
+    $li = implode('', array_map(fn($p) => '<li>' . htmlspecialchars($p, ENT_QUOTES, 'UTF-8') . '</li>', array_unique($problems)));
+    enq_page(422, 'Please check your details', "<p>Nothing was sent. Please go back and fix:</p><ul>$li</ul><p><a href=\"$return\">Back to the form</a></p>");
+}
+
+// 4. Rate limit: answered like a success, nothing sent.
+$now = time();
+$staging = !(isset($config['production']) && $config['production'] === true);
+$data = $staging ? "$dir/staging" : $dir;
+@mkdir($data, 0700);
+if (enq_throttled($data, $salt, $now)) {
+    enq_redirect('/enquiry/thanks/');
+}
+
+// 5. Store first (one JSON line, mode 0600), then mail.
+@mkdir("$data/enquiries", 0700);
+$file = "$data/enquiries/" . gmdate('Y-m', $now) . '.jsonl';
+$record = ['at' => gmdate('c', $now), 'kind' => $kind] + array_diff_key($clean, ['kind' => 1, 'return' => 1, 'privacy' => 1]);
+$stored = file_put_contents($file, json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX) !== false;
+@chmod($file, 0600);
+$cutoff = gmdate('Y-m', strtotime('-' . ENQ_KEEP_MONTHS . ' months', $now));
+foreach (scandir("$data/enquiries") ?: [] as $old) {
+    if (preg_match('/^(\d{4}-\d{2})\.jsonl$/', $old, $m) && $m[1] < $cutoff) {
+        @unlink("$data/enquiries/$old");
+    }
+}
+
+$who = $kind === 'publisher' ? $clean['full_name'] : trim($clean['first_name'] . ' ' . $clean['last_name']);
+$subject = ($staging ? '[STAGING] ' : '') . ($kind === 'publisher' ? 'Publisher enquiry: ' : 'Contact enquiry: ')
+    . enq_clean_header($kind === 'publisher' ? $clean['city'] : $clean['subject']);
+$lines = [$kind === 'publisher' ? 'Someone is interested in publishing SymplyCity in their city.' : 'A message from the Contact Us form.', ''];
+foreach ($record as $k => $v) {
+    if ($k !== 'at' && $k !== 'kind' && $v !== '') {
+        $lines[] = ucfirst(str_replace('_', ' ', $k)) . ': ' . $v;
+    }
+}
+$lines[] = '';
+$lines[] = 'Reply to this email to answer them directly.';
+$headers = [
+    'From' => ENQ_FROM,
+    'Reply-To' => enq_clean_header($clean['email']),
+    'MIME-Version' => '1.0',
+    'Content-Type' => 'text/plain; charset=UTF-8',
+];
+$sent = mail(ENQ_HQ_EMAIL, mb_encode_mimeheader($subject, 'UTF-8'), implode("\r\n", $lines) . "\r\n", $headers, '-f' . ENQ_ENVELOPE);
+if (!$sent) {
+    error_log('symplycity enquiry: mail() failed' . ($stored ? ' (stored)' : ' (NOT stored)'));
+}
+if (!$stored && !$sent) {
+    // Nothing was kept and nothing was sent: never say thanks.
+    enq_page(500, 'We could not take your message', '<p>Please email <a href="mailto:' . ENQ_HQ_EMAIL . '">' . ENQ_HQ_EMAIL . '</a> instead.</p>');
+}
+enq_redirect('/enquiry/thanks/');

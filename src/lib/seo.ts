@@ -129,6 +129,11 @@ export const NOINDEX_PAGES = {
     title: `Thanks for Your Enquiry | ${site.brandName}`,
     description: 'Your enquiry about advertising in SymplyCity reached our team.',
   },
+  enquiryThanks: {
+    path: '/enquiry/thanks/',
+    title: `Thanks for Your Message | ${site.brandName}`,
+    description: 'Your message to SymplyCity reached our team.',
+  },
 } as const satisfies Record<string, PageSeo>;
 
 export const canonical = (path: string) => new URL(path, ORIGIN).toString();

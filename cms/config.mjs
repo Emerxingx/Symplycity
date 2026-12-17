@@ -442,6 +442,108 @@ export const homeCollection = () => ({
   ],
 });
 
+// Owner-only site data (ADR-0004 §7d: settings, team and social are owner-only in .github/cms-scope.json).
+// Every field of each file is listed so a save never drops a key; names match src/lib/schemas.ts and social.ts.
+const PLATFORM_IDS = [
+  'facebook',
+  'instagram',
+  'linkedin',
+  'youtube',
+  'tiktok',
+  'threads',
+  'pinterest',
+];
+const siteDataCollection = () => ({
+  name: 'site-data',
+  label: 'Site settings and social links (owner only)',
+  files: [
+    {
+      name: 'settings',
+      label: 'Contact, booking and brand lines',
+      file: 'src/content/settings/site.json',
+      format: 'json',
+      extension: 'json',
+      fields: [
+        str('series_name', 'Series name'),
+        str('brand_name', 'Brand name'),
+        str('brand_noun', 'Brand noun'),
+        select('name_style', 'Name style', ['SymplyCity', 'SYMPLYCITY', 'SYMPLY CITY']),
+        str('tagline', 'Tagline', {
+          hint: 'Fixed by the brand rules: Your City. Your Community. Your Story.',
+        }),
+        str('partner_promise', 'Partner promise'),
+        str('publisher_line', 'Publisher line'),
+        {
+          name: 'contact',
+          label: 'Contact',
+          widget: 'object',
+          fields: [
+            str('email', 'Public email address', {
+              pattern: ['^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$', 'an email address'],
+            }),
+            opt(str('mailing_address', 'Mailing address')),
+          ],
+        },
+        {
+          name: 'booking',
+          label: 'Booking',
+          widget: 'object',
+          fields: [
+            str('calendly_url', 'Calendly link', {
+              pattern: ['^https://calendly\\.com/', 'a https://calendly.com/ link'],
+            }),
+            opt(str('event_label', 'Event label')),
+          ],
+        },
+        str('legal_entity', 'Legal entity'),
+      ],
+    },
+    {
+      name: 'social',
+      label: 'Official social accounts',
+      file: 'src/data/social.json',
+      format: 'json',
+      extension: 'json',
+      fields: [
+        {
+          name: 'accounts',
+          label: 'Accounts',
+          widget: 'list',
+          hint: 'Only accounts that are active AND verified are shown on the site. Never add an account the owner has not confirmed.',
+          fields: [
+            slugField('id', 'Id', 'For example corporate-facebook'),
+            select('platform', 'Platform', PLATFORM_IDS),
+            str('url', 'Profile address', { pattern: ['^https://', 'must start with https://'] }),
+            str('name', 'Display name'),
+            select('owner', 'Owner', ['corporate', 'publication']),
+            opt(str('city', 'City id (publication accounts only)', { default: null })),
+            select('status', 'Status', ['active', 'inactive']),
+            bool('verified', 'Verified by the owner'),
+            { name: 'order', label: 'Order', widget: 'number', value_type: 'int', default: 1 },
+            str('source', 'Source of the confirmation'),
+          ],
+        },
+      ],
+    },
+  ],
+});
+
+const teamCollection = () => ({
+  name: 'team',
+  label: 'Team (owner only)',
+  folder: 'src/content/team',
+  format: 'json',
+  extension: 'json',
+  create: true,
+  slug: '{{fields.name}}',
+  fields: [
+    str('name', 'Name'),
+    str('role', 'Role'),
+    { name: 'order', label: 'Order', widget: 'number', value_type: 'int', default: 1 },
+    opt(str('bio', 'Short bio', { widget: 'text' })),
+  ],
+});
+
 export function cmsConfig({ cityIds = cities(), siteUrl = SITE_URL } = {}) {
   return {
     backend: {
@@ -474,6 +576,8 @@ export function cmsConfig({ cityIds = cities(), siteUrl = SITE_URL } = {}) {
       bannersCollection(cityIds),
       pagesCollection('site'),
       ...cityIds.map(pagesCollection),
+      siteDataCollection(),
+      teamCollection(),
     ],
   };
 }

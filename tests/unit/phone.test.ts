@@ -24,4 +24,10 @@ describe('phone format', () => {
   it('the server requires the phone', () => {
     expect(readFileSync('public/api/_lead_lib.php', 'utf8')).toContain("'phone' => [20, true]");
   });
+  it('the enquiry handler uses the same expression and requires the phone for publishers', () => {
+    const php = readFileSync('public/api/enquiry.php', 'utf8');
+    const inPhp = php.match(/preg_match\('\/(\^\(.*)\/', \$clean\['phone'\]/)?.[1];
+    expect(inPhp?.replaceAll('\\', '')).toBe(PHONE_PATTERN.replaceAll('\\', ''));
+    expect(php).toContain("'phone' => [20, true]");
+  });
 });

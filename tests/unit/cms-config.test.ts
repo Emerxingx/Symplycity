@@ -123,6 +123,8 @@ describe('CMS config matches src/lib/blocks.ts', () => {
       'banners',
       'pages-site',
       'pages-maple-meadows',
+      'site-data',
+      'team',
     ]);
   });
 });
@@ -239,5 +241,30 @@ describe('CMS workflow and admin build', () => {
     expect(readFileSync('.github/workflows/deploy.yml', 'utf8')).not.toMatch(/build:cms|dist-cms/);
     const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
     expect(pkg.scripts.build).not.toMatch(/cms/);
+  });
+});
+
+describe('owner-only site data collections', () => {
+  const config = cmsConfig({ cityIds: ['maple-meadows'] });
+  const siteData = config.collections.find((c: any) => c.name === 'site-data') as any;
+  const file = (n: string) => siteData.files.find((f: any) => f.name === n);
+  it('lists every key of site.json and social.json so a CMS save drops nothing', async () => {
+    const { readFileSync } = await import('node:fs');
+    const site = JSON.parse(readFileSync('src/content/settings/site.json', 'utf8'));
+    const cmsKeys = file('settings').fields.map((f: any) => f.name);
+    for (const k of Object.keys(site)) if (k !== 'social') expect(cmsKeys).toContain(k);
+    const social = JSON.parse(readFileSync('src/data/social.json', 'utf8'));
+    const accountKeys = file('social').fields[0].fields.map((f: any) => f.name);
+    for (const k of Object.keys(social.accounts[0])) expect(accountKeys).toContain(k);
+  });
+  it('is owner-only in the CMS scope check', async () => {
+    const { violation } = await import('../../scripts/check-cms-scope.mjs');
+    expect(violation('src/content/settings/site.json', 'editor', 'maple-meadows')).toMatch(
+      /owner-only/,
+    );
+    expect(violation('src/content/team/x.json', 'publisher', 'maple-meadows')).toMatch(
+      /owner-only/,
+    );
+    expect(violation('src/data/social.json', 'editor', 'maple-meadows')).toBeDefined();
   });
 });

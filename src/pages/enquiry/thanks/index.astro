@@ -1,0 +1,23 @@
+---
+// /enquiry/thanks/: where api/enquiry.php sends a visitor AFTER the enquiry was stored or mailed. noindex, outside the sitemap.
+import PageHero from '../../../components/page/PageHero.astro';
+import Base from '../../../layouts/Base.astro';
+import { NOINDEX_PAGES, PAGES } from '../../../lib/seo';
+import { site } from '../../../lib/site';
+
+const page = NOINDEX_PAGES.enquiryThanks;
+---
+
+<Base page={page} graph={[]} noindex wide>
+  <PageHero band="contact" kicker="Thank you">
+    <Fragment slot="title">Thanks. We have your message.</Fragment>
+    <Fragment slot="lede">
+      Your message went to the {site.name} team at EmerXing Media. We reply by email.
+    </Fragment>
+    <Fragment slot="actions">
+      <a class="cta" href={PAGES.magazines.path}>
+        See our magazines
+      </a>
+    </Fragment>
+  </PageHero>
+</Base>
