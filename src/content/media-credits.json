@@ -1,22 +1,12 @@
 [
   {
-    "file": "stock-alouette-lake-peaks",
-    "alt": "Alouette Lake and snow-capped peaks, British Columbia",
-    "creator": "Dennis Sylvester Hurd",
-    "licence": "CC BY 2.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Alouette_Lake_to_Stonerabbit.jpg",
-    "slot": "hero.image,hero.image_mobile",
-    "local": true
-  },
-  {
     "file": "stock-golden-ears-fields",
     "alt": "The Golden Ears peaks above fields and homes in the Fraser Valley",
     "creator": "The High Fin Sperm Whale",
     "licence": "CC BY-SA 3.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "source": "https://commons.wikimedia.org/wiki/File:Golden_Ears_again.JPG",
-    "slot": "bands.maple_meadows",
+    "slot": "hero.image,hero.video poster,bands.maple_meadows",
     "local": true
   },
   {
@@ -258,5 +248,15 @@
     "source": "https://commons.wikimedia.org/wiki/File:Mixed_mushrooms_for_sale_at_a_farmers_market_in_Arlington,_VA,_on_Sept_19,_2026_USDA_media_by_Lance_Cheung_(55536565222).webm",
     "slot": "hero.video",
     "local": false
+  },
+  {
+    "file": "stock-golden-ears-fields-mobile",
+    "alt": "The Golden Ears peaks above fields and homes in the Fraser Valley",
+    "creator": "The High Fin Sperm Whale",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Golden_Ears_again.JPG",
+    "slot": "hero.image_mobile",
+    "local": true
   }
 ]

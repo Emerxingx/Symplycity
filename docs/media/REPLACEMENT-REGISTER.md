@@ -19,3 +19,6 @@ Every dev-only placeholder, and what replaces it. A production build fails while
 
 Photos, hero footage and inner-page imagery now use licensed preview media (`PREVIEW-MEDIA.md`). Still placeholders:
 the three magazine covers and the eight development reader pages.
+
+## Dec 16, 2026: hero photo replaced (media directive §29, §30)
+`stock-alouette-lake-peaks` (hero still, poster and mobile image) was retired: the Commons original is a heavy HDR rendering (haloed clouds, glassy water), which the photo standards exclude, and editing cannot undo it. The hero now uses `stock-golden-ears-fields` (natural colour, recognisable local landmark). The file, its register row and its credit were removed.

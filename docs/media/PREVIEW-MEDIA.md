@@ -6,8 +6,7 @@ previews only: a production build fails while any is in use. CC BY and CC BY-SA 
 
 | File | Shows | Creator | Licence | Source | Slot | Scope | Preview | Production |
 |---|---|---|---|---|---|---|---|---|
-| stock-alouette-lake-peaks | Alouette Lake and snow-capped peaks, British Columbia | Dennis Sylvester Hurd | CC BY 2.0 | [source](https://commons.wikimedia.org/wiki/File:Alouette_Lake_to_Stonerabbit.jpg) | hero.image,hero.image_mobile | named place | Yes (dev only) | **Pending Avi** |
-| stock-golden-ears-fields | The Golden Ears peaks above fields and homes in the Fraser Valley | The High Fin Sperm Whale | CC BY-SA 3.0 | [source](https://commons.wikimedia.org/wiki/File:Golden_Ears_again.JPG) | bands.maple_meadows | named place | Yes (dev only) | **Pending Avi** |
+| stock-golden-ears-fields | The Golden Ears peaks above fields and homes in the Fraser Valley | The High Fin Sperm Whale | CC BY-SA 3.0 | [source](https://commons.wikimedia.org/wiki/File:Golden_Ears_again.JPG) | hero.image,hero.image_mobile,hero.video poster,bands.maple_meadows | named place | Yes (dev only) | **Pending Avi** |
 | stock-alouette-lake-canoes | Canoes on the shore of Alouette Lake | Loneshieling | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Voyageur_canoes_Alouette_Lake.jpg) | bands.about | named place | Yes (dev only) | **Pending Avi** |
 | stock-golden-ears-bridge-dusk | The Golden Ears Bridge over the Fraser River at dusk | Theodor | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Barnston_Island_Regional_Park.jpg) | bands.contact | named place | Yes (dev only) | **Pending Avi** |
 | stock-fraser-from-kanaka-park | The Fraser River seen from Kanaka Creek Regional Park | Kiwibirdman | CC BY 3.0 | [source](https://commons.wikimedia.org/wiki/File:View_of_the_Fraser_River_from_Kanaka_Creek_Park_-_panoramio.jpg) | bands.albion_life | named place | Yes (dev only) | **Pending Avi** |

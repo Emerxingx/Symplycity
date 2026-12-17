@@ -1,0 +1,343 @@
+{
+ "stock-golden-ears-fields": {
+  "class": "landscape",
+  "master": "media-masters (outside the repo, not edited)",
+  "steps": [
+   "black point 14",
+   "white point 214"
+  ],
+  "sharpen": 0.5,
+  "before": {
+   "mean": 0.423,
+   "p1": 18,
+   "p99": 186,
+   "clipLow": 0,
+   "clipHigh": 0,
+   "sat": 0.262,
+   "cast": {
+    "r": 0.921,
+    "g": 1.029,
+    "b": 1.05
+   }
+  },
+  "after": {
+   "mean": 0.467,
+   "p1": 6,
+   "p99": 218,
+   "clipLow": 0.0068,
+   "clipHigh": 0.0029,
+   "sat": 0.315,
+   "cast": {
+    "r": 0.909,
+    "g": 1.033,
+    "b": 1.058
+   }
+  },
+  "output": {
+   "width": 2400,
+   "height": 1022,
+   "bytes": 415033
+  },
+  "date": "2026-12-16"
+ },
+ "stock-alouette-lake-canoes": {
+  "class": "landscape",
+  "master": "media-masters (outside the repo, not edited)",
+  "steps": [
+   "shadow lift gamma 1.12"
+  ],
+  "sharpen": 0.5,
+  "before": {
+   "mean": 0.339,
+   "p1": 2,
+   "p99": 234,
+   "clipLow": 0.0212,
+   "clipHigh": 0,
+   "sat": 0.264,
+   "cast": {
+    "r": 1.037,
+    "g": 1.001,
+    "b": 0.962
+   }
+  },
+  "after": {
+   "mean": 0.335,
+   "p1": 2,
+   "p99": 233,
+   "clipLow": 0.0326,
+   "clipHigh": 0,
+   "sat": 0.256,
+   "cast": {
+    "r": 1.038,
+    "g": 1,
+    "b": 0.962
+   }
+  },
+  "output": {
+   "width": 2048,
+   "height": 1536,
+   "bytes": 449429
+  },
+  "date": "2026-12-16"
+ },
+ "stock-golden-ears-bridge-dusk": {
+  "class": "dusk",
+  "master": "media-masters (outside the repo, not edited)",
+  "steps": [
+   "black point 20"
+  ],
+  "sharpen": 0.4,
+  "before": {
+   "mean": 0.494,
+   "p1": 24,
+   "p99": 228,
+   "clipLow": 0.0006,
+   "clipHigh": 0,
+   "sat": 0.263,
+   "cast": {
+    "r": 0.866,
+    "g": 0.983,
+    "b": 1.15
+   }
+  },
+  "after": {
+   "mean": 0.449,
+   "p1": 5,
+   "p99": 225,
+   "clipLow": 0.0065,
+   "clipHigh": 0,
+   "sat": 0.317,
+   "cast": {
+    "r": 0.843,
+    "g": 0.979,
+    "b": 1.178
+   }
+  },
+  "output": {
+   "width": 2400,
+   "height": 1081,
+   "bytes": 364424
+  },
+  "date": "2026-12-16"
+ },
+ "stock-fraser-from-kanaka-park": {
+  "class": "landscape",
+  "master": "media-masters (outside the repo, not edited)",
+  "steps": [
+   "none needed; resized and encoded once"
+  ],
+  "sharpen": 0.5,
+  "before": {
+   "mean": 0.418,
+   "p1": 0,
+   "p99": 235,
+   "clipLow": 0.027,
+   "clipHigh": 0.0026,
+   "sat": 0.244,
+   "cast": {
+    "r": 0.898,
+    "g": 1.011,
+    "b": 1.091
+   }
+  },
+  "after": {
+   "mean": 0.418,
+   "p1": 0,
+   "p99": 235,
+   "clipLow": 0.0269,
+   "clipHigh": 0.0026,
+   "sat": 0.239,
+   "cast": {
+    "r": 0.898,
+    "g": 1.01,
+    "b": 1.092
+   }
+  },
+  "output": {
+   "width": 2400,
+   "height": 590,
+   "bytes": 246944
+  },
+  "date": "2026-12-16"
+ },
+ "stock-alouette-beach-path": {
+  "class": "landscape",
+  "master": "media-masters (outside the repo, not edited)",
+  "steps": [
+   "none needed; resized and encoded once"
+  ],
+  "sharpen": 0.5,
+  "before": {
+   "mean": 0.465,
+   "p1": 9,
+   "p99": 222,
+   "clipLow": 0.0019,
+   "clipHigh": 0,
+   "sat": 0.4,
+   "cast": {
+    "r": 0.84,
+    "g": 1.018,
+    "b": 1.142
+   }
+  },
+  "after": {
+   "mean": 0.465,
+   "p1": 9,
+   "p99": 222,
+   "clipLow": 0.0019,
+   "clipHigh": 0,
+   "sat": 0.398,
+   "cast": {
+    "r": 0.84,
+    "g": 1.017,
+    "b": 1.143
+   }
+  },
+  "output": {
+   "width": 2400,
+   "height": 1600,
+   "bytes": 763584
+  },
+  "date": "2026-12-16"
+ },
+ "stock-alouette-picnic": {
+  "class": "family-outdoor",
+  "master": "media-masters (outside the repo, not edited)",
+  "steps": [
+   "shadow lift gamma 1.12",
+   "saturation -5%"
+  ],
+  "sharpen": 0.45,
+  "before": {
+   "mean": 0.295,
+   "p1": 2,
+   "p99": 226,
+   "clipLow": 0.0445,
+   "clipHigh": 0.0007,
+   "sat": 0.423,
+   "cast": {
+    "r": 0.992,
+    "g": 1.139,
+    "b": 0.869
+   }
+  },
+  "after": {
+   "mean": 0.291,
+   "p1": 1,
+   "p99": 225,
+   "clipLow": 0.0663,
+   "clipHigh": 0.0005,
+   "sat": 0.406,
+   "cast": {
+    "r": 0.993,
+    "g": 1.131,
+    "b": 0.877
+   }
+  },
+  "output": {
+   "width": 2400,
+   "height": 1600,
+   "bytes": 779639
+  },
+  "date": "2026-12-16"
+ },
+ "stock-pitt-river-valley": {
+  "class": "landscape",
+  "master": "media-masters (outside the repo, not edited)",
+  "steps": [
+   "black point 30",
+   "saturation -5%"
+  ],
+  "sharpen": 0.5,
+  "before": {
+   "mean": 0.473,
+   "p1": 45,
+   "p99": 221,
+   "clipLow": 0,
+   "clipHigh": 0.0006,
+   "sat": 0.466,
+   "cast": {
+    "r": 0.688,
+    "g": 1.124,
+    "b": 1.189
+   }
+  },
+  "after": {
+   "mean": 0.403,
+   "p1": 19,
+   "p99": 216,
+   "clipLow": 0.0007,
+   "clipHigh": 0.0005,
+   "sat": 0.596,
+   "cast": {
+    "r": 0.614,
+    "g": 1.152,
+    "b": 1.234
+   }
+  },
+  "output": {
+   "width": 2400,
+   "height": 1259,
+   "bytes": 520866
+  },
+  "date": "2026-12-16"
+ },
+ "stock-golden-ears-winter": {
+  "class": "landscape",
+  "master": "media-masters (outside the repo, not edited)",
+  "steps": [
+   "black point 30"
+  ],
+  "sharpen": 0.5,
+  "before": {
+   "mean": 0.573,
+   "p1": 34,
+   "p99": 218,
+   "clipLow": 0.0002,
+   "clipHigh": 0,
+   "sat": 0.331,
+   "cast": {
+    "r": 0.872,
+    "g": 0.995,
+    "b": 1.134
+   }
+  },
+  "after": {
+   "mean": 0.517,
+   "p1": 12,
+   "p99": 213,
+   "clipLow": 0.0027,
+   "clipHigh": 0,
+   "sat": 0.4,
+   "cast": {
+    "r": 0.836,
+    "g": 0.992,
+    "b": 1.172
+   }
+  },
+  "output": {
+   "width": 2400,
+   "height": 1594,
+   "bytes": 969877
+  },
+  "date": "2026-12-16"
+ },
+ "stock-golden-ears-fields-mobile": {
+  "cropOf": "stock-golden-ears-fields",
+  "crop": {
+   "ratio": "4:5",
+   "x": 0.52,
+   "y": 0.5
+  },
+  "output": {
+   "width": 1095,
+   "height": 1369,
+   "bytes": 259355
+  },
+  "steps": [
+   "black point 14",
+   "white point 214"
+  ],
+  "date": "2026-12-16"
+ }
+}

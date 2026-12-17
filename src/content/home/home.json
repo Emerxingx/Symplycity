@@ -18,14 +18,14 @@
       }
     },
     "image": {
-      "src": "stock-preview/stock-alouette-lake-peaks.jpg",
-      "alt": "Alouette Lake and snow-capped peaks, British Columbia",
+      "src": "stock-preview/stock-golden-ears-fields.jpg",
+      "alt": "The snow-capped Golden Ears peaks above fields and homes in the Fraser Valley",
       "decorative": false,
       "focus": "centre"
     },
     "image_mobile": {
-      "src": "stock-preview/stock-alouette-lake-peaks.jpg",
-      "alt": "Alouette Lake and snow-capped peaks, British Columbia",
+      "src": "stock-preview/stock-golden-ears-fields-mobile.jpg",
+      "alt": "The snow-capped Golden Ears peaks above fields and homes in the Fraser Valley",
       "decorative": false,
       "focus": "centre"
     },
@@ -33,8 +33,8 @@
       "mp4": "/media/video/stock-preview-hero.mp4",
       "webm": "/media/video/stock-preview-hero.webm",
       "poster": {
-        "src": "stock-preview/stock-alouette-lake-peaks.jpg",
-        "alt": "Alouette Lake and snow-capped peaks, British Columbia",
+        "src": "stock-preview/stock-golden-ears-fields.jpg",
+        "alt": "The snow-capped Golden Ears peaks above fields and homes in the Fraser Valley",
         "decorative": false,
         "focus": "centre"
       },

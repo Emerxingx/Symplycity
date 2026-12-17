@@ -1,0 +1,51 @@
+{
+  "_": "Per-photo editing class. Treatments are measured per image (scripts/media/enhance.mjs); the class only sets limits. Never one filter for all.",
+  "classes": {
+    "landscape": {
+      "maxSat": 0.4,
+      "sharpen": 0.5,
+      "shadowLiftBelowMean": 0.34
+    },
+    "dusk": {
+      "maxSat": 0.4,
+      "sharpen": 0.4,
+      "shadowLiftBelowMean": 0.0
+    },
+    "family-outdoor": {
+      "maxSat": 0.4,
+      "sharpen": 0.45,
+      "shadowLiftBelowMean": 0.34
+    },
+    "food": {
+      "maxSat": 0.5,
+      "sharpen": 0.5,
+      "shadowLiftBelowMean": 0.3
+    },
+    "archive": {
+      "maxSat": 0.3,
+      "sharpen": 0.25,
+      "shadowLiftBelowMean": 0.0
+    }
+  },
+  "photos": {
+    "stock-golden-ears-fields": "landscape",
+    "stock-alouette-lake-canoes": "landscape",
+    "stock-golden-ears-bridge-dusk": "dusk",
+    "stock-fraser-from-kanaka-park": "landscape",
+    "stock-alouette-beach-path": "landscape",
+    "stock-alouette-picnic": "family-outdoor",
+    "stock-pitt-river-valley": "landscape",
+    "stock-golden-ears-winter": "landscape"
+  },
+  "crops": {
+    "_": "Purpose-made crops cut from the master (not CSS crops of a wide image): ratio w:h, x = horizontal centre of the subject (0-1), y likewise.",
+    "stock-golden-ears-fields": [
+      {
+        "name": "stock-golden-ears-fields-mobile",
+        "ratio": [4, 5],
+        "x": 0.52,
+        "y": 0.5
+      }
+    ]
+  }
+}
