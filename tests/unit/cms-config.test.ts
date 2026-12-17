@@ -268,3 +268,28 @@ describe('owner-only site data collections', () => {
     expect(violation('src/data/social.json', 'editor', 'maple-meadows')).toBeDefined();
   });
 });
+
+describe('menu and footer data', () => {
+  it('every address points at a built page and the CMS lists the same keys', async () => {
+    const { readFileSync } = await import('node:fs');
+    const nav = JSON.parse(readFileSync('src/data/navigation.json', 'utf8'));
+    const urls = JSON.parse(readFileSync('tests/fixtures/urls.json', 'utf8'));
+    const known = new Set<string>([
+      ...urls.pages.map((p: any) => p.path),
+      ...urls.noindex,
+      '/stories/',
+      '/book/',
+    ]);
+    for (const g of [...nav.menu, ...nav.footer])
+      for (const i of g.items) expect(known, i.href).toContain(i.href.split('#')[0]);
+    const config = cmsConfig({ cityIds: ['maple-meadows'] });
+    const siteData = config.collections.find((c: any) => c.name === 'site-data') as any;
+    const f = siteData.files.find((x: any) => x.name === 'navigation');
+    expect(f.fields.map((x: any) => x.name)).toEqual(Object.keys(nav));
+    expect(f.fields[0].fields[1].fields.map((x: any) => x.name)).toEqual([
+      'label',
+      'href',
+      'dev_only',
+    ]);
+  });
+});

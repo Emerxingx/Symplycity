@@ -1,5 +1,7 @@
 // Site navigation (ux-spec 01 §3). One list for the header, the mobile menu and the footer, so a
 // page added or renamed in PAGES moves everywhere at once.
+import { z } from 'zod';
+import navData from '../data/navigation.json';
 import { bookingPath, cities, cityForPath, takesAdvertising } from './cities';
 import { devOnly } from './dev-only';
 import type { City } from './schemas';
@@ -38,81 +40,42 @@ export const PRIMARY_NAV: NavItem[] = [
   { href: PAGES.contact.path, label: 'Contact Us' },
 ].filter((item) => devOnly() || item.href !== STORIES_HREF);
 
-/** Routes that exist only outside production (lib/dev-only.ts): a production nav never links to them. */
-const inProduction = (item: NavItem) => devOnly() || item.href !== STORIES_HREF;
+const navItem = z
+  .object({
+    label: z.string().min(2).max(40),
+    href: z.string().regex(/^\/[a-z0-9\-/]*(#[a-z0-9-]+)?$/, 'an internal address like /about/'),
+    dev_only: z.boolean().optional(),
+  })
+  .strict();
+const navGroup = z
+  .object({ heading: z.string().min(2).max(40), items: z.array(navItem).min(1).max(12) })
+  .strict();
+/** src/data/navigation.json: the Menu and footer, editable in the CMS (owner only). */
+export const navigationSchema = z
+  .object({
+    menu: z.array(navGroup).min(1).max(5),
+    footer: z.array(navGroup).min(1).max(6),
+  })
+  .strict();
+const navigation = navigationSchema.parse(navData);
+const shown = (groups: z.infer<typeof navGroup>[]) =>
+  groups.map((g) => ({
+    heading: g.heading,
+    items: g.items
+      .filter((i) => devOnly() || !i.dev_only)
+      .map((i) => ({ href: i.href, label: i.label })),
+  }));
 
-/** The expanded Menu, grouped (owner directive Dec 17). Every destination already exists; Home stays first.
- *  Advertiser and Publisher Login are left out until the portals and the user-portal integration are ready (owner, Dec 17); their pages are drafts. */
+/** The expanded Menu, grouped (owner directive Dec 17), read from src/data/navigation.json. Home stays first.
+ *  Advertiser and Publisher Login are left out until the portals and the user-portal integration are ready (owner, Dec 17). */
 export function menuGroups(advertiseHref: string): { heading: string; items: NavItem[] }[] {
-  const pick = (href: string, label?: string): NavItem => ({
-    href,
-    label: label ?? PRIMARY_NAV.find((i) => i.href === href)?.label ?? href,
-  });
-  return [
-    {
-      heading: 'Discover',
-      items: [
-        pick('/'),
-        pick(PAGES.communities.path),
-        pick(PAGES.magazines.path),
-        ...(devOnly() ? [pick(STORIES_HREF)] : []),
-        { href: PAGES.albionLife.path, label: 'Magazine Archive' },
-      ],
-    },
-    {
-      heading: 'For businesses',
-      items: [{ href: advertiseHref, label: 'Advertise With Us' }, pick(PUBLISHER_HREF)],
-    },
-    {
-      heading: 'About SymplyCity',
-      items: [
-        pick(PAGES.about.path),
-        { href: '/mission-and-vision/', label: 'Mission and Vision' },
-        { href: STANDARDS_HREF, label: 'Editorial Standards' },
-        pick(PAGES.contact.path),
-        { href: PAGES.faq.path, label: 'FAQs' },
-      ],
-    },
-  ];
+  return shown(navigation.menu).map((g) => ({
+    ...g,
+    items: g.items.map((i) => (i.href === ADVERTISE_HREF ? { ...i, href: advertiseHref } : i)),
+  }));
 }
 
-export const FOOTER_COLUMNS: { heading: string; items: NavItem[] }[] = [
-  {
-    heading: 'Explore',
-    items: [
-      { href: '/', label: 'Home' },
-      { href: PAGES.communities.path, label: 'Our Communities' },
-      { href: PAGES.magazines.path, label: 'Our Magazines' },
-      { href: STORIES_HREF, label: 'Stories & Lifestyle' },
-      { href: PAGES.albionLife.path, label: 'Magazine archive' },
-    ],
-  },
-  {
-    heading: 'For businesses',
-    items: [
-      { href: ADVERTISE_HREF, label: 'Advertise With Us' },
-      { href: PUBLISHER_HREF, label: 'Become a Publisher' },
-      { href: BOOK_HREF, label: 'Book a call' },
-    ],
-  },
-  {
-    heading: 'About',
-    items: [
-      { href: PAGES.about.path, label: 'About SymplyCity' },
-      { href: '/mission-and-vision/', label: 'Mission and Vision' },
-      { href: STANDARDS_HREF, label: 'Editorial standards' },
-      { href: PAGES.faq.path, label: 'FAQs' },
-      { href: ACCESSIBILITY_HREF, label: 'Accessibility' },
-    ],
-  },
-  {
-    heading: 'Connect',
-    items: [
-      { href: PAGES.contact.path, label: 'Contact Us' },
-      { href: NOMINATE_HREF, label: 'Submit a story' },
-    ],
-  },
-].map((col) => ({ ...col, items: col.items.filter(inProduction) }));
+export const FOOTER_COLUMNS: { heading: string; items: NavItem[] }[] = shown(navigation.footer);
 
 /**
  * The page's city context (ux-spec 04 §11.1, P13; architect, ux-spec 07): a city's own pages belong to

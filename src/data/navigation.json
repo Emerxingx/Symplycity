@@ -1,0 +1,151 @@
+{
+  "menu": [
+    {
+      "heading": "Discover",
+      "items": [
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "Our Communities",
+          "href": "/communities/"
+        },
+        {
+          "label": "Our Magazines",
+          "href": "/magazines/"
+        },
+        {
+          "label": "Stories & Lifestyle",
+          "href": "/stories/",
+          "dev_only": true
+        },
+        {
+          "label": "Magazine Archive",
+          "href": "/albion-life/"
+        }
+      ]
+    },
+    {
+      "heading": "For businesses",
+      "items": [
+        {
+          "label": "Advertise With Us",
+          "href": "/advertise/"
+        },
+        {
+          "label": "Become a Publisher",
+          "href": "/become-a-publisher/"
+        }
+      ]
+    },
+    {
+      "heading": "About SymplyCity",
+      "items": [
+        {
+          "label": "About Us",
+          "href": "/about/"
+        },
+        {
+          "label": "Mission and Vision",
+          "href": "/mission-and-vision/"
+        },
+        {
+          "label": "Editorial Standards",
+          "href": "/about/standards/"
+        },
+        {
+          "label": "Contact Us",
+          "href": "/contact/"
+        },
+        {
+          "label": "FAQs",
+          "href": "/faq/"
+        }
+      ]
+    }
+  ],
+  "footer": [
+    {
+      "heading": "Explore",
+      "items": [
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "Our Communities",
+          "href": "/communities/"
+        },
+        {
+          "label": "Our Magazines",
+          "href": "/magazines/"
+        },
+        {
+          "label": "Stories & Lifestyle",
+          "href": "/stories/",
+          "dev_only": true
+        },
+        {
+          "label": "Magazine archive",
+          "href": "/albion-life/"
+        }
+      ]
+    },
+    {
+      "heading": "For businesses",
+      "items": [
+        {
+          "label": "Advertise With Us",
+          "href": "/advertise/"
+        },
+        {
+          "label": "Become a Publisher",
+          "href": "/become-a-publisher/"
+        },
+        {
+          "label": "Book a call",
+          "href": "/book/"
+        }
+      ]
+    },
+    {
+      "heading": "About",
+      "items": [
+        {
+          "label": "About SymplyCity",
+          "href": "/about/"
+        },
+        {
+          "label": "Mission and Vision",
+          "href": "/mission-and-vision/"
+        },
+        {
+          "label": "Editorial standards",
+          "href": "/about/standards/"
+        },
+        {
+          "label": "FAQs",
+          "href": "/faq/"
+        },
+        {
+          "label": "Accessibility",
+          "href": "/accessibility/"
+        }
+      ]
+    },
+    {
+      "heading": "Connect",
+      "items": [
+        {
+          "label": "Contact Us",
+          "href": "/contact/"
+        },
+        {
+          "label": "Submit a story",
+          "href": "/maple-meadows/#nominate"
+        }
+      ]
+    }
+  ]
+}

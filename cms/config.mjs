@@ -453,6 +453,32 @@ const PLATFORM_IDS = [
   'threads',
   'pinterest',
 ];
+const navGroups = (name, label) => ({
+  name,
+  label,
+  widget: 'list',
+  summary: '{{fields.heading}}',
+  fields: [
+    str('heading', 'Column heading'),
+    {
+      name: 'items',
+      label: 'Links',
+      widget: 'list',
+      summary: '{{fields.label}}',
+      fields: [
+        str('label', 'Link text'),
+        str('href', 'Page address', {
+          pattern: ['^/[a-z0-9\\-/]*(#[a-z0-9-]+)?$', 'an address on this site, like /about/'],
+          hint: 'Only pages that exist. A wrong address is caught by the automatic checks before it can go live.',
+        }),
+        bool('dev_only', 'Hide on the live website', {
+          required: false,
+          hint: 'Shows only in the preview. Use for pages that are not ready.',
+        }),
+      ],
+    },
+  ],
+});
 const siteDataCollection = () => ({
   name: 'site-data',
   label: 'Site settings and social links (owner only)',
@@ -497,6 +523,14 @@ const siteDataCollection = () => ({
         },
         str('legal_entity', 'Legal entity'),
       ],
+    },
+    {
+      name: 'navigation',
+      label: 'Menu and footer links',
+      file: 'src/data/navigation.json',
+      format: 'json',
+      extension: 'json',
+      fields: [navGroups('menu', 'Menu (the Menu button)'), navGroups('footer', 'Footer columns')],
     },
     {
       name: 'social',
