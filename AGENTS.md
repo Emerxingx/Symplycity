@@ -79,3 +79,11 @@ plus `build-output`, which runs `test:security` and the `security:local` gate fr
 `commitlint` (PR title + commits) and `lane-label`. Actions are pinned to commit SHAs and run with a
 read-only token; downloaded binaries are checksum-verified. Known advisories live in `osv-scanner.toml`
 with a reason and an expiry date. GitHub settings that files can't set: `docs/github-settings.md`.
+
+## Page, wording and preview rules (owner directives, Dec 17 2026)
+Every agent follows these; CLAUDE.md and `docs/design/GLOBAL-DESIGN-SYSTEM.md` carry the detail.
+- Visible changes appear in the owner preview `http://127.0.0.1:4322/` at the next checkpoint, are rendered at 1440/820/390 and inspected; builds and tests do not close a visual requirement. Never stop or replace the 4322 listener; test on other ports and stop only processes you started, by pid.
+- Public text names British Columbia and Canada only, makes no "first" claims, shows no rates, and invents no fees, territories, training, guarantees or timelines. `scripts/dist-audit.mjs` rule `wording` enforces part of this.
+- New compositions use owned originals or approved covers; `stock-preview` and `magazine-preview` assets are preview-only.
+- A form may say "received" only after the handler stored or mailed the message. Menu, footer, social links and settings are data (`src/data/navigation.json`, `src/data/social.json`, `src/content/settings`) editable in the CMS (owner only); do not hard-code them again.
+- Before reporting a CMS change as working, load the real admin (`npm run cms:local`) once: unit tests did not catch a config the admin rejected.
