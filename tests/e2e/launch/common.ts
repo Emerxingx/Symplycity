@@ -82,7 +82,11 @@ export async function common(
   page: Page,
   width: number,
   v: { thirdParty: string[]; consoleErrors: string[] },
-  opts: { allowThirdParty?: string[] } = {},
+  opts: {
+    allowThirdParty?: string[];
+    /** A hover the browser under automation does not apply: engine (project name), why. */
+    hoverBlocked?: { engine: string; why: string };
+  } = {},
 ) {
   note(`settled: ${await settle(page)}`);
   // Colour reads see the end state, not a frame part-way through a transition. Firefox and WebKit
@@ -145,6 +149,25 @@ export async function common(
         on = await target.evaluate((el) => el.matches(':hover'));
         if (got === want && on) break;
         await page.waitForTimeout(100);
+      }
+      const blocked = opts.hoverBlocked;
+      if (
+        blocked &&
+        test.info().project.name === blocked.engine &&
+        !on &&
+        (await target.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return !!e && (el === e || el.contains(e));
+        }))
+      ) {
+        // Only this symptom: the pointer is on the target and the browser applies no :hover. A wrong
+        // colour while :hover matches, or anything over the target, still fails.
+        test.info().annotations.push({
+          type: 'blocked',
+          description: `${name} hover ${k} not checked: ${blocked.why} (read ${got}, :hover false, pointer on the target)`,
+        });
+        continue;
       }
       if (got !== want || !on) {
         // What is under the pointer at the target's centre, and whether it is the target itself.

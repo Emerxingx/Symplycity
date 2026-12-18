@@ -7,12 +7,16 @@ import { readFileSync } from 'node:fs';
 
 const rows = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 const failed = Object.entries(rows).filter(([, r]) => r.status === 'failed');
+const blocked = Object.entries(rows).filter(([, r]) => r.status === 'blocked');
 const total = Object.keys(rows).length;
-console.log(`${total} rows: ${total - failed.length} passed, ${failed.length} failed\n`);
-if (failed.length) {
-  console.log('| row | why |\n|---|---|');
-  for (const [id, r] of failed)
+const passed = total - failed.length - blocked.length;
+console.log(
+  `${total} rows: ${passed} passed, ${failed.length} failed, ${blocked.length} blocked\n`,
+);
+if (failed.length || blocked.length) {
+  console.log('| row | status | why |\n|---|---|---|');
+  for (const [id, r] of [...failed, ...blocked])
     console.log(
-      `| ${id} | ${String(r.actual).replace(/\|/g, '\\|').replace(/\s+/g, ' ').slice(0, 600)} |`,
+      `| ${id} | ${r.status} | ${String(r.actual).replace(/\|/g, '\\|').replace(/\s+/g, ' ').slice(0, 600)} |`,
     );
 }
