@@ -770,6 +770,65 @@ const citiesCollection = () => ({
   ],
 });
 
+// --- printed link register (Head Office only) -----------------------------------------------------------
+// One file per city: src/content/links/<city>.json. Printed QR and short codes must never change once printed
+// (build gate G7 checks the format and uniqueness); to stop using a code set its status to Retired and say where
+// it now goes. The register is owner-only (scope check), so a publisher cannot reroute a printed code.
+const linksCollection = (cityIds) => ({
+  name: 'links',
+  label: 'Printed links and QR codes (Head Office only)',
+  description:
+    'A code printed in a magazine or on a postcard must keep working. Never change a code; retire it and point it somewhere else.',
+  format: 'json',
+  extension: 'json',
+  files: cityIds.map((city) => ({
+    name: city,
+    label: city,
+    file: `src/content/links/${city}.json`,
+    fields: [
+      { name: 'city', label: 'City id', widget: 'hidden', default: city },
+      {
+        name: 'links',
+        label: 'Links',
+        widget: 'list',
+        required: false,
+        summary: '{{code}} ({{status}})',
+        fields: [
+          slugField('code', 'Code', 'Printed on paper: never change it once printed'),
+          select('kind', 'Kind', ['qr', 'short', 'vanity', 'go']),
+          opt(str('edition', 'Edition (for example 2027-01)')),
+          str('placement', 'Where it is printed'),
+          {
+            name: 'destination',
+            label: 'Goes to',
+            widget: 'object',
+            hint: 'Internal: fill only the site path (for example /maple-meadows/advertise/). External: fill only the full https address.',
+            fields: [
+              select('type', 'Type', ['internal', 'external']),
+              opt(str('path', 'Site path', { hint: 'Internal only, starts with /' })),
+              opt(str('url', 'Full address', { hint: 'External only, starts with https://' })),
+            ],
+          },
+          {
+            name: 'utm',
+            label: 'Campaign tags',
+            widget: 'object',
+            fields: [str('source', 'Source'), str('medium', 'Medium'), str('campaign', 'Campaign')],
+          },
+          opt(slugField('advertiser', 'Advertiser id (if tied to one)')),
+          str('owner', 'Owner (team)'),
+          select('status', 'Status', ['active', 'retired'], { default: 'active' }),
+          opt(str('retired_to', 'Retired: now goes to')),
+          opt(str('reassigned_by', 'Reassigned by')),
+          opt(date('reassigned_on', 'Reassigned on')),
+          date('created_on', 'Created on'),
+          opt(date('printed_on', 'Printed on')),
+        ],
+      },
+    ],
+  })),
+});
+
 export function cmsConfig({ cityIds = cities(), siteUrl = SITE_URL } = {}) {
   return {
     backend: {
@@ -803,6 +862,7 @@ export function cmsConfig({ cityIds = cities(), siteUrl = SITE_URL } = {}) {
       pagesCollection('site'),
       ...cityIds.map(pagesCollection),
       citiesCollection(),
+      linksCollection(cityIds),
       siteDataCollection(),
       teamCollection(),
     ],

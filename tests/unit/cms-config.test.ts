@@ -124,6 +124,7 @@ describe('CMS config matches src/lib/blocks.ts', () => {
       'pages-site',
       'pages-maple-meadows',
       'cities',
+      'links',
       'site-data',
       'team',
     ]);
@@ -397,6 +398,43 @@ describe('cities collection (Head Office only)', () => {
         () => undefined,
         () => ['publisher'],
       ),
+    ).toMatch(/owner-only/);
+  });
+});
+
+describe('links collection (Head Office only)', () => {
+  const config = cmsConfig({ cityIds: ['maple-meadows'] });
+  const links = config.collections.find((c: any) => c.name === 'links') as any;
+  it('has one file per city covering every key of the register and of a link', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { linkSchema } = await import('../../src/lib/schemas');
+    expect(links.files.map((f: any) => f.file)).toEqual(['src/content/links/maple-meadows.json']);
+    const fields = links.files[0].fields;
+    expect(fields.map((f: any) => f.name).sort()).toEqual(['city', 'links']);
+    const linkFields = fields
+      .find((f: any) => f.name === 'links')
+      .fields.map((f: any) => f.name)
+      .sort();
+    expect(linkFields).toEqual(Object.keys((linkSchema as any).shape).sort());
+    const sample = JSON.parse(readFileSync('src/content/links/maple-meadows.json', 'utf8'));
+    for (const k of Object.keys(sample.links[0])) expect(linkFields).toContain(k);
+  });
+  it('offers the same kinds and statuses as the schema, and the destination fields', async () => {
+    const { linkSchema } = await import('../../src/lib/schemas');
+    const f = links.files[0].fields.find((x: any) => x.name === 'links').fields;
+    const opts = (n: string) => [...f.find((x: any) => x.name === n).options].sort();
+    expect(opts('kind')).toEqual([...(linkSchema as any).shape.kind.options].sort());
+    expect(opts('status')).toEqual([...(linkSchema as any).shape.status.options].sort());
+    const dest = f.find((x: any) => x.name === 'destination').fields.map((x: any) => x.name);
+    expect(dest).toEqual(['type', 'path', 'url']);
+  });
+  it('is owner-only in the scope check', async () => {
+    const mod: any = await import('../../scripts/check-cms-scope.mjs');
+    expect(
+      mod.violation('src/content/links/maple-meadows.json', 'publisher', 'maple-meadows'),
+    ).toMatch(/owner-only/);
+    expect(
+      mod.violation('src/content/links/maple-meadows.json', 'editor', 'maple-meadows'),
     ).toMatch(/owner-only/);
   });
 });
