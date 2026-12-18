@@ -84,8 +84,9 @@ export async function common(
   v: { thirdParty: string[]; consoleErrors: string[] },
   opts: {
     allowThirdParty?: string[];
-    /** A hover the browser under automation does not apply: engine (project name), why. */
-    hoverBlocked?: { engine: string; why: string };
+    /** One role's hover the browser under automation does not apply, at the widths seen: engine
+     *  (project name), role, widths, why. */
+    hoverBlocked?: { engine: string; role: string; widths: number[]; why: string };
   } = {},
 ) {
   note(`settled: ${await settle(page)}`);
@@ -154,6 +155,8 @@ export async function common(
       if (
         blocked &&
         test.info().project.name === blocked.engine &&
+        name === blocked.role &&
+        blocked.widths.includes(width) &&
         !on &&
         (await target.evaluate((el) => {
           const r = el.getBoundingClientRect();

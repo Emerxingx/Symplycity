@@ -475,15 +475,25 @@ for (const [prefix, url, expectPage] of [
     // at 320/390 the hover on the dark band's secondary button never took while it was up. Nothing
     // else is open in this row, and focus stays on #name.
     await page.keyboard.press('Escape');
-    await common(page, width, v, {
-      // BLOCKED, not passed (QA + orchestrator, Dec 18; architect to agree): runs 50350016577 and
-      // 50352144277, 320 and 390. The same role's hover colour is checked on this row in chromium
-      // and webkit, and in firefox on every other row that shows it.
-      hoverBlocked: {
-        engine: 'firefox',
-        why: 'automation: Firefox applies no :hover after a native-validation submit',
-      },
-    });
+    await common(
+      page,
+      width,
+      v,
+      // BLOCKED, not passed (QA, architect agreed Dec 18; still needs a manual Firefox check or
+      // Avi's waiver): adv only, 320 and 390, this one role, as seen in runs 50350016577,
+      // 50352144277 and 50354317920 (cadv never showed it). The same role's hover colour is
+      // checked on this row in chromium and webkit, and in firefox on every other row.
+      prefix === 'adv'
+        ? {
+            hoverBlocked: {
+              engine: 'firefox',
+              role: 'button_secondary_inverse',
+              widths: [320, 390],
+              why: 'automation: Firefox applies no :hover after a native-validation submit',
+            },
+          }
+        : {},
+    );
   });
 
   rows(`${prefix}-send-error`, async (page, width) => {
