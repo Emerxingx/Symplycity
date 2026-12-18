@@ -438,3 +438,69 @@ describe('links collection (Head Office only)', () => {
     ).toMatch(/owner-only/);
   });
 });
+
+describe('search overrides (owner only)', () => {
+  const config = cmsConfig({ cityIds: ['maple-meadows'] });
+  const siteData = config.collections.find((c: any) => c.name === 'site-data') as any;
+  const file = siteData.files.find((f: any) => f.name === 'seo-overrides');
+  it('offers exactly the pages in the coded registry and the keys of the file', async () => {
+    const { PAGE_KEYS } = await import('../../src/lib/seo');
+    const list = file.fields[0];
+    const page = list.fields.find((f: any) => f.name === 'page');
+    expect([...page.options].sort()).toEqual([...PAGE_KEYS].sort());
+    expect(list.fields.map((f: any) => f.name)).toEqual(['page', 'title', 'description']);
+    expect(file.file).toBe('src/data/seo-overrides.json');
+  });
+  it('the committed file parses, and the schema enforces the search limits and one entry per page', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { seoOverridesSchema, TITLE_MAX, DESCRIPTION_MAX } = await import('../../src/lib/seo');
+    expect(
+      seoOverridesSchema.safeParse(JSON.parse(readFileSync('src/data/seo-overrides.json', 'utf8')))
+        .success,
+    ).toBe(true);
+    const ok = {
+      page: 'about',
+      title: 'About SymplyCity | SymplyCity',
+      description: 'x'.repeat(60),
+    };
+    const parse = (o: unknown[]) => seoOverridesSchema.safeParse({ overrides: o }).success;
+    expect(parse([ok])).toBe(true);
+    expect(parse([{ ...ok, title: 'T'.repeat(TITLE_MAX + 1) }])).toBe(false);
+    expect(parse([{ ...ok, description: 'd'.repeat(DESCRIPTION_MAX + 1) }])).toBe(false);
+    expect(parse([{ ...ok, page: 'nope' }])).toBe(false);
+    expect(parse([ok, ok])).toBe(false);
+    expect(parse([{ ...ok, path: '/x/' }])).toBe(false); // the address cannot be changed
+  });
+  it('is owner-only (src/data is not content, so no editor or publisher can change it)', async () => {
+    const mod: any = await import('../../scripts/check-cms-scope.mjs');
+    expect(mod.violation('src/data/seo-overrides.json', 'editor', 'maple-meadows')).toBeDefined();
+    expect(
+      mod.violation('src/data/seo-overrides.json', 'publisher', 'maple-meadows'),
+    ).toBeDefined();
+  });
+});
+
+describe('a search override reaches the page registry', () => {
+  it('replaces only the title and description of the named page', async () => {
+    const { vi } = await import('vitest');
+    vi.resetModules();
+    vi.doMock('../../src/data/seo-overrides.json', () => ({
+      default: {
+        overrides: [
+          {
+            page: 'about',
+            title: 'About Our Magazines | SymplyCity',
+            description:
+              'A synthetic override used only by this test, long enough to pass the fifty character minimum.',
+          },
+        ],
+      },
+    }));
+    const seo = await import('../../src/lib/seo');
+    expect(seo.PAGES.about.title).toBe('About Our Magazines | SymplyCity');
+    expect(seo.PAGES.about.path).toBe('/about/');
+    expect(seo.PAGES.contact.title).toMatch(/^Contact Us/);
+    vi.doUnmock('../../src/data/seo-overrides.json');
+    vi.resetModules();
+  });
+});

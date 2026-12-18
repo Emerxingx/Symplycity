@@ -533,6 +533,33 @@ const siteDataCollection = () => ({
       fields: [navGroups('menu', 'Menu (the Menu button)'), navGroups('footer', 'Footer columns')],
     },
     {
+      name: 'seo-overrides',
+      label: 'Search titles and descriptions for the main pages',
+      file: 'src/data/seo-overrides.json',
+      format: 'json',
+      extension: 'json',
+      fields: [
+        {
+          name: 'overrides',
+          label: 'Replacements',
+          widget: 'list',
+          required: false,
+          hint: 'Leave empty to use the built-in wording. A page listed here replaces only its search title and description.',
+          summary: '{{page}}',
+          fields: [
+            select('page', 'Page', PAGE_KEYS),
+            str('title', 'Search title', {
+              hint: '10 to 60 characters, ending with | SymplyCity is recommended',
+            }),
+            str('description', 'Search description', {
+              widget: 'text',
+              hint: '50 to 155 characters',
+            }),
+          ],
+        },
+      ],
+    },
+    {
       name: 'social',
       label: 'Official social accounts',
       file: 'src/data/social.json',
@@ -577,6 +604,25 @@ const teamCollection = () => ({
     opt(str('bio', 'Short bio', { widget: 'text' })),
   ],
 });
+
+// Keys of the coded page registry in src/lib/seo.ts (tests/unit/cms-config.test.ts checks this list against it).
+export const PAGE_KEYS = [
+  'home',
+  'city',
+  'advertiseNational',
+  'advertise',
+  'about',
+  'albionLife',
+  'book',
+  'contact',
+  'publisher',
+  'magazines',
+  'communities',
+  'mission',
+  'faq',
+  'albionLifeNov',
+  'albionLifeOct',
+];
 
 // --- cities (Head Office only) ------------------------------------------------------------------------
 // Creating a city and assigning its publisher is Head Office work: `cities` is in OWNER_ONLY (scope check), and a

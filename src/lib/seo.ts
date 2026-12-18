@@ -2,7 +2,9 @@
 // robots.txt, the sitemap and JSON-LD. One registry, so the sitemap, the pages and the length
 // tests all read the same titles. D21: titles and schema names use site.brandName ("SymplyCity");
 // descriptions are prose and keep the plain noun.
+import { z } from 'zod';
 import type { DeployTarget } from './deploy-target';
+import seoOverridesJson from '../data/seo-overrides.json';
 import { ALBION_LIFE, type PastEdition } from './past-editions';
 import type { City } from './schemas';
 import { site } from './site';
@@ -18,7 +20,7 @@ export interface PageSeo {
   description: string;
 }
 
-export const PAGES = {
+const BASE_PAGES = {
   home: {
     path: '/',
     title: `${site.brandName}: Stories from Maple Ridge & Pitt Meadows`,
@@ -105,6 +107,53 @@ export const PAGES = {
       'Inside the October 2026 edition of Albion Life: a family-run Albion market, a guide to shopping local and the start of a new sports column.',
   },
 } as const satisfies Record<string, PageSeo>;
+
+export type PageKey = keyof typeof BASE_PAGES;
+export const PAGE_KEYS = Object.keys(BASE_PAGES) as [PageKey, ...PageKey[]];
+
+/**
+ * src/data/seo-overrides.json: search title and description replacements for the coded pages, editable in the CMS
+ * (owner only). Only the title and description can change; the address never does. Lengths are the same limits the
+ * build enforces, so a CMS save cannot publish a title Google would cut.
+ */
+export const seoOverridesSchema = z
+  .object({
+    overrides: z.array(
+      z
+        .object({
+          page: z.enum(PAGE_KEYS),
+          title: z.string().trim().min(10).max(TITLE_MAX),
+          description: z.string().trim().min(50).max(DESCRIPTION_MAX),
+        })
+        .strict(),
+    ),
+  })
+  .strict()
+  .superRefine((v, ctx) => {
+    const seen = new Set<string>();
+    for (const [i, o] of v.overrides.entries()) {
+      if (seen.has(o.page))
+        ctx.addIssue({
+          code: 'custom',
+          path: ['overrides', i, 'page'],
+          message: `${o.page} is listed twice`,
+        });
+      seen.add(o.page);
+    }
+  });
+
+const overrides = seoOverridesSchema.parse(seoOverridesJson).overrides;
+
+/** The registry the pages, sitemap and tests read: the coded defaults with any CMS override applied. */
+export const PAGES = Object.fromEntries(
+  PAGE_KEYS.map((k) => {
+    const o = overrides.find((x) => x.page === k);
+    return [
+      k,
+      o ? { ...BASE_PAGES[k], title: o.title, description: o.description } : BASE_PAGES[k],
+    ];
+  }),
+) as unknown as typeof BASE_PAGES;
 
 /** /<city>/book/ (D22): a publisher's booking page. Indexable and in the sitemap. */
 export function cityBookPage(city: City): PageSeo {
