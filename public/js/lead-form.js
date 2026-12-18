@@ -1,11 +1,12 @@
-// Lead form enhancement, D7 rev. max 2 kB: see LeadForm.astro.
+// D7 lead form enhancement, max 2 kB: see LeadForm.astro.
 (() => {
   const form = document.querySelector('[data-lead-form]');
   if (!form) return;
+  const $ = (s) => form.querySelector(s);
   const q = new URLSearchParams(location.search);
-  const field = (n) => form.elements.namedItem(n);
+  const fld = (n) => form.elements.namedItem(n);
   const set = (n, v) => {
-    const el = field(n);
+    const el = fld(n);
     if (el instanceof HTMLInputElement) el.value = v;
   };
   set('t', String(Date.now()));
@@ -16,7 +17,7 @@
     try {
       sessionStorage.setItem(
         'lead-form',
-        JSON.stringify(Object.fromEntries(KEEP.map((n) => [n, field(n)?.value ?? '']))),
+        JSON.stringify(Object.fromEntries(KEEP.map((n) => [n, fld(n)?.value ?? '']))),
       );
     } catch {
       /* off */
@@ -26,16 +27,16 @@
   if (!codes.length) return;
   try {
     const saved = JSON.parse(sessionStorage.getItem('lead-form') ?? '{}');
-    for (const n of KEEP) if (typeof saved[n] === 'string' && field(n)) field(n).value = saved[n];
+    for (const n of KEEP) if (typeof saved[n] === 'string' && fld(n)) fld(n).value = saved[n];
   } catch {
     /* none */
   }
-  const sendError = form.querySelector('#send-error');
-  const summary = form.querySelector('#lead-errors');
-  const list = summary.querySelector('ul');
+  const sent = $('#send-error');
+  const box = $('#lead-errors');
+  const list = box.querySelector('ul');
   for (const id of new Set(codes.map((c) => c.split('-')[0]))) {
-    const msg = form.querySelector(`#${id}-error`);
-    const input = form.querySelector(`#${id}`);
+    const msg = $(`#${id}-error`);
+    const input = $(`#${id}`);
     if (!msg || !input) continue;
     msg.hidden = false;
     input.setAttribute('aria-invalid', 'true');
@@ -45,8 +46,9 @@
     list.append(document.createElement('li'));
     list.lastChild.append(a);
   }
-  if (codes.includes('send')) sendError.hidden = false;
-  summary.hidden = !list.children.length;
-  const t = summary.hidden ? sendError : summary;
-  if (!t.hidden) addEventListener('load', () => requestAnimationFrame(() => t.focus()));
+  if (codes.includes('send')) sent.hidden = false;
+  box.hidden = !list.children.length;
+  const t = box.hidden ? sent : box;
+  const go = () => t.hidden || document.activeElement !== document.body || t.focus();
+  for (const e of ['load', 'scroll']) addEventListener(e, go, { once: true });
 })();
