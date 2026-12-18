@@ -391,7 +391,8 @@ const CLIENT_JS = new Map([
 // rail.js carries the marquee experiment (Dec 17, owner): 12 kB until the owner decides whether it ships.
 const CAP = new Map([
   ['js/hero-video.js', 6144],
-  ['js/rail.js', 12288],
+  ['js/nav.js', 4096], // dropdowns plus the Pause motion utility (SC-HOME-10)
+  ['js/rail.js', 13312], // marquee plus drift plus motion-utility wiring (SC-HOME-10)
   ['js/reader.js', 6144],
   ['js/share.js', 2048],
   ['js/search.js', 3072],

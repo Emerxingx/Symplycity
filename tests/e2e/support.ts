@@ -90,3 +90,14 @@ export async function visit(page: Page, path: string): Promise<Visit & { status:
 }
 
 export const VIEWPORTS = [320, 360, 768, 1024, 1440] as const;
+
+/** The header's Pause motion / Resume motion utility (SC-HOME-10): opens Services, presses it, returns its new label. */
+export async function pressMotion(page: Page): Promise<string> {
+  const dd = page.locator('.primary-nav details.pn-dd', { hasText: 'Services' });
+  if (!(await dd.evaluate((d: HTMLDetailsElement) => d.open))) await dd.locator('summary').click();
+  const btn = dd.locator('[data-motion-toggle]');
+  await btn.click();
+  const label = (await btn.innerText()).trim();
+  await page.keyboard.press('Escape');
+  return label;
+}

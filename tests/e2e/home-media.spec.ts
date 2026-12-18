@@ -1,26 +1,22 @@
 // Homepage media behaviour (supplementary §04-05): hero video, magazine rail and digital reader.
 // Runs against the preview build (design-concepts exist outside production only).
 import { expect, test } from '@playwright/test';
+import { pressMotion } from './support';
 
 const HOME = '/design-concepts/d/';
 
 test.describe('hero video', () => {
-  test('plays muted and looped, and the pause button works', async ({ page }) => {
+  test('plays muted and looped, and the header Pause motion utility works', async ({ page }) => {
     await page.goto(HOME);
     const video = page.locator('video.hv-video');
     await expect(video).toHaveJSProperty('muted', true);
     await expect(video).toHaveJSProperty('loop', true);
     await expect(page.locator('.hv')).toHaveClass(/is-playing/);
-    const toggle = page.locator('[data-hero-toggle]');
-    await expect(toggle).toBeVisible();
-    // a discreet icon control, named for assistive technology rather than labelled with text
-    expect(await toggle.innerText()).toBe('');
-    await expect(toggle).toHaveAttribute('aria-label', 'Pause video');
-    await toggle.click();
+    // no circular control on the hero (SC-HOME-10); pause and resume are the header utility
+    await expect(page.locator('[data-hero-toggle], .hv-toggle')).toHaveCount(0);
+    expect(await pressMotion(page)).toBe('Resume motion');
     await expect(video).toHaveJSProperty('paused', true);
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-    await expect(toggle).toHaveAttribute('aria-label', 'Play video');
-    await toggle.click();
+    expect(await pressMotion(page)).toBe('Pause motion');
     await expect(video).toHaveJSProperty('paused', false);
   });
 
@@ -30,7 +26,7 @@ test.describe('hero video', () => {
     await page.goto(HOME);
     await expect(page.locator('video.hv-video')).toHaveJSProperty('paused', true);
     await expect(page.locator('.hv')).not.toHaveClass(/is-playing/);
-    await expect(page.locator('[data-hero-toggle]')).toBeHidden();
+    await expect(page.locator('[data-motion-toggle]')).toBeHidden();
     await expect(page.locator('.hv img')).toBeVisible();
     await ctx.close();
   });
@@ -53,12 +49,13 @@ test.describe('magazine rail', () => {
     await expect.poll(left).toBe(0);
   });
 
-  test('the static grid (MODE A) with six cards drifts stepwise and keeps its Pause control (SC-RAIL-STATIC-01)', async ({
+  test('the static grid (MODE A) with six cards drifts stepwise and keeps its pause through the header utility (SC-RAIL-STATIC-01, SC-HOME-10)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${HOME}?rail=static`); // MODE A, the approved static grid
-    await expect(page.locator('[data-rail-auto]')).toBeVisible();
+    await expect(page.locator('[data-rail-auto], .rail-controls .ctl')).toHaveCount(0);
+    await expect(page.locator('[data-motion-toggle]')).toHaveCount(1);
   });
 });
 

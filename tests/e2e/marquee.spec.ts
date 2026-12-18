@@ -2,7 +2,7 @@
 // approved for production (owner, Dec 17); MODE A (static grid) stays as the reversible fallback.
 // These run against the non-production e2e build, where the marquee is the default and ?rail= switches mode.
 import { expect, test, type Page } from '@playwright/test';
-import { visit } from './support';
+import { pressMotion, visit } from './support';
 
 const offset = (page: Page) =>
   page.evaluate(() => {
@@ -69,14 +69,16 @@ test.describe('marquee at desktop width', () => {
     await page.waitForTimeout(1000);
     expect(Math.abs((await offset(page)) - f1)).toBeLessThan(2);
     // keyboard use keeps it paused until Resume is pressed
-    await expect(page.locator('[data-rail-auto]')).toHaveAttribute(
-      'aria-label',
-      'Resume scrolling',
-    );
-    await page.locator('[data-rail-auto]').click(); // Resume
-    await expect(page.locator('[data-rail-auto]')).toHaveAttribute('aria-label', 'Pause scrolling');
+    expect(await state(page)).toBe('paused');
+    await page.locator('[data-rail-track] > li:not([data-clone]) a.link-editorial').first().blur();
+    // The utility is one shared switch: Pause then Resume brings the rail back, a second Pause is the visitor's own.
+    expect(await pressMotion(page)).toBe('Resume motion');
+    expect(await pressMotion(page)).toBe('Pause motion');
+    await page.locator('.hc-magazines').scrollIntoViewIfNeeded(); // the header is above the fold of the showcase; the rail waits while off-screen
+    await page.mouse.move(5, 5);
+    await expect.poll(() => state(page)).toBe('playing');
     // explicit pause survives leaving and re-entering
-    await page.locator('[data-rail-auto]').click();
+    expect(await pressMotion(page)).toBe('Resume motion');
     await page.mouse.move(700, 450);
     await page.mouse.move(5, 5);
     await page.locator('body').click({ position: { x: 5, y: 300 } });
@@ -84,10 +86,6 @@ test.describe('marquee at desktop width', () => {
     const p1 = await offset(page);
     await page.waitForTimeout(1200);
     expect(Math.abs((await offset(page)) - p1)).toBeLessThan(0.5);
-    await expect(page.locator('[data-rail-auto]')).toHaveAttribute(
-      'aria-label',
-      'Resume scrolling',
-    );
     expect(await state(page)).toBe('paused');
   });
 
@@ -96,7 +94,7 @@ test.describe('marquee at desktop width', () => {
   }) => {
     await visit(page, '/');
     await page.locator('.hc-magazines').scrollIntoViewIfNeeded();
-    await page.locator('[data-rail-auto]').click();
+    await pressMotion(page);
     await page.mouse.move(5, 5);
     const gapFree = () =>
       page.evaluate(() => {
@@ -132,24 +130,20 @@ test.describe('marquee at desktop width', () => {
     expect(await offset(page)).toBeGreaterThan(w0 + 150);
   });
 
-  test('one discreet icon control, no arrows and no text buttons, and the first frame is the approved cards in order', async ({
+  test('no circular controls in the showcase, no arrows, a right-aligned View all link, and the first frame is the approved cards in order (SC-HOME-10)', async ({
     page,
   }) => {
     await visit(page, '/');
-    const toggle = page.getByRole('button', { name: 'Pause scrolling' });
-    await expect(toggle).toBeVisible();
-    expect(await toggle.innerText(), 'icon only, no text').toBe('');
-    const box = (await toggle.boundingBox())!;
-    expect(box.width).toBeLessThanOrEqual(48);
-    expect(box.height).toBeGreaterThanOrEqual(24);
     await expect(page.locator('[data-rail-prev], [data-rail-next]')).toHaveCount(0);
-    await expect(page.locator('.hc-magazines').getByRole('button')).toHaveCount(1);
-    await expect(page.getByRole('link', { name: 'View all magazines' })).toHaveAttribute(
-      'href',
-      '/magazines/',
+    await expect(page.locator('.hc-magazines').getByRole('button')).toHaveCount(0);
+    const all = page.getByRole('link', { name: 'View all magazines' });
+    await expect(all).toHaveAttribute('href', '/magazines/');
+    const head = (await page.locator('.rail-head').boundingBox())!;
+    const link = (await all.boundingBox())!;
+    expect(head.x + head.width - (link.x + link.width), 'link sits at the right edge').toBeLessThan(
+      4,
     );
-    await toggle.click();
-    await expect(page.getByRole('button', { name: 'Resume scrolling' })).toBeVisible();
+    expect(await pressMotion(page)).toBe('Resume motion');
     const rail = (await page.locator('[data-rail]').boundingBox())!;
     const cards = await page
       .locator('[data-rail-track] > li:not([data-clone])')
@@ -169,7 +163,7 @@ test('reduced motion: no animation, no copies, a stationary navigable row', asyn
   await visit(page, '/');
   await expect(page.locator('[data-rail]')).not.toHaveClass(/is-marquee/);
   expect(await page.locator('[data-clone]').count()).toBe(0);
-  await expect(page.locator('[data-rail-auto]')).toBeHidden();
+  await expect(page.locator('[data-motion-toggle]')).toBeHidden();
   await ctx.close();
 });
 
@@ -198,15 +192,17 @@ test('MODE A is still there: ?rail=static gives the approved static grid (six ca
   await expect(rail).not.toHaveClass(/is-marquee/);
   expect(await page.locator('[data-clone]').count()).toBe(0);
   // The drift is the original stepped scroll and keeps its Pause control (SC-RAIL-STATIC-01).
-  await expect(page.locator('[data-rail-auto]')).toBeVisible();
+  await expect(page.locator('[data-rail-auto]')).toHaveCount(0);
   const track = page.locator('[data-rail-track]');
   const start = await track.evaluate((el) => el.scrollLeft);
   await expect
     .poll(() => track.evaluate((el) => el.scrollLeft), { timeout: 12000 })
     .not.toBe(start);
   // Pause stops it.
-  await page.locator('[data-rail-auto]').click();
-  await expect(page.locator('[data-rail-auto]')).toHaveAttribute('aria-label', 'Resume scrolling');
+  expect(await pressMotion(page)).toBe('Resume motion');
+  const frozen = await track.evaluate((el) => el.scrollLeft);
+  await page.waitForTimeout(4500);
+  expect(await track.evaluate((el) => el.scrollLeft)).toBe(frozen);
 });
 
 test('MODE A with reduced motion: no drift timer, no Pause control, nothing moves', async ({
@@ -218,7 +214,7 @@ test('MODE A with reduced motion: no drift timer, no Pause control, nothing move
   });
   const page = await ctx.newPage();
   await visit(page, '/?rail=static');
-  await expect(page.locator('[data-rail-auto]')).toBeHidden();
+  await expect(page.locator('[data-motion-toggle]')).toBeHidden();
   const track = page.locator('[data-rail-track]');
   const start = await track.evaluate((el) => el.scrollLeft);
   await page.waitForTimeout(5000);
@@ -235,4 +231,27 @@ test('MODE C is the swipeable carousel: ?rail=carousel, no motion, same cards', 
   await expect(page.locator('[data-rail]')).not.toHaveClass(/is-marquee/);
   expect(await page.locator('[data-clone]').count()).toBe(0);
   expect(await page.locator('[data-rail-track] > li').count()).toBe(6);
+});
+
+test('SC-HOME-10-RM: reduced motion switched on live stops the static drift and the stale Pause motion utility disappears; off again restarts it', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await visit(page, '/?rail=static');
+  await page.locator('.hc-magazines').scrollIntoViewIfNeeded();
+  const track = page.locator('[data-rail-track]');
+  const x = () => track.evaluate((el) => el.scrollLeft);
+  await expect.poll(x, { timeout: 12000 }).toBeGreaterThan(0); // drifting
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForTimeout(1000); // any glide already under way settles
+  const frozen = await x();
+  await page.waitForTimeout(12000);
+  expect(await x(), 'no movement for 12 s under reduced motion').toBe(frozen);
+  expect(
+    await page.evaluate(() => document.documentElement.hasAttribute('data-motion')),
+    'no motion left, so no utility',
+  ).toBe(false);
+  await expect(page.locator('[data-motion-toggle]')).toBeHidden();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect.poll(x, { timeout: 12000 }).not.toBe(frozen); // drifts again
 });

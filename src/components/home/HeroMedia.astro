@@ -1,7 +1,7 @@
 ---
 // Hero media: the still (<picture>, desktop 16:9 and phone 4:5 crops) is always rendered and is the
 // LCP. An optional muted, looping, inline <video> sits on top and is started by /js/hero-video.js only
-// when motion is welcome (no reduced-motion, no Save-Data). A discreet icon button (Pause video / Play video) controls it.
+// when motion is welcome (no reduced-motion, no Save-Data). Pause and resume are the header's Pause motion utility (SC-HOME-10).
 import type { Home } from '../../lib/home';
 import BlockImage from '../blocks/BlockImage.astro';
 import Icon from '../Icon.astro';
@@ -42,18 +42,5 @@ const video = hero.video;
     </video>
   )}
   <div class="hv-scrim" aria-hidden="true"></div>
-  {video && (
-    <button
-      class="hv-toggle ctl"
-      type="button"
-      data-hero-toggle
-      aria-pressed="false"
-      aria-label="Pause video"
-      hidden
-    >
-      <Icon name="pause" class="ic-pause" />
-      <Icon name="play" class="ic-play" />
-    </button>
-  )}
 </div>
 {video && <script is:inline src="/js/hero-video.js" defer></script>}

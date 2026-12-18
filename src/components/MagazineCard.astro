@@ -40,7 +40,6 @@ const link = e.edition_href ?? e.href;
           <span>Coming soon</span>
         </span>
       )}
-      {t.preview && <span class="preview-tag">Preview</span>}
     </span>
   )}
   <p class="kicker">{t.label}</p>
@@ -49,7 +48,12 @@ const link = e.edition_href ?? e.href;
     {t.geography && <span class="issue-geo">{t.geography}</span>}
     {t.datetime ? <time datetime={t.datetime}>{t.edition}</time> : <span>{t.edition}</span>}
   </p>
-  {t.coming && <p class="soon-note">{t.coming}</p>}
+  {t.coming && (
+    <p class="soon-note">
+      {t.coming}
+      {t.preview && <span class="preview-tag">Preview</span>}
+    </p>
+  )}
   {!link ? null : !(t.upcoming && t.annual) ? (
     <a class="link-editorial" href={link}>
       {e.action}

@@ -44,6 +44,13 @@ const active = (e: (typeof entries)[number]) =>
                       </a>
                     </li>
                   ))}
+                  {e.label === 'Services' && (
+                    <li class="pn-motion" hidden>
+                      <button type="button" data-motion-toggle aria-pressed="false">
+                        Pause motion
+                      </button>
+                    </li>
+                  )}
                 </ul>
               </details>
             ) : (
@@ -200,7 +207,8 @@ const active = (e: (typeof entries)[number]) =>
     box-shadow: var(--shadow-panel);
   }
 
-  .pn-panel a {
+  .pn-panel a,
+  .pn-motion button {
     display: flex;
     align-items: center;
     min-height: var(--target-min);
@@ -212,9 +220,29 @@ const active = (e: (typeof entries)[number]) =>
     text-decoration: none;
   }
 
+  .pn-motion {
+    margin-top: var(--space-1);
+    border-top: var(--rule-width) solid var(--color-rule);
+    padding-top: var(--space-1);
+  }
+
+  .pn-motion[hidden] {
+    display: none;
+  }
+
+  .pn-motion button {
+    width: 100%;
+    border: 0;
+    background: none;
+    font-size: 0.9375rem;
+    text-align: left;
+    cursor: pointer;
+  }
+
   .pn-top:hover,
   .pn-search:hover,
-  .pn-panel a:hover {
+  .pn-panel a:hover,
+  .pn-motion button:hover {
     background: var(--color-bg-alt);
   }
 

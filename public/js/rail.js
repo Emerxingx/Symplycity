@@ -10,8 +10,21 @@
   var qs = new URLSearchParams(location.search);
   document.querySelectorAll('[data-rail]').forEach(function (rail) {
     var track = rail.querySelector('[data-rail-track]');
-    var scope = rail.closest('section') || rail;
-    var auto = scope.querySelector('[data-rail-auto]');
+    var de = document.documentElement;
+    var paused = function () {
+      return de.hasAttribute('data-motion-paused');
+    };
+    // Tell the header's Pause motion utility whether this part of the page has motion (SC-HOME-10, SC-HOME-10-RM).
+    var source = function (on) {
+      var t = (de.getAttribute('data-motion') || '').split(' ').filter(Boolean);
+      t = t.filter(function (x) {
+        return x !== 'rail';
+      });
+      if (on) t.push('rail');
+      if (t.length) de.setAttribute('data-motion', t.join(' '));
+      else de.removeAttribute('data-motion');
+      document.dispatchEvent(new CustomEvent('sc:motion-source'));
+    };
     if (!track) return;
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     var wide = window.matchMedia('(min-width: 64em)');
@@ -90,9 +103,6 @@
     };
     var label = function () {
       rail.setAttribute('data-state', running() ? 'playing' : 'paused');
-      if (!auto) return;
-      auto.setAttribute('aria-label', userPaused ? 'Resume scrolling' : 'Pause scrolling');
-      auto.toggleAttribute('data-paused', userPaused);
     };
     var measure = function () {
       var first = track.querySelector('li');
@@ -123,7 +133,7 @@
           clones.push(c);
         });
       measure();
-      if (auto) auto.hidden = false;
+      source(true);
       label();
       kick();
     };
@@ -138,9 +148,9 @@
       clones = [];
       track.style.transform = '';
       rail.classList.remove('is-marquee');
+      source(false);
       offset = 0;
       pending = 0;
-      if (auto) auto.hidden = true;
     };
     var evaluate = function () {
       if (mode === 'marquee' && wide.matches && !reduce.matches) start();
@@ -194,13 +204,12 @@
       rail.addEventListener('focusout', function (e) {
         if (!rail.contains(e.relatedTarget)) hint(false);
       });
-      // The Pause button sits in the header, outside the rail: focusing it must not matter to the rail.
-      if (auto)
-        auto.addEventListener('click', function () {
-          userPaused = !userPaused;
-          label();
-          kick();
-        });
+      // The header's Pause motion utility is outside the rail: it sets the shared state, which this follows.
+      document.addEventListener('sc:motion', function () {
+        userPaused = paused();
+        label();
+        kick();
+      });
       // Touch and pen: drag the row by hand. The pointer is held while the finger is down.
       var drag = null;
       var moved = false;
@@ -261,8 +270,8 @@
       evaluate();
     }
 
-    // Original stepped drift (static mode, 6+ issues, motion welcome): unchanged behaviour.
-    if (auto && rail.hasAttribute('data-rail-drift') && !reduce.matches) {
+    // Original stepped drift (static mode, 6+ issues): unchanged behaviour, but it now follows reduced motion live, in both directions.
+    if (rail.hasAttribute('data-rail-drift')) {
       var timer = null;
       var going = false;
       var tick = function () {
@@ -271,23 +280,25 @@
         else scrollMove(1);
       };
       var setRun = function (on) {
-        going = on;
-        auto.setAttribute('aria-label', on ? 'Pause scrolling' : 'Resume scrolling');
-        auto.toggleAttribute('data-paused', !on);
+        going = on && !reduce.matches;
         if (timer) clearInterval(timer);
-        timer = on ? setInterval(tick, 4000) : null;
+        timer = going ? setInterval(tick, 4000) : null;
+        // halt a glide already under way
+        if (!going && reduce.matches) track.scrollTo({ left: track.scrollLeft, behavior: 'auto' });
       };
-      auto.hidden = false;
-      auto.addEventListener('click', function () {
-        setRun(!going);
-      });
+      var follow = function () {
+        source(!reduce.matches);
+        setRun(!paused());
+      };
+      document.addEventListener('sc:motion', follow);
+      reduce.addEventListener('change', follow);
       rail.addEventListener('mouseenter', function () {
         if (going) setRun(false);
       });
       rail.addEventListener('focusin', function () {
         if (going) setRun(false);
       });
-      setRun(true);
+      follow();
     }
 
     // Native track (static grid, drift, carousel, reduced motion, no marquee): a tabbed-to card is revealed whole, start-aligned so it
