@@ -31,7 +31,7 @@ describe('api/enquiry.php (static checks; NOT a runtime test)', () => {
   it('shows the thanks page once, only after the enquiry was stored or mailed', () => {
     const thanks = [...php.matchAll(/enq_redirect\('\/enquiry\/thanks\/'\)/g)];
     expect(thanks).toHaveLength(1);
-    expect(thanks[0].index).toBeGreaterThan(php.indexOf('if (!$stored && !$sent)'));
+    expect(thanks[0]!.index).toBeGreaterThan(php.indexOf('if (!$stored && !$sent)'));
   });
   it('answers bot trap, link filter and rate limit with a page that says nothing was sent', () => {
     for (const marker of [
