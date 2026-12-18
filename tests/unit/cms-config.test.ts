@@ -562,3 +562,19 @@ describe('editable page text: About us', () => {
     expect(aboutCopySchema.safeParse(k).success).toBe(false);
   });
 });
+
+describe('editable page text: Contact us', () => {
+  const config = cmsConfig({ cityIds: ['maple-meadows'] });
+  const siteData = config.collections.find((c: any) => c.name === 'site-data') as any;
+  const file = siteData.files.find((f: any) => f.name === 'copy-contact');
+  it('the form lists exactly the keys of the schema, the committed text parses, and no form field is editable', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { contactCopySchema } = await import('../../src/lib/page-copy');
+    compare(file.fields, shapeOf(contactCopySchema)!, 'contact');
+    const json = JSON.parse(readFileSync(file.file, 'utf8'));
+    expect(contactCopySchema.safeParse(json).success).toBe(true);
+    expect(JSON.stringify(file.fields)).not.toMatch(/consent|enquiry_type|company_website/);
+    json.doors.items[0].text = '<a href=x>x</a>';
+    expect(contactCopySchema.safeParse(json).success).toBe(false);
+  });
+});

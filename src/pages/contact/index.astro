@@ -4,20 +4,15 @@ import EnquiryForm from '../../components/page/EnquiryForm.astro';
 import PageHero from '../../components/page/PageHero.astro';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../lib/site';
+import { contactCopy } from '../../lib/page-copy';
 import { PUBLISHER_HREF, ADVERTISE_HREF, NOMINATE_HREF } from '../../lib/nav';
 import { organization, ORG_ID, PAGES, webPage } from '../../lib/seo';
 
 const page = PAGES.contact;
 const graph = [organization(), webPage(page, 'ContactPage', ORG_ID)];
-const doors = [
-  [ADVERTISE_HREF, 'Advertise with us', 'Reach readers across your city, beside local stories.'],
-  [PUBLISHER_HREF, 'Become a publisher', 'Bring a SymplyCity magazine to your city.'],
-  [
-    NOMINATE_HREF,
-    'Share a story',
-    'Tell us about a local family, person, business or organization.',
-  ],
-] as const;
+const c = contactCopy;
+const doorHrefs = [ADVERTISE_HREF, PUBLISHER_HREF, NOMINATE_HREF] as const;
+const doors = c.doors.items.map((d, i) => [doorHrefs[i]!, d.label, d.text] as const);
 const fields = [
   { id: 'first_name', label: 'First name', auto: 'given-name', required: true },
   { id: 'last_name', label: 'Last name', auto: 'family-name', required: true },
@@ -45,21 +40,17 @@ const fields = [
 ---
 
 <Base page={page} graph={graph} wide>
-  <PageHero band="contact" kicker="Contact us" layout="split">
+  <PageHero band="contact" kicker={c.hero.kicker} layout="split">
     <Fragment slot="title">
       Contact <BrandText text={site.name} />
     </Fragment>
-    <Fragment slot="lede">
-      Have a question about SymplyCity, our magazines, community stories or publishing
-      opportunities? We would love to hear from you. Tell us how we can help, and your enquiry will
-      be directed to the appropriate team.
-    </Fragment>
+    <Fragment slot="lede">{c.hero.lede}</Fragment>
   </PageHero>
 
   <section class="pg-section" aria-labelledby="s-doors">
     <div class="pg-wrap">
-      <p class="kicker">Start here</p>
-      <h2 id="s-doors">Who would you like to talk to?</h2>
+      <p class="kicker">{c.doors.kicker}</p>
+      <h2 id="s-doors">{c.doors.heading}</h2>
       <ul class="pg-tiles">
         {doors.map(([href, h, t]) => (
           <li class="pg-tile">
@@ -77,14 +68,14 @@ const fields = [
     <div class="pg-wrap pg-split is-form">
       <EnquiryForm
         kind="contact"
-        heading="Send us a message"
+        heading={c.form.heading}
         fields={fields as never}
-        submitLabel="Send message"
+        submitLabel={c.form.submit_label}
         consent={`I agree that ${site.name} (EmerXing Media) may use these details to reply to my enquiry. We never share them for marketing.`}
         returnPath="/contact/"
       />
       <aside class="pg-prose" aria-labelledby="more-ways">
-        <h2 id="more-ways">More ways to reach us</h2>
+        <h2 id="more-ways">{c.aside.heading}</h2>
         <p>
           Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
         </p>

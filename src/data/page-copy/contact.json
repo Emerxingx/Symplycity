@@ -1,0 +1,20 @@
+{
+  "hero": {
+    "kicker": "Contact us",
+    "lede": "Have a question about SymplyCity, our magazines, community stories or publishing opportunities? We would love to hear from you. Tell us how we can help, and your enquiry will be directed to the appropriate team."
+  },
+  "doors": {
+    "kicker": "Start here",
+    "heading": "Who would you like to talk to?",
+    "items": [
+      { "label": "Advertise with us", "text": "Reach readers across your city, beside local stories." },
+      { "label": "Become a publisher", "text": "Bring a SymplyCity magazine to your city." },
+      {
+        "label": "Share a story",
+        "text": "Tell us about a local family, person, business or organization."
+      }
+    ]
+  },
+  "form": { "heading": "Send us a message", "submit_label": "Send message" },
+  "aside": { "heading": "More ways to reach us" }
+}

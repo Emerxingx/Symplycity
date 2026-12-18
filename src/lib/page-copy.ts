@@ -3,6 +3,7 @@
 // so an edit can change words but never the design, the brand or the structure. Plain text only: no HTML, no scripts.
 import { z } from 'zod';
 import aboutJson from '../data/page-copy/about.json';
+import contactJson from '../data/page-copy/contact.json';
 import missionJson from '../data/page-copy/mission-and-vision.json';
 
 /** Plain text: no angle brackets, so markup cannot be smuggled into a page. */
@@ -77,3 +78,21 @@ export const aboutCopySchema = z
   .strict();
 
 export const aboutCopy = aboutCopySchema.parse(aboutJson);
+
+/** The Contact form's fields, consent wording and the address it posts to stay in code: they must match the handler. */
+export const contactCopySchema = z
+  .object({
+    hero: z.object({ kicker, lede: text(400) }).strict(),
+    doors: z
+      .object({
+        kicker,
+        heading,
+        items: z.array(z.object({ label: text(40), text: text(200) }).strict()).length(3),
+      })
+      .strict(),
+    form: z.object({ heading: text(60), submit_label: text(30) }).strict(),
+    aside: z.object({ heading: text(60) }).strict(),
+  })
+  .strict();
+
+export const contactCopy = contactCopySchema.parse(contactJson);

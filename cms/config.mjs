@@ -697,6 +697,54 @@ const siteDataCollection = () => ({
       ],
     },
     {
+      name: 'copy-contact',
+      label:
+        'Page text: Contact us (the form fields and consent wording stay in code: they must match the server)',
+      file: 'src/data/page-copy/contact.json',
+      format: 'json',
+      extension: 'json',
+      fields: [
+        {
+          name: 'hero',
+          label: 'Top of the page',
+          widget: 'object',
+          fields: [
+            str('kicker', 'Small line above the title'),
+            str('lede', 'Introduction', { widget: 'text' }),
+          ],
+        },
+        {
+          name: 'doors',
+          label: 'Who would you like to talk to? (the three addresses are fixed)',
+          widget: 'object',
+          fields: [
+            str('kicker', 'Small line'),
+            str('heading', 'Heading'),
+            {
+              name: 'items',
+              label: 'Advertise, Become a publisher, Share a story (in this order)',
+              widget: 'list',
+              min: 3,
+              max: 3,
+              fields: [str('label', 'Link text'), str('text', 'Text', { widget: 'text' })],
+            },
+          ],
+        },
+        {
+          name: 'form',
+          label: 'Form',
+          widget: 'object',
+          fields: [str('heading', 'Heading'), str('submit_label', 'Send button label')],
+        },
+        {
+          name: 'aside',
+          label: 'Side column',
+          widget: 'object',
+          fields: [str('heading', 'Heading')],
+        },
+      ],
+    },
+    {
       name: 'social',
       label: 'Official social accounts',
       file: 'src/data/social.json',
