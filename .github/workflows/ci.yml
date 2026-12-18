@@ -73,3 +73,9 @@ jobs:
           done
           node "$RUNNER_TEMP/check-cms-scope.mjs" --author "$PR_AUTHOR" \
             --commits "$RUNNER_TEMP/commits.jsonl" --config "$RUNNER_TEMP/cms-scope.json"
+      # A code already printed on paper cannot be recalled: no PR may delete, rename or move one (retire it instead).
+      # The script comes from the base branch so a PR cannot loosen its own check.
+      - name: Printed codes are never removed
+        run: |
+          git show "HEAD^1:scripts/check-link-codes.mjs" > "$RUNNER_TEMP/check-link-codes.mjs" 2>/dev/null || cp scripts/check-link-codes.mjs "$RUNNER_TEMP/"
+          node "$RUNNER_TEMP/check-link-codes.mjs" --base HEAD^1

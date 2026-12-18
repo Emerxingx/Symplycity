@@ -1072,6 +1072,16 @@ const linksCollection = (cityIds) => ({
   })),
 });
 
+/**
+ * Sveltia ignores `extension` (and warns) on file collections: each file's path already says what it is. Dropping it
+ * removes the warning without changing any path or output format (tests/unit/cms-config.test.ts checks the paths).
+ */
+function withoutFileExtension(c) {
+  if (!c.files) return c;
+  const strip = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'extension'));
+  return { ...strip(c), files: c.files.map(strip) };
+}
+
 export function cmsConfig({ cityIds = cities(), siteUrl = SITE_URL } = {}) {
   return {
     backend: {
@@ -1108,6 +1118,6 @@ export function cmsConfig({ cityIds = cities(), siteUrl = SITE_URL } = {}) {
       linksCollection(cityIds),
       siteDataCollection(),
       teamCollection(),
-    ],
+    ].map(withoutFileExtension),
   };
 }

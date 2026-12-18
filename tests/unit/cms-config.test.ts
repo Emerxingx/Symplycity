@@ -578,3 +578,24 @@ describe('editable page text: Contact us', () => {
     expect(contactCopySchema.safeParse(json).success).toBe(false);
   });
 });
+
+describe('file collections carry no ignored options', () => {
+  it('drops `extension` from every file collection and keeps each file path', () => {
+    const config = cmsConfig({ cityIds: ['maple-meadows'] });
+    const withFiles = config.collections.filter((c: any) => c.files);
+    expect(withFiles.map((c: any) => c.name)).toEqual(['home', 'links', 'site-data']);
+    const paths: string[] = [];
+    for (const c of withFiles as any[]) {
+      expect(c.extension, c.name).toBeUndefined();
+      for (const f of c.files) {
+        expect(f.extension, `${c.name}/${f.name}`).toBeUndefined();
+        paths.push(f.file);
+      }
+    }
+    expect(paths).toContain('src/content/home/home.json');
+    expect(paths).toContain('src/content/links/maple-meadows.json');
+    expect(paths).toContain('src/data/navigation.json');
+    expect(paths).toContain('src/data/seo-overrides.json');
+    expect(paths.every((p) => p.endsWith('.json'))).toBe(true);
+  });
+});
