@@ -1,14 +1,12 @@
 ---
 import BrandText from '../../components/BrandText.astro';
 import TaglineText from '../../components/TaglineText.astro';
-import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../lib/site';
 import { organization, ORG_ID, PAGES, webPage, website } from '../../lib/seo';
 
 const page = PAGES.about;
 const graph = [organization(), website(), webPage(page, 'AboutPage', ORG_ID)];
-const team = (await getCollection('team')).map((t) => t.data).sort((a, b) => a.order - b.order);
 ---
 
 <Base page={page} graph={graph}>
@@ -38,15 +36,6 @@ const team = (await getCollection('team')).map((t) => t.data).sort((a, b) => a.o
     <li>Everyone we feature signs a story and photo release.</li>
     <li>Children appear only with a parent's or guardian's consent.</li>
     <li>We never print home addresses.</li>
-  </ul>
-
-  <h2>The team</h2>
-  <ul>
-    {team.map((person) => (
-      <li>
-        <strong>{person.name}</strong>, {person.role}
-      </li>
-    ))}
   </ul>
 
   <h2>Get in touch</h2>
