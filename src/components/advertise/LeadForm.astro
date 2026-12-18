@@ -18,8 +18,10 @@ interface Props {
   returnPath: string;
   /** One line under the heading (national page). */
   intro?: string;
+  /** Light line-style presentation (SC-FORM-13): no enclosing card, underlined controls, heading supplied by the page. */
+  line?: boolean;
 }
-const { city, returnPath, intro } = Astro.props;
+const { city, returnPath, intro, line = false } = Astro.props;
 
 /** The wording version recorded with each consent (copy-deck v3 §D, Dec 14). */
 const CONSENT_V = '2026-12-16';
@@ -46,9 +48,15 @@ const fields = [
 ] as const;
 ---
 
-<form class="lead-form sc-form" id="lead-form" action="/api/lead.php" method="post" data-lead-form>
-  <h2>Tell us about your business</h2>
-  {intro && <p class="form-intro">{intro}</p>}
+<form
+  class:list={['lead-form', 'sc-form', { 'is-line': line }]}
+  id="lead-form"
+  action="/api/lead.php"
+  method="post"
+  data-lead-form
+>
+  <h2 class:list={{ 'visually-hidden': line }}>Tell us about your business</h2>
+  {intro && <p class:list={['form-intro', { 'visually-hidden': line }]}>{intro}</p>}
 
   <div class="error-summary" id="lead-errors" tabindex="-1" hidden>
     <h3>Please check these and send again.</h3>
@@ -60,23 +68,25 @@ const fields = [
   </p>
 
   <div class="form-grid">
-    {fields.map((f) => (
-      <div class="field">
-        <label for={f.id}>{f.label}</label>
-        <p class="field-error" id={`${f.id}-error`} hidden>
-          {f.error}
-        </p>
-        <input
-          id={f.id}
-          name={f.id}
-          type={f.type}
-          autocomplete={f.auto}
-          maxlength={f.max}
-          required
-          aria-describedby={`${f.id}-error`}
-        />
-      </div>
-    ))}
+    <div class="field-pair pair-compact">
+      {fields.map((f) => (
+        <div class="field">
+          <label for={f.id}>{f.label}</label>
+          <p class="field-error" id={`${f.id}-error`} hidden>
+            {f.error}
+          </p>
+          <input
+            id={f.id}
+            name={f.id}
+            type={f.type}
+            autocomplete={f.auto}
+            maxlength={f.max}
+            required
+            aria-describedby={`${f.id}-error`}
+          />
+        </div>
+      ))}
+    </div>
     <div class="field-pair pair-compact">
       <div class="field">
         <label for="email">Email</label>
@@ -150,22 +160,25 @@ const fields = [
         </p>
       </div>
     </div>
-    <div class="field">
-      <label for="message">What would you like to advertise? (optional)</label>
-      <p class="hint" id="message-hint">
-        Tell us anything that helps, such as timing or the kind of placement.
-      </p>
-      <p class="field-error" id="message-error" hidden>
-        Please keep your message to 2,000 characters or fewer.
-      </p>
-      <textarea
-        id="message"
-        name="message"
-        rows="3"
-        maxlength="2000"
-        aria-describedby="message-hint message-error"
-      ></textarea>
-    </div>
+    <details class="field-more">
+      <summary>Add a message (optional)</summary>
+      <div class="field">
+        <label for="message">What would you like to advertise? (optional)</label>
+        <p class="hint" id="message-hint">
+          Tell us anything that helps, such as timing or the kind of placement.
+        </p>
+        <p class="field-error" id="message-error" hidden>
+          Please keep your message to 2,000 characters or fewer.
+        </p>
+        <textarea
+          id="message"
+          name="message"
+          rows="3"
+          maxlength="2000"
+          aria-describedby="message-hint message-error"
+        ></textarea>
+      </div>
+    </details>
   </div>
 
   <div class="trap" aria-hidden="true">

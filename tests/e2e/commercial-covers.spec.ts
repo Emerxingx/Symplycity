@@ -34,20 +34,17 @@ for (const path of ['/advertise/', '/become-a-publisher/']) {
   }
 }
 
+// SC-FORM-13: the form itself opens the page, so the first field is in the first screen (no separate jump button).
 for (const w of [320, 390, 768]) {
-  test(`/advertise/ ${w}px: the enquiry action is in the first screen and jumps to the form`, async ({
+  test(`/advertise/ ${w}px: the enquiry form's first field is in the first screen`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: w, height: 900 });
     await page.goto('/advertise/');
-    const cta = page.getByRole('link', { name: 'Enquire about advertising' });
-    const box = (await cta.boundingBox())!;
+    const box = (await page.locator('#name').boundingBox())!;
     expect(box.y + box.height, 'above the fold').toBeLessThan(900);
     expect(box.height).toBeGreaterThanOrEqual(44);
-    await cta.click();
-    await expect(page).toHaveURL(/#lead-form$/);
-    const form = (await page.locator('#lead-form').boundingBox())!;
-    expect(form.y, 'form is at the top of the view after the jump').toBeLessThan(200);
+    await expect(page.getByRole('link', { name: 'Enquire about advertising' })).toHaveCount(0);
   });
 }
 

@@ -167,3 +167,77 @@
   opacity: 0.6;
   cursor: progress;
 }
+
+/* Line-style variant (SC-FORM-13, owner request to follow the Best Version Media forms): an airy surface with no
+   enclosing card, underlined controls, compact rows, a right-aligned submit. Same labels, 48 px controls, focus and
+   error states as every .sc-form; only the chrome changes. */
+.sc-form.is-line {
+  --form-line-w: 2px;
+
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  gap: var(--space-3);
+}
+
+.sc-form.is-line .form-grid.form-grid {
+  gap: var(--space-2);
+}
+
+.sc-form.is-line .form-grid .field-pair.field-pair {
+  gap: var(--space-5);
+}
+
+.sc-form.is-line label {
+  font-weight: 500;
+}
+
+.sc-form.is-line input:not([type='checkbox'], [type='hidden']),
+.sc-form.is-line select {
+  padding-inline: 0;
+  border-width: 0 0 var(--rule-width);
+  border-radius: 0;
+  background: transparent;
+}
+
+.sc-form.is-line textarea {
+  background: transparent;
+}
+
+.sc-form.is-line input:not([type='checkbox'], [type='hidden'])[aria-invalid='true'],
+.sc-form.is-line input:not([type='checkbox'], [type='hidden']):user-invalid,
+.sc-form.is-line select[aria-invalid='true'],
+.sc-form.is-line select:user-invalid {
+  border-width: 0 0 var(--form-line-w);
+}
+
+.sc-form.is-line .field-more > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--form-control-h);
+  color: var(--color-link);
+  font-family: var(--font-ui);
+  font-size: var(--form-label);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.sc-form.is-line .field-more[open] > summary {
+  min-height: 2rem;
+}
+
+.sc-form.is-line .cta {
+  justify-self: end;
+  min-width: 12rem;
+}
+
+@container (width < 30rem) {
+  .sc-form.is-line .cta {
+    justify-self: stretch;
+  }
+}
+
+.sc-form.is-line .field {
+  gap: 0;
+}

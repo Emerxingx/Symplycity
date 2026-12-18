@@ -219,7 +219,7 @@ for (const f of [FORMS[1], FORMS[2]]) {
   });
 }
 
-test('polish radii (SC-POLISH-01A): fields 8 px, buttons 10 px, form surface 14 px; cover artwork stays square', async ({
+test('polish radii (SC-POLISH-01A): fields 8 px, buttons 10 px, form surface 14 px; cover artwork stays square. Line-style forms (SC-FORM-13) have no card and square underlined fields', async ({
   page,
 }) => {
   for (const path of ['/advertise/', '/become-a-publisher/', '/contact/']) {
@@ -237,8 +237,9 @@ test('polish radii (SC-POLISH-01A): fields 8 px, buttons 10 px, form surface 14 
         cover: px(document.querySelector('.pg-covers img')),
       };
     });
-    expect(r.form, path).toBe('14px');
-    expect(r.field, path).toBe('8px');
+    const line = path !== '/contact/';
+    expect(r.form, path).toBe(line ? '0px' : '14px');
+    expect(r.field, path).toBe(line ? '0px' : '8px');
     expect(r.button, path).toBe('10px');
     if (r.cover !== 'missing') expect(parseFloat(r.cover), path).toBe(0);
   }

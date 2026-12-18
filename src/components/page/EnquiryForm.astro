@@ -36,8 +36,19 @@ interface Props {
   /** The privacy and consent sentence shown with the checkbox. */
   consent: string;
   returnPath: string;
+  /** Light line-style presentation with optional long answers behind one disclosure (SC-FORM-13). */
+  line?: boolean;
 }
-const { kind, heading, intro, fields, submitLabel, consent, returnPath } = Astro.props;
+const {
+  kind,
+  heading,
+  intro,
+  fields,
+  submitLabel,
+  consent,
+  returnPath,
+  line = false,
+} = Astro.props;
 // Consecutive fields marked `pair` are grouped into one row that is two columns when the form is wide, one when narrow.
 // The hint and, for pattern fields, the inline error are both announced with the control (SC-EXEC-12-TEL).
 const describedby = (f: Field) => {
@@ -46,10 +57,15 @@ const describedby = (f: Field) => {
   );
   return ids.length ? ids.join(' ') : undefined;
 };
+// In the line variant the optional long answers share one disclosure after the short fields.
+const isMore = (f: Field) => line && f.type === 'textarea' && !f.required;
+const main = fields.filter((f) => !isMore(f));
+const more = fields.filter(isMore);
 const rows: Field[][] = [];
-for (let i = 0; i < fields.length; i++) {
-  const f = fields[i]!;
-  if (f.pair && fields[i + 1]) rows.push([f, fields[++i]!]);
+const moreRow = more.length ? more : null;
+for (let i = 0; i < main.length; i++) {
+  const f = main[i]!;
+  if (f.pair && main[i + 1]) rows.push([f, main[++i]!]);
   else rows.push([f]);
 }
 ---
@@ -64,8 +80,13 @@ for (let i = 0; i < fields.length; i++) {
   </div>
 )}
 {devOnly() && (
-  <form class="enquiry sc-form" id="enquiry-form" action="/api/enquiry.php" method="post">
-    <h2>{heading}</h2>
+  <form
+    class:list={['enquiry', 'sc-form', { 'is-line': line }]}
+    id="enquiry-form"
+    action="/api/enquiry.php"
+    method="post"
+  >
+    <h2 class:list={{ 'visually-hidden': line }}>{heading}</h2>
     {intro && <p class="form-intro">{intro}</p>}
     {
       <p class="notice-dev" role="note">
@@ -80,64 +101,70 @@ for (let i = 0; i < fields.length; i++) {
     <input type="hidden" name="kind" value={kind} />
     <input type="hidden" name="return" value={returnPath} />
     <div class="fields">
-      {rows.map((row) => (
-        <div class={row.length > 1 ? 'field-pair' : 'field-row'}>
-          {row.map((f) => (
-            <div class="field">
-              <label for={`e-${f.id}`}>
-                {f.label}
-                {f.required ? '' : ' (optional)'}
-              </label>
-              {f.pattern && f.error && (
-                <p class="field-error" id={`e-${f.id}-error`} hidden>
-                  {f.error}
-                </p>
-              )}
-              {f.hint && (
-                <p class="hint" id={`e-${f.id}-hint`}>
-                  {f.hint}
-                </p>
-              )}
-              {f.type === 'textarea' ? (
-                <textarea
-                  id={`e-${f.id}`}
-                  name={f.id}
-                  rows="4"
-                  maxlength={f.max ?? 2000}
-                  required={f.required}
-                  aria-describedby={describedby(f)}
-                />
-              ) : f.type === 'select' ? (
-                <select
-                  id={`e-${f.id}`}
-                  name={f.id}
-                  required={f.required}
-                  aria-describedby={describedby(f)}
-                >
-                  <option value="">Choose one</option>
-                  {f.options?.map((o) => (
-                    <option value={o}>{o}</option>
-                  ))}
-                </select>
-              ) : (
-                <input
-                  id={`e-${f.id}`}
-                  name={f.id}
-                  type={f.type ?? 'text'}
-                  autocomplete={f.auto}
-                  maxlength={f.max ?? 150}
-                  required={f.required}
-                  pattern={f.pattern}
-                  title={f.error}
-                  placeholder={f.placeholder}
-                  inputmode={f.inputmode}
-                  aria-describedby={describedby(f)}
-                />
-              )}
-            </div>
-          ))}
-        </div>
-      ))}
+      {[...rows, ...(moreRow ? [moreRow] : [])].map((row) => {
+        const Group = row === moreRow ? 'details' : 'div';
+        return (
+          <Group
+            class={row === moreRow ? 'field-more' : row.length > 1 ? 'field-pair' : 'field-row'}
+          >
+            {row === moreRow && <summary>Add more detail (optional)</summary>}
+            {row.map((f) => (
+              <div class="field">
+                <label for={`e-${f.id}`}>
+                  {f.label}
+                  {f.required ? '' : ' (optional)'}
+                </label>
+                {f.pattern && f.error && (
+                  <p class="field-error" id={`e-${f.id}-error`} hidden>
+                    {f.error}
+                  </p>
+                )}
+                {f.hint && (
+                  <p class="hint" id={`e-${f.id}-hint`}>
+                    {f.hint}
+                  </p>
+                )}
+                {f.type === 'textarea' ? (
+                  <textarea
+                    id={`e-${f.id}`}
+                    name={f.id}
+                    rows="4"
+                    maxlength={f.max ?? 2000}
+                    required={f.required}
+                    aria-describedby={describedby(f)}
+                  />
+                ) : f.type === 'select' ? (
+                  <select
+                    id={`e-${f.id}`}
+                    name={f.id}
+                    required={f.required}
+                    aria-describedby={describedby(f)}
+                  >
+                    <option value="">Choose one</option>
+                    {f.options?.map((o) => (
+                      <option value={o}>{o}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    id={`e-${f.id}`}
+                    name={f.id}
+                    type={f.type ?? 'text'}
+                    autocomplete={f.auto}
+                    maxlength={f.max ?? 150}
+                    required={f.required}
+                    pattern={f.pattern}
+                    title={f.error}
+                    placeholder={f.placeholder}
+                    inputmode={f.inputmode}
+                    aria-describedby={describedby(f)}
+                  />
+                )}
+              </div>
+            ))}
+          </Group>
+        );
+      })}
     </div>
     <div class="trap" aria-hidden="true">
       <label for="e-company_website">Leave this empty</label>

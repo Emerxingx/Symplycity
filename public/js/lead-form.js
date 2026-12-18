@@ -33,12 +33,18 @@
   const sendError = form.querySelector('#send-error');
   const summary = form.querySelector('#lead-errors');
   const list = summary.querySelector('ul');
+  const open = (el) => {
+    const d = el.closest('details');
+    if (d) d.open = true;
+  };
+  if (field('message')?.value) open(field('message'));
   const flagged = new Set();
   const flag = (id) => {
     const msg = form.querySelector(`#${id}-error`);
     const input = form.querySelector(`#${id}`);
     if (!msg || !input) return;
     flagged.add(id);
+    open(input);
     summary.hidden = false; // a returning error brings the summary back even after it emptied
     msg.hidden = false;
     input.setAttribute('aria-invalid', 'true');

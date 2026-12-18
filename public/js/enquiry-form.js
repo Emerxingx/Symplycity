@@ -30,7 +30,11 @@
             c.type === 'checkbox'
               ? 'Please agree to the privacy statement'
               : `${form.querySelector(`label[for="${c.id}"]`).textContent.replace(' (optional)', '')}: ${c.validity.patternMismatch && c.title ? c.title : c.validationMessage}`;
-          a.onclick = (ev) => (ev.preventDefault(), c.focus());
+          a.onclick = (ev) => (
+            ev.preventDefault(),
+            c.closest('details')?.setAttribute('open', ''),
+            c.focus()
+          );
           const li = document.createElement('li');
           li.append(a);
           return li;

@@ -2,7 +2,6 @@
 import BlockImage from '../../components/blocks/BlockImage.astro';
 import EnquiryForm from '../../components/page/EnquiryForm.astro';
 import Figure from '../../components/page/Figure.astro';
-import PageHero from '../../components/page/PageHero.astro';
 import Base from '../../layouts/Base.astro';
 import { cardText } from '../../lib/editions';
 import { home } from '../../lib/home';
@@ -67,18 +66,32 @@ const faq = copy.faq.items;
 ---
 
 <Base page={page} graph={graph} wide>
-  <PageHero band="about" kicker={copy.hero.kicker}>
-    <Fragment slot="title">{copy.hero.title}</Fragment>
-    <Fragment slot="lede">{copy.hero.lede}</Fragment>
-    <Fragment slot="actions">
-      <a class="cta" href="#enquiry">
-        Send a publisher enquiry
-      </a>
-      <a class="cta secondary" href={PAGES.magazines.path}>
-        See our magazines
-      </a>
-    </Fragment>
-  </PageHero>
+  <section class="pg-section pub-hero" id="enquiry" aria-labelledby="page-title">
+    <div class="pg-wrap pub-grid">
+      <div class="pub-head">
+        <p class="kicker">{copy.hero.kicker}</p>
+        <h1 id="page-title">{copy.hero.title}</h1>
+        <p class="lede">{copy.hero.lede}</p>
+      </div>
+      <figure class="pub-art">
+        <BlockImage image={home.figures.advertise} sizes="(width < 64em) 18rem, 40rem" priority />
+        <figcaption>
+          Albion Life and Maple Meadows, our published and upcoming editions.
+          <a href={PAGES.magazines.path}>See our magazines</a>
+        </figcaption>
+      </figure>
+      <EnquiryForm
+        kind="publisher"
+        heading="Express your interest"
+        intro={`A short note is enough. It goes to the ${site.name} team at EmerXing Media, who reply by email.`}
+        fields={fields as never}
+        submitLabel="Express interest"
+        consent={`I agree that ${site.name} (EmerXing Media) may use these details to reply to my enquiry.`}
+        returnPath="/become-a-publisher/"
+        line
+      />
+    </div>
+  </section>
 
   <section class="pg-section" aria-labelledby="s-why">
     <div class="pg-wrap">
@@ -201,49 +214,75 @@ const faq = copy.faq.items;
       ))}
     </div>
   </section>
-
-  <section class="pg-section" id="enquiry" aria-labelledby="enquiry-heading">
-    <div class="pg-wrap pg-split is-form">
-      <div class="pg-prose enquiry-side">
-        <p class="kicker">Next step</p>
-        <h2 id="enquiry-heading">Tell us where you are</h2>
-        <p>
-          A short note is enough. Your message goes to the {site.name} team at EmerXing Media, who
-          reply by email. If it looks like a fit, we talk through the model, the standards and terms
-          together.
-        </p>
-      </div>
-      <EnquiryForm
-        kind="publisher"
-        heading="Express your interest"
-        fields={fields as never}
-        submitLabel="Express interest"
-        consent={`I agree that ${site.name} (EmerXing Media) may use these details to reply to my enquiry.`}
-        returnPath="/become-a-publisher/"
-      />
-      <div class="enquiry-image">
-        <BlockImage image={home.figures.advertise} sizes="(width < 64em) 90vw, 36rem" />
-      </div>
-    </div>
-  </section>
 </Base>
 
 <style>
-  /* The form follows the short text straight away on narrow widths, and the picture comes after it (SC-UX-11). On wide screens the text and
-     picture share the left column and the form spans both rows. */
+  /* SC-FORM-13: the enquiry opens the page. Artwork on the left, heading and form on the right (Best Version Media
+     pattern); below 64em: heading, compact artwork, form. The #enquiry target is this section. */
+  .pub-grid {
+    display: grid;
+    gap: var(--space-5);
+    align-items: start;
+  }
+
+  .pub-head h1 {
+    margin-block: var(--space-2) var(--space-3);
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .pub-head .lede {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: 1.5;
+  }
+
+  .pub-art {
+    max-width: 18rem;
+    margin: 0;
+  }
+
+  .pub-art :global(img) {
+    border-radius: var(--radius-panel);
+  }
+
+  .pub-art figcaption {
+    margin-top: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+  }
+
+  .pub-art figcaption a {
+    display: block;
+    margin-top: var(--space-1);
+  }
+
   @media (width >= 64em) {
-    .is-form > .enquiry-side {
-      grid-row: 1;
+    .pub-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, var(--form-width));
+      grid-template-areas:
+        'art head'
+        'art form';
+      column-gap: var(--space-8);
     }
 
-    .is-form > .enquiry-image {
-      grid-column: 1 / span 6;
-      grid-row: 2;
+    .pub-head {
+      grid-area: head;
     }
 
-    .is-form > :global(.enquiry) {
-      grid-column: 8 / span 5;
-      grid-row: 1 / span 2;
+    .pub-art {
+      grid-area: art;
+      place-self: center center;
+      max-width: 40rem;
+    }
+
+    .pub-grid > :global(.enquiry) {
+      grid-area: form;
+    }
+
+    .pub-head h1 {
+      font-size: var(--text-h1);
     }
   }
 
