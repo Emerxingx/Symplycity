@@ -77,18 +77,36 @@ export async function common(
     if (!(await target.isVisible())) continue;
     await target.hover();
     hovers++;
-    if (role.hover_background)
-      await expect
-        .poll(async () => (await hoverState(page, name)).background, {
-          message: `${name} hover background`,
-        })
-        .toBe(role.hover_background)
-        .catch((e) => expect.soft(String(e).split('\n')[0], `${name} hover`).toBe(''));
-    if (role.hover_color)
-      await expect
-        .poll(async () => (await hoverState(page, name)).color, { message: `${name} hover colour` })
-        .toBe(role.hover_color)
-        .catch((e) => expect.soft(String(e).split('\n')[0], `${name} hover`).toBe(''));
+    // Up to 5 s for the hover transition; a failure reports the last value read and what is under
+    // the pointer (a native popup or another element would show here).
+    for (const [k, want] of [
+      ['background', role.hover_background],
+      ['color', role.hover_color],
+    ] as const) {
+      if (!want) continue;
+      const start = Date.now();
+      let got = '';
+      while (Date.now() - start < 5000) {
+        got = (await hoverState(page, name))[k];
+        if (got === want) break;
+        await page.waitForTimeout(100);
+      }
+      if (got !== want) {
+        const box = await target.boundingBox();
+        const under = box
+          ? await page.evaluate(
+              ({ x, y }) => {
+                const e = document.elementFromPoint(x, y);
+                return e
+                  ? `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}.${String(e.className).split(' ')[0]}`
+                  : 'nothing';
+              },
+              { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+            )
+          : 'no box';
+        expect.soft(got, `${name} hover ${k} (under the pointer: ${under})`).toBe(want);
+      }
+    }
   }
   await page.mouse.move(0, 0);
   const third = v.thirdParty.filter((u) => !(opts.allowThirdParty ?? []).includes(u));

@@ -274,7 +274,7 @@ exact('d7-02', async (page) => {
     await visit(page, '/book/');
     await expect
       .soft(page.locator('main h1'), `/book/ @${width}: h1`)
-      .toHaveText('Book a call with SymplyCity'); // book/index.astro:16, {site.name} = brand_noun
+      .toHaveText('Book a meeting with SymplyCity'); // #108 (designer, after #106)
     await expect
       .soft(page.locator('main h1'), `/book/ @${width}: no city in the h1`)
       .not.toContainText(/Maple|Meadows|Ridge/);
