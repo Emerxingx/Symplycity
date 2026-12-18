@@ -5,9 +5,13 @@
 // not offered: it needs cleared footage, which no issue has yet.
 import { getImage } from 'astro:assets';
 import '../../styles/reader.css';
-import { issue } from '../../lib/reader';
+import { issue as devIssue, type Issue } from '../../lib/reader';
 import { resolveImage } from '../../lib/media';
 
+interface Props {
+  issue?: Issue;
+}
+const issue = Astro.props.issue ?? devIssue;
 const monthName = new Date(`${issue.month}-15T12:00:00Z`).toLocaleDateString('en-CA', {
   month: 'long',
   year: 'numeric',

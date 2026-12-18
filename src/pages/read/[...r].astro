@@ -1,10 +1,11 @@
 ---
 // /read/: the public digital reader route. Development only until an issue is approved: the reader
-// still shows the dev issue, and a production build fails while its approval flag is false.
+// shows the owner's December 2026 pages for local preview, and a production build fails while its approval flag is false.
 import Reader from '../../components/home/Reader.astro';
 import DraftBanner from '../../components/page/DraftBanner.astro';
 import Base from '../../layouts/Base.astro';
 import { devOnly } from '../../lib/dev-only';
+import { mapleMeadowsDec2026 } from '../../lib/reader';
 import { site } from '../../lib/site';
 
 export function getStaticPaths() {
@@ -20,8 +21,8 @@ const page = {
 <Base page={page} graph={[]} wide noindex>
   <DraftBanner
     kind="draft"
-    note="Reader showing the development issue. It becomes public when an issue is approved."
+    note="Reader showing the owner's Maple Meadows December 2026 pages for local preview. It becomes public only when the owner approves the issue."
   />
   <h1 class="visually-hidden">Read the magazine</h1>
-  <Reader />
+  <Reader issue={mapleMeadowsDec2026} />
 </Base>

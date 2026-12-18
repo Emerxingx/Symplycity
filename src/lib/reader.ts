@@ -3,6 +3,7 @@
 // "approved: false" issues are development-only: a production build fails (src/lib/placeholder.ts).
 import { z } from 'astro/zod';
 import devIssue from '../content/reader/dev-issue.json';
+import mapleMeadowsDec2026Json from '../content/reader/maple-meadows-2026-12.json';
 import { imageSchema } from './blocks';
 import { assertNotPlaceholderInProduction } from './placeholder';
 
@@ -51,3 +52,10 @@ export const issueSchema = z
 export type Issue = z.infer<typeof issueSchema>;
 export const issue: Issue = issueSchema.parse(devIssue);
 if (!issue.approved) assertNotPlaceholderInProduction(`The reader issue "${issue.title}"`);
+
+/** The owner's own Maple Meadows December 2026 page exports (32 pages), for the local-preview reader at /read/.
+ *  Not approved: web clearance (people, partners, ads) is pending, so a production build fails while the pages sit
+ *  under magazine-preview/. Once approved, move the derivatives out of that folder and set approved: true. */
+export const mapleMeadowsDec2026: Issue = issueSchema.parse(mapleMeadowsDec2026Json);
+if (!mapleMeadowsDec2026.approved)
+  assertNotPlaceholderInProduction(`The reader issue "${mapleMeadowsDec2026.title}"`);
