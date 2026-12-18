@@ -16,6 +16,9 @@ export interface Field {
   auto?: string;
   required?: boolean;
   hint?: string;
+  /** Example text shown inside the empty field. */
+  placeholder?: string;
+  inputmode?: 'tel' | 'text' | 'email';
   max?: number;
   options?: string[];
   wide?: boolean;
@@ -59,6 +62,11 @@ const { kind, heading, fields, submitLabel, consent, returnPath } = Astro.props;
             {f.label}
             {f.required ? '' : ' (optional)'}
           </label>
+          {f.pattern && f.error && (
+            <p class="field-error" id={`e-${f.id}-error`} hidden>
+              {f.error}
+            </p>
+          )}
           {f.hint && (
             <p class="hint" id={`e-${f.id}-hint`}>
               {f.hint}
@@ -95,6 +103,8 @@ const { kind, heading, fields, submitLabel, consent, returnPath } = Astro.props;
               required={f.required}
               pattern={f.pattern}
               title={f.error}
+              placeholder={f.placeholder}
+              inputmode={f.inputmode}
               aria-describedby={f.hint ? `e-${f.id}-hint` : undefined}
             />
           )}
@@ -153,6 +163,19 @@ const { kind, heading, fields, submitLabel, consent, returnPath } = Astro.props;
 
   .consent label {
     font-weight: 400;
+  }
+
+  /* Shown only once the browser judges the field invalid (after the visitor has typed). */
+  .field-error {
+    order: 2;
+    margin: 0;
+    color: var(--color-error);
+    font-weight: 600;
+    font-size: var(--text-small);
+  }
+
+  .field:has(input:user-invalid) .field-error[hidden] {
+    display: block;
   }
 
   .hint {

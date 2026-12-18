@@ -7,7 +7,7 @@ import Base from '../../layouts/Base.astro';
 import { cardText } from '../../lib/editions';
 import { home } from '../../lib/home';
 import { site } from '../../lib/site';
-import { PHONE_ERROR, PHONE_PATTERN } from '../../lib/phone';
+import { PHONE_ERROR, PHONE_EXAMPLE, PHONE_PATTERN } from '../../lib/phone';
 import { STANDARDS_HREF } from '../../lib/nav';
 import { organization, ORG_ID, PAGES, webPage } from '../../lib/seo';
 import '../../styles/blocks.css';
@@ -24,14 +24,15 @@ const fields = [
   { id: 'email', label: 'Email address', type: 'email', auto: 'email', required: true, max: 254 },
   {
     id: 'phone',
-    label: 'Phone number',
+    label: 'Phone number (required)',
     type: 'tel',
     auto: 'tel',
     required: true,
-    max: 20,
+    max: 30,
     pattern: PHONE_PATTERN,
     error: PHONE_ERROR,
-    hint: 'Required. We check the number before you send.',
+    placeholder: PHONE_EXAMPLE,
+    inputmode: 'tel',
   },
   { id: 'city', label: 'City or community of interest', auto: 'address-level2', required: true },
   { id: 'organization', label: 'Business or organization', auto: 'organization', required: false },

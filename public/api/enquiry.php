@@ -18,13 +18,35 @@ const ENQ_LIMIT_PER_HOUR = 5;
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
 
+/** Same expression as PHONE_PATTERN in src/lib/phone.ts (a unit test keeps them identical). */
+const PHONE_RE = '/^(?:(?:\+?1[ .\-]*)?(?:\([ .\-]*[2-9](?:[02-9][0-9]|1[02-9])[ .\-]*\)|[2-9](?:[02-9][0-9]|1[02-9]))[ .\-]*[2-9](?:[02-9][0-9]|1[02-9])[ .\-]*[0-9]{4}|\+(?=(?:[ .\-\(\)]*[0-9]){8,15}[ .\-\(\)]*$)[ .\-]*[2-9](?:[ .\-]*[0-9]|[ .\-]*\([ .\-]*[0-9]+[ .\-]*\))*[ .\-]*)$/';
+
+/** "+16045550100" for a valid North American number, "+442079460958" for another country, null when invalid. Mirrors
+ *  normalizePhone() in src/lib/phone.ts: +1 numbers follow the North American rules, a (0) trunk group is dropped. */
+function symply_phone_normalize(string $raw): ?string
+{
+    $t = trim($raw);
+    if (!preg_match(PHONE_RE, $t)) {
+        return null;
+    }
+    $plus = str_starts_with($t, '+');
+    if ($plus) {
+        $t = preg_replace('/\(\s*0\s*\)/', '', $t, 1);
+    }
+    $digits = preg_replace('/\D/', '', $t);
+    if (!$plus) {
+        return strlen($digits) === 11 ? '+' . $digits : '+1' . $digits;
+    }
+    return '+' . $digits;
+}
+
 /** Allow-listed fields per kind: [max length, required]. Any other field name is refused. */
 function enq_fields(string $kind): array
 {
     $common = ['kind' => [12, true], 'return' => [40, false], 'privacy' => [3, true], 'company_website' => [200, false], 'email' => [254, true]];
     if ($kind === 'publisher') {
         return $common + [
-            'full_name' => [100, true], 'phone' => [20, true], 'city' => [100, true], 'organization' => [150, false],
+            'full_name' => [100, true], 'phone' => [30, true], 'city' => [100, true], 'organization' => [150, false],
             'background' => [2000, false], 'why' => [2000, true], 'timeline' => [40, false],
         ];
     }
@@ -149,9 +171,13 @@ foreach ($allowed as $name => [$max, $required]) {
 if (($clean['email'] ?? '') !== '' && !filter_var($clean['email'], FILTER_VALIDATE_EMAIL)) {
     $problems[] = 'email is not a valid address';
 }
-// Same expression as PHONE_PATTERN in src/lib/phone.ts (a unit test keeps them identical).
-if ($kind === 'publisher' && ($clean['phone'] ?? '') !== '' && !preg_match('/^(\+?1[ .\-]?)?\(?[2-9][0-9]{2}\)?[ .\-]?[2-9][0-9]{2}[ .\-]?[0-9]{4}$|^\+[0-9][0-9 .\-\(\)]{7,18}$/', $clean['phone'])) {
-    $problems[] = 'phone is not a valid phone number (for example 604 555 0100)';
+if ($kind === 'publisher' && ($clean['phone'] ?? '') !== '') {
+    $phone = symply_phone_normalize($clean['phone']);
+    if ($phone === null) {
+        $problems[] = 'phone is not a valid phone number (enter 10 digits including the area code, for example (604) 555-0100)';
+    } else {
+        $clean['phone'] = $phone; // one stored and mailed form: +16045550100
+    }
 }
 if (($clean['privacy'] ?? '') !== 'yes') {
     $problems[] = 'privacy consent is required';

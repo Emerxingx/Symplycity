@@ -7,7 +7,7 @@
 // jump to #lead-form, which can run after a deferred script and reset focus (DEF-ARCH-4). Its 2 kB
 // cap is checked by the dist audit, so the explanation lives here.
 import { enquiryCities } from '../../lib/cities';
-import { PHONE_ERROR, PHONE_PATTERN } from '../../lib/phone';
+import { PHONE_ERROR, PHONE_EXAMPLE, PHONE_PATTERN } from '../../lib/phone';
 import { site } from '../../lib/site';
 
 interface Props {
@@ -52,12 +52,12 @@ const fields = [
   },
   {
     id: 'phone',
-    label: 'Phone number',
+    label: 'Phone number (required)',
     type: 'tel',
     auto: 'tel',
-    max: 20,
+    max: 30,
     error: PHONE_ERROR,
-    hint: 'Required. We check the number before you send. We reply by email unless you ask us to call.',
+    placeholder: PHONE_EXAMPLE,
     pattern: PHONE_PATTERN,
   },
   {
@@ -105,9 +105,16 @@ const fields = [
           autocomplete={f.auto}
           maxlength={f.max}
           required={!('optional' in f)}
-          inputmode={f.id === 'postal' ? 'text' : undefined}
+          inputmode={f.id === 'postal' ? 'text' : f.id === 'phone' ? 'tel' : undefined}
+          placeholder={'placeholder' in f ? f.placeholder : undefined}
+          title={f.id === 'phone' ? f.error : undefined}
           pattern={'pattern' in f ? f.pattern : undefined}
-          aria-describedby={['hint' in f ? `${f.id}-hint` : '', `${f.id}-error`].join(' ').trim()}
+          aria-describedby={
+            // The phone's message is shown only when the number is invalid; nothing is described while it is fine.
+            f.id === 'phone'
+              ? undefined
+              : ['hint' in f ? `${f.id}-hint` : '', `${f.id}-error`].join(' ').trim()
+          }
         />
       </div>
     ))}
@@ -258,6 +265,11 @@ const fields = [
   }
 
   /* Hints and errors sit under their control, so paired controls line up across columns. */
+  /* The phone's inline error appears only once the browser judges the number invalid (after the visitor has typed). */
+  .field:has(input[type='tel']:user-invalid) .field-error[hidden] {
+    display: block;
+  }
+
   .field .hint {
     order: 1;
   }

@@ -13,6 +13,28 @@ const LEAD_ENVELOPE = 'leads@symplycity.com';
 const LEAD_KEEP_MONTHS = 12;
 const LEAD_MIN_SECONDS = 4;
 
+/** Same expression as PHONE_PATTERN in src/lib/phone.ts (a unit test keeps them identical). */
+const PHONE_RE = '/^(?:(?:\+?1[ .\-]*)?(?:\([ .\-]*[2-9](?:[02-9][0-9]|1[02-9])[ .\-]*\)|[2-9](?:[02-9][0-9]|1[02-9]))[ .\-]*[2-9](?:[02-9][0-9]|1[02-9])[ .\-]*[0-9]{4}|\+(?=(?:[ .\-\(\)]*[0-9]){8,15}[ .\-\(\)]*$)[ .\-]*[2-9](?:[ .\-]*[0-9]|[ .\-]*\([ .\-]*[0-9]+[ .\-]*\))*[ .\-]*)$/';
+
+/** "+16045550100" for a valid North American number, "+442079460958" for another country, null when invalid. Mirrors
+ *  normalizePhone() in src/lib/phone.ts: +1 numbers follow the North American rules, a (0) trunk group is dropped. */
+function symply_phone_normalize(string $raw): ?string
+{
+    $t = trim($raw);
+    if (!preg_match(PHONE_RE, $t)) {
+        return null;
+    }
+    $plus = str_starts_with($t, '+');
+    if ($plus) {
+        $t = preg_replace('/\(\s*0\s*\)/', '', $t, 1);
+    }
+    $digits = preg_replace('/\D/', '', $t);
+    if (!$plus) {
+        return strlen($digits) === 11 ? '+' . $digits : '+1' . $digits;
+    }
+    return '+' . $digits;
+}
+
 /** Allow-listed fields: [max length, required]. Anything else is rejected. */
 function lead_fields(): array
 {
@@ -20,7 +42,7 @@ function lead_fields(): array
         'name' => [100, true],
         'business' => [150, true],
         'email' => [254, true],
-        'phone' => [20, true], // mandatory and format-checked (owner, Dec 17)
+        'phone' => [30, true], // mandatory and structure-checked (owner, Dec 17; SC-Q1-2027-C)
         'postal' => [10, true],
         'city' => [60, true],
         'message' => [2000, false],
@@ -88,9 +110,13 @@ function lead_validate(array $post, array $routes): array
     if ($clean['email'] !== '' && filter_var($clean['email'], FILTER_VALIDATE_EMAIL) === false) {
         $errors[] = 'email-format';
     }
-    // Same expression as PHONE_PATTERN in src/lib/phone.ts (a unit test keeps them identical).
-    if ($clean['phone'] !== '' && !preg_match('/^(\+?1[ .\-]?)?\(?[2-9][0-9]{2}\)?[ .\-]?[2-9][0-9]{2}[ .\-]?[0-9]{4}$|^\+[0-9][0-9 .\-\(\)]{7,18}$/', trim($clean['phone']))) {
-        $errors[] = 'phone-format';
+    if ($clean['phone'] !== '') {
+        $phone = symply_phone_normalize($clean['phone']);
+        if ($phone === null) {
+            $errors[] = 'phone-format';
+        } else {
+            $clean['phone'] = $phone; // one stored and mailed form: +16045550100
+        }
     }
     if ($clean['postal'] !== '') {
         $p = lead_postal($clean['postal']);

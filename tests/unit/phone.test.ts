@@ -1,33 +1,119 @@
-// The phone number is mandatory and format-checked on the advertiser and publisher forms (owner, Dec 17).
+// The phone number is mandatory and structure-checked on the advertiser and publisher forms (owner, Dec 17; SC-Q1-2027-C).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { isValidPhone, PHONE_PATTERN } from '../../src/lib/phone';
+import {
+  isValidPhone,
+  normalizePhone,
+  PHONE_ERROR,
+  PHONE_EXAMPLE,
+  PHONE_PATTERN,
+} from '../../src/lib/phone';
 
-describe('phone format', () => {
+describe('phone structure', () => {
   it.each([
-    '604 555 0100',
-    '(604) 555-0100',
-    '604.555.0100',
-    '+1 604 555 0100',
-    '1-604-555-0100',
-    '+44 20 7946 0958',
-  ])('accepts %s', (n) => expect(isValidPhone(n)).toBe(true));
-  it.each(['', '123', 'abcdefghij', '604 555 01', '000 000 0000', '604 555 0100 ext', '+12'])(
-    'rejects %s',
-    (n) => expect(isValidPhone(n)).toBe(false),
+    ['604 555 0100', '+16045550100'],
+    ['(604) 555-0100', '+16045550100'],
+    ['(604)555-0100', '+16045550100'],
+    ['604.555.0100', '+16045550100'],
+    ['604-555-0100', '+16045550100'],
+    ['6045550100', '+16045550100'],
+    ['1 604 555 0100', '+16045550100'],
+    ['1-604-555-0100', '+16045550100'],
+    ['+1 604 555 0100', '+16045550100'],
+    ['+1 (604) 555-0100', '+16045550100'],
+    ['+16045550100', '+16045550100'],
+    ['  604  555  0100  ', '+16045550100'],
+    ['416 555 0123', '+14165550123'], // not limited to BC
+    ['+44 20 7946 0958', '+442079460958'],
+    ['+44 (0)20 7946 0958', '+442079460958'],
+    ['+61 2 9999 9999', '+61299999999'],
+  ])('accepts %s and normalises it to %s', (raw, normal) => {
+    expect(isValidPhone(raw)).toBe(true);
+    expect(normalizePhone(raw)).toBe(normal);
+  });
+
+  it.each([
+    [
+      '+1 555 0100',
+      'the old rule accepted this as international: +1 goes through the North American rules',
+    ],
+    ['+1--------', 'the old rule accepted this: no digits'],
+    ['', 'blank'],
+    ['   ', 'blank'],
+    ['5550100', 'seven digits'],
+    ['555 0100', 'seven digits'],
+    ['604 555 010', 'nine digits'],
+    ['604 555 01000', 'eleven digits without a leading 1'],
+    ['123 456 7890', 'area code starting 1'],
+    ['023 456 7890', 'area code starting 0'],
+    ['000 000 0000', 'zeros'],
+    ['604 155 0100', 'exchange starting 1'],
+    ['604 055 0100', 'exchange starting 0'],
+    ['611 555 0100', 'area code is an N11 service code'],
+    ['604 911 0100', 'exchange is an N11 service code'],
+    ['abcdefghij', 'letters'],
+    ['604 555 CALL', 'letters'],
+    ['604 555 0100 ext 5', 'extension text'],
+    ['604-555-0100x', 'trailing letter'],
+    ['(604 555 0100', 'unbalanced bracket'],
+    ['604) 555 0100', 'unbalanced bracket'],
+    ['+', 'plus alone'],
+    ['+12', 'incomplete'],
+    ['+1 604 555 01', 'incomplete'],
+    ['+1 604 555 01000', 'too long for +1'],
+    ['+44', 'incomplete'],
+    ['+44 20 79', 'too few digits'],
+    ['+0 123 456 789', 'country code starting 0'],
+    ['+44 20 7946 0958 1234 56', 'more than 15 digits'],
+    ['++1 604 555 0100', 'two plus signs'],
+    ['6+04 555 0100', 'plus inside'],
+    ['604 555 0100 604 555 0100', 'two numbers'],
+  ])('rejects %j (%s)', (raw) => {
+    expect(isValidPhone(raw)).toBe(false);
+    expect(normalizePhone(raw)).toBeNull();
+  });
+
+  it('shows the example and the error the owner asked for', () => {
+    expect(PHONE_EXAMPLE).toBe('(604) 555-0100');
+    expect(PHONE_ERROR).toBe('Enter a 10-digit phone number including the area code.');
+    expect(normalizePhone(PHONE_EXAMPLE)).toBe('+16045550100');
+  });
+});
+
+describe('the same expression everywhere', () => {
+  /** The PCRE text between the delimiters of the phone preg_match in a PHP source. */
+  const inPhp = (file: string) =>
+    readFileSync(file, 'utf8').match(/const PHONE_RE = '\/(.*)\/';/)?.[1];
+  const unescape = (s: string) => s.replaceAll("\\'", "'").replaceAll('\\\\', '\\');
+  it.each(['public/api/_lead_lib.php', 'public/api/enquiry.php'])(
+    '%s holds PHONE_PATTERN exactly',
+    (file) => {
+      expect(unescape(inPhp(file) ?? '')).toBe(PHONE_PATTERN);
+    },
   );
-  it('uses the same expression on the server as in the browser', () => {
-    const php = readFileSync('public/api/_lead_lib.php', 'utf8');
-    const inPhp = php.match(/preg_match\('\/(.*)\/', trim/)?.[1];
-    expect(inPhp?.replaceAll('\\', '')).toBe(PHONE_PATTERN.replaceAll('\\', ''));
+  it('both handlers require the phone, allow the same length and refuse an invalid one', () => {
+    const lead = readFileSync('public/api/_lead_lib.php', 'utf8');
+    const enq = readFileSync('public/api/enquiry.php', 'utf8');
+    expect(lead).toContain("'phone' => [30, true]");
+    expect(enq).toContain("'phone' => [30, true]");
+    expect(lead).toContain("$errors[] = 'phone-format'");
+    expect(enq).toContain("$problems[] = 'phone is not a valid phone number");
   });
-  it('the server requires the phone', () => {
-    expect(readFileSync('public/api/_lead_lib.php', 'utf8')).toContain("'phone' => [20, true]");
+  it('the PHP normaliser mirrors normalizePhone (source check; PHP is not installed to run it)', () => {
+    for (const file of ['public/api/_lead_lib.php', 'public/api/enquiry.php']) {
+      const php = readFileSync(file, 'utf8');
+      expect(php).toContain('function symply_phone_normalize');
+      expect(php).toMatch(/preg_replace\('\/\\\(\\s\*0\\s\*\\\)\/'/);
+    }
   });
-  it('the enquiry handler uses the same expression and requires the phone for publishers', () => {
-    const php = readFileSync('public/api/enquiry.php', 'utf8');
-    const inPhp = php.match(/preg_match\('\/(\^\(.*)\/', \$clean\['phone'\]/)?.[1];
-    expect(inPhp?.replaceAll('\\', '')).toBe(PHONE_PATTERN.replaceAll('\\', ''));
-    expect(php).toContain("'phone' => [20, true]");
+  it('the forms use the shared pattern, example, inputmode and error, with no standing helper paragraph', () => {
+    const lead = readFileSync('src/components/advertise/LeadForm.astro', 'utf8');
+    const pub = readFileSync('src/pages/become-a-publisher/index.astro', 'utf8');
+    for (const src of [lead, pub]) {
+      expect(src).not.toMatch(/We check the number/);
+      expect(src).toContain('PHONE_PATTERN');
+      expect(src).toContain('PHONE_EXAMPLE');
+      expect(src).toContain('Phone number (required)');
+    }
   });
 });
