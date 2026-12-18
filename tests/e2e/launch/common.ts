@@ -85,6 +85,18 @@ export async function common(
   opts: { allowThirdParty?: string[] } = {},
 ) {
   note(`settled: ${await settle(page)}`);
+  // Colour reads see the end state, not a frame part-way through a transition. Firefox and WebKit
+  // froze .cta's background-color transition (base.css) while book.js held the load and after the
+  // native-validation submit (runs 50347528020, 50350016577), whatever we waited. Transitions only,
+  // the same idea as Playwright's animations: 'disabled'; expected values are unchanged and no D21
+  // check is about motion. Inserted with a synchronous DOM write, so it also works with JS off;
+  // removed at the end of common(), so the rest of the row runs as the page does.
+  await page.evaluate(() => {
+    const st = document.createElement('style');
+    st.id = 'qa-no-transitions';
+    st.textContent = '*, *::before, *::after { transition: none !important; }';
+    document.head.append(st);
+  });
   const a = await audit(page);
   expect
     .soft(a.sw, `horizontal overflow (scrollWidth vs ${a.iw}); ${a.over.join(', ')}`)
@@ -127,12 +139,14 @@ export async function common(
       if (!want) continue;
       const start = Date.now();
       let got = '';
+      let on = false;
       while (Date.now() - start < 5000) {
         got = (await hoverState(page, name))[k];
-        if (got === want) break;
+        on = await target.evaluate((el) => el.matches(':hover'));
+        if (got === want && on) break;
         await page.waitForTimeout(100);
       }
-      if (got !== want) {
+      if (got !== want || !on) {
         // What is under the pointer at the target's centre, and whether it is the target itself.
         const under = await target.evaluate((el) => {
           const r = el.getBoundingClientRect();
@@ -141,14 +155,14 @@ export async function common(
           if (el === e || el.contains(e)) return 'the target';
           return `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}.${String(e.className).split(' ').slice(0, 2).join('.')}`;
         });
-        const hovered = await target.evaluate((el) => el.matches(':hover'));
         expect
-          .soft(got, `${name} hover ${k} = ${got}, :hover ${hovered} (under the pointer: ${under})`)
-          .toBe(want);
+          .soft(`${got}, :hover ${on}`, `${name} hover ${k} (under the pointer: ${under})`)
+          .toBe(`${want}, :hover true`);
       }
     }
   }
   await page.mouse.move(0, 0);
+  await page.evaluate(() => document.getElementById('qa-no-transitions')?.remove());
   const third = v.thirdParty.filter((u) => !(opts.allowThirdParty ?? []).includes(u));
   expect.soft(third, 'third-party requests').toEqual([]);
   expect.soft(v.consoleErrors, 'console errors').toEqual([]);
