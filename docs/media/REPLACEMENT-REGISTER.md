@@ -26,3 +26,10 @@ the three magazine covers and the eight development reader pages.
 
 ## Dec 16, 2026: panorama retired (media directive §32)
 `stock-fraser-from-kanaka-park` (4:1) was retired. A 4:1 photograph cannot be cropped well for the phone hero (it was shown 7x enlarged). The Albion Life band now uses `stock-kanaka-creek-oxbow`, which also fits the page's subject.
+
+## Dec 18, 2026: home editorial photographs, review and blocked replacements (SC-Q-HOME-FINISH, second row)
+Findings, no image swapped (nothing cleared exists to swap in):
+- Creek lead (`original-photos/kanaka-creek-wetland.jpg`, owned): cloud-dominated sky over a quiet wetland; the subject (water, grassy bank) sits low in frame. It is a cleared original and fits the Kanaka Creek story; keep. A tighter crop that gives more of the bank and less of the sky is an editing decision for the master (crops are made once from the master kept outside the repo), not a CSS one. OPEN for the owner or editor.
+- Pumpkins (`stock-pumpkin-field`, `stock-pumpkin-rows`): two near-duplicate subjects, and both are Commons stock of farms in Michigan and Wisconsin, not local, so they do not accurately illustrate a local story and are preview-only. BLOCKED for production. Needed: one cleared original of a local pumpkin or harvest scene per story (two different subjects, for example a field and a market stall), photographer's licence to EmerXing Media, no identifiable people without a release.
+- Ferry (`stock-albion-ferry`, Commons, CC BY 3.0): dark, low-key exposure and a stock image; preview-only. BLOCKED for production. Needed: a cleared, well-exposed original of the Albion Ferry or the Fraser crossing, or the owner's decision to drop this story image.
+No unrelated substitute was used. Register rows are unchanged; replacements will be added when originals are supplied.
