@@ -471,6 +471,10 @@ for (const [prefix, url, expectPage] of [
     expect.soft(state.valid, 'form invalid').toBe(false);
     expect.soft(state.focus, 'focus on the first invalid field').toBe('name');
     note(`client validation: native constraint validation, focus #${state.focus}`);
+    // Close the browser's own "please fill in" bubble before the common hover checks: in Firefox
+    // at 320/390 the hover on the dark band's secondary button never took while it was up. Nothing
+    // else is open in this row, and focus stays on #name.
+    await page.keyboard.press('Escape');
     await common(page, width, v);
   });
 

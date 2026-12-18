@@ -34,17 +34,21 @@ export async function settle(page: Page) {
   await page.mouse.move(0, 0);
   // Polled from the test side with synchronous reads (no promise or timer in the page), so it also
   // works with JavaScript off.
-  const start = Date.now();
-  while (
-    Date.now() - start < 2000 &&
-    (await page.evaluate(
+  // Counts every transition and every finite CSS animation that has not finished, including one
+  // just created and still pending (WebKit, book-script-not-ready-390: an a.cta read at
+  // rgba(188, 0, 0, 0.51), part-way in from transparent). The infinite ticker is never counted.
+  const busy = () =>
+    page.evaluate(
       () =>
-        document
-          .getAnimations()
-          .filter((a) => a instanceof CSSTransition && a.playState === 'running').length,
-    )) > 0
-  )
-    await page.waitForTimeout(50);
+        document.getAnimations().filter((a) => {
+          if (a.playState === 'finished' || a.playState === 'idle') return false;
+          if (a instanceof CSSTransition) return true;
+          return a instanceof CSSAnimation && a.effect?.getTiming().iterations !== Infinity;
+        }).length,
+    );
+  const start = Date.now();
+  await page.waitForTimeout(50); // one style update, so a transition the row just started exists
+  while (Date.now() - start < 3000 && (await busy()) > 0) await page.waitForTimeout(50);
 }
 
 /** The common part of every page row. */
@@ -92,19 +96,18 @@ export async function common(
         await page.waitForTimeout(100);
       }
       if (got !== want) {
-        const box = await target.boundingBox();
-        const under = box
-          ? await page.evaluate(
-              ({ x, y }) => {
-                const e = document.elementFromPoint(x, y);
-                return e
-                  ? `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}.${String(e.className).split(' ')[0]}`
-                  : 'nothing';
-              },
-              { x: box.x + box.width / 2, y: box.y + box.height / 2 },
-            )
-          : 'no box';
-        expect.soft(got, `${name} hover ${k} (under the pointer: ${under})`).toBe(want);
+        // What is under the pointer at the target's centre, and whether it is the target itself.
+        const under = await target.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          if (!e) return 'nothing';
+          if (el === e || el.contains(e)) return 'the target';
+          return `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}.${String(e.className).split(' ').slice(0, 2).join('.')}`;
+        });
+        const hovered = await target.evaluate((el) => el.matches(':hover'));
+        expect
+          .soft(got, `${name} hover ${k} = ${got}, :hover ${hovered} (under the pointer: ${under})`)
+          .toBe(want);
       }
     }
   }
