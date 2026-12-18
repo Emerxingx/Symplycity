@@ -24,6 +24,15 @@
   }
 }
 
+/* Six covers (four titles plus the two Annual City Edition previews) sit as a balanced 3 + 3, never 4 + 2 (SC-VR-05). */
+@media (width >= 56em) {
+  .pg-covers:has(> li:nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 17.5rem));
+    column-gap: var(--space-6);
+    justify-content: start;
+  }
+}
+
 .pg-covers > li {
   margin-top: 0;
 }

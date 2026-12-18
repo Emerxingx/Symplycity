@@ -39,15 +39,18 @@ const faq = copy.faq.items;
           Advertise with <BrandText text={site.brandName} />
         </h1>
         <p class="lede">{b(copy.hero.lede)}</p>
+        <p class="hero-actions">
+          <a class="cta" href="#lead-form">
+            Enquire about advertising
+          </a>
+          <a href="#find">Find your {brand} magazine</a>
+        </p>
         <figure class="hero-covers">
           <BlockImage image={home.figures.advertise} sizes="(width < 64em) 90vw, 40rem" priority />
           <figcaption>
             Albion Life and Maple Meadows, our published and upcoming editions.
           </figcaption>
         </figure>
-        <p>
-          <a href="#find">Find your {brand} magazine</a>
-        </p>
       </div>
       <LeadForm returnPath={page.path} intro={b(copy.hero.form_intro)} />
     </div>
@@ -178,6 +181,14 @@ const faq = copy.faq.items;
     margin-top: var(--space-2);
     color: var(--color-text-muted);
     font-size: var(--text-small);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    margin: var(--space-5) 0 0;
   }
 
   .hero-text h1 {

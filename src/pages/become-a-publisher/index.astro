@@ -209,7 +209,6 @@ const faq = copy.faq.items;
           reply by email. If it looks like a fit, we talk through the model, the standards and terms
           together.
         </p>
-        <BlockImage image={home.figures.advertise} sizes="(width < 64em) 90vw, 36rem" />
       </div>
       <EnquiryForm
         kind="publisher"
@@ -219,11 +218,32 @@ const faq = copy.faq.items;
         consent={`I agree that ${site.name} (EmerXing Media) may use these details to reply to my enquiry.`}
         returnPath="/become-a-publisher/"
       />
+      <div class="enquiry-image">
+        <BlockImage image={home.figures.advertise} sizes="(width < 64em) 90vw, 36rem" />
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
+  /* The form follows the short text straight away on narrow widths, and the picture comes after it (SC-UX-11). On wide screens the text and
+     picture share the left column and the form spans both rows. */
+  @media (width >= 64em) {
+    .is-form > .enquiry-side {
+      grid-row: 1;
+    }
+
+    .is-form > .enquiry-image {
+      grid-column: 1 / span 6;
+      grid-row: 2;
+    }
+
+    .is-form > :global(.enquiry) {
+      grid-column: 8 / span 5;
+      grid-row: 1 / span 2;
+    }
+  }
+
   .pg-cards-3 > li h3 {
     margin: 0 0 var(--space-2);
     font-size: var(--text-card);

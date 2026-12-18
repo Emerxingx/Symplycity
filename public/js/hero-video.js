@@ -47,7 +47,7 @@
   }
 
   document.addEventListener('sc:motion', function () {
-    if (userPaused()) video.pause();
+    if (userPaused() || reduce.matches) video.pause();
     else video.play();
     setState(!video.paused);
   });
@@ -61,6 +61,6 @@
   });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) video.pause();
-    else if (!userPaused()) video.play();
+    else if (!userPaused() && !reduce.matches) video.play();
   });
 })();

@@ -32,3 +32,20 @@ for (const path of ['/advertise/', '/become-a-publisher/']) {
     });
   }
 }
+
+for (const w of [320, 390, 768]) {
+  test(`/advertise/ ${w}px: the enquiry action is in the first screen and jumps to the form`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto('/advertise/');
+    const cta = page.getByRole('link', { name: 'Enquire about advertising' });
+    const box = (await cta.boundingBox())!;
+    expect(box.y + box.height, 'above the fold').toBeLessThan(900);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    await cta.click();
+    await expect(page).toHaveURL(/#lead-form$/);
+    const form = (await page.locator('#lead-form').boundingBox())!;
+    expect(form.y, 'form is at the top of the view after the jump').toBeLessThan(200);
+  });
+}
