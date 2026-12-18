@@ -1,46 +1,7 @@
 {
-  "menu": [
+  "primary": [
     {
-      "heading": "Discover",
-      "items": [
-        {
-          "label": "Home",
-          "href": "/"
-        },
-        {
-          "label": "Our Communities",
-          "href": "/communities/"
-        },
-        {
-          "label": "Our Magazines",
-          "href": "/magazines/"
-        },
-        {
-          "label": "Stories & Lifestyle",
-          "href": "/stories/",
-          "dev_only": true
-        },
-        {
-          "label": "Magazine Archive",
-          "href": "/albion-life/"
-        }
-      ]
-    },
-    {
-      "heading": "For businesses",
-      "items": [
-        {
-          "label": "Advertise With Us",
-          "href": "/advertise/"
-        },
-        {
-          "label": "Become a Publisher",
-          "href": "/become-a-publisher/"
-        }
-      ]
-    },
-    {
-      "heading": "About SymplyCity",
+      "label": "About",
       "items": [
         {
           "label": "About Us",
@@ -57,10 +18,86 @@
         {
           "label": "Contact Us",
           "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Advertise",
+      "items": [
+        {
+          "label": "Advertise With Us",
+          "href": "/advertise/"
+        },
+        {
+          "label": "Find Your Magazine",
+          "href": "/advertise/#find"
+        },
+        {
+          "label": "Advertising Enquiry",
+          "href": "/advertise/#lead-form"
+        },
+        {
+          "label": "Advertising FAQs",
+          "href": "/advertise/#faq-heading"
+        }
+      ]
+    },
+    {
+      "label": "Publish",
+      "items": [
+        {
+          "label": "Become a Publisher",
+          "href": "/become-a-publisher/"
+        },
+        {
+          "label": "What Publishers Do",
+          "href": "/become-a-publisher/#s-does"
+        },
+        {
+          "label": "Publishing Model",
+          "href": "/become-a-publisher/#s-model"
+        },
+        {
+          "label": "How to Get Started",
+          "href": "/become-a-publisher/#s-start"
+        },
+        {
+          "label": "Express Interest",
+          "href": "/become-a-publisher/#enquiry"
+        }
+      ]
+    },
+    {
+      "label": "Services",
+      "items": [
+        {
+          "label": "Our Communities",
+          "href": "/communities/"
+        },
+        {
+          "label": "Our Magazines",
+          "href": "/magazines/"
+        },
+        {
+          "label": "Magazine Archive",
+          "href": "/albion-life/"
+        },
+        {
+          "label": "Stories & Lifestyle",
+          "href": "/stories/",
+          "dev_only": true
         },
         {
           "label": "FAQs",
           "href": "/faq/"
+        },
+        {
+          "label": "Book a Call",
+          "href": "/book/"
         }
       ]
     }

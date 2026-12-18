@@ -124,59 +124,24 @@ test('no latest-edition announcement anywhere on the homepage; cards link to the
   await expect(page.locator('.hc-magazines a[href="/albion-life/"]')).toHaveCount(0);
 });
 
-// OWNER-APPROVED (Dec 17): the right-aligned hamburger Menu with its "Menu" label at every width; no horizontal tabs.
-test('the Menu button is right-aligned at every width, with no horizontal navigation tabs', async ({
+// OWNER DIRECTIVE SC-NAV-01 (Dec 18) supersedes the Dec 17 hamburger rule: the five labels are visible at every width.
+// The full behaviour suite is tests/e2e/nav.spec.ts; this keeps the cross-page smoke check beside the other a11y tests.
+test('the five primary labels are visible at every width in the owner order, with no Menu tab or horizontal overflow', async ({
   page,
 }) => {
-  for (const width of [360, 820, 1024, 1280, 1440, 1920]) {
+  for (const width of [320, 360, 820, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await visit(page, '/');
-    const button = page.locator('.menu summary');
-    await expect(button).toBeVisible();
-    await expect(button).toContainText('Menu');
-    await expect(page.locator('.nav-desktop')).toHaveCount(0);
-    const box = (await button.boundingBox())!;
-    const bar = (await page.locator('.bar').boundingBox())!;
-    expect(box.x + box.width, `right-aligned at ${width}`).toBeGreaterThan(
-      bar.x + bar.width * 0.85,
-    );
+    const labels = await page.locator('.primary-nav .pn-top').allInnerTexts();
+    expect(
+      labels.map((l) => l.trim()),
+      `labels at ${width}`,
+    ).toEqual(['About', 'Home', 'Advertise', 'Publish', 'Services']);
+    await expect(page.locator('.menu')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Menu', exact: true })).toHaveCount(0);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
     expect(overflow, `no horizontal overflow at ${width}`).toBe(false);
   }
-});
-
-test('the menu lists every destination, shows the active page, and Escape closes it and returns focus', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await visit(page, '/magazines/');
-  const button = page.locator('.menu summary');
-  await button.click();
-  const panel = page.locator('.menu-panel');
-  await expect(panel).toBeVisible();
-  for (const name of [
-    'Home',
-    'Our Communities',
-    'Our Magazines',
-    'Advertise With Us',
-    'Become a Publisher',
-    'About Us',
-    'Contact Us',
-    'Magazine Archive',
-    'Mission and Vision',
-    'Editorial Standards',
-    'FAQs',
-  ]) {
-    await expect(panel.getByRole('link', { name, exact: true })).toBeVisible();
-  }
-  await expect(panel.locator('a[aria-current="page"]')).toHaveText('Our Magazines');
-  for (const h of ['Discover', 'For businesses', 'About SymplyCity', 'Choose your community'])
-    await expect(panel.getByText(h, { exact: true })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(panel).toBeHidden();
-  await expect(button).toBeFocused();
-  const open = await page.locator('.menu').evaluate((d) => (d as HTMLDetailsElement).open);
-  expect(open).toBe(false);
 });

@@ -294,17 +294,6 @@ hr {
   stroke-linejoin: round;
 }
 
-/* Icon swaps in the shell. Global because the <svg> is rendered by Icon.astro, outside the scoped
-   styles of SiteHeader. */
-.menu .icon-close,
-.menu[open] .icon-open {
-  display: none;
-}
-
-.menu[open] .icon-close {
-  display: block;
-}
-
 /* --- Links and focus ---------------------------------------------------------------------------- */
 a {
   color: var(--color-link);

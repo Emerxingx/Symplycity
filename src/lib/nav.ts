@@ -28,18 +28,6 @@ export const ADVERTISE_HREF = PAGES.advertiseNational.path;
 export const STORIES_HREF = '/stories/';
 export const PUBLISHER_HREF = '/become-a-publisher/';
 
-/** Corporate navigation (owner decision, Dec 16): Home first, then audience-oriented destinations. */
-export const PRIMARY_NAV: NavItem[] = [
-  { href: '/', label: 'Home' },
-  { href: PAGES.communities.path, label: 'Our Communities' },
-  { href: PAGES.magazines.path, label: 'Our Magazines' },
-  { href: STORIES_HREF, label: 'Stories & Lifestyle' },
-  { href: ADVERTISE_HREF, label: 'Advertise With Us' },
-  { href: PUBLISHER_HREF, label: 'Become a Publisher' },
-  { href: PAGES.about.path, label: 'About Us' },
-  { href: PAGES.contact.path, label: 'Contact Us' },
-].filter((item) => devOnly() || item.href !== STORIES_HREF);
-
 const navItem = z
   .object({
     label: z.string().min(2).max(40),
@@ -50,10 +38,21 @@ const navItem = z
 const navGroup = z
   .object({ heading: z.string().min(2).max(40), items: z.array(navItem).min(1).max(12) })
   .strict();
-/** src/data/navigation.json: the Menu and footer, editable in the CMS (owner only). */
+/** A primary-navigation entry: either a direct link (href) or a dropdown (items), never both (SC-NAV-01). */
+const primaryEntry = z
+  .object({
+    label: z.string().min(2).max(20),
+    href: navItem.shape.href.optional(),
+    items: z.array(navItem).min(1).max(8).optional(),
+  })
+  .strict()
+  .refine((e) => !!e.href !== !!e.items, {
+    message: 'give either a link or a dropdown list, not both',
+  });
+/** src/data/navigation.json: the five visible primary labels and the footer, editable in the CMS (owner only). */
 export const navigationSchema = z
   .object({
-    menu: z.array(navGroup).min(1).max(5),
+    primary: z.array(primaryEntry).min(1).max(6),
     footer: z.array(navGroup).min(1).max(6),
   })
   .strict();
@@ -66,12 +65,36 @@ const shown = (groups: z.infer<typeof navGroup>[]) =>
       .map((i) => ({ href: i.href, label: i.label })),
   }));
 
-/** The expanded Menu, grouped (owner directive Dec 17), read from src/data/navigation.json. Home stays first.
- *  Advertiser and Publisher Login are left out until the portals and the user-portal integration are ready (owner, Dec 17). */
-export function menuGroups(advertiseHref: string): { heading: string; items: NavItem[] }[] {
-  return shown(navigation.menu).map((g) => ({
-    ...g,
-    items: g.items.map((i) => (i.href === ADVERTISE_HREF ? { ...i, href: advertiseHref } : i)),
+export interface PrimaryEntry {
+  label: string;
+  /** A direct link (Home). */
+  href?: string;
+  /** A dropdown, overview link first. */
+  items?: NavItem[];
+}
+
+/**
+ * The visible primary navigation (owner directive SC-NAV-01, Dec 18): About | Home | Advertise | Publish | Services, from
+ * src/data/navigation.json. Advertise links follow the page's city (navAdvertiseHref) except Find Your Magazine, which lives only on
+ * the national page; Book a Call follows headerBookHref. Items marked dev_only show in preview only.
+ */
+export function primaryNav(advertiseHref: string, bookHref: string): PrimaryEntry[] {
+  const fix = (i: NavItem): NavItem => {
+    if (i.href === BOOK_HREF) return { ...i, href: bookHref };
+    if (i.href.startsWith(ADVERTISE_HREF) && !i.href.includes('#find'))
+      return { ...i, href: advertiseHref + i.href.slice(ADVERTISE_HREF.length) };
+    return i;
+  };
+  return navigation.primary.map((e) => ({
+    label: e.label,
+    ...(e.href ? { href: e.href } : {}),
+    ...(e.items
+      ? {
+          items: e.items
+            .filter((i) => devOnly() || !i.dev_only)
+            .map((i) => fix({ href: i.href, label: i.label })),
+        }
+      : {}),
   }));
 }
 

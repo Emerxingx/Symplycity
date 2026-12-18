@@ -1,25 +1,23 @@
 ---
-// Corporate masthead (owner decision, Dec 16). It names the company, never one city or magazine: the approved
-// SymplyCity logo, with the exact tagline directly beneath it, then the primary navigation, Home first.
-// A city or magazine page carries its own title beneath (PageHero), not here. No phone number.
-// OWNER-APPROVED (Dec 17): the right-aligned hamburger Menu with its visible "Menu" label at EVERY width,
-// desktop, tablet and phone. Never replace it with horizontal tabs. The menu is a native <details>; a small
-// script (public/js/menu.js) adds Escape-to-close with focus returned to the button.
-import { site } from '../../lib/site';
-import { advertisingCities } from '../../lib/cities';
+// Corporate masthead. It names the company, never one city or magazine: the approved SymplyCity logo with the exact
+// tagline directly beneath it, then the primary navigation. A city or magazine page carries its own title beneath (PageHero).
+// OWNER DIRECTIVE SC-NAV-01 (Dec 18): the five labels are always visible, About | Home | Advertise | Publish | Services, read from
+// src/data/navigation.json. Home is a direct link; the other four open native <details> dropdowns (overview link first), so they
+// work with click, touch and keyboard and without JS. public/js/nav.js adds one-open-at-a-time, Escape with focus return and
+// outside-click dismissal. This SUPERSEDES the Dec 17 hamburger-only rule: there is no stand-alone Menu tab. No phone number.
 import BrandLockup from '../BrandLockup.astro';
 import Icon from '../Icon.astro';
-import { headerBookHref, isCurrent, navAdvertiseHref, menuGroups } from '../../lib/nav';
+import { headerBookHref, navAdvertiseHref, primaryNav } from '../../lib/nav';
 
 interface Props {
   path: string;
 }
 const { path } = Astro.props;
-const bookHref = headerBookHref(path);
-// Advertise follows the page's city, as before (DEF-ARCH-6).
-const advertiseHref = navAdvertiseHref(path);
-const communities = advertisingCities;
-const groups = menuGroups(advertiseHref);
+// Advertise and Book a Call follow the page's city, as before (DEF-ARCH-6).
+const entries = primaryNav(navAdvertiseHref(path), headerBookHref(path));
+const here = (href: string) => href === path; // fragments are never "current"
+const active = (e: (typeof entries)[number]) =>
+  e.href ? here(e.href) : (e.items ?? []).some((i) => here(i.href));
 ---
 
 <header class="site-header">
@@ -28,97 +26,64 @@ const groups = menuGroups(advertiseHref);
       <BrandLockup href="/" size="header" />
     </div>
 
-    <details class="menu">
-      <summary>
-        <Icon name="menu" class="icon-open" />
-        <Icon name="close" class="icon-close" />
-        <span class="menu-label">Menu</span>
-      </summary>
-      <nav class="menu-panel" aria-label="Menu">
-        <form class="menu-search" role="search" action="/search/" method="get">
-          <label for="menu-q" class="visually-hidden">
-            Search SymplyCity
-          </label>
-          <input
-            id="menu-q"
-            name="q"
-            type="search"
-            placeholder="Search SymplyCity"
-            autocomplete="off"
-          />
-          <button type="submit">Search</button>
-        </form>
-        <div class="menu-groups">
-          {groups.map((g, n) => (
-            <div class="menu-group">
-              <p class="menu-heading" id={`menu-g${n}`}>
-                {g.heading}
-              </p>
-              <ul aria-labelledby={`menu-g${n}`}>
-                {g.items.map((item) => (
-                  <li>
-                    <a
-                      href={item.href}
-                      aria-current={isCurrent(item.href, path) ? 'page' : undefined}
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        {communities.length > 0 && (
-          <div class="menu-communities">
-            <p class="menu-heading" id="menu-communities-h">
-              Choose your community
-            </p>
-            <ul aria-labelledby="menu-communities-h">
-              {communities.map((c) => (
-                <li>
-                  <a
-                    href={`/${c.id}/`}
-                    aria-current={path.startsWith(`/${c.id}/`) ? 'true' : undefined}
-                  >
-                    {c.title_name}
-                    <span class="menu-place">{c.seo_place_label}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        <a class="cta" href={bookHref}>
-          Book a call
-        </a>
-        <ul class="menu-contact">
-          <li>
-            <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+    <nav class="primary-nav" aria-label="Primary">
+      <ul class="pn-list">
+        {entries.map((e) => (
+          <li class="pn-item">
+            {e.items ? (
+              <details class="pn-dd" data-active={active(e) ? '' : undefined}>
+                <summary class="pn-top" aria-current={active(e) ? 'true' : undefined}>
+                  <span>{e.label}</span>
+                  <Icon name="chevron" class="pn-chevron" />
+                </summary>
+                <ul class="pn-panel">
+                  {e.items.map((i) => (
+                    <li>
+                      <a href={i.href} aria-current={here(i.href) ? 'page' : undefined}>
+                        {i.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : (
+              <a class="pn-top" href={e.href} aria-current={here(e.href!) ? 'page' : undefined}>
+                <span>{e.label}</span>
+              </a>
+            )}
           </li>
-        </ul>
-      </nav>
-    </details>
+        ))}
+      </ul>
+    </nav>
+
+    <a class="pn-search" href="/search/">
+      <Icon name="search" />
+      <span class="pn-search-label">Search</span>
+    </a>
   </div>
 </header>
-<script is:inline src="/js/menu.js" defer></script>
+<script is:inline src="/js/nav.js" defer></script>
 
 <style>
   .site-header {
     position: relative;
+    z-index: 30;
     border-bottom: 1px solid var(--color-rule);
     background: var(--color-bg);
   }
 
+  /* Below 70em: brand and Search on the first row, the five labels as a balanced row beneath; from 70em all inline. */
   .bar {
     display: grid;
-    grid-template-areas: 'brand menu';
+    grid-template-areas:
+      'brand search'
+      'nav nav';
     grid-template-columns: 1fr auto;
     align-items: center;
     column-gap: var(--space-4);
     max-width: var(--container);
     margin-inline: auto;
-    padding: var(--space-3) var(--page-margin);
+    padding: var(--space-3) var(--page-margin) 0;
   }
 
   .brand {
@@ -126,6 +91,12 @@ const groups = menuGroups(advertiseHref);
     min-width: 0;
     justify-self: start;
     min-height: var(--target-min);
+  }
+
+  .primary-nav {
+    grid-area: nav;
+    margin-top: var(--space-2);
+    border-top: 1px solid var(--color-rule);
   }
 
   ul {
@@ -138,131 +109,182 @@ const groups = menuGroups(advertiseHref);
     margin-top: 0;
   }
 
-  a:not(.cta) {
-    color: var(--color-text);
-    text-decoration: none;
+  /* Phones: an intentional two-row layout, three labels over two (never squeezed, never a horizontal scroll). */
+  .pn-list {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
   }
 
-  .menu {
-    grid-area: menu;
+  .pn-item {
+    display: flex;
+    grid-column: span 2;
+    justify-content: center;
   }
 
-  .menu summary {
+  .pn-item:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+
+  .pn-top,
+  .pn-search {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-1);
     min-height: var(--target-min);
-    padding-inline: var(--space-3);
-    border: var(--rule-width) solid var(--color-text);
-    border-radius: var(--radius-md);
-    cursor: pointer;
+    padding-inline: var(--space-1);
+    border-bottom: 0.1875rem solid transparent;
+    color: var(--color-text);
     font-family: var(--font-ui);
+    font-size: 0.9375rem;
     font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
     list-style: none;
   }
 
-  .menu summary::-webkit-details-marker {
+  .pn-top::-webkit-details-marker {
     display: none;
   }
 
-  .menu .icon-close,
-  .menu[open] .icon-open {
-    display: none;
+  /* The current page or section is marked by a heavier underline and weight, never by colour alone. */
+  .pn-top[aria-current] {
+    border-bottom-color: var(--color-brand);
+    font-weight: 700;
   }
 
-  .menu[open] .icon-close {
-    display: inline-block;
+  .pn-chevron {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
   }
 
-  .menu-panel {
+  .pn-dd[open] .pn-chevron {
+    transform: rotate(180deg);
+  }
+
+  .pn-search {
+    grid-area: search;
+    justify-self: end;
+    padding-inline: var(--space-3);
+    border: var(--rule-width) solid var(--color-rule);
+    border-radius: var(--radius-control);
+  }
+
+  .pn-search :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .pn-search-label {
     position: absolute;
-    inset-inline: 0;
-    z-index: 20;
-    display: grid;
-    gap: var(--space-4);
-    padding: var(--space-4) var(--page-margin) var(--space-5);
-    border-top: 1px solid var(--color-rule);
-    border-bottom: 1px solid var(--color-rule);
-    background: var(--color-bg);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
-  .menu-panel li a {
+  /* Dropdown panel: opaque, rounded, quiet border, one soft shadow. On narrow widths it spans the page margin below the masthead. */
+  .pn-panel {
+    position: absolute;
+    inset-inline: var(--page-margin);
+    top: calc(100% - var(--space-1));
+    z-index: 40;
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-2);
+    border: var(--rule-width) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background: var(--color-bg);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .pn-panel a {
     display: flex;
     align-items: center;
     min-height: var(--target-min);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-field);
+    color: var(--color-text);
     font-family: var(--font-ui);
     font-size: 1rem;
+    text-decoration: none;
   }
 
-  .menu-panel a[aria-current='page'] {
-    font-weight: 600;
+  .pn-top:hover,
+  .pn-search:hover,
+  .pn-panel a:hover {
+    background: var(--color-bg-alt);
+  }
+
+  .pn-panel a[aria-current='page'] {
+    font-weight: 700;
     text-decoration: underline;
     text-decoration-color: var(--color-brand);
     text-decoration-thickness: 2px;
     text-underline-offset: 0.3em;
   }
 
-  .menu-communities {
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--color-rule);
-  }
+  @media (width >= 40em) {
+    .pn-list {
+      display: flex;
+      justify-content: space-between;
+      column-gap: var(--space-1);
+    }
 
-  .menu-heading {
-    margin: 0;
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-brand);
-  }
+    .pn-item {
+      display: block;
+    }
 
-  .menu-place {
-    margin-inline-start: var(--space-2);
-    color: var(--color-meta);
-  }
-
-  .menu-search {
-    display: flex;
-    gap: var(--space-2);
-    max-width: 28rem;
-  }
-
-  .menu-search input {
-    flex: 1;
-    min-width: 0;
-    min-height: var(--target-min);
-    padding: 0 var(--space-3);
-    border: 1px solid var(--color-secondary-border);
-    border-radius: var(--radius-sm);
-    font: inherit;
-  }
-
-  .menu-search button {
-    min-height: var(--target-min);
-    padding: 0 var(--space-4);
-    border: 1px solid var(--color-text);
-    border-radius: var(--radius-sm);
-    background: var(--color-bg);
-    color: var(--color-text);
-    font-family: var(--font-ui);
-    cursor: pointer;
-  }
-
-  .menu-groups {
-    display: grid;
-    gap: var(--space-4);
-  }
-
-  @media (width >= 48em) {
-    .menu-groups {
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--space-5);
+    .pn-top {
+      padding-inline: var(--space-3);
+      font-size: 1rem;
     }
   }
 
-  .menu-contact {
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--color-rule);
+  @media (width >= 48em) {
+    .pn-search-label {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+  }
+
+  @media (width >= 70em) {
+    .bar {
+      grid-template-areas: 'brand nav search';
+      grid-template-columns: auto 1fr auto;
+      padding-block: var(--space-3);
+    }
+
+    .primary-nav {
+      margin-top: 0;
+      border-top: 0;
+    }
+
+    .pn-list {
+      justify-content: flex-end;
+      column-gap: var(--space-2);
+    }
+
+    .pn-item {
+      position: relative;
+    }
+
+    .pn-panel {
+      inset-inline: 0 auto;
+      top: calc(100% + var(--space-1));
+      width: max-content;
+      min-width: 16rem;
+      max-width: min(24rem, calc(100vw - 2 * var(--page-margin)));
+    }
+
+    /* The last dropdown opens leftward so it never runs off the right edge. */
+    .pn-item:last-child .pn-panel {
+      inset-inline: auto 0;
+    }
   }
 </style>

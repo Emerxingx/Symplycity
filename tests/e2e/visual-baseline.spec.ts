@@ -19,12 +19,17 @@ for (const v of WIDTHS) {
   test.describe(`approved baseline at ${v.name}`, () => {
     test.use({ viewport: { width: v.width, height: v.height } });
 
-    test('corporate masthead with the right-aligned Menu', async ({ page }) => {
+    // SUPERSEDED by owner directive SC-NAV-01 (Dec 18): the hamburger masthead and Menu panel no longer exist. The committed
+    // snapshots are KEPT UNCHANGED (never regenerated to pass); these two are skipped until the owner approves new masthead
+    // captures. Navigation behaviour is guarded by tests/e2e/nav.spec.ts. The showcase tests below are unaffected.
+    test.skip('corporate masthead with the right-aligned Menu (superseded by SC-NAV-01)', async ({
+      page,
+    }) => {
       await visit(page, '/?rail=static');
       await expect(page.locator('.site-header')).toHaveScreenshot(`masthead-${v.name}.png`, SHOT);
     });
 
-    test('the Menu opened', async ({ page }) => {
+    test.skip('the Menu opened (superseded by SC-NAV-01)', async ({ page }) => {
       await visit(page, '/?rail=static');
       await page.locator('.menu summary').click();
       await expect(page.locator('.site-header')).toHaveScreenshot(`menu-open-${v.name}.png`, SHOT);

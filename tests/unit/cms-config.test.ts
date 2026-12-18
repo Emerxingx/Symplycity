@@ -285,13 +285,21 @@ describe('menu and footer data', () => {
       '/stories/',
       '/book/',
     ]);
-    for (const g of [...nav.menu, ...nav.footer])
+    for (const e of nav.primary)
+      for (const i of e.items ?? [e]) expect(known, i.href).toContain(i.href.split('#')[0]);
+    for (const g of nav.footer)
       for (const i of g.items) expect(known, i.href).toContain(i.href.split('#')[0]);
     const config = cmsConfig({ cityIds: ['maple-meadows'] });
     const siteData = config.collections.find((c: any) => c.name === 'site-data') as any;
     const f = siteData.files.find((x: any) => x.name === 'navigation');
     expect(f.fields.map((x: any) => x.name)).toEqual(Object.keys(nav));
-    expect(f.fields[0].fields[1].fields.map((x: any) => x.name)).toEqual([
+    expect(f.fields[0].fields.map((x: any) => x.name)).toEqual(['label', 'href', 'items']);
+    expect(f.fields[0].fields[2].fields.map((x: any) => x.name)).toEqual([
+      'label',
+      'href',
+      'dev_only',
+    ]);
+    expect(f.fields[1].fields[1].fields.map((x: any) => x.name)).toEqual([
       'label',
       'href',
       'dev_only',

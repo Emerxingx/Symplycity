@@ -29,25 +29,25 @@ test('search never indexes itself and never lists hidden pages', async ({ page, 
   expect(hrefs).toContain('/mission-and-vision/');
 });
 
-test('the Menu has a search form that opens the search page', async ({ page }) => {
+test('the header Search link opens the search page, which answers a query', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await visit(page, '/');
-  await page.locator('.menu summary').click();
-  await page.fill('#menu-q', 'questions');
+  await page.getByRole('link', { name: 'Search', exact: true }).click();
+  await expect(page).toHaveURL(/\/search\/$/);
+  await page.fill('input[type=search]', 'questions');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/search\/\?q=questions/);
   await expect(page.locator('[data-search-results] a[href="/faq/"]')).toBeVisible();
 });
 
-test('the Menu does not offer Advertiser or Publisher login until the portals exist', async ({
+test('the primary navigation does not offer Advertiser or Publisher login until the portals exist', async ({
   page,
 }) => {
   await visit(page, '/');
-  await page.locator('.menu summary').click();
+  for (const d of await page.locator('.pn-dd > summary').all()) await d.click();
   await expect(page.getByRole('link', { name: /login/i })).toHaveCount(0);
 });
 
-test('search and login pages have no serious accessibility violations, with the Menu open', async ({
+test('search and login pages have no serious accessibility violations, with a dropdown open', async ({
   page,
 }) => {
   for (const path of ['/search/?q=magazine', '/mission-and-vision/']) {
@@ -65,7 +65,7 @@ test('search and login pages have no serious accessibility violations, with the 
     }
   }
   await visit(page, '/');
-  await page.locator('.menu summary').click();
+  await page.locator('.pn-dd > summary').first().click();
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
 });

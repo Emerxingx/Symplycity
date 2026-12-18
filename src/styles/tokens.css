@@ -172,6 +172,7 @@
   --radius-sm: 0.125rem; /* 2: inputs, tags */
   --radius-md: 0.25rem; /* 4: buttons */
   --radius-lg: 0.25rem; /* 4: cards (was 16) */
+  --shadow-panel: 0 0.5rem 1.5rem rgb(0 0 0 / 12%); /* navigation dropdown panels only (SC-NAV-01) */
   --shadow-card: none; /* D21: no shadows; cards are ruled */
   --rule-width: 1px; /* new (D21) */
   --focus-width: 2px; /* D21a: 2 px ring, 2 px white offset */

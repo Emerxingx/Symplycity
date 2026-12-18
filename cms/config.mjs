@@ -574,7 +574,45 @@ const siteDataCollection = () => ({
       file: 'src/data/navigation.json',
       format: 'json',
       extension: 'json',
-      fields: [navGroups('menu', 'Menu (the Menu button)'), navGroups('footer', 'Footer columns')],
+      fields: [
+        {
+          name: 'primary',
+          label: 'Main navigation (the five labels in the header, in order)',
+          widget: 'list',
+          summary: '{{fields.label}}',
+          min: 1,
+          max: 6,
+          fields: [
+            str('label', 'Label shown in the header'),
+            opt(
+              str('href', 'Direct link (leave empty when this label opens a dropdown)', {
+                pattern: ['^/[a-z0-9\\-/]*(#[a-z0-9-]+)?$', 'an address on this site, like /'],
+              }),
+            ),
+            opt({
+              name: 'items',
+              label: 'Dropdown links (leave empty for a direct link). Put the overview page first.',
+              widget: 'list',
+              summary: '{{fields.label}}',
+              fields: [
+                str('label', 'Link text'),
+                str('href', 'Page address', {
+                  pattern: [
+                    '^/[a-z0-9\\-/]*(#[a-z0-9-]+)?$',
+                    'an address on this site, like /about/ or /advertise/#faq-heading',
+                  ],
+                  hint: 'Only pages that exist. A wrong address is caught by the automatic checks before it can go live.',
+                }),
+                bool('dev_only', 'Hide on the live website', {
+                  required: false,
+                  hint: 'Shows only in the preview. Use for pages that are not ready.',
+                }),
+              ],
+            }),
+          ],
+        },
+        navGroups('footer', 'Footer columns'),
+      ],
     },
     {
       name: 'seo-overrides',

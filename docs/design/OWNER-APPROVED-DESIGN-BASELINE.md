@@ -2,6 +2,8 @@
 
 Authority: project owner. Status: permanent. It outranks an agent's or an audit's design preference.
 
+> **Dec 18 amendment (owner directive SC-NAV-01):** items 1 and 2 below (the hamburger Menu and its panel) are SUPERSEDED. The masthead now shows five visible labels, About | Home | Advertise | Publish | Services, with native-disclosure dropdowns (`SiteHeader.astro`, `src/lib/nav.ts` `primaryNav()`, `src/data/navigation.json`, `public/js/nav.js`). The logo, red Y, tagline, hero video and poster, magazine showcase, footer and brand identity are unchanged. "No horizontal navigation tabs" and "replace the Menu with tabs" no longer apply; there must be NO Menu tab or hamburger at any width. The old masthead and menu-open screenshots are retained unchanged but their tests are skipped until the owner approves new captures; behaviour is guarded by `tests/e2e/nav.spec.ts`.
+
 ## Protected
 
 1. **Corporate masthead** (`SiteHeader.astro`, `BrandLockup.astro`): white, the approved seal, SymplyCity in the red-Y treatment and the tagline on the left; on the right the hamburger icon and the visible **Menu** label in the existing bordered button. Same at desktop, tablet and phone. **No horizontal navigation tabs.** Nothing above the masthead (the black edition strip is gone for good).
@@ -12,7 +14,7 @@ Authority: project owner. Status: permanent. It outranks an agent's or an audit'
 
 ## Not allowed without the owner's approval
 
-Restore any edition announcement; replace the Menu with tabs; redesign the masthead or the showcase; restore a strip above the masthead; change the showcase background, panels, title type or red identifiers; swap real covers for placeholders; add oversized decoration or animation.
+Restore any edition announcement; redesign the showcase, or restore the hamburger Menu or remove the five visible labels (SC-NAV-01); restore a strip above the masthead; change the showcase background, panels, title type or red identifiers; swap real covers for placeholders; add oversized decoration or animation.
 
 ## Allowed
 

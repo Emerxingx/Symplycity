@@ -11,10 +11,15 @@ Media production standards (photography, video, graphics, focal points, media wo
 with the owner's complete directive (Sections 27-42) in `docs/design/MEDIA-PRODUCTION-DIRECTIVE-27-42.md`. Read both before touching
 images, video or covers. Photos are edited once from masters kept outside the repo; run `npm run media:qa` after a build.
 
-OWNER-APPROVED DESIGN BASELINE (Dec 17, 2026, permanent): the masthead keeps its right-aligned hamburger Menu with the
-visible "Menu" label at every width (never horizontal tabs), and the Discover our magazines showcase keeps its approved
+OWNER-APPROVED DESIGN BASELINE (Dec 17, 2026; masthead part SUPERSEDED Dec 18, see next paragraph): the Discover our magazines showcase keeps its approved
 layout. Read `docs/design/OWNER-APPROVED-DESIGN-BASELINE.md` before touching the header, the magazine rail or cards, and run
-`npx playwright test visual-baseline` after any CSS or component change. Agent design preferences never override it.
+`npx playwright test visual-baseline nav` after any CSS or component change. Agent design preferences never override it.
+
+OWNER DIRECTIVE SC-NAV-01 (Dec 18, supersedes the Dec 17 hamburger-only rule and the horizontal-links prohibition): the masthead shows five always-visible
+labels, About | Home | Advertise | Publish | Services, from `src/data/navigation.json` via `primaryNav()` in `src/lib/nav.ts`. Home is a direct link; the other four are
+native `<details>` dropdowns (overview link first; `public/js/nav.js` adds one-open-at-a-time, Escape with focus return, outside-click close). There is no Menu tab or hamburger
+at any width; below 70em the labels sit in a row beneath the brand. Logo, red Y, tagline, hero video/poster, rail and footer are unchanged. Guard: `tests/e2e/nav.spec.ts`.
+The two old masthead/menu screenshot tests are skipped (snapshots kept, never regenerated) until the owner approves new masthead captures.
 
 OWNER CORRECTION (Dec 17): the Latest edition announcement strip is removed everywhere (above the masthead and inside Discover our
 magazines). Never restore or relocate it during audits or redesigns; the showcase layout is the approved baseline.

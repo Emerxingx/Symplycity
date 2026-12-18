@@ -383,8 +383,8 @@ const CLIENT_JS = new Map([
   ['js/reader.js', /^\/(read|design-concepts\/reader)\/$/],
   // Share bar (Dec 17 social directive): Copy link and device Share, same-origin, no tracking.
   ['js/share.js', /^\/(maple-meadows|albion-life\/\d{4}-\d{2})\/$/],
-  // Menu (owner-approved hamburger, Dec 17): Escape closes it and returns focus. Same-origin, on every page.
-  ['js/menu.js', /^\//],
+  // Primary navigation dropdowns (owner directive SC-NAV-01, Dec 18): one open at a time, Escape, outside click. Same-origin, every page.
+  ['js/nav.js', /^\//],
   // Site search (Dec 17): filters /search-index.json in the browser, only on /search/.
   ['js/search.js', /^\/search\/$/],
 ]);
