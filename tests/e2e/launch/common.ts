@@ -32,17 +32,19 @@ export function note(text: string) {
  */
 export async function settle(page: Page) {
   await page.mouse.move(0, 0);
-  await page.evaluate(() =>
-    Promise.race([
-      Promise.all(
+  // Polled from the test side with synchronous reads (no promise or timer in the page), so it also
+  // works with JavaScript off.
+  const start = Date.now();
+  while (
+    Date.now() - start < 2000 &&
+    (await page.evaluate(
+      () =>
         document
           .getAnimations()
-          .filter((a) => a instanceof CSSTransition)
-          .map((a) => a.finished.catch(() => undefined)),
-      ),
-      new Promise((r) => setTimeout(r, 2000)),
-    ]),
-  );
+          .filter((a) => a instanceof CSSTransition && a.playState === 'running').length,
+    )) > 0
+  )
+    await page.waitForTimeout(50);
 }
 
 /** The common part of every page row. */

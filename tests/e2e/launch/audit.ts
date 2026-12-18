@@ -14,27 +14,32 @@ export interface Audit {
   fontsWait: string;
 }
 
+/**
+ * Fonts settled, read from the test side with plain synchronous page reads: no promise, timer or
+ * callback runs in the page, so this works with JavaScript off (Firefox runs none of them then) and
+ * with a script held back (WebKit settles document.fonts.ready only when the document has loaded).
+ * Done when no font face is loading, once the page has loaded or after 2 s; at most 10 s.
+ */
+async function fontsSettled(page: Page): Promise<string> {
+  const start = Date.now();
+  for (;;) {
+    const s = await page.evaluate(() => ({
+      complete: document.readyState === 'complete',
+      idle:
+        document.fonts.status === 'loaded' &&
+        !Array.from(document.fonts).some((f) => f.status === 'loading'),
+    }));
+    const ms = Date.now() - start;
+    if (s.idle && (s.complete || ms > 2000)) return `no face loading after ${ms} ms`;
+    if (ms > 10_000) return `10 s timeout`;
+    await page.waitForTimeout(100);
+  }
+}
+
 /** Overflow, h1 count, tap targets, alpha-blended text contrast, clipped h1-h3, loaded fonts. */
-export const audit = (page: Page) =>
-  page.evaluate(async (): Promise<Audit> => {
-    // WebKit settles document.fonts.ready only once the whole document has loaded, so a row that holds
-    // a script back on purpose (book-script-not-ready) never got past it. Wait for whichever comes
-    // first: ready, no font face still loading, or 10 s. The fontsLoaded check below still decides.
-    const start = performance.now();
-    const fontsWait = await Promise.race([
-      document.fonts.ready.then(() => 'ready'),
-      new Promise<string>((done) => {
-        const poll = () =>
-          // Not before the page has had 2 s to start its font loads, unless it has fully loaded.
-          (document.readyState === 'complete' || performance.now() - start > 2000) &&
-          document.fonts.status === 'loaded' &&
-          !Array.from(document.fonts).some((f) => f.status === 'loading')
-            ? done('no face loading')
-            : setTimeout(poll, 100);
-        poll();
-      }),
-      new Promise<string>((done) => setTimeout(() => done('10 s timeout'), 10_000)),
-    ]).then((w) => `${w} after ${Math.round(performance.now() - start)} ms`);
+export const audit = async (page: Page): Promise<Audit> => {
+  const fontsWait = await fontsSettled(page);
+  const a = await page.evaluate((): Omit<Audit, 'fontsWait'> => {
     const iw = document.documentElement.clientWidth;
     const vis = (el: Element) => {
       const s = getComputedStyle(el);
@@ -139,9 +144,10 @@ export const audit = (page: Page) =>
       contrast: bad.slice(0, 6),
       clipped,
       fontsLoaded: [...fonts],
-      fontsWait,
     };
   });
+  return { ...a, fontsWait };
+};
 
 export interface Role {
   selector?: string;
