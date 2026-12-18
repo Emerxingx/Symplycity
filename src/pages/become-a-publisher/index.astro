@@ -7,6 +7,7 @@ import Base from '../../layouts/Base.astro';
 import { cardText } from '../../lib/editions';
 import { home } from '../../lib/home';
 import { site } from '../../lib/site';
+import { PHONE_ERROR, PHONE_PATTERN } from '../../lib/phone';
 import { STANDARDS_HREF } from '../../lib/nav';
 import { organization, ORG_ID, PAGES, webPage } from '../../lib/seo';
 import '../../styles/blocks.css';
@@ -21,7 +22,26 @@ const page = PAGES.publisher;
 const graph = [organization(), webPage(page, 'WebPage', ORG_ID)];
 const fields = [
   { id: 'full_name', label: 'Full name', auto: 'name', required: true },
-  { id: 'email', label: 'Email address', type: 'email', auto: 'email', required: true, max: 254 },
+  {
+    id: 'email',
+    label: 'Email address',
+    type: 'email',
+    auto: 'email',
+    required: true,
+    max: 254,
+    pair: true,
+  },
+  {
+    id: 'phone',
+    label: 'Phone',
+    type: 'tel',
+    auto: 'tel',
+    inputmode: 'tel',
+    required: true,
+    max: 30,
+    pattern: PHONE_PATTERN,
+    error: PHONE_ERROR,
+  },
   { id: 'city', label: 'City or community of interest', auto: 'address-level2', required: true },
   {
     id: 'background',

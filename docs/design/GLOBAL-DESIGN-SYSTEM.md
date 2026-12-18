@@ -169,10 +169,10 @@ Every public form is a `<form class="sc-form">` styled only by `src/styles/forms
 - Single column, at most 35 rem (560 px) wide; the page around it decides the composition (copy and a real magazine image beside it on desktop, stacked on phones). Pair two short fields on one row only inside the form's own container query (`.field-pair`), e.g. city and postal code.
 - Controls 48 px high (never below 44), input text 16 px, labels 15 px, help text 14 px, label gap 6 px, field gap 18 px, radius 2 to 4 px, heading 28 to 36 px, padding 20 to 28 px.
 - Persistent visible label for every control; "(optional)" marks optional fields; placeholders never replace labels; errors are text beside the field (and a summary after a failed send), never colour alone.
-- Ask only what the first enquiry needs. No telephone field unless the owner asks for one (Dec 18 supersedes the Dec 17 mandatory-phone rule for the three public forms). Postal code is optional and only a routing aid.
+- Ask only what the first enquiry needs. Phone is the one required contact extra on the three public forms (owner decision, Dec 18, SC-PA-01D, which reverses the earlier same-day no-phone call): one visible "Phone" label, `type=tel`, `autocomplete=tel`, no helper paragraph, inline error only when invalid, area code required, pasted formatting accepted, normalised to +1XXXXXXXXXX or E.164 by `src/lib/phone.ts` and both PHP handlers. Email and Phone sit as a pair when the form is wide. Never collect featured residents' private details. Postal code is optional and only a routing aid.
 - Contextual primary action: "Express interest", "Discuss advertising", "Send enquiry". No generic Submit.
 - Never show success unless the server handled it. Preview and staging forms say so; production shows the email address when the handler is unavailable.
-- Tests: `tests/e2e/forms.spec.ts` (sizes, labels, required marks, no tel field, keyboard, 320 to 1920 px). Passing it is not visual approval.
+- Tests: `tests/e2e/forms.spec.ts` (sizes, labels, required marks, one required tel field, keyboard, 320 to 1920 px). Passing it is not visual approval.
 
 ## Visual regression enforcement (owner directive, Dec 18 2026; permanent)
 

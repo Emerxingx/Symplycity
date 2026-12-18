@@ -91,10 +91,14 @@ describe('the same expression everywhere', () => {
       expect(unescape(inPhp(file) ?? '')).toBe(PHONE_PATTERN);
     },
   );
-  it('the lead handler no longer requires a phone (owner, Dec 18) but still checks one if sent', () => {
+  it('both handlers require a phone and check it (owner decision Dec 18, SC-PA-01D)', () => {
     const lead = readFileSync('public/api/_lead_lib.php', 'utf8');
-    expect(lead).toContain("'phone' => [30, false]");
+    expect(lead).toContain("'phone' => [30, true]");
     expect(lead).toContain("$errors[] = 'phone-format'");
+    expect(lead).toContain("'Phone' => $clean['phone']");
+    const enq = readFileSync('public/api/enquiry.php', 'utf8');
+    expect(enq).toContain("'phone' => [30, true]");
+    expect(enq).toContain("symply_phone_normalize($clean['phone'])");
   });
   it('the PHP normaliser mirrors normalizePhone (source check; PHP is not installed to run it)', () => {
     for (const file of ['public/api/_lead_lib.php', 'public/api/enquiry.php']) {
@@ -103,15 +107,16 @@ describe('the same expression everywhere', () => {
       expect(php).toMatch(/preg_replace\('\/\\\(\\s\*0\\s\*\\\)\/'/);
     }
   });
-  it('no public form collects a telephone number (owner directive, Dec 18)', () => {
-    for (const f of [
-      'src/components/advertise/LeadForm.astro',
-      'src/pages/become-a-publisher/index.astro',
-      'src/pages/contact/index.astro',
-      'src/components/page/EnquiryForm.astro',
-    ]) {
+  it('Advertise, Contact and Become a Publisher each ask for one required Phone (tel, autocomplete tel)', () => {
+    const lead = readFileSync('src/components/advertise/LeadForm.astro', 'utf8');
+    expect(lead).toMatch(/id="phone"[\s\S]*?type="tel"[\s\S]*?autocomplete="tel"[\s\S]*?required/);
+    expect(lead).toContain('pattern={PHONE_PATTERN}');
+    for (const f of ['src/pages/become-a-publisher/index.astro', 'src/pages/contact/index.astro']) {
       const src = readFileSync(f, 'utf8');
-      expect(src, f).not.toMatch(/id: 'phone'|type="tel"|Phone number/);
+      expect(src, f).toMatch(
+        /id: 'phone'[\s\S]*?label: 'Phone'[\s\S]*?type: 'tel'[\s\S]*?auto: 'tel'[\s\S]*?required: true/,
+      );
+      expect(src, f).toContain('PHONE_PATTERN');
     }
   });
 });

@@ -42,7 +42,7 @@ function lead_fields(): array
         'name' => [100, true],
         'business' => [150, true],
         'email' => [254, true],
-        'phone' => [30, false], // not collected by the form (owner, Dec 18: no unnecessary phone fields); checked and normalised if an old page sends one
+        'phone' => [30, true], // required callback number with area code (owner decision Dec 18, SC-PA-01D); structure-checked and normalised below
         'postal' => [10, false], // routing aid only; asked as optional
         'city' => [60, true],
         'message' => [2000, false],
@@ -305,6 +305,7 @@ function lead_mail(array $clean, array $route, array $tags, bool $staging, strin
         'Name' => $clean['name'],
         'Business' => $clean['business'],
         'Email' => $clean['email'],
+        'Phone' => $clean['phone'],
         'Postal' => $clean['postal'] !== '' ? $clean['postal'] : '(not given)',
         'City' => $city,
         'Marketing consent' => $consent,

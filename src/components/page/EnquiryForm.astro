@@ -23,6 +23,8 @@ export interface Field {
   max?: number;
   options?: string[];
   wide?: boolean;
+  /** Sits beside the next field when the form is wide (email and phone). */
+  pair?: boolean;
 }
 interface Props {
   kind: 'contact' | 'publisher';
@@ -36,6 +38,13 @@ interface Props {
   returnPath: string;
 }
 const { kind, heading, intro, fields, submitLabel, consent, returnPath } = Astro.props;
+// Consecutive fields marked `pair` are grouped into one row that is two columns when the form is wide, one when narrow.
+const rows: Field[][] = [];
+for (let i = 0; i < fields.length; i++) {
+  const f = fields[i]!;
+  if (f.pair && fields[i + 1]) rows.push([f, fields[++i]!]);
+  else rows.push([f]);
+}
 ---
 
 {!devOnly() && (
@@ -64,58 +73,62 @@ const { kind, heading, intro, fields, submitLabel, consent, returnPath } = Astro
     <input type="hidden" name="kind" value={kind} />
     <input type="hidden" name="return" value={returnPath} />
     <div class="fields">
-      {fields.map((f) => (
-        <div class="field">
-          <label for={`e-${f.id}`}>
-            {f.label}
-            {f.required ? '' : ' (optional)'}
-          </label>
-          {f.pattern && f.error && (
-            <p class="field-error" id={`e-${f.id}-error`} hidden>
-              {f.error}
-            </p>
-          )}
-          {f.hint && (
-            <p class="hint" id={`e-${f.id}-hint`}>
-              {f.hint}
-            </p>
-          )}
-          {f.type === 'textarea' ? (
-            <textarea
-              id={`e-${f.id}`}
-              name={f.id}
-              rows="4"
-              maxlength={f.max ?? 2000}
-              required={f.required}
-              aria-describedby={f.hint ? `e-${f.id}-hint` : undefined}
-            />
-          ) : f.type === 'select' ? (
-            <select
-              id={`e-${f.id}`}
-              name={f.id}
-              required={f.required}
-              aria-describedby={f.hint ? `e-${f.id}-hint` : undefined}
-            >
-              <option value="">Choose one</option>
-              {f.options?.map((o) => (
-                <option value={o}>{o}</option>
-              ))}
-            </select>
-          ) : (
-            <input
-              id={`e-${f.id}`}
-              name={f.id}
-              type={f.type ?? 'text'}
-              autocomplete={f.auto}
-              maxlength={f.max ?? 150}
-              required={f.required}
-              pattern={f.pattern}
-              title={f.error}
-              placeholder={f.placeholder}
-              inputmode={f.inputmode}
-              aria-describedby={f.hint ? `e-${f.id}-hint` : undefined}
-            />
-          )}
+      {rows.map((row) => (
+        <div class={row.length > 1 ? 'field-pair' : 'field-row'}>
+          {row.map((f) => (
+            <div class="field">
+              <label for={`e-${f.id}`}>
+                {f.label}
+                {f.required ? '' : ' (optional)'}
+              </label>
+              {f.pattern && f.error && (
+                <p class="field-error" id={`e-${f.id}-error`} hidden>
+                  {f.error}
+                </p>
+              )}
+              {f.hint && (
+                <p class="hint" id={`e-${f.id}-hint`}>
+                  {f.hint}
+                </p>
+              )}
+              {f.type === 'textarea' ? (
+                <textarea
+                  id={`e-${f.id}`}
+                  name={f.id}
+                  rows="4"
+                  maxlength={f.max ?? 2000}
+                  required={f.required}
+                  aria-describedby={f.hint ? `e-${f.id}-hint` : undefined}
+                />
+              ) : f.type === 'select' ? (
+                <select
+                  id={`e-${f.id}`}
+                  name={f.id}
+                  required={f.required}
+                  aria-describedby={f.hint ? `e-${f.id}-hint` : undefined}
+                >
+                  <option value="">Choose one</option>
+                  {f.options?.map((o) => (
+                    <option value={o}>{o}</option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  id={`e-${f.id}`}
+                  name={f.id}
+                  type={f.type ?? 'text'}
+                  autocomplete={f.auto}
+                  maxlength={f.max ?? 150}
+                  required={f.required}
+                  pattern={f.pattern}
+                  title={f.error}
+                  placeholder={f.placeholder}
+                  inputmode={f.inputmode}
+                  aria-describedby={f.hint ? `e-${f.id}-hint` : undefined}
+                />
+              )}
+            </div>
+          ))}
         </div>
       ))}
     </div>
@@ -148,5 +161,16 @@ const { kind, heading, intro, fields, submitLabel, consent, returnPath } = Astro
 
   .enquiry {
     margin: 0;
+  }
+
+  .enquiry .field-pair {
+    display: grid;
+    gap: var(--form-field-gap);
+  }
+
+  @container (width >= 28rem) {
+    .enquiry .field-pair {
+      grid-template-columns: 1fr 1fr;
+    }
   }
 </style>

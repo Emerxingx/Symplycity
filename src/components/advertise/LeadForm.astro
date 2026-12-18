@@ -9,6 +9,7 @@
 import '../../styles/forms.css';
 import { enquiryCities } from '../../lib/cities';
 import { site } from '../../lib/site';
+import { PHONE_ERROR, PHONE_PATTERN } from '../../lib/phone';
 
 interface Props {
   /** The city slug to preselect (city pages). */
@@ -41,14 +42,6 @@ const fields = [
     auto: 'organization',
     max: 150,
     error: 'Please enter your business name.',
-  },
-  {
-    id: 'email',
-    label: 'Email',
-    type: 'email',
-    auto: 'email',
-    max: 254,
-    error: 'Please enter an email address like name@example.com.',
   },
 ] as const;
 ---
@@ -84,6 +77,41 @@ const fields = [
         />
       </div>
     ))}
+    <div class="field-pair pair-compact">
+      <div class="field">
+        <label for="email">Email</label>
+        <p class="field-error" id="email-error" hidden>
+          Please enter an email address like name@example.com.
+        </p>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          maxlength="254"
+          required
+          aria-describedby="email-error"
+        />
+      </div>
+      <div class="field">
+        <label for="phone">Phone</label>
+        <p class="field-error" id="phone-error" hidden>
+          {PHONE_ERROR}
+        </p>
+        <input
+          id="phone"
+          name="phone"
+          type="tel"
+          autocomplete="tel"
+          inputmode="tel"
+          maxlength="30"
+          required
+          pattern={PHONE_PATTERN}
+          title={PHONE_ERROR}
+          aria-describedby="phone-error"
+        />
+      </div>
+    </div>
     <div class="field-pair">
       <div class="field">
         <label for="city">City</label>
@@ -221,6 +249,13 @@ const fields = [
 
   @container (width >= 30rem) {
     .lead-form .field-pair {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* Email and Phone are short: they pair from a narrower form than City and Postal code. */
+  @container (width >= 28rem) {
+    .lead-form .pair-compact {
       grid-template-columns: 1fr 1fr;
     }
   }

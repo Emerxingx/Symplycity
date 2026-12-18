@@ -39,7 +39,7 @@ complete: it must be rendered in that preview, inspected, and independently veri
 (`Get-NetTCPConnection -LocalPort 4322`, then the process command line) matches the worktree being edited.
 
 OWNER DIRECTIVE (Dec 18): global form design system. Every form uses `.sc-form` + `src/styles/forms.css` (rules in `docs/design/GLOBAL-DESIGN-SYSTEM.md`, "Form design system"):
-single column, max 560 px, 48 px controls, persistent labels, no unnecessary fields (no telephone), contextual action labels, no success state unless the
+single column, max 560 px, 48 px controls, persistent labels, no unnecessary fields (the callback Phone with area code is required on the three public forms, owner decision Dec 18 SC-PA-01D), contextual action labels, no success state unless the
 server handled the request. Run `npx playwright test forms` after any form change and render at 320/390/768/1440.
 
 OWNER DIRECTIVE (Dec 18): visual regression correction. Functional tests and HTTP 200 are not visual acceptance. Shared page CSS (`src/styles/page.css`) is loaded by `Base.astro`; never depend on a child

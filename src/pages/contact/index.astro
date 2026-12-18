@@ -4,6 +4,7 @@ import EnquiryForm from '../../components/page/EnquiryForm.astro';
 import PageHero from '../../components/page/PageHero.astro';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../lib/site';
+import { PHONE_ERROR, PHONE_PATTERN } from '../../lib/phone';
 import { contactCopy } from '../../lib/page-copy';
 import { PUBLISHER_HREF, ADVERTISE_HREF, NOMINATE_HREF } from '../../lib/nav';
 import { organization, ORG_ID, PAGES, webPage } from '../../lib/seo';
@@ -15,7 +16,26 @@ const doorHrefs = [ADVERTISE_HREF, PUBLISHER_HREF, NOMINATE_HREF] as const;
 const doors = c.doors.items.map((d, i) => [doorHrefs[i]!, d.label, d.text] as const);
 const fields = [
   { id: 'full_name', label: 'Full name', auto: 'name', required: true },
-  { id: 'email', label: 'Email address', type: 'email', auto: 'email', required: true, max: 254 },
+  {
+    id: 'email',
+    label: 'Email address',
+    type: 'email',
+    auto: 'email',
+    required: true,
+    max: 254,
+    pair: true,
+  },
+  {
+    id: 'phone',
+    label: 'Phone',
+    type: 'tel',
+    auto: 'tel',
+    inputmode: 'tel',
+    required: true,
+    max: 30,
+    pattern: PHONE_PATTERN,
+    error: PHONE_ERROR,
+  },
   {
     id: 'enquiry_type',
     label: 'Enquiry type',

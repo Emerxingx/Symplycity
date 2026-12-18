@@ -43,7 +43,8 @@ function symply_phone_normalize(string $raw): ?string
 /** Allow-listed fields per kind: [max length, required]. Any other field name is refused. */
 function enq_fields(string $kind): array
 {
-    $common = ['kind' => [12, true], 'return' => [40, false], 'privacy' => [3, true], 'company_website' => [200, false], 'email' => [254, true]];
+    $common = ['kind' => [12, true], 'return' => [40, false], 'privacy' => [3, true], 'company_website' => [200, false], 'email' => [254, true],
+        'phone' => [30, true]]; // required callback number with area code (owner decision Dec 18, SC-PA-01D)
     if ($kind === 'publisher') {
         return $common + [
             'full_name' => [100, true], 'city' => [100, true], 'background' => [2000, false], 'additional' => [2000, false],
@@ -168,6 +169,14 @@ foreach ($allowed as $name => [$max, $required]) {
 }
 if (($clean['email'] ?? '') !== '' && !filter_var($clean['email'], FILTER_VALIDATE_EMAIL)) {
     $problems[] = 'email is not a valid address';
+}
+if (($clean['phone'] ?? '') !== '') {
+    $phone = symply_phone_normalize($clean['phone']);
+    if ($phone === null) {
+        $problems[] = 'phone must be a valid number with its area code';
+    } else {
+        $clean['phone'] = $phone; // one stored and mailed form: +16045550100
+    }
 }
 if (($clean['privacy'] ?? '') !== 'yes') {
     $problems[] = 'privacy consent is required';

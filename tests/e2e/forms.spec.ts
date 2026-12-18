@@ -1,5 +1,5 @@
 // Global form design system compliance (owner directive Dec 18): every public enquiry form is a compact, single-column
-// .sc-form with persistent labels, 44-48 px controls, 14-16 px labels, no telephone field, a contextual primary action
+// .sc-form with persistent labels, 44-48 px controls, 14-16 px labels, one required Phone field (tel), a contextual primary action
 // and no horizontal overflow from 320 to 1920 px. Passing these is not visual approval: render and look.
 import { expect, test } from '@playwright/test';
 
@@ -7,17 +7,17 @@ const FORMS = [
   {
     path: '/advertise/',
     action: 'Discuss advertising',
-    required: ['name', 'business', 'email', 'city'],
+    required: ['name', 'business', 'email', 'phone', 'city'],
   },
   {
     path: '/become-a-publisher/',
     action: 'Express interest',
-    required: ['e-full_name', 'e-email', 'e-city', 'e-privacy'],
+    required: ['e-full_name', 'e-email', 'e-phone', 'e-city', 'e-privacy'],
   },
   {
     path: '/contact/',
     action: 'Send enquiry',
-    required: ['e-full_name', 'e-email', 'e-enquiry_type', 'e-message', 'e-privacy'],
+    required: ['e-full_name', 'e-email', 'e-phone', 'e-enquiry_type', 'e-message', 'e-privacy'],
   },
 ] as const;
 const WIDTHS = [320, 390, 768, 1024, 1280, 1440, 1920];
@@ -55,7 +55,7 @@ for (const f of FORMS) {
       });
     }
 
-    test('persistent labels, required marks, no telephone field, contextual action', async ({
+    test('persistent labels, required marks, one required Phone field, contextual action', async ({
       page,
     }) => {
       await page.goto(f.path);
@@ -74,7 +74,11 @@ for (const f of FORMS) {
       expect(bad, 'controls without a visible label').toEqual([]);
       for (const id of f.required)
         await expect(page.locator(`#${id}`)).toHaveAttribute('required', '');
-      expect(await form.locator('input[type=tel]').count()).toBe(0);
+      const tel = form.locator('input[type=tel]');
+      expect(await tel.count()).toBe(1);
+      await expect(tel).toHaveAttribute('autocomplete', 'tel');
+      await expect(tel).toHaveAttribute('inputmode', 'tel');
+      await expect(form.locator('label', { hasText: /^Phone$/ })).toHaveCount(1);
       await expect(form.getByRole('button', { name: f.action })).toBeVisible();
     });
 
@@ -103,6 +107,38 @@ test('invalid email blocks sending and the error is text, not colour alone', asy
   await email.fill('name@example.com');
   expect(await email.evaluate((el: HTMLInputElement) => el.validity.valid)).toBe(true);
 });
+
+import { isValidPhone, normalizePhone } from '../../src/lib/phone';
+
+for (const path of ['/contact/', '/become-a-publisher/', '/advertise/']) {
+  test(`${path}: Phone is checked in the browser (missing, partial, valid local, valid international, pasted formatting) and keeps its value`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const phone = page.locator('input[type=tel]');
+    const cases: [string, boolean][] = [
+      ['', false],
+      ['555-0100', false],
+      ['(604) 55', false],
+      ['604 555 0100', true],
+      ['+1 (604) 555-0100', true],
+      ['604.555.0100', true],
+      ['+44 20 7946 0958', true],
+      ['+1 555 0100', false],
+    ];
+    for (const [v, ok] of cases) {
+      await phone.fill(v);
+      expect(
+        await phone.evaluate((el: HTMLInputElement) => el.validity.valid),
+        `${path} "${v}"`,
+      ).toBe(ok);
+      // the browser and the shared TypeScript rule agree
+      if (v) expect(isValidPhone(v), v).toBe(ok);
+      if (ok) expect(normalizePhone(v)).toMatch(/^\+\d{8,15}$/);
+    }
+    await expect(phone).toHaveValue('+1 555 0100'); // never cleared or rewritten under the person's hands
+  });
+}
 
 test('the preview form never claims it sent anything (no front-end success state)', async ({
   page,
@@ -143,6 +179,7 @@ for (const f of [FORMS[1], FORMS[2]]) {
       await page.goto(f.path);
       await page.fill('#e-full_name', 'Test Person');
       await page.fill('#e-email', 'test@example.com');
+      await page.fill('#e-phone', '(604) 555-0100'); // synthetic: a reserved-style number, nothing is sent
       if (f.path === '/contact/') {
         await page.selectOption('#e-enquiry_type', 'General enquiry');
         await page.fill('#e-message', 'Test message');
