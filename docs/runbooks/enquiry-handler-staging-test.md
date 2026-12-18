@@ -40,7 +40,7 @@ curl -i -X POST https://HOST/api/enquiry.php -H "Origin: https://HOST" \
 | 12 | `return=https://evil.example/` | Valid enquiry still redirects only to `/enquiry/thanks/`; the 422 "Back to the form" link only ever points at `/contact/` or `/become-a-publisher/`. |
 | 13 | Send step 4 six times within an hour from one address | The sixth is HTTP 429 with `Retry-After`; "Nothing was sent". |
 | 14 | Make `mail()` fail (for example point the sendmail path at a missing binary) but leave storage working | Redirect to thanks is acceptable (stored). Log line says "mail() failed (stored)". |
-| 15 | Make both fail (read-only `enquiries/staging/` and failing mail) | HTTP 500 page with the email address. **Never** a redirect to thanks. This is the most important case. |
+| 15 | Make both fail (read-only `staging/enquiries/` and failing mail) | HTTP 500 page with the email address. **Never** a redirect to thanks. This is the most important case. |
 
 ## 3. Stored data
 - Each enquiry is one JSON line appended to `symplycity-private/staging/enquiries/YYYY-MM.jsonl` (file mode 0600; folders 0700). The folder is in the home folder, outside the web root; confirm `https://HOST/symplycity-private/` is 404.
