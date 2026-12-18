@@ -12,8 +12,10 @@ interface Props {
   rail: Home['rail'];
   /** The presentation mode (lib/rail-mode.ts). Pages that do not pass one keep the approved static grid. */
   mode?: RailMode;
+  /** The View all magazines link. Off on /magazines/ itself, where it would link the page to itself (SC-DISC-12). */
+  showAll?: boolean;
 }
-const { rail, mode = 'static' } = Astro.props;
+const { rail, mode = 'static', showAll = true } = Astro.props;
 const isStatic = mode === 'static';
 const drift = isStatic && rail.editions.length >= 6;
 ---
@@ -22,9 +24,11 @@ const drift = isStatic && rail.editions.length >= 6;
   <div class="hc-wrap">
     <div class="rail-head">
       <h2 id="hc-mag">{rail.heading}</h2>
-      <a class="link-editorial rail-all" href={PAGES.magazines.path}>
-        View all magazines
-      </a>
+      {showAll && (
+        <a class="link-editorial rail-all" href={PAGES.magazines.path}>
+          View all magazines
+        </a>
+      )}
     </div>
     <div
       class:list={['rail', { 'is-few': isStatic && rail.editions.length <= 4 }]}
