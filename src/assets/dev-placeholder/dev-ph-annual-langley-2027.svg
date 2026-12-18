@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 1320" width="1020" height="1320">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6e7c1"/><stop offset="0.55" stop-color="#fbf1d6"/><stop offset="1" stop-color="#f3e4b8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1020" height="1320" fill="url(#sky)"/>
+  <circle cx="740" cy="330" r="130" fill="#f0c25e" opacity="0.55"/>
+  <circle cx="740" cy="330" r="82" fill="#eeb94a" opacity="0.8"/>
+  <!-- subtle distant skyline -->
+  <g fill="#c9c6a4" opacity="0.8">
+    <rect x="120" y="640" width="46" height="70"/><rect x="172" y="610" width="38" height="100"/><rect x="216" y="650" width="56" height="60"/>
+    <rect x="282" y="590" width="34" height="120"/><rect x="322" y="630" width="60" height="80"/><rect x="392" y="660" width="40" height="50"/>
+    <rect x="440" y="620" width="36" height="90"/><rect x="484" y="650" width="52" height="60"/>
+  </g>
+  <!-- field layers -->
+  <path d="M0 700 C 220 650 420 690 640 664 C 800 646 920 670 1020 656 L1020 1320 L0 1320 Z" fill="#b9c77a"/>
+  <path d="M0 800 C 200 750 460 800 700 760 C 840 738 940 760 1020 750 L1020 1320 L0 1320 Z" fill="#8fb05a"/>
+  <path d="M0 930 C 260 880 520 940 760 900 C 880 880 960 900 1020 892 L1020 1320 L0 1320 Z" fill="#6f9a45"/>
+  <path d="M0 1070 C 240 1020 540 1090 800 1040 C 900 1022 970 1040 1020 1034 L1020 1320 L0 1320 Z" fill="#547f36"/>
+  <!-- crop rows -->
+  <g stroke="#7ea84e" stroke-width="5" fill="none" opacity="0.55">
+    <path d="M40 1320 C 120 1180 220 1090 330 1050"/><path d="M180 1320 C 250 1200 340 1110 430 1066"/>
+    <path d="M330 1320 C 380 1210 460 1120 540 1074"/><path d="M490 1320 C 520 1220 580 1130 650 1080"/>
+    <path d="M660 1320 C 670 1230 710 1140 770 1086"/><path d="M830 1320 C 830 1240 850 1160 890 1100"/>
+  </g>
+  <!-- trees -->
+  <g>
+    <rect x="148" y="826" width="12" height="46" fill="#5c4a2e"/><circle cx="154" cy="806" r="40" fill="#3f6f2e"/>
+    <rect x="860" y="790" width="10" height="38" fill="#5c4a2e"/><circle cx="865" cy="774" r="32" fill="#3f6f2e"/>
+    <rect x="590" y="912" width="14" height="52" fill="#5c4a2e"/><circle cx="597" cy="888" r="48" fill="#355f27"/>
+  </g>
+</svg>

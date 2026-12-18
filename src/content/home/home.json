@@ -82,7 +82,15 @@
           "year": 2027,
           "quarter": 1
         },
-        "status": "upcoming"
+        "status": "upcoming",
+        "edition_type": "annual",
+        "preview": true,
+        "cover": {
+          "src": "dev-placeholder/dev-ph-annual-langley-2027.svg",
+          "alt": "",
+          "decorative": true,
+          "focus": "centre"
+        }
       },
       {
         "title": "Coquitlam",
@@ -91,7 +99,15 @@
           "year": 2027,
           "quarter": 1
         },
-        "status": "upcoming"
+        "status": "upcoming",
+        "edition_type": "annual",
+        "preview": true,
+        "cover": {
+          "src": "dev-placeholder/dev-ph-annual-coquitlam-2027.svg",
+          "alt": "",
+          "decorative": true,
+          "focus": "centre"
+        }
       },
       {
         "title": "Albion Life",

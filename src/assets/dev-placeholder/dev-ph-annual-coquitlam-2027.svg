@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 1320" width="1020" height="1320">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfe3ee"/><stop offset="1" stop-color="#eaf3f2"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f93a3"/><stop offset="1" stop-color="#2f6f84"/>
+    </linearGradient>
+  </defs>
+  <rect width="1020" height="1320" fill="url(#sky)"/>
+  <!-- mountain layers, far to near -->
+  <path d="M0 640 L140 470 L250 560 L400 360 L560 560 L690 430 L860 600 L1020 500 L1020 900 L0 900 Z" fill="#a8c4d2"/>
+  <path d="M0 720 L120 600 L280 690 L430 520 L600 700 L760 590 L920 700 L1020 640 L1020 900 L0 900 Z" fill="#7fa9b6"/>
+  <path d="M0 800 L180 690 L330 780 L500 650 L680 790 L840 700 L1020 790 L1020 940 L0 940 Z" fill="#5e9187"/>
+  <!-- conifer line -->
+  <g fill="#2f6652">
+    <path d="M40 930 L70 840 L100 930 Z"/><path d="M96 930 L132 820 L168 930 Z"/><path d="M160 930 L190 850 L220 930 Z"/>
+    <path d="M300 930 L336 830 L372 930 Z"/><path d="M640 930 L672 836 L704 930 Z"/><path d="M700 930 L740 816 L780 930 Z"/>
+    <path d="M776 930 L806 848 L836 930 Z"/><path d="M850 930 L888 826 L926 930 Z"/><path d="M930 930 L962 846 L994 930 Z"/>
+  </g>
+  <rect x="0" y="925" width="1020" height="40" fill="#255a49"/>
+  <!-- water -->
+  <rect x="0" y="960" width="1020" height="360" fill="url(#water)"/>
+  <g stroke="#9fd0d4" stroke-width="6" stroke-linecap="round" opacity="0.55">
+    <path d="M80 1030 H300"/><path d="M420 1056 H700"/><path d="M160 1110 H420"/><path d="M560 1140 H860"/>
+    <path d="M60 1200 H260"/><path d="M360 1230 H640"/><path d="M720 1250 H940"/>
+  </g>
+  <!-- soft reflection of the near ridge -->
+  <path d="M0 960 L180 1060 L330 990 L500 1100 L680 980 L840 1060 L1020 980 L1020 960 Z" fill="#255a49" opacity="0.28"/>
+</svg>

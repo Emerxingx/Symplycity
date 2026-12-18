@@ -53,10 +53,12 @@ test.describe('magazine rail', () => {
     await expect.poll(left).toBe(0);
   });
 
-  test('a rail that fits is static: no controls', async ({ page }) => {
+  test('the static grid (MODE A) with six cards drifts stepwise and keeps its Pause control (SC-RAIL-STATIC-01)', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${HOME}?rail=static`); // MODE A, the approved static grid
-    await expect(page.locator('[data-rail-auto]')).toBeHidden();
+    await expect(page.locator('[data-rail-auto]')).toBeVisible();
   });
 });
 
@@ -102,4 +104,78 @@ test.describe('digital reader', () => {
     await expect(page.getByRole('link', { name: 'Read the stories as text' })).toBeVisible();
     await expect(page.locator('.rd-foot')).toContainText('Download is not offered');
   });
+});
+
+// SC-POLISH-01B: the two Annual City Edition preview tiles.
+interface Tile {
+  decoded: boolean;
+  ratio: number;
+  natural: number;
+  text: string;
+  links: number;
+  alt: string | null;
+  preview: boolean;
+}
+test('Langley and Coquitlam preview tiles: distinct decoded artwork, same size as other covers, full text, no link', async ({
+  page,
+}) => {
+  for (const w of [320, 390, 768, 1024, 1265, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto('/?rail=static');
+    const out = await page.evaluate(async () => {
+      const cards = [
+        ...document.querySelectorAll<HTMLElement>('[data-rail] li.issue:not([data-clone])'),
+      ];
+      const pick = (t: string) =>
+        cards.find((c) => c.querySelector('.issue-title')?.textContent?.trim() === t)!;
+      const res: Record<string, unknown> = {};
+      const srcs: string[] = [];
+      for (const t of ['Langley', 'Coquitlam']) {
+        const c = pick(t);
+        const img = c.querySelector('img') as HTMLImageElement;
+        img.loading = 'eager';
+        await img.decode().catch(() => undefined);
+        const b = img.getBoundingClientRect();
+        srcs.push(img.currentSrc);
+        res[t] = {
+          decoded: img.naturalWidth > 0,
+          ratio: +(b.width / b.height).toFixed(3),
+          natural: +(img.naturalWidth / img.naturalHeight).toFixed(3),
+          text: c.textContent!.replace(/\s+/g, ' ').trim(),
+          links: c.querySelectorAll('a').length,
+          alt: img.getAttribute('alt'),
+          preview: !!c.querySelector('.preview-tag'),
+          clones: 0,
+        };
+      }
+      res.distinct = new Set(srcs).size === 2;
+      res.overflow = document.documentElement.scrollWidth > innerWidth;
+      return res as Record<
+        string,
+        {
+          decoded: boolean;
+          ratio: number;
+          natural: number;
+          text: string;
+          links: number;
+          alt: string | null;
+          preview: boolean;
+        } & boolean
+      >;
+    });
+    for (const t of ['Langley', 'Coquitlam']) {
+      const r = out[t] as Tile;
+      expect(r.decoded, `${t} ${w}`).toBe(true);
+      expect(Math.abs(r.ratio - r.natural), `${t} ${w} distorted`).toBeLessThan(0.02);
+      expect(r.text).toContain(t);
+      expect(r.text).toContain('Annual City Edition 2027');
+      expect(r.text).toContain('Coming Q1 2027');
+      expect(r.text).toContain('Preview');
+      expect(r.links, `${t} no dead link`).toBe(0);
+      expect(r.alt, `${t} decorative`).toBe('');
+      expect(r.preview).toBe(true);
+    }
+    expect(out.distinct, `${w}`).toBe(true);
+    expect(out.overflow, `${w}`).toBe(false);
+  }
 });

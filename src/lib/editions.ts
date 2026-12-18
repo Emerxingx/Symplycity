@@ -24,18 +24,27 @@ export interface CardText {
   /** Whether the card is for a title not yet published. */
   upcoming: boolean;
   annual: boolean;
+  /** "Coming Q1 2027" as its own line when the edition line already names the edition type; otherwise null. */
+  coming: string | null;
+  /** A provisional stand-in image is shown. */
+  preview: boolean;
 }
 
 export function cardText(e: RailEdition): CardText {
   if (e.quarter) {
+    const coming = `Coming Q${e.quarter.quarter} ${e.quarter.year}`;
+    const annual = e.edition_type === 'annual';
     return {
       label: e.community,
       title: e.title,
       geography: '',
-      edition: `Coming Q${e.quarter.quarter} ${e.quarter.year}`,
+      // The owner confirmed these are Annual City Editions, so the edition line says so; the quarter is the next line.
+      edition: annual ? `Annual City Edition ${e.quarter.year}` : coming,
       datetime: null,
       upcoming: true,
       annual: false,
+      coming: annual ? coming : null,
+      preview: e.preview === true,
     };
   }
   const month = e.month!; // the schema guarantees a month when there is no quarter
@@ -49,5 +58,7 @@ export function cardText(e: RailEdition): CardText {
     datetime: annual ? year : month,
     upcoming: e.status === 'upcoming',
     annual,
+    coming: null,
+    preview: e.preview === true,
   };
 }

@@ -63,7 +63,10 @@ const toPath = (file) => {
   if (rel.endsWith('/index.html')) return `/${rel.slice(0, -'index.html'.length)}`;
   return `/${rel}`;
 };
-const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`, 'i'))?.[1];
+// A valueless attribute (the minifier writes alt="" as bare `alt`) reads as the empty string.
+const attr = (tag, name) =>
+  tag.match(new RegExp(`\\s${name}="([^"]*)"`, 'i'))?.[1] ??
+  (new RegExp(`\\s${name}(?=[\\s>/])`, 'i').test(tag) ? '' : undefined);
 const metaContent = (html, key, val) =>
   [...html.matchAll(/<meta\b[^>]*>/gi)].map((m) => m[0]).find((t) => attr(t, key) === val);
 const decode = (s) =>

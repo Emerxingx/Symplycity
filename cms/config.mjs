@@ -351,7 +351,13 @@ export const homeCollection = () => ({
                 str('community', 'Communities covered (annual: the city geography)'),
                 opt(
                   select('edition_type', 'Edition type', ['monthly', 'annual', 'historical'], {
-                    hint: 'annual shows ANNUAL EDITION: [year] automatically. Leave empty for a quarter-only preview.',
+                    hint: 'annual shows ANNUAL EDITION: [year] automatically. A quarter-only preview may only be annual.',
+                  }),
+                ),
+                opt(
+                  bool('preview', 'Show a "Preview" marker', {
+                    default: false,
+                    hint: 'Tick while the picture is a provisional stand-in. Untick when the approved cover is set below.',
                   }),
                 ),
                 opt(

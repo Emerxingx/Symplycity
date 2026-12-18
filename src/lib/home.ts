@@ -63,6 +63,8 @@ export const homeSchema = z
                   })
                   .strict()
                   .optional(),
+                /** Shows a small visible "Preview" marker: the artwork is a provisional stand-in, not the final cover. */
+                preview: z.boolean().optional(),
                 /** "upcoming" tiles show no reading action: the issue is not published yet. */
                 status: z.enum(['published', 'archive', 'upcoming']),
                 /** Omitted while no approved cover exists: the card shows a clearly labelled coming-soon panel. */
@@ -88,11 +90,9 @@ export const homeSchema = z
                 if (e.quarter) {
                   if (e.status !== 'upcoming')
                     issue('a quarter-only entry must be upcoming', 'status');
-                  if (e.edition_type)
-                    issue(
-                      'leave the edition type empty until monthly or annual is decided',
-                      'edition_type',
-                    );
+                  // Only "annual" may accompany a quarter (the owner confirmed Langley and Coquitlam are Annual City Editions).
+                  if (e.edition_type && e.edition_type !== 'annual')
+                    issue('a quarter-only entry may only be an annual edition', 'edition_type');
                   if (e.href || e.edition_href || e.action)
                     issue('a quarter-only entry has no link', 'href');
                 } else if (!e.href || !e.action) issue('a card needs a link and link text', 'href');
