@@ -282,10 +282,11 @@
   display: flex;
   gap: var(--space-5);
   margin: var(--space-6) 0 var(--space-4);
-  padding: 0 0 var(--space-3);
+  padding: 0 var(--space-2) var(--space-3) 0; /* end room: the last card's focus ring is not cut (SC-RAIL-FOCUS-01) */
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--space-2); /* room for a focused card's ring (SC-RAIL-FOCUS-01) */
   scrollbar-width: thin;
 }
 

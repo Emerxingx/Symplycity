@@ -289,5 +289,28 @@
       });
       setRun(true);
     }
+
+    // Native track (static grid, drift, carousel, reduced motion, no marquee): a tabbed-to card is revealed whole, start-aligned so it
+    // agrees with scroll-snap, never left half clipped with its label and focus ring cut off (SC-RAIL-FOCUS-01). The live marquee has its
+    // own handler above. The browser's own focus scroll and the snap settle AFTER the focus event, so the check runs again once they
+    // have; it is idempotent, so a card already in view is never moved.
+    var reveal = function (li) {
+      var a = li.getBoundingClientRect();
+      var b = track.getBoundingClientRect();
+      var room = 8; // for the focus ring
+      if (a.left < b.left + room || a.right > b.right - room)
+        track.scrollBy({ left: a.left - b.left - room, behavior: 'auto' });
+    };
+    track.addEventListener('focusin', function (e) {
+      if (live) return;
+      var li = e.target.closest ? e.target.closest('li') : null;
+      if (!li || li.hasAttribute('data-clone')) return;
+      requestAnimationFrame(function () {
+        reveal(li);
+      });
+      setTimeout(function () {
+        if (li.contains(document.activeElement)) reveal(li);
+      }, 150);
+    });
   });
 })();
