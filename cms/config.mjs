@@ -1072,6 +1072,92 @@ const linksCollection = (cityIds) => ({
   })),
 });
 
+// --- stories / articles (one collection per city) ---------------------------------------------------------
+// src/content/stories/<city>/<slug>.json, shaped by storySchema. The policy gates apply to every story: a featured
+// person needs a signed web release (G1), paid content is labelled from `paid.status` and never free text (G2), and
+// no unapproved claims (G5). Stories are NOT shown publicly yet: the /stories/ route is a development template until
+// the owner decides launch pages (ITD-D07), so saving or publishing one here changes no public page.
+const storiesCollection = (city) => ({
+  name: `stories-${city}`,
+  label: `${city}: Stories and articles`,
+  description:
+    'Not shown on the public site until stories launch. A featured person must have a signed release; paid content must be marked, and the label is added by the site.',
+  folder: `src/content/stories/${city}`,
+  media_folder: `/src/assets/media/${city}`,
+  public_folder: `media/${city}`,
+  format: 'json',
+  extension: 'json',
+  create: true,
+  slug: '{{slug}}',
+  summary: '{{title}} ({{status}})',
+  fields: [
+    select('kind', 'Kind', [
+      'cover',
+      'centre',
+      'feature',
+      'buying-guide',
+      'partner',
+      'community-news',
+    ]),
+    str('title', 'Headline'),
+    opt(str('seo_title', 'Search title (60 characters or fewer)')),
+    str('description', 'Standfirst and search description (155 characters or fewer)', {
+      widget: 'text',
+    }),
+    opt(str('dek', 'Deck (one line under the headline)')),
+    str('byline', 'Byline'),
+    date('published_at', 'Publish date'),
+    opt(date('updated_at', 'Updated on')),
+    opt(slugField('municipality', 'Municipality id')),
+    opt(slugField('community', 'Community id')),
+    opt(str('topic', 'Topic')),
+    opt(
+      md('body', 'Article text', {
+        hint: 'Plain text with simple formatting. No HTML. Never print a home address.',
+      }),
+    ),
+    {
+      name: 'featured',
+      label: 'Featured people and businesses (profile ids; each needs a signed release)',
+      widget: 'list',
+      field: slugField('profile', 'Profile id'),
+      required: false,
+      default: [],
+    },
+    {
+      name: 'images',
+      label: 'Photographs (each needs alt text and a credit; the release must be on file)',
+      widget: 'list',
+      required: false,
+      default: [],
+      fields: [
+        { name: 'src', label: 'Photograph', widget: 'image' },
+        str('alt', 'Alt text'),
+        bool('decorative', 'Decorative'),
+        opt(str('credit', 'Photo credit')),
+      ],
+    },
+    {
+      name: 'paid',
+      label: 'Paid content',
+      widget: 'object',
+      fields: [
+        select(
+          'status',
+          'Paid status',
+          ['none', 'partner-content', 'sponsored-feature', 'paid-package'],
+          { default: 'none' },
+        ),
+        opt(slugField('sponsor', 'Sponsor (advertiser id)')),
+        opt(str('disclosure', 'Disclosure note')),
+      ],
+    },
+    select('status', 'Status', ['draft', 'scheduled', 'published', 'withdrawn'], {
+      default: 'draft',
+    }),
+  ],
+});
+
 // --- editions (the city's publisher or Head Office) -------------------------------------------------------
 // One file per edition: src/content/editions/<city>/<YYYY-MM>.json. The cover goes through the image pipeline (under
 // src/assets/media/<city>/ so the scope check holds a publisher to their city); the PDF is stored under public/editions/
@@ -1174,6 +1260,7 @@ export function cmsConfig({ cityIds = cities(), siteUrl = SITE_URL } = {}) {
       bannersCollection(cityIds),
       pagesCollection('site'),
       ...cityIds.map(pagesCollection),
+      ...cityIds.map(storiesCollection),
       citiesCollection(),
       linksCollection(cityIds),
       editionsCollection(cityIds),

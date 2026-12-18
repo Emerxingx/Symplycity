@@ -334,6 +334,12 @@ export const storySchema = z
     municipality: slug.optional(),
     community: slug.optional(),
     topic: z.string().optional(),
+    /** The article text (plain Markdown, no HTML), written in the CMS. Not shown publicly until stories launch (D07). */
+    body: z
+      .string()
+      .max(20000)
+      .refine((t) => !/<\/?[a-z]/i.test(t), 'plain Markdown only: no HTML tags')
+      .optional(),
     featured: z.array(slug).default([]),
     images: z
       .array(

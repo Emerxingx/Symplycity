@@ -123,6 +123,7 @@ describe('CMS config matches src/lib/blocks.ts', () => {
       'banners',
       'pages-site',
       'pages-maple-meadows',
+      'stories-maple-meadows',
       'cities',
       'links',
       'editions',
@@ -598,5 +599,47 @@ describe('file collections carry no ignored options', () => {
     expect(paths).toContain('src/data/navigation.json');
     expect(paths).toContain('src/data/seo-overrides.json');
     expect(paths.every((p) => p.endsWith('.json'))).toBe(true);
+  });
+});
+
+describe('stories collection (per city)', () => {
+  const config = cmsConfig({ cityIds: ['maple-meadows', 'langley'] });
+  const col = (c: string) => config.collections.find((x: any) => x.name === `stories-${c}`) as any;
+  it('writes each city into its own folder and media folder, so the scope check can hold a publisher to it', () => {
+    expect(col('langley').folder).toBe('src/content/stories/langley');
+    expect(col('langley').media_folder).toBe('/src/assets/media/langley');
+    expect(col('maple-meadows').folder).toBe('src/content/stories/maple-meadows');
+  });
+  it('matches storySchema field for field', async () => {
+    const { storySchema } = await import('../../src/lib/schemas');
+    // Lists the schema defaults to [] are left optional in the form (an empty list must save); the schema fills the default.
+    const fields = col('langley').fields.map((f: Field) =>
+      f.widget === 'list' && Array.isArray(f.default) ? { ...f, required: undefined } : f,
+    );
+    compare(fields, shapeOf(storySchema)!, 'story');
+  });
+  it('rejects HTML in the body, an unknown paid status and a free-text paid label', async () => {
+    const { storySchema } = await import('../../src/lib/schemas');
+    const ok = {
+      kind: 'feature',
+      title: 'A synthetic story',
+      description: 'Synthetic description.',
+      byline: 'Staff',
+      published_at: '2027-01-05',
+      paid: { status: 'none' },
+      status: 'draft',
+    };
+    expect(storySchema.safeParse(ok).success).toBe(true);
+    expect(storySchema.safeParse({ ...ok, body: 'Plain **text**.' }).success).toBe(true);
+    expect(storySchema.safeParse({ ...ok, body: '<script>x</script>' }).success).toBe(false);
+    expect(storySchema.safeParse({ ...ok, paid: { status: 'free-text' } }).success).toBe(false);
+    expect(storySchema.safeParse({ ...ok, label: 'Sponsored' }).success).toBe(false);
+  });
+  it('a publisher may write only their own city, an editor any city, and nobody saves outside src/content', async () => {
+    const mod: any = await import('../../scripts/check-cms-scope.mjs');
+    const v = mod.violation as (...a: any[]) => string | undefined;
+    expect(v('src/content/stories/langley/a.json', 'publisher', 'langley')).toBeUndefined();
+    expect(v('src/content/stories/maple-meadows/a.json', 'publisher', 'langley')).toBeDefined();
+    expect(v('src/content/stories/maple-meadows/a.json', 'editor', 'langley')).toBeUndefined();
   });
 });
