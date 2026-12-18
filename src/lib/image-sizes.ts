@@ -7,20 +7,23 @@
 // inside that cap (border-box), so a slot's width is (min(100vw, 87.5rem) - 2 x margin - gutters) / columns.
 // 100vw includes any scrollbar, so the slot is read at most about 1% wide, which only ever picks a larger file.
 
-/** The cover grid (.pg-covers): 2 columns below 64em, 4 columns from 64em. */
+/** The cover row (.pg-covers): 2 columns below 56em, 4 fluid columns from 56em, each capped at 17.5rem (280 px). */
 export const COVER_GRID_SIZES = [
-  '(width >= 90em) calc((min(100vw, 87.5rem) - 5rem - 6rem) / 4)', // 3 gutters of 2rem
-  '(width >= 64em) calc((min(100vw, 87.5rem) - 5rem - 4.5rem) / 4)', // 3 gutters of 1.5rem
-  '(width >= 48em) calc((100vw - 3rem - 1.25rem) / 2)',
-  'calc((100vw - 2rem - 1rem) / 2)',
+  '(width >= 90em) min(17.5rem, (min(100vw, 87.5rem) - 5rem - 6rem) / 4)', // 3 gutters of 2rem
+  '(width >= 64em) min(17.5rem, (min(100vw, 87.5rem) - 5rem - 4.5rem) / 4)', // 3 gutters of 1.5rem
+  '(width >= 56em) min(17.5rem, (100vw - 3rem - 3.75rem) / 4)', // margin 1.5rem, 3 gutters of 1.25rem
+  '(width >= 48em) min(17.5rem, (100vw - 3rem - 1.25rem) / 2)',
+  'min(17.5rem, (100vw - 2rem - 1rem) / 2)',
 ].join(', ');
 
 /** The same slot in CSS pixels, for tests. `rem` is 16 px. */
 export function coverSlotPx(viewportPx: number): number {
   const em = viewportPx / 16;
   const wrap = Math.min(viewportPx, 87.5 * 16);
-  if (em >= 90) return (wrap - 80 - 96) / 4;
-  if (em >= 64) return (wrap - 80 - 72) / 4;
-  if (em >= 48) return (viewportPx - 48 - 20) / 2;
-  return (viewportPx - 32 - 16) / 2;
+  const cap = 280;
+  if (em >= 90) return Math.min(cap, (wrap - 80 - 96) / 4);
+  if (em >= 64) return Math.min(cap, (wrap - 80 - 72) / 4);
+  if (em >= 56) return Math.min(cap, (viewportPx - 48 - 60) / 4);
+  if (em >= 48) return Math.min(cap, (viewportPx - 48 - 20) / 2);
+  return Math.min(cap, (viewportPx - 32 - 16) / 2);
 }

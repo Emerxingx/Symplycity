@@ -6,20 +6,21 @@
   padding-inline: var(--page-margin);
 }
 
-/* Covers keep their own proportions and never grow past 17.5 rem (280 px): a row of covers, not a wall (Dec 18 directive §05). */
+/* Cover rows: four fluid equal columns, each capped at 17.5 rem (280 px), from 56em; a balanced two-across grid below. The row is
+   spread edge to edge of the heading's grid so leftover width is distributed, never an orphan card on a second row (SC-VR-02). */
 .pg-covers {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 17.5rem));
+  justify-content: space-between;
   gap: var(--gutter);
   margin: var(--space-6) 0 0;
   padding: 0;
   list-style: none;
 }
 
-@media (width >= 40em) {
+@media (width >= 56em) {
   .pg-covers {
-    grid-template-columns: repeat(auto-fill, 17.5rem);
-    justify-content: start;
+    grid-template-columns: repeat(4, minmax(0, 17.5rem));
   }
 }
 

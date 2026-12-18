@@ -133,13 +133,12 @@ const { kind, heading, intro, fields, submitLabel, consent, returnPath } = Astro
       <input type="checkbox" id="e-privacy" name="privacy" value="yes" required />
       <label for="e-privacy">{consent}</label>
     </div>
+    <script is:inline src="/js/enquiry-form.js" defer></script>
     <button class="cta" type="submit">
       {submitLabel}
     </button>
   </form>
 )}
-
-<script is:inline src="/js/enquiry-form.js" defer></script>
 
 <style>
   .enquiry .fields {

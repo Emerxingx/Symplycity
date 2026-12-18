@@ -38,5 +38,5 @@ single column, max 560 px, 48 px controls, persistent labels, no unnecessary fie
 server handled the request. Run `npx playwright test forms` after any form change and render at 320/390/768/1440.
 
 OWNER DIRECTIVE (Dec 18): visual regression correction. Functional tests and HTTP 200 are not visual acceptance. Shared page CSS (`src/styles/page.css`) is loaded by `Base.astro`; never depend on a child
-component to import a stylesheet a page uses. Cover rows cap at 280 px. After any CSS or component change run `npx playwright test layout-integrity visual-baseline forms`, render the page at 1440/820/390 and look at it.
+component to import a stylesheet a page uses. Cover rows cap at 280 px. After any CSS or component change run `npx playwright test layout-integrity visual-baseline forms` and render and look at the page at ALL required widths: 320, 390, 768, 1024, 1280, 1440, 1920 plus the intermediate breakpoints where a fixed slot fails (1265-1272). A different set needs a documented equivalent check. First-pass captures stay separate from approved baselines.
 Details: `docs/design/GLOBAL-DESIGN-SYSTEM.md`, "Visual regression enforcement". Never regenerate baselines merely to pass.
