@@ -2,7 +2,7 @@
 import BrandText from '../../components/BrandText.astro';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../lib/site';
-import { BOOK_HREF } from '../../lib/nav';
+import { BOOK_HREF, NOMINATE_HREF } from '../../lib/nav';
 import { organization, ORG_ID, PAGES, webPage } from '../../lib/seo';
 
 const page = PAGES.contact;
@@ -40,6 +40,9 @@ const graph = [organization(), webPage(page, 'ContactPage', ORG_ID)];
   <p>
     Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> with who the story is
     about and why it matters. Please leave out home addresses, children's names and health details.
+  </p>
+  <p>
+    <a href={NOMINATE_HREF}>Nominate a story</a>
   </p>
 
   <p>{site.publisherLine}</p>
