@@ -1,4 +1,4 @@
-// D7 lead form enhancement, max 2 kB: see LeadForm.astro.
+// D7 lead form, max 2 kB: see LeadForm.astro.
 (() => {
   const form = document.querySelector('[data-lead-form]');
   if (!form) return;
@@ -50,5 +50,6 @@
   box.hidden = !list.children.length;
   const t = box.hidden ? sent : box;
   const go = () => t.hidden || document.activeElement !== document.body || t.focus();
-  for (const e of ['load', 'scroll']) addEventListener(e, go, { once: true });
+  onload = go;
+  t.addEventListener('blur', () => setTimeout(go), { once: true });
 })();
