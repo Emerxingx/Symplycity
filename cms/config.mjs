@@ -349,12 +349,41 @@ export const homeCollection = () => ({
               fields: [
                 str('title', 'Magazine title'),
                 str('community', 'Communities covered (annual: the city geography)'),
-                select('edition_type', 'Edition type', ['monthly', 'annual', 'historical'], {
-                  hint: 'annual shows ANNUAL EDITION: [year] automatically.',
-                }),
-                str('month', 'Month (yyyy-mm)', {
-                  pattern: ['^\\d{4}-\\d{2}$', 'like 2027-01'],
-                }),
+                opt(
+                  select('edition_type', 'Edition type', ['monthly', 'annual', 'historical'], {
+                    hint: 'annual shows ANNUAL EDITION: [year] automatically. Leave empty for a quarter-only preview.',
+                  }),
+                ),
+                opt(
+                  str('month', 'Month (yyyy-mm)', {
+                    pattern: ['^\\d{4}-\\d{2}$', 'like 2027-01'],
+                    hint: 'Give a month OR a quarter, never both.',
+                  }),
+                ),
+                {
+                  name: 'quarter',
+                  label: 'Quarter only (for an upcoming title with no month yet)',
+                  widget: 'object',
+                  required: false,
+                  fields: [
+                    {
+                      name: 'year',
+                      label: 'Year',
+                      widget: 'number',
+                      value_type: 'int',
+                      min: 2026,
+                      max: 2100,
+                    },
+                    {
+                      name: 'quarter',
+                      label: 'Quarter (1 to 4)',
+                      widget: 'number',
+                      value_type: 'int',
+                      min: 1,
+                      max: 4,
+                    },
+                  ],
+                },
                 select('status', 'Status', ['published', 'archive', 'upcoming'], {
                   hint: 'upcoming = no reading action yet.',
                 }),
@@ -363,8 +392,12 @@ export const homeCollection = () => ({
                   required: false,
                   hint: 'Leave empty until an approved cover exists: the card shows a coming-soon panel.',
                 },
-                str('href', 'Link', { hint: 'A site path, like /albion-life/' }),
-                str('action', 'Link text'),
+                opt(
+                  str('href', 'Link', {
+                    hint: 'A site path, like /albion-life/. Empty only for a quarter-only preview.',
+                  }),
+                ),
+                opt(str('action', 'Link text')),
                 {
                   ...str('edition_href', "This edition's own page", {
                     hint: 'Optional site path, like /albion-life/2026-11/. The card links here; falls back to the link above.',

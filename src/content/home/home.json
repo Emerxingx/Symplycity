@@ -76,6 +76,24 @@
         "edition_type": "monthly"
       },
       {
+        "title": "Langley",
+        "community": "Langley, BC",
+        "quarter": {
+          "year": 2027,
+          "quarter": 1
+        },
+        "status": "upcoming"
+      },
+      {
+        "title": "Coquitlam",
+        "community": "Coquitlam, BC",
+        "quarter": {
+          "year": 2027,
+          "quarter": 1
+        },
+        "status": "upcoming"
+      },
+      {
         "title": "Albion Life",
         "community": "Albion and Kanaka Creek, Maple Ridge",
         "month": "2026-11",

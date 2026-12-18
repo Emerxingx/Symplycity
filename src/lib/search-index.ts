@@ -42,11 +42,13 @@ export async function searchIndex(): Promise<SearchEntry[]> {
     });
   for (const e of home.rail.editions) {
     const t = cardText(e);
+    const href = e.edition_href ?? e.href;
+    if (!href) continue; // a quarter-only preview has no page to search for
     add({
       kind: 'Magazine',
       title: `${t.title}, ${t.edition}`,
       text: `${t.label}${t.upcoming ? '. Coming soon' : ''}`,
-      href: e.edition_href ?? e.href,
+      href,
     });
   }
   for (const c of cities)

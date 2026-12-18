@@ -50,21 +50,53 @@ export const homeSchema = z
                 /** Monthly and historical editions: the community or communities covered. Annual: the city's geography. */
                 community: text(60),
                 /** monthly = one community zone's monthly edition; annual = the Annual City Edition; historical = a past title. */
-                edition_type: z.enum(['monthly', 'annual', 'historical']).default('monthly'),
-                month,
+                /** Omitted for a quarter-only preview: monthly vs annual is not decided and must not be inferred. A month entry
+                 *  without one is monthly. */
+                edition_type: z.enum(['monthly', 'annual', 'historical']).optional(),
+                /** Exactly one of month and quarter. */
+                month: month.optional(),
+                /** An upcoming title announced for a quarter only (no month, no issue number): "Coming Q1 2027". */
+                quarter: z
+                  .object({
+                    year: z.number().int().min(2026).max(2100),
+                    quarter: z.number().int().min(1).max(4),
+                  })
+                  .strict()
+                  .optional(),
                 /** "upcoming" tiles show no reading action: the issue is not published yet. */
                 status: z.enum(['published', 'archive', 'upcoming']),
                 /** Omitted while no approved cover exists: the card shows a clearly labelled coming-soon panel. */
                 cover: imageSchema.optional(),
-                href: z.string().regex(/^\/[a-z0-9/-]*$/),
-                action: text(40),
+                /** Required, with the link text, for every card except a quarter-only preview (which links nowhere). */
+                href: z
+                  .string()
+                  .regex(/^\/[a-z0-9/-]*$/)
+                  .optional(),
+                action: text(40).optional(),
                 /** The edition's own page, where one exists (the card links here). Falls back to href. */
                 edition_href: z
                   .string()
                   .regex(/^\/[a-z0-9/-]*$/)
                   .optional(),
               })
-              .strict(),
+              .strict()
+              .superRefine((e, ctx) => {
+                const issue = (message: string, path: string) =>
+                  ctx.addIssue({ code: 'custom', message, path: [path] });
+                if (!!e.month === !!e.quarter)
+                  issue('give either a month or a quarter, not both and not neither', 'month');
+                if (e.quarter) {
+                  if (e.status !== 'upcoming')
+                    issue('a quarter-only entry must be upcoming', 'status');
+                  if (e.edition_type)
+                    issue(
+                      'leave the edition type empty until monthly or annual is decided',
+                      'edition_type',
+                    );
+                  if (e.href || e.edition_href || e.action)
+                    issue('a quarter-only entry has no link', 'href');
+                } else if (!e.href || !e.action) issue('a card needs a link and link text', 'href');
+              }),
           )
           .min(1)
           .max(24),

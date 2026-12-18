@@ -19,22 +19,34 @@ export interface CardText {
   geography: string;
   /** Edition line, as text. */
   edition: string;
-  /** The machine-readable date for <time>. */
-  datetime: string;
+  /** The machine-readable date for <time>; null when the card has no month (a quarter-only preview). */
+  datetime: string | null;
   /** Whether the card is for a title not yet published. */
   upcoming: boolean;
   annual: boolean;
 }
 
 export function cardText(e: RailEdition): CardText {
-  const year = e.month.slice(0, 4);
+  if (e.quarter) {
+    return {
+      label: e.community,
+      title: e.title,
+      geography: '',
+      edition: `Coming Q${e.quarter.quarter} ${e.quarter.year}`,
+      datetime: null,
+      upcoming: true,
+      annual: false,
+    };
+  }
+  const month = e.month!; // the schema guarantees a month when there is no quarter
+  const year = month.slice(0, 4);
   const annual = e.edition_type === 'annual';
   return {
     label: e.community,
     title: e.title,
     geography: '',
-    edition: annual ? `Annual City Edition: ${year}` : monthName(e.month),
-    datetime: annual ? year : e.month,
+    edition: annual ? `Annual City Edition: ${year}` : monthName(month),
+    datetime: annual ? year : month,
     upcoming: e.status === 'upcoming',
     annual,
   };

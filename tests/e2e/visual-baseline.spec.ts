@@ -60,7 +60,7 @@ test('wide desktop keeps four equal-width cards and uncropped covers', async ({ 
   await page.setViewportSize({ width: 1440, height: 900 });
   await visit(page, '/?rail=static');
   const cards = page.locator('.hc-magazines .rail-track > li');
-  expect(await cards.count()).toBe(4);
+  expect(await cards.count()).toBe(6);
   const widths = await cards.evaluateAll((els) =>
     els.map((e) => Math.round(e.getBoundingClientRect().width)),
   );

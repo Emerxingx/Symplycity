@@ -31,7 +31,7 @@ test.describe('marquee at desktop width', () => {
     expect(speed, `px/s ${speed}`).toBeGreaterThan(11);
     expect(speed).toBeLessThan(19);
     const copies = await page.locator('[data-rail-track] > li[data-clone]').count();
-    expect(copies).toBe(4);
+    expect(copies).toBe(6); // one aria-hidden copy of each of the six cards
     const bad = await page.evaluate(() => {
       const cl = [...document.querySelectorAll('[data-clone]')];
       return {
@@ -111,13 +111,14 @@ test.describe('marquee at desktop width', () => {
       });
     await page.locator('[data-rail-track]').focus();
     const start = await offset(page);
-    for (let i = 0; i < 6; i++) {
+    // Five presses, not six: the loop is six cards long, so six presses would come back to the start.
+    for (let i = 0; i < 5; i++) {
       await page.keyboard.press('ArrowRight');
       await page.waitForTimeout(900);
       expect(await gapFree(), `no gap after right ${i + 1}`).toBe(true);
     }
     expect(await offset(page)).not.toBeCloseTo(start, 0);
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 5; i++) {
       await page.keyboard.press('ArrowLeft');
       await page.waitForTimeout(900);
       expect(await gapFree(), `no gap after left ${i + 1}`).toBe(true);
@@ -131,7 +132,7 @@ test.describe('marquee at desktop width', () => {
     expect(await offset(page)).toBeGreaterThan(w0 + 150);
   });
 
-  test('one discreet icon control, no arrows and no text buttons, and the first frame is the approved four cards', async ({
+  test('one discreet icon control, no arrows and no text buttons, and the first frame is the approved cards in order', async ({
     page,
   }) => {
     await visit(page, '/');
@@ -154,7 +155,7 @@ test.describe('marquee at desktop width', () => {
       .locator('[data-rail-track] > li:not([data-clone])')
       .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
     expect(new Set(cards).size, 'equal card widths').toBe(1);
-    expect(cards.length).toBe(4);
+    expect(cards.length).toBe(6);
     expect(rail.width).toBeGreaterThan(1000);
   });
 });
@@ -190,7 +191,9 @@ test('MODE A is still there: ?rail=static gives the approved static grid, no mot
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await visit(page, '/?rail=static');
-  await expect(page.locator('[data-rail]')).toHaveClass(/is-few/);
+  // Six cards (four titles plus Langley and Coquitlam): the static mode is no longer the few-card grid, it drifts.
+  await expect(page.locator('[data-rail]')).not.toHaveClass(/is-few/);
+  await expect(page.locator('[data-rail]')).toHaveAttribute('data-rail-drift', '');
   await expect(page.locator('[data-rail]')).not.toHaveClass(/is-marquee/);
   expect(await page.locator('[data-clone]').count()).toBe(0);
   await expect(page.locator('[data-rail-auto]')).toBeHidden();
@@ -203,5 +206,5 @@ test('MODE C is the swipeable carousel: ?rail=carousel, no motion, same cards', 
   await visit(page, '/?rail=carousel');
   await expect(page.locator('[data-rail]')).not.toHaveClass(/is-marquee/);
   expect(await page.locator('[data-clone]').count()).toBe(0);
-  expect(await page.locator('[data-rail-track] > li').count()).toBe(4);
+  expect(await page.locator('[data-rail-track] > li').count()).toBe(6);
 });

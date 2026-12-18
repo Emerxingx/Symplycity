@@ -14,27 +14,38 @@ interface Props {
 }
 const { edition: e, sizes = '(width >= 64em) 18rem, 60vw' } = Astro.props;
 const t = cardText(e);
+// A quarter-only preview links nowhere: no dead link, no reader action.
+const link = e.edition_href ?? e.href;
 ---
 
 <li class="issue">
-  <a class="issue-cover" href={e.edition_href ?? e.href} tabindex="-1" aria-hidden="true">
-    {e.cover ? (
-      <BlockImage image={e.cover} sizes={sizes} />
-    ) : (
+  {link ? (
+    <a class="issue-cover" href={link} tabindex="-1" aria-hidden="true">
+      {e.cover ? (
+        <BlockImage image={e.cover} sizes={sizes} />
+      ) : (
+        <span class="cover-soon">
+          <img src={seal.src} width="96" height="96" alt="" />
+          <span>Coming soon</span>
+        </span>
+      )}
+    </a>
+  ) : (
+    <span class="issue-cover">
       <span class="cover-soon">
         <img src={seal.src} width="96" height="96" alt="" />
         <span>Coming soon</span>
       </span>
-    )}
-  </a>
+    </span>
+  )}
   <p class="kicker">{t.label}</p>
   <p class="issue-title">{t.title}</p>
   <p class="meta">
     {t.geography && <span class="issue-geo">{t.geography}</span>}
-    <time datetime={t.datetime}>{t.edition}</time>
+    {t.datetime ? <time datetime={t.datetime}>{t.edition}</time> : <span>{t.edition}</span>}
   </p>
-  {!(t.upcoming && t.annual) ? (
-    <a class="link-editorial" href={e.edition_href ?? e.href}>
+  {!link ? null : !(t.upcoming && t.annual) ? (
+    <a class="link-editorial" href={link}>
       {e.action}
       <span class="visually-hidden">
         : {t.title}, {t.label}, {t.edition}

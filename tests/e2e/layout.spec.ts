@@ -31,7 +31,7 @@ test('the magazine covers share one size and baseline, and fill the width', asyn
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(HOME, { waitUntil: 'domcontentloaded' });
   const covers = await boxes(page, '.issue-cover');
-  expect(covers.length).toBe(4);
+  expect(covers.length).toBe(6); // four existing titles plus Langley and Coquitlam (SC-Q1-2027-A)
   for (const c of covers) {
     expect(Math.abs(c.width - covers[0]!.width)).toBeLessThanOrEqual(1);
     expect(Math.abs(c.height - covers[0]!.height)).toBeLessThanOrEqual(1);
