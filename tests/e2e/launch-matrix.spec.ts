@@ -226,8 +226,10 @@ const SIMPLE: Page_[] = [
           'How advertising works link',
         )
         .not.toHaveCount(0);
-      const book = page.locator('main a.cta', { hasText: 'Book a Founding Partner call' });
-      await expect.soft(book, 'Book a Founding Partner call').toHaveCount(1);
+      const book = page.locator('main a.cta', { hasText: 'Book a meeting' });
+      await expect
+        .soft(book, 'Book a meeting (#106: was Book a Founding Partner call)')
+        .toHaveCount(1);
       const href = await book
         .first()
         .getAttribute('href')
