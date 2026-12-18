@@ -125,6 +125,7 @@ describe('CMS config matches src/lib/blocks.ts', () => {
       'pages-maple-meadows',
       'cities',
       'links',
+      'editions',
       'site-data',
       'team',
     ]);

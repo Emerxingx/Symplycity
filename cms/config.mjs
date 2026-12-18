@@ -1072,6 +1072,66 @@ const linksCollection = (cityIds) => ({
   })),
 });
 
+// --- editions (the city's publisher or Head Office) -------------------------------------------------------
+// One file per edition: src/content/editions/<city>/<YYYY-MM>.json. The cover goes through the image pipeline (under
+// src/assets/media/<city>/ so the scope check holds a publisher to their city); the PDF is stored under public/editions/
+// and is uploaded by Head Office only (the scope check treats public/ as not content). Not yet wired to the rail or the
+// reader: see src/lib/edition-records.ts.
+const editionsCollection = (cityIds) => ({
+  name: 'editions',
+  label: 'Magazine editions',
+  description:
+    'A draft or in-review edition is never public. Scheduled editions go public on their release date at the next site rebuild.',
+  folder: 'src/content/editions',
+  path: '{{city}}/{{month}}',
+  format: 'json',
+  extension: 'json',
+  create: true,
+  slug: '{{city}}-{{month}}',
+  summary: '{{title}} ({{month}}, {{status}})',
+  fields: [
+    select('city', 'City', cityIds),
+    str('month', 'Month (YYYY-MM)', { pattern: ['^\\d{4}-(0[1-9]|1[0-2])$', 'YYYY-MM'] }),
+    select('edition_type', 'Edition type', ['monthly', 'annual'], { default: 'monthly' }),
+    str('title', 'Publication title', { hint: 'For example SymplyCity: Maple Meadows' }),
+    str('community', 'Communities covered'),
+    select('status', 'Status', ['draft', 'in_review', 'scheduled', 'published', 'unpublished'], {
+      default: 'draft',
+    }),
+    opt(
+      str('release_date', 'Release date (YYYY-MM-DD, required when scheduled)', {
+        pattern: ['^\\d{4}-\\d{2}-\\d{2}$', 'YYYY-MM-DD'],
+      }),
+    ),
+    opt(image('cover', 'Cover')),
+    opt({
+      name: 'pdf',
+      label: 'Magazine PDF (Head Office uploads; the path is /editions/<city>/<file>.pdf)',
+      widget: 'file',
+      media_folder: '/public/editions',
+      public_folder: '/editions',
+      choose_url: false,
+    }),
+    opt(str('description', 'Edition description (300 characters or fewer)', { widget: 'text' })),
+    {
+      name: 'articles',
+      label: 'Article ids',
+      widget: 'list',
+      field: slugField('article', 'Article id'),
+      required: false,
+      default: [],
+    },
+    {
+      name: 'advertisers',
+      label: 'Advertiser ids',
+      widget: 'list',
+      field: slugField('advertiser', 'Advertiser id'),
+      required: false,
+      default: [],
+    },
+  ],
+});
+
 /**
  * Sveltia ignores `extension` (and warns) on file collections: each file's path already says what it is. Dropping it
  * removes the warning without changing any path or output format (tests/unit/cms-config.test.ts checks the paths).
@@ -1116,6 +1176,7 @@ export function cmsConfig({ cityIds = cities(), siteUrl = SITE_URL } = {}) {
       ...cityIds.map(pagesCollection),
       citiesCollection(),
       linksCollection(cityIds),
+      editionsCollection(cityIds),
       siteDataCollection(),
       teamCollection(),
     ].map(withoutFileExtension),
