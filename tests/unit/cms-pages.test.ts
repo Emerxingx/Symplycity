@@ -63,3 +63,23 @@ describe('scheduled pages (Phase A row 8)', () => {
     ).toMatch(/publish date/);
   });
 });
+
+describe("a rollback rebuilds against today's date (SC-ROLLBACK-01)", () => {
+  const record = { status: 'scheduled', publish_on: '2027-01-15' };
+  it('the same record is absent from a build on Jan 14 and present on Jan 15 and 16, in route and sitemap', () => {
+    const outputs = ['2027-01-14', '2027-01-15', '2027-01-16'].map((d) => [
+      cmsPageIsLive(record, d),
+      cmsPageInSitemap(record, d),
+    ]);
+    expect(outputs).toEqual([
+      [false, false],
+      [true, true],
+      [true, true],
+    ]);
+  });
+  it('so rebuilding a release approved on Jan 14 on Jan 16 differs from the approved output', () => {
+    const approved = cmsPageIsLive(record, '2027-01-14');
+    const rebuilt = cmsPageIsLive(record, '2027-01-16');
+    expect(rebuilt).not.toBe(approved); // the comparison step in the runbook must catch this
+  });
+});

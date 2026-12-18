@@ -73,6 +73,24 @@ production release is run**, so a scheduled page reaches the live site at the ne
    `/version.json` shows the rollback commit, and runs the live smoke check.
 4. Then fix forward in Git (`git revert` the bad commit) so `main` and the live site agree again.
 
+**Rollback warning (SC-ROLLBACK-01).** The workflow rebuilds the old commit against **today's date**, not the original
+release date. A page that was Scheduled for a day after the original release, but on or before today, is live in the
+rebuild even though it was absent from the output the owner approved. So a rollback is not a copy of the old site.
+
+Verification before any transfer (not automated; the workflow is not changed and the production clock is not frozen):
+
+1. Keep an approved release manifest for every production release: the list of public URLs, the sitemap, the search
+   index, withdrawn items and the rights status of every asset, as built and approved.
+2. Build the rollback commit and compare it with that manifest: visible URLs, sitemap entries, search entries,
+   withdrawals and current asset rights.
+3. **Stop on any unexpected difference** (an extra page, a missing withdrawal, an asset whose rights have lapsed) and ask
+   the owner; do not transfer.
+4. Offline regression: `tests/unit/cms-pages.test.ts` ("a rollback rebuilds against today's date") shows one scheduled
+   record absent on the day before its date and present on and after it.
+
+Not built: the manifest and the comparison tool. Until they exist, a rollback of a release that contained scheduled
+pages needs a manual comparison.
+
 What a rollback does not undo: enquiries received meanwhile, anything outside the web root, DNS or hosting changes.
 
 Not proven: the rollback path has never been run against a real site from this environment; the smoke check is
