@@ -19,12 +19,11 @@ const page = { ...NOINDEX_PAGES.advertiseThanks, path: `/${city.id}/advertise/th
   <p class="kicker">Advertise</p>
   <h1>Thanks. We've got your details.</h1>
   <p class="lede">
-    Your details went to {contact.name}, the publisher of {city.display_title}. They'll be in touch
-    by email or phone.
+    Your details went to the team behind {city.display_title}. We'll be in touch by email or phone.
   </p>
   <div class="cta-row">
     <a class="cta" href={contact.bookingUrl}>
-      Book a call with {contact.name}
+      Book a meeting
     </a>
     <a class="cta secondary" href={`/${city.id}/advertise/`}>
       Advertising in {city.display_title}
@@ -32,7 +31,7 @@ const page = { ...NOINDEX_PAGES.advertiseThanks, path: `/${city.id}/advertise/th
   </div>
   <h2>Prefer email?</h2>
   <p>
-    Write to {contact.name} at <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+    Write to us at <a href={`mailto:${contact.email}`}>{contact.email}</a>.
   </p>
   <script is:inline src="/js/lead-thanks.js"></script>
 </Base>

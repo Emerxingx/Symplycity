@@ -72,8 +72,7 @@
       "type": "cta-band",
       "heading": "Questions about our standards?",
       "text": "Email or call us, and we'll answer them.",
-      "cta": { "label": "Email us", "target": { "kind": "email" } },
-      "cta_secondary": { "label": "Call us", "target": { "kind": "phone" } }
+      "cta": { "label": "Contact us", "target": { "kind": "internal", "path": "/contact/" } }
     }
   ]
 }

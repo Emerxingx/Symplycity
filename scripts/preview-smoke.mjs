@@ -9,7 +9,7 @@ const PID_FILE = '.run/preview.pid';
 
 // Each route: expected status and, optionally, text the body must contain.
 const ROUTES = [
-  { path: '/', status: 200, contains: 'Book a Founding Partner call' },
+  { path: '/', status: 200, contains: 'Book a meeting' },
   { path: '/version.json', status: 200, contains: '"sha"' },
   { path: '/maple-meadows/', status: 200, contains: '<h1>Maple Ridge &amp; Pitt Meadows</h1>' },
   { path: '/maple-meadows/advertise/', status: 200, contains: 'Ask us' },

@@ -43,7 +43,7 @@ export const FOOTER_COLUMNS: { heading: string; items: NavItem[] }[] = [
     heading: 'For businesses',
     items: [
       { href: ADVERTISE_HREF, label: 'Advertise' },
-      { href: BOOK_HREF, label: 'Book a call' },
+      { href: BOOK_HREF, label: 'Book a meeting' },
     ],
   },
   {
