@@ -1,0 +1,48 @@
+{
+  "hero": {
+    "kicker": "Who we are",
+    "title": "Mission and vision",
+    "lede": "One magazine for each city, built community by community.",
+    "cta_label": "See our magazines"
+  },
+  "vision": {
+    "kicker": "Our vision",
+    "heading": "The trusted local voice of every city we serve",
+    "body": "Across British Columbia and Canada, residents will know the people, neighbours, thought leaders, change makers, political and city leadership, programs and businesses that make their city home. Local businesses will grow by earning their neighbours' trust."
+  },
+  "mission": {
+    "kicker": "Our mission",
+    "heading": "One magazine for each city",
+    "body": "Twelve monthly editions reach homes, each month in a different community, and one Annual City Edition stays in public places all year. YouTube series and our social pages carry every story further."
+  },
+  "promise": {
+    "kicker": "Our promise",
+    "heading": "Your City. Your Community. Your Story.",
+    "items": [
+      {
+        "heading": "Your City.",
+        "text": "One title per city, named for it. Over a year, each title reaches every community in its city."
+      },
+      {
+        "heading": "Your Community.",
+        "text": "Each month's edition goes to a different community and carries that community's people, events and businesses."
+      },
+      {
+        "heading": "Your Story.",
+        "text": "The cover and the centre story always belong to a local family, person, business or organization, told in their own words."
+      }
+    ]
+  },
+  "how": {
+    "kicker": "How we work",
+    "heading": "Stories before sales",
+    "lead": "The cover and the centre story are never a display ad.",
+    "principles": [
+      "Everyone we feature signs a story and photo release.",
+      "Children appear only with a parent's or guardian's consent.",
+      "Paid content is always labelled.",
+      "We never print home addresses."
+    ],
+    "standards_label": "Read our editorial standards"
+  }
+}

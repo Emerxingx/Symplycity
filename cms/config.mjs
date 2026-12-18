@@ -560,6 +560,64 @@ const siteDataCollection = () => ({
       ],
     },
     {
+      name: 'copy-mission-and-vision',
+      label: 'Page text: Mission and vision',
+      file: 'src/data/page-copy/mission-and-vision.json',
+      format: 'json',
+      extension: 'json',
+      fields: [
+        {
+          name: 'hero',
+          label: 'Top of the page',
+          widget: 'object',
+          fields: [
+            str('kicker', 'Small line above the title', { hint: '40 characters or fewer' }),
+            str('title', 'Title'),
+            str('lede', 'Introduction'),
+            str('cta_label', 'Button label'),
+          ],
+        },
+        copyBlock('vision', 'Our vision'),
+        copyBlock('mission', 'Our mission'),
+        {
+          name: 'promise',
+          label: 'Our promise',
+          widget: 'object',
+          fields: [
+            str('kicker', 'Small line'),
+            str('heading', 'Heading'),
+            {
+              name: 'items',
+              label: 'The three promises (exactly three)',
+              widget: 'list',
+              min: 3,
+              max: 3,
+              fields: [str('heading', 'Heading'), str('text', 'Text', { widget: 'text' })],
+            },
+          ],
+        },
+        {
+          name: 'how',
+          label: 'How we work',
+          widget: 'object',
+          fields: [
+            str('kicker', 'Small line'),
+            str('heading', 'Heading'),
+            str('lead', 'Opening sentence'),
+            {
+              name: 'principles',
+              label: 'Principles',
+              widget: 'list',
+              min: 1,
+              max: 8,
+              field: str('principle', 'Principle'),
+            },
+            str('standards_label', 'Link label to the editorial standards'),
+          ],
+        },
+      ],
+    },
+    {
       name: 'social',
       label: 'Official social accounts',
       file: 'src/data/social.json',
@@ -602,6 +660,18 @@ const teamCollection = () => ({
     str('role', 'Role'),
     { name: 'order', label: 'Order', widget: 'number', value_type: 'int', default: 1 },
     opt(str('bio', 'Short bio', { widget: 'text' })),
+  ],
+});
+
+/** A kicker, heading and one paragraph: plain text only (the build rejects angle brackets). */
+const copyBlock = (name, label) => ({
+  name,
+  label,
+  widget: 'object',
+  fields: [
+    str('kicker', 'Small line'),
+    str('heading', 'Heading'),
+    str('body', 'Paragraph', { widget: 'text', hint: 'Plain text, 600 characters or fewer' }),
   ],
 });
 

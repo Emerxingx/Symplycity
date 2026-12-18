@@ -504,3 +504,37 @@ describe('a search override reaches the page registry', () => {
     vi.resetModules();
   });
 });
+
+describe('editable page text: Mission and vision', () => {
+  const config = cmsConfig({ cityIds: ['maple-meadows'] });
+  const siteData = config.collections.find((c: any) => c.name === 'site-data') as any;
+  const file = siteData.files.find((f: any) => f.name === 'copy-mission-and-vision');
+  it('the form lists exactly the keys of the schema, and the committed text parses', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { missionCopySchema } = await import('../../src/lib/page-copy');
+    compare(file.fields, shapeOf(missionCopySchema)!, 'mission');
+    const json = JSON.parse(readFileSync(file.file, 'utf8'));
+    expect(missionCopySchema.safeParse(json).success).toBe(true);
+  });
+  it('rejects markup, empty text and the wrong number of promises', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { missionCopySchema } = await import('../../src/lib/page-copy');
+    const base = () =>
+      JSON.parse(readFileSync('src/data/page-copy/mission-and-vision.json', 'utf8'));
+    const bad = (edit: (j: any) => void) => {
+      const j = base();
+      edit(j);
+      return missionCopySchema.safeParse(j).success;
+    };
+    expect(bad((j) => (j.vision.body = '<script>alert(1)</script>'))).toBe(false);
+    expect(bad((j) => (j.hero.title = ''))).toBe(false);
+    expect(bad((j) => j.promise.items.pop())).toBe(false);
+    expect(bad((j) => (j.how.principles = []))).toBe(false);
+    expect(bad((j) => (j.hero.extra = 'x'))).toBe(false);
+  });
+  it('is owner-only', async () => {
+    const mod: any = await import('../../scripts/check-cms-scope.mjs');
+    expect(mod.violation(file.file, 'editor', 'maple-meadows')).toBeDefined();
+    expect(mod.violation(file.file, 'publisher', 'maple-meadows')).toBeDefined();
+  });
+});

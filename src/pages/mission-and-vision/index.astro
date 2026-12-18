@@ -6,37 +6,19 @@ import PageHero from '../../components/page/PageHero.astro';
 import Base from '../../layouts/Base.astro';
 import { PAGES, organization, webPage } from '../../lib/seo';
 import { STANDARDS_HREF } from '../../lib/nav';
+import { missionCopy } from '../../lib/page-copy';
 
 const page = PAGES.mission;
-const promise = [
-  [
-    'Your City.',
-    'One title per city, named for it. Over a year, each title reaches every community in its city.',
-  ],
-  [
-    'Your Community.',
-    "Each month's edition goes to a different community and carries that community's people, events and businesses.",
-  ],
-  [
-    'Your Story.',
-    'The cover and the centre story always belong to a local family, person, business or organization, told in their own words.',
-  ],
-] as const;
-const principles = [
-  'Everyone we feature signs a story and photo release.',
-  "Children appear only with a parent's or guardian's consent.",
-  'Paid content is always labelled.',
-  'We never print home addresses.',
-] as const;
+const c = missionCopy;
 ---
 
 <Base page={page} graph={[organization(), webPage(page)]} wide>
-  <PageHero band="about" kicker="Who we are" layout="split">
-    <Fragment slot="title">Mission and vision</Fragment>
-    <Fragment slot="lede">One magazine for each city, built community by community.</Fragment>
+  <PageHero band="about" kicker={c.hero.kicker} layout="split">
+    <Fragment slot="title">{c.hero.title}</Fragment>
+    <Fragment slot="lede">{c.hero.lede}</Fragment>
     <Fragment slot="actions">
       <a class="cta" href={PAGES.magazines.path}>
-        See our magazines
+        {c.hero.cta_label}
       </a>
     </Fragment>
   </PageHero>
@@ -44,35 +26,27 @@ const principles = [
   <section class="pg-section" aria-labelledby="s-vm">
     <div class="pg-wrap mv-grid">
       <div class="pg-prose">
-        <p class="kicker">Our vision</p>
-        <h2 id="s-vm">The trusted local voice of every city we serve</h2>
-        <p>
-          Across British Columbia and Canada, residents will know the people, neighbours, thought
-          leaders, change makers, political and city leadership, programs and businesses that make
-          their city home. Local businesses will grow by earning their neighbours' trust.
-        </p>
+        <p class="kicker">{c.vision.kicker}</p>
+        <h2 id="s-vm">{c.vision.heading}</h2>
+        <p>{c.vision.body}</p>
       </div>
       <div class="pg-prose">
-        <p class="kicker">Our mission</p>
-        <h2>One magazine for each city</h2>
-        <p>
-          Twelve monthly editions reach homes, each month in a different community, and one Annual
-          City Edition stays in public places all year. YouTube series and our social pages carry
-          every story further.
-        </p>
+        <p class="kicker">{c.mission.kicker}</p>
+        <h2>{c.mission.heading}</h2>
+        <p>{c.mission.body}</p>
       </div>
     </div>
   </section>
 
   <section class="pg-section" aria-labelledby="s-promise">
     <div class="pg-wrap">
-      <p class="kicker">Our promise</p>
-      <h2 id="s-promise">Your City. Your Community. Your Story.</h2>
+      <p class="kicker">{c.promise.kicker}</p>
+      <h2 id="s-promise">{c.promise.heading}</h2>
       <ol class="pg-cards mv-cards">
-        {promise.map(([h, t]) => (
+        {c.promise.items.map((i) => (
           <li>
-            <h3>{h}</h3>
-            <p>{t}</p>
+            <h3>{i.heading}</h3>
+            <p>{i.text}</p>
           </li>
         ))}
       </ol>
@@ -82,16 +56,16 @@ const principles = [
   <section class="pg-section pg-dark" aria-labelledby="s-honest">
     <div class="pg-wrap pg-split">
       <div class="pg-prose">
-        <p class="kicker">How we work</p>
-        <h2 id="s-honest">Stories before sales</h2>
-        <p>The cover and the centre story are never a display ad.</p>
+        <p class="kicker">{c.how.kicker}</p>
+        <h2 id="s-honest">{c.how.heading}</h2>
+        <p>{c.how.lead}</p>
         <ul class="mv-list">
-          {principles.map((t) => (
+          {c.how.principles.map((t) => (
             <li>{t}</li>
           ))}
         </ul>
         <p>
-          <a href={STANDARDS_HREF}>Read our editorial standards</a>
+          <a href={STANDARDS_HREF}>{c.how.standards_label}</a>
         </p>
       </div>
       <Figure name="community" ratio="3x2" />
