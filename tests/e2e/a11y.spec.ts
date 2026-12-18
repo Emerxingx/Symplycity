@@ -72,10 +72,11 @@ for (const row of urls.pages) {
     const seen = new Set<string>();
     for (let i = 0; i < count + 1; i++) {
       await page.keyboard.press('Tab');
-      const info = await page.evaluate(() => {
+      const info = await page.evaluate(async () => {
         const focused = document.activeElement as HTMLElement | null;
         if (!focused || focused === document.body) return null;
         // A visually hidden control (the banner's pause checkbox) shows its focus on its label.
+        const t0 = performance.now();
         const box = focused.getBoundingClientRect();
         const label = (focused as HTMLInputElement).labels?.[0];
         const el = label && (box.width <= 1 || box.height <= 1) ? label : focused;
@@ -84,17 +85,32 @@ for (const row of urls.pages) {
         const ring =
           (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2) ||
           cs.boxShadow !== 'none';
-        const inView = r.bottom > 0 && r.top < innerHeight && r.width > 0 && r.height > 0;
+        // WebKit scrolls a newly focused element into view at its next rendering update, not
+        // synchronously as Chromium does: re-measure for up to 1 s (the requirement is unchanged).
+        let box2 = r;
+        let waited = 0;
+        const inside = (b: DOMRect) =>
+          b.bottom > 0 && b.top < innerHeight && b.width > 0 && b.height > 0;
+        while (!inside(box2) && waited < 1000) {
+          await new Promise((done) => requestAnimationFrame(() => setTimeout(done, 16)));
+          waited = Math.round(performance.now() - t0);
+          box2 = el.getBoundingClientRect();
+        }
+        const inView = inside(box2);
         // Not obscured (2.4.11): the element itself is on top at its centre.
-        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        const top = document.elementFromPoint(
+          box2.left + box2.width / 2,
+          box2.top + box2.height / 2,
+        );
         const covered =
           !!top && top !== el && !el.contains(top) && !top.contains(el) && top !== focused;
-        return { key: focused.outerHTML.slice(0, 80), ring, inView, covered };
+        const where = `top ${Math.round(box2.top)} of ${innerHeight}, scrollY ${Math.round(scrollY)}, waited ${waited} ms`;
+        return { key: focused.outerHTML.slice(0, 80), ring, inView, covered, where };
       });
       if (!info || seen.has(info.key)) break;
       seen.add(info.key);
       expect.soft(info.ring, `focus ring on ${info.key}`).toBe(true);
-      expect.soft(info.inView, `focused element in view: ${info.key}`).toBe(true);
+      expect.soft(info.inView, `focused element in view: ${info.key} (${info.where})`).toBe(true);
       expect.soft(info.covered, `focused element not covered: ${info.key}`).toBe(false);
     }
     expect(seen.size, 'something is focusable').toBeGreaterThan(0);
