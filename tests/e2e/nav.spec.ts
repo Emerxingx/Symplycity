@@ -197,20 +197,58 @@ test.describe('keyboard, touch and dismissal', () => {
     await ctx.close();
   });
 
-  test('without JavaScript the dropdowns still open and every link works', async ({ browser }) => {
-    const ctx = await browser.newContext({
-      javaScriptEnabled: false,
-      viewport: { width: 1280, height: 800 },
-    });
-    const page = await ctx.newPage();
-    await page.goto('/');
-    await page.locator('.primary-nav .pn-dd > summary', { hasText: 'About' }).click();
-    await page
-      .locator('.primary-nav')
-      .getByRole('link', { name: 'Mission and Vision', exact: true })
-      .click();
-    await expect(page).toHaveURL(/\/mission-and-vision\/$/);
-    await ctx.close();
+  test('without JavaScript the dropdowns are exclusive (shared name), switch both ways, stay reachable and click through (SC-NAV-03)', async ({
+    browser,
+  }) => {
+    for (const w of [320, 1440]) {
+      const ctx = await browser.newContext({
+        javaScriptEnabled: false,
+        viewport: { width: w, height: 900 },
+      });
+      const page = await ctx.newPage();
+      await page.goto('/advertise/');
+      const sum = (l: string) => page.locator('.primary-nav .pn-dd > summary', { hasText: l });
+      const open = () => page.locator('.primary-nav details[open]').count();
+      expect(
+        await page.locator('.primary-nav details[name="primary-nav"]').count(),
+        'one shared name',
+      ).toBe(4);
+      await sum('Services').click();
+      expect(await open()).toBe(1);
+      await sum('Advertise').click();
+      expect(await open(), `${w}: Services closed when Advertise opened`).toBe(1);
+      const adv = page.locator('.primary-nav details[open] .pn-panel');
+      await expect(adv).toBeVisible();
+      // The newly selected panel is not obscured: its middle is the panel itself.
+      expect(
+        await adv.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          return !!h && el.contains(h);
+        }),
+      ).toBe(true);
+      await sum('Services').click(); // and back the other way
+      expect(await open()).toBe(1);
+      await expect(
+        page.locator('.primary-nav details[open] .pn-panel a', { hasText: 'Our Communities' }),
+      ).toBeVisible();
+      // Keyboard reach: Tab from the open summary reaches the first panel link; Enter follows it.
+      await sum('Services').focus();
+      await page.keyboard.press('Tab');
+      await expect(
+        page.locator('.primary-nav .pn-panel a', { hasText: 'Our Communities' }),
+      ).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(/\/communities\/$/);
+      await page.goto('/about/');
+      await sum('About').click();
+      await page
+        .locator('.primary-nav')
+        .getByRole('link', { name: 'Mission and Vision', exact: true })
+        .click();
+      await expect(page).toHaveURL(/\/mission-and-vision\/$/);
+      await ctx.close();
+    }
   });
 });
 

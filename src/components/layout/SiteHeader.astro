@@ -2,7 +2,7 @@
 // Corporate masthead. It names the company, never one city or magazine: the approved SymplyCity logo with the exact
 // tagline directly beneath it, then the primary navigation. A city or magazine page carries its own title beneath (PageHero).
 // OWNER DIRECTIVE SC-NAV-01 (Dec 18): the five labels are always visible, About | Home | Advertise | Publish | Services, read from
-// src/data/navigation.json. Home is a direct link; the other four open native <details> dropdowns (overview link first), so they
+// src/data/navigation.json. Home is a direct link; the other four open native <details> dropdowns (overview link first, sharing one `name` so a browser opens only one at a time even without JS), so they
 // work with click, touch and keyboard and without JS. public/js/nav.js adds one-open-at-a-time, Escape with focus return and
 // outside-click dismissal. This SUPERSEDES the Dec 17 hamburger-only rule: there is no stand-alone Menu tab. No phone number.
 import BrandLockup from '../BrandLockup.astro';
@@ -31,7 +31,7 @@ const active = (e: (typeof entries)[number]) =>
         {entries.map((e) => (
           <li class="pn-item">
             {e.items ? (
-              <details class="pn-dd" data-active={active(e) ? '' : undefined}>
+              <details class="pn-dd" name="primary-nav" data-active={active(e) ? '' : undefined}>
                 <summary class="pn-top" aria-current={active(e) ? 'true' : undefined}>
                   <span>{e.label}</span>
                   <Icon name="chevron" class="pn-chevron" />
