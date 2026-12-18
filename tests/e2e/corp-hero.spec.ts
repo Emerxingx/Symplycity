@@ -18,7 +18,7 @@ for (const w of WIDTHS) {
         .getByRole('link', { name: /magazines/i })
         .first(),
     ).toHaveAttribute('href', '/magazines/');
-    if (w >= 1024) {
+    {
       await page.evaluate(async () => {
         for (const i of document.images) i.loading = 'eager';
         await Promise.all([...document.images].map((i) => i.decode().catch(() => undefined)));
@@ -41,9 +41,50 @@ for (const w of WIDTHS) {
     const std = page.locator('.ph').getByRole('link', { name: 'Our editorial standards' });
     await expect(std).toBeVisible();
     expect(await std.getAttribute('href')).toMatch(/standards/);
-    if (w >= 1024) await expect(page.locator('.ph-mark')).toBeVisible();
+    await expect(page.locator('.ph-mark')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
   });
 }
+
+for (const w of WIDTHS) {
+  test(`${w}px: Magazines opens publication-led (covers), Communities keeps the local photograph (SC-EXEC-12 row 06)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto('/magazines/');
+    await expect(page.locator('.ph .ph-media')).toHaveCount(0);
+    expect(await page.locator('.ph-covers img').count()).toBe(3);
+    const mag = await page.locator('.ph h1').innerText();
+    await page.goto('/communities/');
+    await expect(page.locator('.ph .ph-media img')).toHaveCount(1);
+    expect(await page.locator('.ph h1').innerText()).not.toBe(mag);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  });
+}
+
+test('About: two covers fill their own row with no empty third column, at every width', async ({
+  page,
+}) => {
+  for (const w of WIDTHS) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto('/about/');
+    const m = await page.evaluate(() => {
+      const ul = document.querySelector('.ph-covers')!;
+      const li = [...ul.children].map((e) => e.getBoundingClientRect());
+      const u = ul.getBoundingClientRect();
+      return {
+        n: li.length,
+        right: Math.round(li[li.length - 1]!.right),
+        ulRight: Math.round(u.right),
+        vw: innerWidth,
+      };
+    });
+    expect(m.n).toBe(2);
+    expect(m.ulRight - m.right, `${w}: no empty third column`).toBeLessThanOrEqual(2);
+    expect(m.right).toBeLessThanOrEqual(m.vw);
+  }
+});
