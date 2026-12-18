@@ -396,7 +396,7 @@ const CAP = new Map([
   ['js/reader.js', 6144],
   ['js/share.js', 2048],
   ['js/lead-form.js', 3072], // plus revalidation of flagged fields (SC-LEAD-RECOVERY-12)
-  ['js/search.js', 3072],
+  ['js/search.js', 4096], // plus unique results, contextual links and an outage recovery path (SC-SEARCH-12)
 ]);
 // The development-only portal sandbox ships an Astro-bundled script; its pages never reach production.
 const PROTOTYPE_JS = /^_astro\/ProofSandbox\.astro_astro_type_script/;

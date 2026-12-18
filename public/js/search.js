@@ -9,6 +9,28 @@
   var words = function (q) {
     return q.toLowerCase().split(/\s+/).filter(Boolean);
   };
+  var link = function (href, text) {
+    var a = document.createElement('a');
+    a.href = href;
+    a.textContent = text;
+    return a;
+  };
+  // Status text plus real links (and a retry button when the index could not be loaded).
+  var say = function (text, retry) {
+    status.textContent = text + ' ';
+    if (retry) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = 'Try again';
+      b.addEventListener('click', retry);
+      status.append(b, ' · ');
+    }
+    status.append(
+      link('/magazines/', 'Browse the magazines'),
+      ' · ',
+      link('/communities/', 'Find your community'),
+    );
+  };
   var run = function (q) {
     var w = words(q);
     out.textContent = '';
@@ -32,9 +54,15 @@
       .sort(function (a, b) {
         return b.s - a.s;
       });
-    status.textContent = hits.length
-      ? hits.length + (hits.length === 1 ? ' result' : ' results') + ' for “' + q + '”'
-      : 'No results for “' + q + '”. Try another word, or browse the magazines.';
+    // One result per destination: the best match stands for entries that share a URL.
+    var seen = {};
+    hits = hits.filter(function (h) {
+      return seen[h.e.href] ? false : (seen[h.e.href] = true);
+    });
+    if (hits.length)
+      status.textContent =
+        hits.length + (hits.length === 1 ? ' result' : ' results') + ' for “' + q + '”';
+    else say('No results for “' + q + '”. Try another word, or:');
     hits.forEach(function (h) {
       var li = document.createElement('li');
       var k = document.createElement('span');
@@ -54,25 +82,37 @@
       ? Promise.resolve()
       : fetch('/search-index.json')
           .then(function (r) {
+            if (!r.ok) throw new Error('index');
             return r.json();
           })
           .then(function (j) {
+            if (!Array.isArray(j)) throw new Error('index');
             index = j;
           });
+  };
+  var go = function (q) {
+    status.textContent = '';
+    load().then(
+      function () {
+        run(q);
+      },
+      function () {
+        out.textContent = '';
+        say('Search is unavailable right now.', function () {
+          go(q);
+        });
+      },
+    );
   };
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var q = input.value.trim();
     history.replaceState(null, '', q ? '?q=' + encodeURIComponent(q) : location.pathname);
-    load().then(function () {
-      run(q);
-    });
+    go(q);
   });
   var q0 = new URLSearchParams(location.search).get('q');
   if (q0) {
     input.value = q0;
-    load().then(function () {
-      run(q0);
-    });
+    go(q0);
   }
 })();

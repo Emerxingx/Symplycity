@@ -69,3 +69,44 @@ test('search and login pages have no serious accessibility violations, with a dr
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
 });
+
+// SC-SEARCH-12: one result per destination, contextual links when nothing matches, and a real recovery path when the
+// index cannot be loaded (the network is restored inside the test).
+for (const w of [320, 390, 768, 820, 1024, 1280, 1440, 1920]) {
+  test(`${w}px: search results are unique, no-result and outage states offer real links`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await visit(page, '/search/?q=Albion%20Life');
+    await expect(page.locator('[data-search-results] li').first()).toBeVisible();
+    const hrefs = await page
+      .locator('[data-search-results] a')
+      .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    expect(new Set(hrefs).size, 'duplicate destinations').toBe(hrefs.length);
+
+    await page.fill('#search-q', 'zzzzqx');
+    await page.keyboard.press('Enter');
+    const status = page.locator('[data-search-status]');
+    await expect(status).toContainText('No results');
+    await expect(status.locator('a[href="/magazines/"]')).toBeVisible();
+    await expect(status.locator('a[href="/communities/"]')).toBeVisible();
+
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const fresh = await page.context().newPage();
+    fresh.on('pageerror', (e) => errors.push(e.message));
+    await fresh.setViewportSize({ width: w, height: 900 });
+    await fresh.route('**/search-index.json', (r) => r.abort());
+    await fresh.goto('/search/?q=albion');
+    const fs = fresh.locator('[data-search-status]');
+    await expect(fs).toContainText('Search is unavailable');
+    await expect(fs.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await expect(fs.locator('a[href="/magazines/"]')).toBeVisible();
+    await fresh.unroute('**/search-index.json');
+    await fs.getByRole('button', { name: 'Try again' }).click();
+    await expect(fresh.locator('[data-search-results] li').first()).toBeVisible();
+    await expect(fs).toContainText('result');
+    expect(errors, 'unhandled errors').toEqual([]);
+    await fresh.close();
+  });
+}
