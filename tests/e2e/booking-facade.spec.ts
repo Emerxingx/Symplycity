@@ -75,7 +75,7 @@ test.describe('D24: the booking calendar loads only on click', () => {
     await expect(frame).toHaveCount(1);
     await expect(page.locator('iframe')).toHaveCount(1);
     await expect(frame).toHaveAttribute('src', src ?? '');
-    await expect(frame).toHaveAttribute('title', 'Book a meeting with SymplyCity');
+    await expect(frame).toHaveAttribute('title', 'Book a meeting with SymplyCity'); // #108
     await expect(frame).toBeFocused();
     await expect(box).toHaveCount(0);
     await expect.poll(() => requested).toEqual([src]);
