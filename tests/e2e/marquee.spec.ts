@@ -186,17 +186,45 @@ for (const width of [820, 390]) {
   });
 }
 
-test('MODE A is still there: ?rail=static gives the approved static grid, no motion, no copies', async ({
+test('MODE A is still there: ?rail=static gives the approved static grid (six cards drift stepwise with a Pause control), no marquee copies', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await visit(page, '/?rail=static');
-  // Six cards (four titles plus Langley and Coquitlam): the static mode is no longer the few-card grid, it drifts.
-  await expect(page.locator('[data-rail]')).not.toHaveClass(/is-few/);
-  await expect(page.locator('[data-rail]')).toHaveAttribute('data-rail-drift', '');
-  await expect(page.locator('[data-rail]')).not.toHaveClass(/is-marquee/);
+  const rail = page.locator('[data-rail]');
+  // Six cards (four titles plus Langley and Coquitlam): the static grid is no longer the few-card grid, it drifts.
+  await expect(rail).not.toHaveClass(/is-few/);
+  await expect(rail).toHaveAttribute('data-rail-drift', '');
+  await expect(rail).not.toHaveClass(/is-marquee/);
   expect(await page.locator('[data-clone]').count()).toBe(0);
+  // The drift is the original stepped scroll and keeps its Pause control (SC-RAIL-STATIC-01).
+  await expect(page.locator('[data-rail-auto]')).toBeVisible();
+  const track = page.locator('[data-rail-track]');
+  const start = await track.evaluate((el) => el.scrollLeft);
+  await expect
+    .poll(() => track.evaluate((el) => el.scrollLeft), { timeout: 12000 })
+    .not.toBe(start);
+  // Pause stops it.
+  await page.locator('[data-rail-auto]').click();
+  await expect(page.locator('[data-rail-auto]')).toHaveAttribute('aria-label', 'Resume scrolling');
+});
+
+test('MODE A with reduced motion: no drift timer, no Pause control, nothing moves', async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    reducedMotion: 'reduce',
+    viewport: { width: 1440, height: 900 },
+  });
+  const page = await ctx.newPage();
+  await visit(page, '/?rail=static');
   await expect(page.locator('[data-rail-auto]')).toBeHidden();
+  const track = page.locator('[data-rail-track]');
+  const start = await track.evaluate((el) => el.scrollLeft);
+  await page.waitForTimeout(5000);
+  expect(await track.evaluate((el) => el.scrollLeft)).toBe(start);
+  expect(await page.locator('[data-clone]').count()).toBe(0);
+  await ctx.close();
 });
 
 test('MODE C is the swipeable carousel: ?rail=carousel, no motion, same cards', async ({

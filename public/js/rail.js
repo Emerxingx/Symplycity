@@ -27,6 +27,8 @@
       if (mode === 'static') rail.removeAttribute('data-layout');
       else rail.setAttribute('data-layout', 'row');
       rail.classList.toggle('is-few', mode === 'static' && count <= 4);
+      // The static grid drifts from six cards up, as when static is the build default (SC-RAIL-STATIC-01).
+      rail.toggleAttribute('data-rail-drift', mode === 'static' && count >= 6);
     }
     var live = false; // the marquee is running its machinery
     var step = function () {
