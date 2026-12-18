@@ -11,12 +11,30 @@ export interface Audit {
   contrast: string[];
   clipped: string[];
   fontsLoaded: string[];
+  fontsWait: string;
 }
 
 /** Overflow, h1 count, tap targets, alpha-blended text contrast, clipped h1-h3, loaded fonts. */
 export const audit = (page: Page) =>
   page.evaluate(async (): Promise<Audit> => {
-    await document.fonts.ready;
+    // WebKit settles document.fonts.ready only once the whole document has loaded, so a row that holds
+    // a script back on purpose (book-script-not-ready) never got past it. Wait for whichever comes
+    // first: ready, no font face still loading, or 10 s. The fontsLoaded check below still decides.
+    const start = performance.now();
+    const fontsWait = await Promise.race([
+      document.fonts.ready.then(() => 'ready'),
+      new Promise<string>((done) => {
+        const poll = () =>
+          // Not before the page has had 2 s to start its font loads, unless it has fully loaded.
+          (document.readyState === 'complete' || performance.now() - start > 2000) &&
+          document.fonts.status === 'loaded' &&
+          !Array.from(document.fonts).some((f) => f.status === 'loading')
+            ? done('no face loading')
+            : setTimeout(poll, 100);
+        poll();
+      }),
+      new Promise<string>((done) => setTimeout(() => done('10 s timeout'), 10_000)),
+    ]).then((w) => `${w} after ${Math.round(performance.now() - start)} ms`);
     const iw = document.documentElement.clientWidth;
     const vis = (el: Element) => {
       const s = getComputedStyle(el);
@@ -121,6 +139,7 @@ export const audit = (page: Page) =>
       contrast: bad.slice(0, 6),
       clipped,
       fontsLoaded: [...fonts],
+      fontsWait,
     };
   });
 

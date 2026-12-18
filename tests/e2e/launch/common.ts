@@ -94,7 +94,7 @@ export async function common(
   expect.soft(v.consoleErrors, 'console errors').toEqual([]);
   note(
     `scrollWidth ${a.sw}/${a.iw}; h1 ${a.h1n}; overflow ${a.over.length}; clipped ${a.clipped.length}; ` +
-      `taps<44 ${a.taps.length}; contrast fails ${a.contrast.length}; fonts ${a.fontsLoaded.join('+')}; ` +
+      `taps<44 ${a.taps.length}; contrast fails ${a.contrast.length}; fonts ${a.fontsLoaded.join('+')} (${a.fontsWait}); ` +
       `D21 ${roles.checks} assertions, ${roles.bad.length} mismatches, ${hovers} hovers` +
       (roles.bad.length ? ` (${roles.bad.slice(0, 3).join('; ')})` : ''),
   );
