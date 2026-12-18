@@ -1198,7 +1198,7 @@ const editionsCollection = (cityIds) => ({
     // PDF UPLOADS ARE OFF (SC-ED-PDF-01): a file in public/ is public once deployed, and an edition record cannot hold it
     // back. The field stays in the record but is hidden, so no editor can add or change a PDF here. A PDF reaches the public
     // output only if its address is on the owner's list in src/data/approved-pdfs.json (dist-audit rule `pdf`).
-    { name: 'pdf', label: 'Magazine PDF (uploads disabled)', widget: 'hidden', required: false },
+    { name: 'pdf', label: 'Magazine PDF (uploads disabled)', widget: 'hidden' },
     opt(str('description', 'Edition description (300 characters or fewer)', { widget: 'text' })),
     {
       name: 'articles',
