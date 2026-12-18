@@ -1,7 +1,7 @@
 // Sveltia CMS configuration (ADR-0004 §4, §5). Generated, never hand-edited: `npm run build:cms` writes
 // dist-cms/config.yml from cmsConfig(). tests/unit/cms-config.test.ts checks it against src/lib/blocks.ts
 // so the CMS can't offer a field or option the schemas would reject.
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 export const REPO = 'Emerxingx/Symplycity';
 export const SITE_URL = 'https://staging.symplycity.com';
@@ -578,6 +578,198 @@ const teamCollection = () => ({
   ],
 });
 
+// --- cities (Head Office only) ------------------------------------------------------------------------
+// Creating a city and assigning its publisher is Head Office work: `cities` is in OWNER_ONLY (scope check), and a
+// city's own publisher may change only publisher, advertise_intro and service_area (CITY_PUBLISHER_FIELDS).
+// The brand colourway, locale and currency are not editable here: a new city starts from the approved Maple Meadows
+// colourway (protected corporate branding). Public text names Canada only, so the country is fixed to CA.
+export const CA_REGION_CODES = [
+  'AB',
+  'BC',
+  'MB',
+  'NB',
+  'NL',
+  'NS',
+  'NT',
+  'NU',
+  'ON',
+  'PE',
+  'QC',
+  'SK',
+  'YT',
+];
+export const CA_TIMEZONES = [
+  'America/Vancouver',
+  'America/Edmonton',
+  'America/Regina',
+  'America/Winnipeg',
+  'America/Toronto',
+  'America/Halifax',
+  'America/St_Johns',
+  'America/Whitehorse',
+  'America/Yellowknife',
+  'America/Iqaluit',
+];
+const cityStarterColourway = () =>
+  JSON.parse(readFileSync('src/content/cities/maple-meadows.json', 'utf8')).colourway;
+
+const citiesCollection = () => ({
+  name: 'cities',
+  label: 'Cities and publications (Head Office only)',
+  folder: 'src/content/cities',
+  format: 'json',
+  extension: 'json',
+  create: true,
+  delete: false,
+  slug: '{{fields.id}}',
+  summary: '{{title_name}} ({{status}})',
+  description:
+    'Head Office only. A new city starts as Planned and appears in the advertiser locator only once it is Selling or Live and has postal prefixes. To retire a city, set it to Paused; cities are never deleted here.',
+  fields: [
+    slugField(
+      'id',
+      'City id',
+      'Lowercase, for example langley. It becomes the address /langley/ and cannot be changed later.',
+    ),
+    str('title_name', 'Publication name', { hint: 'For example Maple Meadows' }),
+    str('display_title', 'Full title', { hint: 'For example SymplyCity: Maple Meadows' }),
+    str('seo_place_label', 'Place name for search results', {
+      hint: 'For example Maple Ridge & Pitt Meadows',
+    }),
+    select('status', 'Status', ['planned', 'selling', 'live', 'paused'], { default: 'planned' }),
+    { name: 'country', label: 'Country', widget: 'hidden', default: 'CA' },
+    select('region', 'Province or territory', CA_REGION_CODES, { default: 'BC' }),
+    { name: 'locale', label: 'Locale', widget: 'hidden', default: 'en-CA' },
+    { name: 'currency', label: 'Currency', widget: 'hidden', default: 'CAD' },
+    select('timezone', 'Time zone', CA_TIMEZONES, { default: 'America/Vancouver' }),
+    {
+      name: 'colourway',
+      label: 'Colourway (approved brand, not editable)',
+      widget: 'hidden',
+      default: cityStarterColourway(),
+    },
+    opt(select('cadence', 'Edition cadence (leave empty until decided)', ['monthly', 'quarterly'])),
+    opt({
+      name: 'rotation',
+      label: 'Zone rotation',
+      widget: 'object',
+      fields: [
+        str('start_month', 'First month (YYYY-MM)', { pattern: ['^\\d{4}-\\d{2}$', 'YYYY-MM'] }),
+        {
+          name: 'sequence',
+          label: 'Zone order',
+          widget: 'list',
+          field: slugField('zone', 'Zone'),
+          min: 1,
+        },
+      ],
+    }),
+    opt({
+      name: 'annual_edition_month',
+      label: 'Annual City Edition month (1 to 12)',
+      widget: 'number',
+      value_type: 'int',
+      min: 1,
+      max: 12,
+    }),
+    {
+      name: 'sales',
+      label: 'Booking dates',
+      widget: 'object',
+      fields: [
+        opt(
+          str('booking_opens', 'Booking opens (YYYY-MM-DD)', {
+            pattern: ['^\\d{4}-\\d{2}-\\d{2}$', 'YYYY-MM-DD'],
+          }),
+        ),
+        opt(
+          str('booking_deadline', 'Booking deadline (YYYY-MM-DD)', {
+            pattern: ['^\\d{4}-\\d{2}-\\d{2}$', 'YYYY-MM-DD'],
+          }),
+        ),
+        opt(
+          str('artwork_deadline', 'Artwork deadline (YYYY-MM-DD)', {
+            pattern: ['^\\d{4}-\\d{2}-\\d{2}$', 'YYYY-MM-DD'],
+          }),
+        ),
+        opt({
+          name: 'target_sold',
+          label: 'Target positions sold',
+          widget: 'number',
+          value_type: 'int',
+          min: 1,
+        }),
+      ],
+    },
+    opt({
+      name: 'youtube',
+      label: 'YouTube (only once the owner has confirmed the channel)',
+      widget: 'object',
+      fields: [
+        str('channel_id', 'Channel id'),
+        {
+          name: 'playlists',
+          label: 'Playlist ids',
+          widget: 'list',
+          field: str('playlist', 'Playlist id'),
+          required: false,
+          default: [],
+        },
+      ],
+    }),
+    {
+      name: 'legacy_hosts',
+      label: 'Older web addresses that redirect here',
+      widget: 'list',
+      field: str('host', 'Host name'),
+      required: false,
+      default: [],
+    },
+    opt(str('disclaimer', 'City disclaimer', { widget: 'text' })),
+    opt({
+      name: 'service_area',
+      label: 'Where this city sells (postal prefixes). The city publisher may edit this.',
+      widget: 'object',
+      fields: [
+        {
+          name: 'postal_prefixes',
+          label: 'Postal prefixes',
+          widget: 'list',
+          field: str('prefix', 'Prefix', {
+            hint: 'Three characters, for example V2X',
+            pattern: ['^[A-Za-z]\\d[A-Za-z]$', 'a Canadian postal prefix like V2X'],
+          }),
+          min: 1,
+          max: 200,
+        },
+      ],
+    }),
+    opt({
+      name: 'publisher',
+      label:
+        'Publisher assignment (who takes advertiser leads). Head Office assigns; the city publisher may edit.',
+      widget: 'object',
+      fields: [
+        str('display_name', 'Publisher display name', {
+          hint: 'Business name only, no personal phone or home address',
+        }),
+        str('lead_email', 'Lead email'),
+        str('booking_url', 'Calendly booking page', {
+          pattern: [
+            '^https://calendly\\.com/[^?#]+$',
+            'a https://calendly.com/ page without a query',
+          ],
+        }),
+      ],
+    }),
+    opt(
+      str('advertise_intro', 'Advertise page introduction (600 characters or fewer)', {
+        widget: 'text',
+      }),
+    ),
+  ],
+});
+
 export function cmsConfig({ cityIds = cities(), siteUrl = SITE_URL } = {}) {
   return {
     backend: {
@@ -610,6 +802,7 @@ export function cmsConfig({ cityIds = cities(), siteUrl = SITE_URL } = {}) {
       bannersCollection(cityIds),
       pagesCollection('site'),
       ...cityIds.map(pagesCollection),
+      citiesCollection(),
       siteDataCollection(),
       teamCollection(),
     ],

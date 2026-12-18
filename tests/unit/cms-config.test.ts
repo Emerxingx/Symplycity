@@ -123,6 +123,7 @@ describe('CMS config matches src/lib/blocks.ts', () => {
       'banners',
       'pages-site',
       'pages-maple-meadows',
+      'cities',
       'site-data',
       'team',
     ]);
@@ -307,5 +308,94 @@ describe('Sveltia accepts the config (found by loading it in the real admin)', (
       }
     };
     walk(cmsConfig({ cityIds: ['maple-meadows'] }), 'config');
+  });
+});
+
+describe('cities collection (Head Office only)', () => {
+  const config = cmsConfig({ cityIds: ['maple-meadows'] });
+  const cities = config.collections.find((c: any) => c.name === 'cities') as any;
+  const names: string[] = cities.fields.map((f: any) => f.name);
+
+  it('covers every key of the city schema, so a CMS save drops nothing', async () => {
+    const { citySchema } = await import('../../src/lib/schemas');
+    expect(names.sort()).toEqual(
+      Object.keys(shapeOf(citySchema as any) ?? (citySchema as any)._zod.def.shape).sort(),
+    );
+  });
+  it('cannot be deleted or given another country, locale or currency, and keeps the approved colourway', () => {
+    expect(cities.delete).toBe(false);
+    const f = (n: string) => cities.fields.find((x: any) => x.name === n);
+    expect(f('country')).toMatchObject({ widget: 'hidden', default: 'CA' });
+    expect(f('locale')).toMatchObject({ widget: 'hidden', default: 'en-CA' });
+    expect(f('currency')).toMatchObject({ widget: 'hidden', default: 'CAD' });
+    expect(f('colourway').widget).toBe('hidden');
+    expect(f('status').default).toBe('planned');
+  });
+  it('offers the same regions as the schema and no US region', async () => {
+    const { CA_REGIONS } = await import('../../src/lib/schemas');
+    const region = cities.fields.find((x: any) => x.name === 'region');
+    expect([...region.options].sort()).toEqual(Object.keys(CA_REGIONS).sort());
+  });
+  it('a city built from the form defaults and required values passes the schema', async () => {
+    const { citySchema } = await import('../../src/lib/schemas');
+    const d = (n: string) => cities.fields.find((x: any) => x.name === n).default;
+    const city = {
+      id: 'langley',
+      title_name: 'Langley',
+      display_title: 'SymplyCity: Langley',
+      seo_place_label: 'Langley',
+      status: d('status'),
+      country: d('country'),
+      region: d('region'),
+      locale: d('locale'),
+      currency: d('currency'),
+      timezone: d('timezone'),
+      colourway: d('colourway'),
+      sales: {},
+    };
+    const parsed = citySchema.safeParse(city);
+    expect(parsed.success, JSON.stringify(parsed.error?.issues)).toBe(true);
+    expect(parsed.data?.cadence).toBeNull(); // an omitted cadence means undecided (decision B1)
+  });
+  it('only the owner creates a city; a publisher edits only their own three fields', async () => {
+    const { violation } = await import('../../scripts/check-cms-scope.mjs');
+    const file = 'src/content/cities/langley.json';
+    expect(violation(file, 'editor', 'langley')).toMatch(/owner-only/);
+    expect(
+      violation(
+        file,
+        'publisher',
+        'langley',
+        () => undefined,
+        () => null,
+      ),
+    ).toMatch(/only the owner adds or removes/);
+    expect(
+      violation(
+        file,
+        'publisher',
+        'langley',
+        () => undefined,
+        () => ['status'],
+      ),
+    ).toMatch(/only publisher/);
+    expect(
+      violation(
+        file,
+        'publisher',
+        'langley',
+        () => undefined,
+        () => ['publisher', 'service_area'],
+      ),
+    ).toBeUndefined();
+    expect(
+      violation(
+        'src/content/cities/maple-meadows.json',
+        'publisher',
+        'langley',
+        () => undefined,
+        () => ['publisher'],
+      ),
+    ).toMatch(/owner-only/);
   });
 });

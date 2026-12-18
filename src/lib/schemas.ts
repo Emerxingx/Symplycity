@@ -126,7 +126,7 @@ export const citySchema = z
     currency: z.enum(['CAD', 'USD']),
     timezone: z.string(),
     colourway: colourwaySchema,
-    cadence: z.enum(['monthly', 'quarterly']).nullable(), // null until decision B1
+    cadence: z.enum(['monthly', 'quarterly']).nullable().default(null), // null until decision B1 (an omitted key means undecided)
     rotation: z
       .object({ start_month: isoMonth, sequence: z.array(slug).min(1) })
       .strict()
