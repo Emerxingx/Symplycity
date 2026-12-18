@@ -682,3 +682,35 @@ describe('editable page text: Advertise', () => {
     );
   });
 });
+
+describe('editable page text: Become a Publisher', () => {
+  const config = cmsConfig({ cityIds: ['maple-meadows'] });
+  const siteData = config.collections.find((c: any) => c.name === 'site-data') as any;
+  const file = siteData.files.find((f: any) => f.name === 'copy-become-a-publisher');
+  it('the form lists exactly the keys of the schema, and the committed text parses', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { publisherCopySchema } = await import('../../src/lib/page-copy');
+    compare(file.fields, shapeOf(publisherCopySchema)!, 'publisher');
+    expect(publisherCopySchema.safeParse(JSON.parse(readFileSync(file.file, 'utf8'))).success).toBe(
+      true,
+    );
+  });
+  it('rejects markup, wrong counts and unknown keys', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { publisherCopySchema } = await import('../../src/lib/page-copy');
+    const load = () => JSON.parse(readFileSync(file.file, 'utf8'));
+    const a = load();
+    a.role.items[0].text = '<i>x</i>';
+    expect(publisherCopySchema.safeParse(a).success).toBe(false);
+    const b = load();
+    b.start.cards.pop();
+    expect(publisherCopySchema.safeParse(b).success).toBe(false);
+    const c = load();
+    c.fees = '$1';
+    expect(publisherCopySchema.safeParse(c).success).toBe(false);
+  });
+  it('is owner-only', async () => {
+    const mod: any = await import('../../scripts/check-cms-scope.mjs');
+    expect(mod.violation(file.file, 'publisher', 'maple-meadows')).toBeDefined();
+  });
+});

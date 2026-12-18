@@ -1,0 +1,136 @@
+{
+  "hero": {
+    "kicker": "Publishers",
+    "title": "Publish your city's story",
+    "lede": "SymplyCity is one community magazine for each city. If you know your community and want to explore publishing in it, we would like to hear from you."
+  },
+  "why": {
+    "kicker": "Why publish",
+    "heading": "A local voice that belongs to your city",
+    "cards": [
+      {
+        "title": "Community connection",
+        "text": "Residents get real local stories and practical advice, told by people who live there."
+      },
+      {
+        "title": "Local business relationships",
+        "text": "Local businesses gain a recognized local brand and their neighbours' trust."
+      },
+      {
+        "title": "Something local that lasts",
+        "text": "A title named for your city, built community by community."
+      }
+    ]
+  },
+  "role": {
+    "kicker": "The role",
+    "heading": "What a publisher does",
+    "items": [
+      {
+        "lead": "Knows the community.",
+        "text": "Builds relationships with local people, groups and leaders."
+      },
+      {
+        "lead": "Finds the stories.",
+        "text": "Every cover and centre story is a local family, person, business or organization, in their own words."
+      },
+      {
+        "lead": "Works with local businesses.",
+        "text": "Introduces the magazine to the businesses that make it free to residents."
+      },
+      {
+        "lead": "Brings each edition together.",
+        "text": "Works with the SymplyCity team on editorial and publication."
+      }
+    ]
+  },
+  "model": {
+    "kicker": "The model",
+    "heading": "One city, four channels",
+    "items": [
+      {
+        "name": "Print magazines",
+        "what": "Twelve monthly editions to homes, one community each month, and one Annual City Edition kept in public places all year.",
+        "status": "Albion Life is published. The Maple Meadows Annual City Edition is planned for January 2027."
+      },
+      {
+        "name": "Digital publishing",
+        "what": "Every edition and story also lives on this website.",
+        "status": "Live today."
+      },
+      {
+        "name": "Social media",
+        "what": "SymplyCity social pages carry each story further.",
+        "status": "Facebook is live; other platforms follow."
+      },
+      {
+        "name": "Video and podcasts",
+        "what": "A YouTube series for each city.",
+        "status": "Planned, not yet in production."
+      }
+    ]
+  },
+  "who": {
+    "kicker": "Who it is for",
+    "heading": "Someone who knows their community",
+    "items": [
+      "Lives in, or knows, the community well.",
+      "Enjoys meeting people and telling their stories.",
+      "Wants to build something local that lasts."
+    ]
+  },
+  "support": {
+    "kicker": "Support and terms",
+    "heading": "What we can say today",
+    "before_link": "You would work with the SymplyCity team at EmerXing Media, under our",
+    "link_label": "editorial standards",
+    "after_link": ". Terms, fees and support are discussed directly; none are published here."
+  },
+  "start": {
+    "kicker": "How to get started",
+    "heading": "Three steps",
+    "cards": [
+      {
+        "title": "Tell us about you",
+        "text": "Send the short form below."
+      },
+      {
+        "title": "We reply by email",
+        "text": "We read it and write back."
+      },
+      {
+        "title": "We talk it through",
+        "text": "If it looks like a fit, we go through the model, standards and terms together."
+      }
+    ]
+  },
+  "magazines": {
+    "kicker": "Our publications",
+    "heading": "The magazines so far"
+  },
+  "faq": {
+    "heading": "Questions",
+    "items": [
+      {
+        "q": "What does a publisher do?",
+        "a": "A publisher brings the magazine to their own city: they meet the people, families, businesses and groups whose stories fill each edition, and work with the local businesses that make a free magazine possible."
+      },
+      {
+        "q": "Do you publish fees, earnings or territories?",
+        "a": "No. None are published on this site. Terms are discussed directly, once we know you and your community."
+      },
+      {
+        "q": "Is my city covered yet?",
+        "a": "SymplyCity starts in British Columbia with Maple Meadows (Maple Ridge and Pitt Meadows). If your city is not listed, tell us: your enquiry helps us decide where to go next."
+      },
+      {
+        "q": "Who will I hear from?",
+        "a": "The SymplyCity team at EmerXing Media, by email."
+      },
+      {
+        "q": "Which standards apply?",
+        "a": "Paid content is always labelled, everyone featured signs a release, children appear only with a parent’s or guardian’s consent, and we never print home addresses. They are on one page: our editorial standards."
+      }
+    ]
+  }
+}

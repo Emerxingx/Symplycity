@@ -12,6 +12,7 @@ import { STANDARDS_HREF } from '../../lib/nav';
 import { organization, ORG_ID, PAGES, webPage } from '../../lib/seo';
 import '../../styles/blocks.css';
 import { COVER_GRID_SIZES } from '../../lib/image-sizes';
+import { publisherCopy as copy } from '../../lib/page-copy';
 
 // Page architecture: publisher opportunity page (owner directive Dec 17). Only approved content: the Brief's
 // mission, model and promise. How a new city is set up is an open decision, so it is not described here.
@@ -60,48 +61,14 @@ const fields = [
 const covers = home.rail.editions.flatMap((e) =>
   e.cover ? [{ cover: e.cover, t: cardText(e) }] : [],
 );
-const channels = [
-  [
-    'Print magazines',
-    'Twelve monthly editions to homes, one community each month, and one Annual City Edition kept in public places all year.',
-    'Albion Life is published. The Maple Meadows Annual City Edition is planned for January 2027.',
-  ],
-  ['Digital publishing', 'Every edition and story also lives on this website.', 'Live today.'],
-  [
-    'Social media',
-    'SymplyCity social pages carry each story further.',
-    'Facebook is live; other platforms follow.',
-  ],
-  ['Video and podcasts', 'A YouTube series for each city.', 'Planned, not yet in production.'],
-] as const;
-const faq = [
-  [
-    'What does a publisher do?',
-    'A publisher brings the magazine to their own city: they meet the people, families, businesses and groups whose stories fill each edition, and work with the local businesses that make a free magazine possible.',
-  ],
-  [
-    'Do you publish fees, earnings or territories?',
-    'No. None are published on this site. Terms are discussed directly, once we know you and your community.',
-  ],
-  [
-    'Is my city covered yet?',
-    'SymplyCity starts in British Columbia with Maple Meadows (Maple Ridge and Pitt Meadows). If your city is not listed, tell us: your enquiry helps us decide where to go next.',
-  ],
-  ['Who will I hear from?', 'The SymplyCity team at EmerXing Media, by email.'],
-  [
-    'Which standards apply?',
-    'Paid content is always labelled, everyone featured signs a release, children appear only with a parent’s or guardian’s consent, and we never print home addresses. They are on one page: our editorial standards.',
-  ],
-] as const;
+const channels = copy.model.items;
+const faq = copy.faq.items;
 ---
 
 <Base page={page} graph={graph} wide>
-  <PageHero band="about" kicker="Publishers">
-    <Fragment slot="title">Publish your city's story</Fragment>
-    <Fragment slot="lede">
-      SymplyCity is one community magazine for each city. If you know your community and want to
-      explore publishing in it, we would like to hear from you.
-    </Fragment>
+  <PageHero band="about" kicker={copy.hero.kicker}>
+    <Fragment slot="title">{copy.hero.title}</Fragment>
+    <Fragment slot="lede">{copy.hero.lede}</Fragment>
     <Fragment slot="actions">
       <a class="cta" href="#enquiry">
         Send a publisher enquiry
@@ -114,23 +81,15 @@ const faq = [
 
   <section class="pg-section" aria-labelledby="s-why">
     <div class="pg-wrap">
-      <p class="kicker">Why publish</p>
-      <h2 id="s-why">A local voice that belongs to your city</h2>
+      <p class="kicker">{copy.why.kicker}</p>
+      <h2 id="s-why">{copy.why.heading}</h2>
       <ol class="pg-cards pg-cards-3">
-        <li>
-          <h3>Community connection</h3>
-          <p>
-            Residents get real local stories and practical advice, told by people who live there.
-          </p>
-        </li>
-        <li>
-          <h3>Local business relationships</h3>
-          <p>Local businesses gain a recognized local brand and their neighbours' trust.</p>
-        </li>
-        <li>
-          <h3>Something local that lasts</h3>
-          <p>A title named for your city, built community by community.</p>
-        </li>
+        {copy.why.cards.map((c) => (
+          <li>
+            <h3>{c.title}</h3>
+            <p>{c.text}</p>
+          </li>
+        ))}
       </ol>
     </div>
   </section>
@@ -139,25 +98,14 @@ const faq = [
     <div class="pg-wrap pg-split is-flip">
       <Figure name="community" ratio="3x2" />
       <div class="pg-prose">
-        <p class="kicker">The role</p>
-        <h2 id="s-does">What a publisher does</h2>
+        <p class="kicker">{copy.role.kicker}</p>
+        <h2 id="s-does">{copy.role.heading}</h2>
         <ul class="pub-list">
-          <li>
-            <strong>Knows the community.</strong> Builds relationships with local people, groups and
-            leaders.
-          </li>
-          <li>
-            <strong>Finds the stories.</strong> Every cover and centre story is a local family,
-            person, business or organization, in their own words.
-          </li>
-          <li>
-            <strong>Works with local businesses.</strong> Introduces the magazine to the businesses
-            that make it free to residents.
-          </li>
-          <li>
-            <strong>Brings each edition together.</strong> Works with the SymplyCity team on
-            editorial and publication.
-          </li>
+          {copy.role.items.map((i) => (
+            <li>
+              <strong>{i.lead}</strong> {i.text}
+            </li>
+          ))}
         </ul>
       </div>
     </div>
@@ -165,10 +113,10 @@ const faq = [
 
   <section class="pg-section pg-dark" aria-labelledby="s-model">
     <div class="pg-wrap">
-      <p class="kicker">The model</p>
-      <h2 id="s-model">One city, four channels</h2>
+      <p class="kicker">{copy.model.kicker}</p>
+      <h2 id="s-model">{copy.model.heading}</h2>
       <ul class="pg-channels">
-        {channels.map(([name, what, status]) => (
+        {channels.map(({ name, what, status }) => (
           <li>
             <h3>{name}</h3>
             <p>{what}</p>
@@ -182,21 +130,20 @@ const faq = [
   <section class="pg-section" aria-labelledby="s-who">
     <div class="pg-wrap pg-split">
       <div class="pg-prose">
-        <p class="kicker">Who it is for</p>
-        <h2 id="s-who">Someone who knows their community</h2>
+        <p class="kicker">{copy.who.kicker}</p>
+        <h2 id="s-who">{copy.who.heading}</h2>
         <ul class="pub-list">
-          <li>Lives in, or knows, the community well.</li>
-          <li>Enjoys meeting people and telling their stories.</li>
-          <li>Wants to build something local that lasts.</li>
+          {copy.who.items.map((i) => (
+            <li>{i}</li>
+          ))}
         </ul>
       </div>
       <div class="pg-prose">
-        <p class="kicker">Support and terms</p>
-        <h2>What we can say today</h2>
+        <p class="kicker">{copy.support.kicker}</p>
+        <h2>{copy.support.heading}</h2>
         <p>
-          You would work with the SymplyCity team at EmerXing Media, under our{' '}
-          <a href={STANDARDS_HREF}>editorial standards</a>. Terms, fees and support are discussed
-          directly; none are published here.
+          {copy.support.before_link} <a href={STANDARDS_HREF}>{copy.support.link_label}</a>
+          {copy.support.after_link}
         </p>
       </div>
     </div>
@@ -204,29 +151,23 @@ const faq = [
 
   <section class="pg-section" aria-labelledby="s-start">
     <div class="pg-wrap">
-      <p class="kicker">How to get started</p>
-      <h2 id="s-start">Three steps</h2>
+      <p class="kicker">{copy.start.kicker}</p>
+      <h2 id="s-start">{copy.start.heading}</h2>
       <ol class="pg-cards pg-cards-3">
-        <li>
-          <h3>Tell us about you</h3>
-          <p>Send the short form below.</p>
-        </li>
-        <li>
-          <h3>We reply by email</h3>
-          <p>We read it and write back.</p>
-        </li>
-        <li>
-          <h3>We talk it through</h3>
-          <p>If it looks like a fit, we go through the model, standards and terms together.</p>
-        </li>
+        {copy.start.cards.map((c) => (
+          <li>
+            <h3>{c.title}</h3>
+            <p>{c.text}</p>
+          </li>
+        ))}
       </ol>
     </div>
   </section>
 
   <section class="pg-section" aria-labelledby="s-mags">
     <div class="pg-wrap">
-      <p class="kicker">Our publications</p>
-      <h2 id="s-mags">The magazines so far</h2>
+      <p class="kicker">{copy.magazines.kicker}</p>
+      <h2 id="s-mags">{copy.magazines.heading}</h2>
       <ul class="pg-covers">
         {covers.map(({ cover, t }) => (
           <li>
@@ -244,8 +185,8 @@ const faq = [
 
   <section class="block faq" aria-labelledby="faq-heading">
     <div class="block-inner measure">
-      <h2 id="faq-heading">Questions</h2>
-      {faq.map(([q, a]) => (
+      <h2 id="faq-heading">{copy.faq.heading}</h2>
+      {faq.map(({ q, a }) => (
         <details name="faq">
           <summary>{q}</summary>
           <p>{a}</p>
