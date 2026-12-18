@@ -1,0 +1,26 @@
+// `sizes` for images that sit in a layout grid, derived from the CSS rather than guessed, so the browser picks a
+// file at least as wide as the slot (D19). Keep these in step with tokens.css (--page-margin, --gutter, --container)
+// and page.css (.pg-covers). tests/unit/image-sizes.test.ts recomputes the slot from the same numbers.
+//
+// Breakpoints and values (rem): width >= 90em: margin 2.5, gutter 2; >= 64em: margin 2.5, gutter 1.5;
+// >= 48em: margin 1.5, gutter 1.25; below: margin 1, gutter 1. The page wrap is capped at 87.5rem and its padding is
+// inside that cap (border-box), so a slot's width is (min(100vw, 87.5rem) - 2 x margin - gutters) / columns.
+// 100vw includes any scrollbar, so the slot is read at most about 1% wide, which only ever picks a larger file.
+
+/** The cover grid (.pg-covers): 2 columns below 64em, 4 columns from 64em. */
+export const COVER_GRID_SIZES = [
+  '(width >= 90em) calc((min(100vw, 87.5rem) - 5rem - 6rem) / 4)', // 3 gutters of 2rem
+  '(width >= 64em) calc((min(100vw, 87.5rem) - 5rem - 4.5rem) / 4)', // 3 gutters of 1.5rem
+  '(width >= 48em) calc((100vw - 3rem - 1.25rem) / 2)',
+  'calc((100vw - 2rem - 1rem) / 2)',
+].join(', ');
+
+/** The same slot in CSS pixels, for tests. `rem` is 16 px. */
+export function coverSlotPx(viewportPx: number): number {
+  const em = viewportPx / 16;
+  const wrap = Math.min(viewportPx, 87.5 * 16);
+  if (em >= 90) return (wrap - 80 - 96) / 4;
+  if (em >= 64) return (wrap - 80 - 72) / 4;
+  if (em >= 48) return (viewportPx - 48 - 20) / 2;
+  return (viewportPx - 32 - 16) / 2;
+}

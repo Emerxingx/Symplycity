@@ -16,6 +16,7 @@ import LeadForm from '../../components/advertise/LeadForm.astro';
 import { BOOK_HREF, STANDARDS_HREF } from '../../lib/nav';
 import { organization, PAGES, webPage, website } from '../../lib/seo';
 import { site } from '../../lib/site';
+import { COVER_GRID_SIZES } from '../../lib/image-sizes';
 
 const page = PAGES.advertiseNational;
 const graph = [organization(), website(), webPage(page)];
@@ -163,7 +164,7 @@ const faq = [
         {covers.map(({ cover, t }) => (
           <li>
             <figure>
-              <BlockImage image={cover} sizes="(width >= 64em) min(19rem, 23vw), 45vw" />
+              <BlockImage image={cover} sizes={COVER_GRID_SIZES} />
               <figcaption>
                 {t.title}, {t.edition}
               </figcaption>

@@ -11,6 +11,7 @@ import { PHONE_ERROR, PHONE_PATTERN } from '../../lib/phone';
 import { STANDARDS_HREF } from '../../lib/nav';
 import { organization, ORG_ID, PAGES, webPage } from '../../lib/seo';
 import '../../styles/blocks.css';
+import { COVER_GRID_SIZES } from '../../lib/image-sizes';
 
 // Page architecture: publisher opportunity page (owner directive Dec 17). Only approved content: the Brief's
 // mission, model and promise. How a new city is set up is an open decision, so it is not described here.
@@ -229,7 +230,7 @@ const faq = [
         {covers.map(({ cover, t }) => (
           <li>
             <figure>
-              <BlockImage image={cover} sizes="(width >= 64em) min(19rem, 23vw), 45vw" />
+              <BlockImage image={cover} sizes={COVER_GRID_SIZES} />
               <figcaption>
                 {t.title}, {t.edition}
               </figcaption>
