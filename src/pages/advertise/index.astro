@@ -108,6 +108,9 @@ const faq = copy.faq.items;
               <BlockImage image={cover} sizes={COVER_GRID_SIZES} />
               <figcaption>
                 {t.title}, {t.edition}
+                {t.preview && (
+                  <span class="cap-preview"> · Preview{t.coming ? `, ${t.coming}` : ''}</span>
+                )}
               </figcaption>
             </figure>
           </li>
