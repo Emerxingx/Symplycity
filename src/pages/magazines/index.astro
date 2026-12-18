@@ -55,7 +55,7 @@ const titles = [
       <ul class="ph-covers">
         {covers.map((e) => (
           <li>
-            <BlockImage image={e.cover!} sizes="(width < 64em) 30vw, 11rem" />
+            <BlockImage image={e.cover!} sizes="(width < 64em) min(8rem, 27vw), 11rem" />
           </li>
         ))}
       </ul>
