@@ -16,3 +16,4 @@
 /.github/cms-scope.json             @Emerxingx
 /scripts/check-cms-scope.mjs        @Emerxingx
 /scripts/check-link-codes.mjs       @Emerxingx
+/src/data/approved-pdfs.json        @Emerxingx

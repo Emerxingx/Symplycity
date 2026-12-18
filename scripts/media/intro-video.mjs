@@ -10,12 +10,37 @@ import { resolve } from 'node:path';
 const M = 'C:/dev/symplycity-planning/media-library/masters-selected';
 const OUT = 'C:/dev/symplycity-planning/media-library/social-kit/video';
 mkdirSync(OUT, { recursive: true });
-const jpg = async (f, w, h) => 'data:image/jpeg;base64,' + (await sharp(f).resize(w, h, { fit: 'cover' }).jpeg({ quality: 82 }).toBuffer()).toString('base64');
+const jpg = async (f, w, h) =>
+  'data:image/jpeg;base64,' +
+  (await sharp(f).resize(w, h, { fit: 'cover' }).jpeg({ quality: 82 }).toBuffer()).toString(
+    'base64',
+  );
 const photos = {};
-for (const n of ['pitt-meadows-fields-mountains', 'maple-ridge-lake-reflection', 'fraser-river-boats-bridge', 'kanaka-creek-wetland', 'pitt-meadows-fields-red-trees', 'pitt-meadows-autumn-trees'])
+for (const n of [
+  'pitt-meadows-fields-mountains',
+  'maple-ridge-lake-reflection',
+  'fraser-river-boats-bridge',
+  'kanaka-creek-wetland',
+  'pitt-meadows-fields-red-trees',
+  'pitt-meadows-autumn-trees',
+])
   photos[n] = await jpg(`${M}/${n}.jpg`, 1400, 788);
-const cover = 'data:image/jpeg;base64,' + (await sharp(resolve('src/assets/promo/maple-meadows-2027-annual-promo-cover.jpg')).resize(null, 640).jpeg({ quality: 85 }).toBuffer()).toString('base64');
-const seal = 'data:image/png;base64,' + (await sharp(resolve('src/assets/brand/symplycity-seal.svg'), { density: 300 }).resize(400, 400).png().toBuffer()).toString('base64');
+const cover =
+  'data:image/jpeg;base64,' +
+  (
+    await sharp(resolve('src/assets/promo/maple-meadows-2027-annual-promo-cover.jpg'))
+      .resize(null, 640)
+      .jpeg({ quality: 85 })
+      .toBuffer()
+  ).toString('base64');
+const seal =
+  'data:image/png;base64,' +
+  (
+    await sharp(resolve('src/assets/brand/symplycity-seal.svg'), { density: 300 })
+      .resize(400, 400)
+      .png()
+      .toBuffer()
+  ).toString('base64');
 const font = (f) => readFileSync(resolve('src/assets/fonts', f)).toString('base64');
 const html = `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1280" height="720"></canvas><script>
 const P=${JSON.stringify(photos)},COVER=${JSON.stringify(cover)},SEAL=${JSON.stringify(seal)};

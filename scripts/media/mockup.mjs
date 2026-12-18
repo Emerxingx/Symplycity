@@ -17,17 +17,36 @@ for (const c of covers) {
   const base = await sharp(`${dir}/${c.file}`).resize({ height: c.h }).png().toBuffer();
   const meta = await sharp(base).metadata();
   const shadow = await sharp({
-    create: { width: meta.width, height: meta.height, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0.35 } },
+    create: {
+      width: meta.width,
+      height: meta.height,
+      channels: 4,
+      background: { r: 0, g: 0, b: 0, alpha: 0.35 },
+    },
   })
-    .extend({ top: 60, bottom: 60, left: 60, right: 60, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .extend({
+      top: 60,
+      bottom: 60,
+      left: 60,
+      right: 60,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
     .blur(22)
     .png()
     .toBuffer();
-  const rotate = (b) => sharp(b).rotate(c.rot, { background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+  const rotate = (b) =>
+    sharp(b)
+      .rotate(c.rot, { background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .png()
+      .toBuffer();
   const [s, p] = await Promise.all([rotate(shadow), rotate(base)]);
   const sm = await sharp(s).metadata();
   const pm = await sharp(p).metadata();
-  layers.push({ input: s, left: Math.round(c.x - (sm.width - pm.width) / 2 + 12), top: Math.round(c.y - (sm.height - pm.height) / 2 + 22) });
+  layers.push({
+    input: s,
+    left: Math.round(c.x - (sm.width - pm.width) / 2 + 12),
+    top: Math.round(c.y - (sm.height - pm.height) / 2 + 22),
+  });
   layers.push({ input: p, left: c.x, top: c.y });
 }
 await sharp({ create: { width: W, height: H, channels: 3, background: '#f4f4f4' } })

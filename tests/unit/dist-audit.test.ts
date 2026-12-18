@@ -65,6 +65,49 @@ const notFound = { '404.html': page('/404.html') };
 // Each case spawns a node process; under a loaded machine that can pass 5 s. This is a runtime budget,
 // not an assertion: every expectation is unchanged (QA, Dec 15).
 describe('dist audit', { timeout: 30_000 }, () => {
+  describe('magazine PDFs stay out of the public output unless approved (SC-ED-PDF-01)', () => {
+    const approved = (name: string, list: string[]) => {
+      const f = join(root, `${name}-approved.json`);
+      writeFileSync(f, JSON.stringify({ approved: list }));
+      return { APPROVED_PDFS_JSON: f };
+    };
+    const pages = { 'index.html': page('/'), ...notFound };
+    it('fails a draft, scheduled or rights-blocked PDF that reached dist', () => {
+      const r = audit(
+        'pdf-bad',
+        { ...pages, 'editions/langley/draft.pdf': '%PDF' },
+        ['/'],
+        approved('pdf-bad', []),
+      );
+      expect(r.out).toContain('[pdf] /editions/langley/draft.pdf');
+      expect(r.code).toBe(1);
+    });
+    it('passes a PDF the owner has listed, and fails its sibling that is not listed', () => {
+      const list = approved('pdf-ok', ['/editions/langley/2027-01.pdf']);
+      const ok = audit('pdf-ok', { ...pages, 'editions/langley/2027-01.pdf': '%PDF' }, ['/'], list);
+      expect(ok.out).toContain('0 errors');
+      const both = audit(
+        'pdf-both',
+        {
+          ...pages,
+          'editions/langley/2027-01.pdf': '%PDF',
+          'editions/langley/2027-02.pdf': '%PDF',
+        },
+        ['/'],
+        list,
+      );
+      expect(both.out).toContain('[pdf] /editions/langley/2027-02.pdf');
+      expect(both.code).toBe(1);
+    });
+    it('passes a site with no PDF, and the committed list is empty until the owner approves a release', async () => {
+      expect(audit('pdf-none', pages, ['/'], approved('pdf-none', [])).code).toBe(0);
+      const { readFileSync } = await import('node:fs');
+      expect(JSON.parse(readFileSync('src/data/approved-pdfs.json', 'utf8'))).toEqual({
+        approved: [],
+      });
+    });
+  });
+
   it('passes a page that follows every rule', () => {
     const r = audit('clean', { 'index.html': page('/'), ...notFound }, ['/']);
     expect(r.out).toContain('0 errors');

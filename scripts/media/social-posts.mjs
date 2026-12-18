@@ -11,29 +11,122 @@ mkdirSync(OUT, { recursive: true });
 const fonts = resolve('src/assets/fonts').replace(/\\/g, '/');
 const seal = resolve('src/assets/brand/symplycity-seal.svg').replace(/\\/g, '/');
 const launch = [
-  { id: 'vision', photo: 'maple-ridge-lake-reflection', label: 'Our vision', head: 'The trusted local voice of every city we serve.', sub: 'Across British Columbia and Canada.' },
-  { id: 'one-magazine', photo: 'kanaka-creek-wetland', label: 'Our mission', head: 'One magazine for each city, built community by community.', sub: 'Twelve monthly editions reach homes, each month in a different community.' },
-  { id: 'maple-meadows', photo: 'fraser-river-boats-bridge', label: 'Current title', head: 'Maple Meadows', sub: 'Maple Ridge and Pitt Meadows, BC. December 2026 edition: Albion and Kanaka Creek.' },
-  { id: 'your-story', photo: 'pitt-meadows-fields-red-trees', label: 'Your Story', head: 'The cover and centre story always belong to a local family, person, business or organization.', sub: 'Told in their own words.' },
-  { id: 'businesses', photo: 'pitt-meadows-autumn-trees', label: 'For businesses and publishers', head: "Local businesses grow by earning their neighbours' trust.", sub: 'Advertise With Us. Become a Publisher. symplycity.com' },
+  {
+    id: 'vision',
+    photo: 'maple-ridge-lake-reflection',
+    label: 'Our vision',
+    head: 'The trusted local voice of every city we serve.',
+    sub: 'Across British Columbia and Canada.',
+  },
+  {
+    id: 'one-magazine',
+    photo: 'kanaka-creek-wetland',
+    label: 'Our mission',
+    head: 'One magazine for each city, built community by community.',
+    sub: 'Twelve monthly editions reach homes, each month in a different community.',
+  },
+  {
+    id: 'maple-meadows',
+    photo: 'fraser-river-boats-bridge',
+    label: 'Current title',
+    head: 'Maple Meadows',
+    sub: 'Maple Ridge and Pitt Meadows, BC. December 2026 edition: Albion and Kanaka Creek.',
+  },
+  {
+    id: 'your-story',
+    photo: 'pitt-meadows-fields-red-trees',
+    label: 'Your Story',
+    head: 'The cover and centre story always belong to a local family, person, business or organization.',
+    sub: 'Told in their own words.',
+  },
+  {
+    id: 'businesses',
+    photo: 'pitt-meadows-autumn-trees',
+    label: 'For businesses and publishers',
+    head: "Local businesses grow by earning their neighbours' trust.",
+    sub: 'Advertise With Us. Become a Publisher. symplycity.com',
+  },
 ];
 // 30-day calendar graphics (coordination/SOCIAL-CONTENT-CALENDAR-30-DAY.md). Approved wording only. Run: node scripts/media/social-posts.mjs calendar
 const calendar = [
-  { id: 'd01-welcome', photo: 'maple-ridge-lake-reflection', label: 'Welcome', head: 'Thank you for following SymplyCity.', sub: 'Watch our two-minute introduction on YouTube.' },
-  { id: 'd02-december-edition', photo: 'kanaka-creek-wetland', label: 'Maple Meadows', head: 'December 2026: Albion and Kanaka Creek.', sub: 'Maple Ridge, BC.' },
-  { id: 'd05-holiday', photo: 'pitt-meadows-fields-mountains', label: 'Season\u2019s greetings', head: 'Warm wishes from SymplyCity to every community we serve.', sub: 'Published by EmerXing Media.' },
-  { id: 'd08-year-end', photo: 'fraser-river-boats-bridge', label: 'Thank you', head: 'Thank you for a year of local stories.', sub: 'Your City. Your Community. Your Story.' },
-  { id: 'd10-your-story', photo: 'pitt-meadows-fields-red-trees', label: 'Your Story', head: 'How a local story becomes the cover story.', sub: 'Told in their own words, never a display ad.' },
-  { id: 'd11-advertise', photo: 'pitt-meadows-autumn-trees', label: 'Advertise With Us', head: 'A recognized local brand across the city.', sub: 'In print, on video and on social. symplycity.com' },
-  { id: 'd15-publisher', photo: 'maple-ridge-lake-reflection', label: 'Become a Publisher', head: 'Bring SymplyCity to your city.', sub: 'One magazine for each city. symplycity.com' },
-  { id: 'd16-nominate', photo: 'kanaka-creek-wetland', label: 'Your Story', head: 'Know a local story that deserves to be told?', sub: 'Tell us about a family, person, business or organization.' },
-  { id: 'd21-paid-marked', photo: 'pitt-meadows-autumn-trees', label: 'Our promise', head: 'Paid content is always marked as paid.', sub: 'Stories come before sales.' },
-  { id: 'd23-monthly', photo: 'fraser-river-boats-bridge', label: 'Monthly editions', head: 'Twelve editions a year, each month in a different community.', sub: 'One magazine for each city.' },
+  {
+    id: 'd01-welcome',
+    photo: 'maple-ridge-lake-reflection',
+    label: 'Welcome',
+    head: 'Thank you for following SymplyCity.',
+    sub: 'Watch our two-minute introduction on YouTube.',
+  },
+  {
+    id: 'd02-december-edition',
+    photo: 'kanaka-creek-wetland',
+    label: 'Maple Meadows',
+    head: 'December 2026: Albion and Kanaka Creek.',
+    sub: 'Maple Ridge, BC.',
+  },
+  {
+    id: 'd05-holiday',
+    photo: 'pitt-meadows-fields-mountains',
+    label: 'Season\u2019s greetings',
+    head: 'Warm wishes from SymplyCity to every community we serve.',
+    sub: 'Published by EmerXing Media.',
+  },
+  {
+    id: 'd08-year-end',
+    photo: 'fraser-river-boats-bridge',
+    label: 'Thank you',
+    head: 'Thank you for a year of local stories.',
+    sub: 'Your City. Your Community. Your Story.',
+  },
+  {
+    id: 'd10-your-story',
+    photo: 'pitt-meadows-fields-red-trees',
+    label: 'Your Story',
+    head: 'How a local story becomes the cover story.',
+    sub: 'Told in their own words, never a display ad.',
+  },
+  {
+    id: 'd11-advertise',
+    photo: 'pitt-meadows-autumn-trees',
+    label: 'Advertise With Us',
+    head: 'A recognized local brand across the city.',
+    sub: 'In print, on video and on social. symplycity.com',
+  },
+  {
+    id: 'd15-publisher',
+    photo: 'maple-ridge-lake-reflection',
+    label: 'Become a Publisher',
+    head: 'Bring SymplyCity to your city.',
+    sub: 'One magazine for each city. symplycity.com',
+  },
+  {
+    id: 'd16-nominate',
+    photo: 'kanaka-creek-wetland',
+    label: 'Your Story',
+    head: 'Know a local story that deserves to be told?',
+    sub: 'Tell us about a family, person, business or organization.',
+  },
+  {
+    id: 'd21-paid-marked',
+    photo: 'pitt-meadows-autumn-trees',
+    label: 'Our promise',
+    head: 'Paid content is always marked as paid.',
+    sub: 'Stories come before sales.',
+  },
+  {
+    id: 'd23-monthly',
+    photo: 'fraser-river-boats-bridge',
+    label: 'Monthly editions',
+    head: 'Twelve editions a year, each month in a different community.',
+    sub: 'One magazine for each city.',
+  },
 ];
 const posts = CAL ? calendar : launch;
 const b = await chromium.launch({ channel: 'msedge' });
 for (const p of posts) {
-  await sharp(`${M}/${p.photo}.jpg`).resize(1080, 1080, { fit: 'cover' }).jpeg({ quality: 90 }).toFile(`${OUT}/_${p.id}.jpg`);
+  await sharp(`${M}/${p.photo}.jpg`)
+    .resize(1080, 1080, { fit: 'cover' })
+    .jpeg({ quality: 90 })
+    .toFile(`${OUT}/_${p.id}.jpg`);
   const html = `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:'SC Serif';src:url('file:///${fonts}/source-serif-4-latin-wght-normal.woff2');font-weight:200 900}
 @font-face{font-family:'SC Sans';src:url('file:///${fonts}/dm-sans-latin-wght-normal.woff2');font-weight:100 1000}
@@ -46,8 +139,11 @@ for (const p of posts) {
 <div class="f"><img src="file:///${seal}"><div><div class="n">S<i>y</i>mpl<i>y</i>Cit<i>y</i></div><div class="k"><i>Y</i>our City. <i>Y</i>our Community. <i>Y</i>our Story.</div></div></div>`;
   writeFileSync(`${OUT}/_${p.id}.html`, html);
   const pg = await b.newPage({ viewport: { width: 1080, height: 1080 } });
-  await pg.goto(`file:///${OUT}/_${p.id}.html`); await pg.waitForTimeout(1000);
-  await pg.screenshot({ path: `${OUT}/${p.id}.png` }); await pg.close();
+  await pg.goto(`file:///${OUT}/_${p.id}.html`);
+  await pg.waitForTimeout(1000);
+  await pg.screenshot({ path: `${OUT}/${p.id}.png` });
+  await pg.close();
   await sharp(`${OUT}/${p.id}.png`).jpeg({ quality: 92 }).toFile(`${OUT}/post-${p.id}.jpg`);
 }
-await b.close(); console.log('ok');
+await b.close();
+console.log('ok');

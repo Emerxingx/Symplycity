@@ -56,38 +56,49 @@ export function checkCodes(base, head) {
   return problems;
 }
 
-const read = (text) => (text ? JSON.parse(text) : null);
-
+/** Any failure to read the base or the proposed files stops the check: a broken comparison must never look like a pass. */
 function load(baseRef) {
+  const git = (...args) =>
+    execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  try {
+    git('rev-parse', '--verify', '--quiet', `${baseRef}^{commit}`);
+  } catch {
+    throw new Error(
+      `the base "${baseRef}" is not a commit in this repository (shallow clone or wrong name)`,
+    );
+  }
+  const parse = (text, where) => {
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      throw new Error(`${where} is not valid JSON: ${e.message}`, { cause: e });
+    }
+  };
   const base = {};
   const head = {};
-  let names;
-  try {
-    names = execFileSync('git', ['ls-tree', '--name-only', baseRef, `${DIR}/`], {
-      encoding: 'utf8',
-    })
-      .split('\n')
-      .filter((n) => n.endsWith('.json'))
-      .map((n) => n.slice(DIR.length + 1));
-  } catch {
-    names = [];
-  }
-  for (const n of names) {
-    try {
-      base[n] = read(execFileSync('git', ['show', `${baseRef}:${DIR}/${n}`], { encoding: 'utf8' }));
-    } catch {
-      base[n] = null;
-    }
-  }
+  // An empty list here is a valid base with no register yet (the first introduction); a git failure is not.
+  const names = git('ls-tree', '--name-only', baseRef, `${DIR}/`)
+    .split('\n')
+    .filter((n) => n.endsWith('.json'))
+    .map((n) => n.slice(DIR.length + 1));
+  for (const n of names)
+    base[n] = parse(git('show', `${baseRef}:${DIR}/${n}`), `${baseRef}:${DIR}/${n}`);
   const nowNames = existsSync(DIR) ? readdirSync(DIR).filter((n) => n.endsWith('.json')) : [];
-  for (const n of nowNames) head[n] = read(readFileSync(`${DIR}/${n}`, 'utf8'));
+  for (const n of nowNames) head[n] = parse(readFileSync(`${DIR}/${n}`, 'utf8'), `${DIR}/${n}`);
   return { base, head };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const i = process.argv.indexOf('--base');
   const ref = i > 0 ? process.argv[i + 1] : 'HEAD^1';
-  const { base, head } = load(ref);
+  let base;
+  let head;
+  try {
+    ({ base, head } = load(ref));
+  } catch (e) {
+    console.error(`Cannot compare the printed link codes with ${ref}: ${e.message}`);
+    process.exit(2);
+  }
   const problems = checkCodes(base, head);
   if (problems.length) {
     console.error(

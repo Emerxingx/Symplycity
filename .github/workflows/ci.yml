@@ -77,5 +77,11 @@ jobs:
       # The script comes from the base branch so a PR cannot loosen its own check.
       - name: Printed codes are never removed
         run: |
-          git show "HEAD^1:scripts/check-link-codes.mjs" > "$RUNNER_TEMP/check-link-codes.mjs" 2>/dev/null || cp scripts/check-link-codes.mjs "$RUNNER_TEMP/"
+          git rev-parse --verify --quiet HEAD^1 > /dev/null || { echo "no base commit to compare with"; exit 1; }
+          if git cat-file -e "HEAD^1:scripts/check-link-codes.mjs" 2>/dev/null; then
+            git show "HEAD^1:scripts/check-link-codes.mjs" > "$RUNNER_TEMP/check-link-codes.mjs"
+          else
+            echo "the base has no copy of the check yet: this change introduces it, so its own copy is used once"
+            cp scripts/check-link-codes.mjs "$RUNNER_TEMP/"
+          fi
           node "$RUNNER_TEMP/check-link-codes.mjs" --base HEAD^1

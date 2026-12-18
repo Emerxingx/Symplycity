@@ -18,6 +18,15 @@ const text = (max: number) =>
     .max(max)
     .refine((s) => !/[<>]/.test(s), 'plain text only (no < or >)');
 
+/** A real calendar day: 2028-02-29 exists, 2027-02-29 and 2027-04-31 do not. */
+export function isRealDate(value: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!m) return false;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const t = new Date(Date.UTC(y, mo - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d;
+}
+
 export const EDITION_STATUSES = [
   'draft',
   'in_review',
@@ -29,6 +38,8 @@ export const EDITION_STATUSES = [
 export const editionRecordSchema = z
   .object({
     city: slug,
+    /** The publication within the city. Usually the city id; a second publication sharing the city has its own id. */
+    publication: slug,
     month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'YYYY-MM'),
     edition_type: z.enum(['monthly', 'annual']),
     title: text(80),
@@ -38,6 +49,7 @@ export const editionRecordSchema = z
     release_date: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD')
+      .refine(isRealDate, 'not a real calendar date')
       .optional(),
     cover: imageSchema.optional(),
     /** The magazine PDF: /editions/<city>/<file>.pdf, uploaded through the CMS. */
@@ -74,3 +86,10 @@ export function publicEditions(records: readonly EditionRecord[], today: string,
     .filter((e) => isPublic(e, today) && (!city || e.city === city))
     .sort((a, b) => b.month.localeCompare(a.month) || a.city.localeCompare(b.city));
 }
+
+/**
+ * The file name of an edition (without .json), unique per city, publication, month and type: a monthly and an annual
+ * edition of the same month, or two publications sharing a city, never collide. Mirrors the CMS path template.
+ */
+export const editionFileName = (e: Pick<EditionRecord, 'publication' | 'month' | 'edition_type'>) =>
+  `${e.publication}-${e.month}-${e.edition_type}`;

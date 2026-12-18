@@ -1160,8 +1160,8 @@ const storiesCollection = (city) => ({
 
 // --- editions (the city's publisher or Head Office) -------------------------------------------------------
 // One file per edition: src/content/editions/<city>/<YYYY-MM>.json. The cover goes through the image pipeline (under
-// src/assets/media/<city>/ so the scope check holds a publisher to their city); the PDF is stored under public/editions/
-// and is uploaded by Head Office only (the scope check treats public/ as not content). Not yet wired to the rail or the
+// src/assets/media/<city>/ so the scope check holds a publisher to their city); a PDF would be stored under public/editions/
+// and is NOT uploadable here (see the pdf field). Not yet wired to the rail or the
 // reader: see src/lib/edition-records.ts.
 const editionsCollection = (cityIds) => ({
   name: 'editions',
@@ -1169,14 +1169,19 @@ const editionsCollection = (cityIds) => ({
   description:
     'A draft or in-review edition is never public. Scheduled editions go public on their release date at the next site rebuild.',
   folder: 'src/content/editions',
-  path: '{{city}}/{{month}}',
+  path: '{{city}}/{{publication}}-{{month}}-{{edition_type}}',
   format: 'json',
   extension: 'json',
   create: true,
-  slug: '{{city}}-{{month}}',
+  slug: '{{city}}-{{publication}}-{{month}}-{{edition_type}}',
   summary: '{{title}} ({{month}}, {{status}})',
   fields: [
     select('city', 'City', cityIds),
+    slugField(
+      'publication',
+      'Publication id',
+      'Usually the same as the city id. A second publication in the same city needs its own id.',
+    ),
     str('month', 'Month (YYYY-MM)', { pattern: ['^\\d{4}-(0[1-9]|1[0-2])$', 'YYYY-MM'] }),
     select('edition_type', 'Edition type', ['monthly', 'annual'], { default: 'monthly' }),
     str('title', 'Publication title', { hint: 'For example SymplyCity: Maple Meadows' }),
@@ -1190,14 +1195,10 @@ const editionsCollection = (cityIds) => ({
       }),
     ),
     opt(image('cover', 'Cover')),
-    opt({
-      name: 'pdf',
-      label: 'Magazine PDF (Head Office uploads; the path is /editions/<city>/<file>.pdf)',
-      widget: 'file',
-      media_folder: '/public/editions',
-      public_folder: '/editions',
-      choose_url: false,
-    }),
+    // PDF UPLOADS ARE OFF (SC-ED-PDF-01): a file in public/ is public once deployed, and an edition record cannot hold it
+    // back. The field stays in the record but is hidden, so no editor can add or change a PDF here. A PDF reaches the public
+    // output only if its address is on the owner's list in src/data/approved-pdfs.json (dist-audit rule `pdf`).
+    { name: 'pdf', label: 'Magazine PDF (uploads disabled)', widget: 'hidden', required: false },
     opt(str('description', 'Edition description (300 characters or fewer)', { widget: 'text' })),
     {
       name: 'articles',

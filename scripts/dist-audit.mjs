@@ -413,6 +413,18 @@ for (const [path, file] of built) {
     if (allowed && !allowed.test(path)) report('js', path, `${s[1]} outside its pages`);
   }
 }
+// Magazine PDFs (SC-ED-PDF-01): a file in public/ is public the moment it is deployed, whatever its edition record says.
+// So no PDF may reach the public output unless the owner has listed its address in src/data/approved-pdfs.json.
+const approvedPdfs = JSON.parse(
+  readFileSync(process.env.APPROVED_PDFS_JSON ?? 'src/data/approved-pdfs.json', 'utf8'),
+).approved;
+for (const f of readdirSync(DIST, { recursive: true }).map((x) => String(x).split(sep).join('/')))
+  if (/\.pdf$/i.test(f) && !approvedPdfs.includes(`/${f}`))
+    report(
+      'pdf',
+      `/${f}`,
+      'a PDF in the public output that is not on the approved release list (src/data/approved-pdfs.json)',
+    );
 const maps = readdirSync(DIST, { recursive: true }).filter((f) => String(f).endsWith('.map'));
 if (maps.length) report('hygiene', 'dist', `source maps: ${maps.join(', ')}`);
 
