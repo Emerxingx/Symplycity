@@ -17,7 +17,9 @@ const SHOT = { animations: 'disabled', maxDiffPixelRatio: 0.01 } as const;
 
 for (const v of WIDTHS) {
   test.describe(`approved baseline at ${v.name}`, () => {
-    test.use({ viewport: { width: v.width, height: v.height } });
+    // Reduced motion keeps the static grid still. Without it the six-card static grid drifts stepwise after 4 s (SC-RAIL-STATIC-01), which
+    // moved the rail under the screenshot and was mistaken for a design change (SC-POLISH-DIFF-01). The approved look is the still state.
+    test.use({ viewport: { width: v.width, height: v.height }, reducedMotion: 'reduce' });
 
     // SUPERSEDED by owner directive SC-NAV-01 (Dec 18): the hamburger masthead and Menu panel no longer exist. The committed
     // snapshots are KEPT UNCHANGED (never regenerated to pass); these two are skipped until the owner approves new masthead
