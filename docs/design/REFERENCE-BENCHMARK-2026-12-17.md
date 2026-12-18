@@ -27,3 +27,35 @@
 | City finder / publication directory with search | Search page exists; a city filter waits for a second published city |
 | Distinct advertiser and publisher journeys in header or CTAs | In the Menu and footer; homepage panels exist; no header buttons (owner masthead decision) |
 | Static cover grid as a fallback | Yes (MODE A) |
+
+## Rendered tablet and phone pass (Dec 18, 2026)
+
+Closes the open item above. The four sites were loaded read-only in Microsoft Edge (Playwright, no clicks, no forms, no
+sign-in, cookie banners left alone) at three widths with real viewport emulation: 1440 x 900 desktop, 820 x 1100 tablet,
+390 x 844 phone (touch, mobile). All four answered 200 at every width. Screenshots are third-party pages and are kept
+**outside the repository**. Observations only; nothing was copied.
+
+| Site | Phone (390) | Tablet (820) / desktop (1440) |
+| --- | --- | --- |
+| Broadsheet | Full-bleed photograph, wordmark, one large serif statement, then "select a location" with a plain two-column city list. No navigation bar or menu button in the first screen. | Same structure at both widths. No horizontal overflow at 390; a 15 px overflow at 1440 and 820 (page 1425 and 805 px wide inside 1440 and 820). |
+| Best Version Media | Wordmark left, two-line menu icon right, big plain headline, one dark button ("View Our Services"). A cookie panel covers the lower half of the first screen. | A full header with Find Your Publication, View Our Services, Become A Publisher, Submit Content and a separate Advertise button remains in the page at every width (a menu control is present). No overflow. |
+| N2 Company | Rounded photo hero with slider arrows and dots, one pill button ("Join Us"), a round search button and a round dark **grid-dots menu button** top right with no text label. | Text bar (About, Brands, Advertise, Philanthropy, Articles) plus Become an Owner. **Horizontal overflow at 1440 (page 1520 px) and 820 (935 px)**; at 390 the page is 410 px wide. |
+| City Lifestyle | Italic tagline, centred wordmark, three text links under it (Search, Explore Ownership, Advertise With Us) with no menu button, then a dark hero with a city search box. | Same links remain visible at every width. No overflow. |
+
+What this supports, for SymplyCity (no change made; the owner-approved hamburger and rail stay as they are):
+
+1. **Business actions on the first screen.** Three of four keep Advertise or an owner/publisher action visible on the
+   phone's first screen without opening a menu (BVM's button and header tabs, N2's "Join Us", City Lifestyle's links).
+   Broadsheet is the exception and gets there through location choice. SymplyCity's hero already carries Book a call.
+2. **Menu labelling.** N2's unlabeled icon menu and BVM's unlabeled two-line icon are the weaker pattern; SymplyCity's
+   labelled "Menu" button matches the guidance recorded above (NN/g) and stays.
+3. **Choosing a city or publication early** is common (Broadsheet, City Lifestyle, BVM's Find Your Publication). The
+   rail and the Menu's magazine list serve this for SymplyCity.
+4. **Overflow.** Two of the references scroll sideways at common widths; SymplyCity's own pages are held to no
+   horizontal overflow at 390, 820 and 1440 by its tests.
+5. A reference's cookie panel covering half the phone screen is a reason to keep SymplyCity's own consent surface small
+   (none is shipped today because no tracking is used).
+
+Limits: one load per page and width on one day; homepage only; no scrolling below the first screen was assessed
+visually here, and no interactions (menus opened, sliders moved) were tried. Observations describe what was on screen
+and are not claims about those companies' results.
