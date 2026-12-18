@@ -73,3 +73,16 @@ until all three hold:
 anyway). One reviewed PR removes the login from `cms-scope.json`: their open `cms/*` PRs then fail the check
 (an unknown login fails any PR a publisher or editor took part in), so close or redo them. Point the city's
 `publisher` block at the new publisher, or remove it so leads go to HQ (decision D20).
+
+## Validation record, Dec 18 2026 (SC-UX-09-CMS; Claude, not independent)
+What was checked, in an isolated context (rebuilt `dist-cms/` from the pinned, integrity-checked Sveltia 5.8.0 tarball already in the local cache; served on 127.0.0.1:4329 by this agent and stopped; no sign-in, no token, no GitHub call, nothing published):
+- `dist-cms/config.yml` was stale (Dec 17 23:05, older than `cms/config.mjs`). Rebuilt at 09:06 Dec 18; the 86 CMS unit tests (config, pages, scope) pass against the source config.
+- The admin loads at 390, 768 and 1440 px with no horizontal overflow and shows only "Work with Local Repository" and "Sign In Using Access Token", titled SymplyCity CMS with the mark. Console errors are the CSP deliberately blocking Sveltia's unpkg update check and the GitHub status banner; nothing else. At 320 px the page text was empty at capture time (the bundle had not painted); not re-checked, so 320 is UNVERIFIED.
+- Source config: GitHub backend, `main`, token sign-in, `editorial_workflow` with `direct_publish: false` (every save is a draft pull request, review, then merge), squash merges, commit messages `content(cms): ...`.
+
+What this does NOT prove (blockers, owner/agent split):
+1. Signed-in editing, role restrictions, draft to approval and revision restore need a real token and a repo: not exercised (no credentials, no live publishing, by rule). Roles today are `.github/cms-scope.json` (empty by design) plus code-owner review; nobody but the owner can publish.
+2. An owner-friendly path with no Git or terminal does NOT exist yet: local mode needs `npm run cms:local` and a clone; the hosted mode needs `cms.symplycity.com` (an owner/account step) and a fine-grained token per editor, and GitHub OAuth later. An agent can run the local mode for the owner; the owner cannot do it alone today.
+3. City and edition update, covers, menus, social, metadata and preview are editable collections in `cms/config.mjs` (cities via `npm run new-city`, a reviewed PR; editions and the rail via `home` data, navigation via `navigation.json`), but those flows were checked only as schema, not by saving an entry.
+4. Rollback and recovery: a bad publish is reverted by reverting its merge commit on `main` (GitHub "Revert" button, one click, then redeploy), per `backup-restore-release-rollback.md`; restore drills were not run.
+Next for the CMS row: an agent-run local-repository session (no token) saving a test edit on a throwaway branch, which needs a folder pick in Chrome and is not automatable headless here.
