@@ -1,0 +1,44 @@
+{
+  "hero": { "kicker": "About", "cta_label": "See our magazines" },
+  "who": {
+    "kicker": "Who we are",
+    "heading": "A community magazine for every city, published by EmerXing Media",
+    "second_paragraph": "Each month's edition goes to a different community and carries that community's people, events and businesses."
+  },
+  "channels": {
+    "kicker": "What we publish",
+    "heading": "One city, four ways to be found",
+    "items": [
+      {
+        "heading": "Print",
+        "text": "Twelve monthly editions reach homes, plus one Annual City Edition kept in public places."
+      },
+      { "heading": "Digital", "text": "Editions and stories are published online at this site." },
+      {
+        "heading": "Social",
+        "text": "Our Facebook page and other social pages carry each story further."
+      },
+      { "heading": "Video", "text": "YouTube series are planned to bring the stories to life." }
+    ]
+  },
+  "how": {
+    "kicker": "How we tell stories",
+    "heading": "Stories before sales",
+    "promises": [
+      "Every cover and centre story features a local family, person, business or organization, in their own words.",
+      "Paid content is always labelled.",
+      "Everyone we feature signs a story and photo release.",
+      "Children appear only with a parent's or guardian's consent.",
+      "We never print home addresses."
+    ],
+    "standards_label": "Read our editorial standards"
+  },
+  "team": { "kicker": "The people behind it", "heading": "The team" },
+  "take_part": {
+    "heading": "Take part",
+    "text": "Tell us a story from your community, advertise to your neighbours, or ask about publishing in your own city.",
+    "story_label": "Share a story",
+    "advertise_label": "Advertise with us",
+    "publisher_label": "Become a publisher"
+  }
+}

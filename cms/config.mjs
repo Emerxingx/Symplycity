@@ -618,6 +618,85 @@ const siteDataCollection = () => ({
       ],
     },
     {
+      name: 'copy-about',
+      label: 'Page text: About us',
+      file: 'src/data/page-copy/about.json',
+      format: 'json',
+      extension: 'json',
+      fields: [
+        {
+          name: 'hero',
+          label: 'Top of the page',
+          widget: 'object',
+          fields: [str('kicker', 'Small line above the title'), str('cta_label', 'Button label')],
+        },
+        {
+          name: 'who',
+          label:
+            'Who we are (the first paragraph, which names the magazine and links to it, is kept in the page template)',
+          widget: 'object',
+          fields: [
+            str('kicker', 'Small line'),
+            str('heading', 'Heading'),
+            str('second_paragraph', 'Second paragraph', { widget: 'text' }),
+          ],
+        },
+        {
+          name: 'channels',
+          label: 'What we publish',
+          widget: 'object',
+          fields: [
+            str('kicker', 'Small line'),
+            str('heading', 'Heading'),
+            {
+              name: 'items',
+              label: 'The four channels (exactly four)',
+              widget: 'list',
+              min: 4,
+              max: 4,
+              fields: [str('heading', 'Heading'), str('text', 'Text', { widget: 'text' })],
+            },
+          ],
+        },
+        {
+          name: 'how',
+          label: 'How we tell stories',
+          widget: 'object',
+          fields: [
+            str('kicker', 'Small line'),
+            str('heading', 'Heading'),
+            {
+              name: 'promises',
+              label: 'Promises',
+              widget: 'list',
+              min: 1,
+              max: 8,
+              field: str('promise', 'Promise'),
+            },
+            str('standards_label', 'Link label to the editorial standards'),
+          ],
+        },
+        {
+          name: 'team',
+          label: 'Team heading (the people come from Team in this CMS)',
+          widget: 'object',
+          fields: [str('kicker', 'Small line'), str('heading', 'Heading')],
+        },
+        {
+          name: 'take_part',
+          label: 'Take part',
+          widget: 'object',
+          fields: [
+            str('heading', 'Heading'),
+            str('text', 'Text', { widget: 'text' }),
+            str('story_label', 'Story button label'),
+            str('advertise_label', 'Advertise link label'),
+            str('publisher_label', 'Publisher link label'),
+          ],
+        },
+      ],
+    },
+    {
       name: 'social',
       label: 'Official social accounts',
       file: 'src/data/social.json',

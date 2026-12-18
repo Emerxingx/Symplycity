@@ -538,3 +538,27 @@ describe('editable page text: Mission and vision', () => {
     expect(mod.violation(file.file, 'publisher', 'maple-meadows')).toBeDefined();
   });
 });
+
+describe('editable page text: About us', () => {
+  const config = cmsConfig({ cityIds: ['maple-meadows'] });
+  const siteData = config.collections.find((c: any) => c.name === 'site-data') as any;
+  const file = siteData.files.find((f: any) => f.name === 'copy-about');
+  it('the form lists exactly the keys of the schema, and the committed text parses', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { aboutCopySchema } = await import('../../src/lib/page-copy');
+    compare(file.fields, shapeOf(aboutCopySchema)!, 'about');
+    expect(aboutCopySchema.safeParse(JSON.parse(readFileSync(file.file, 'utf8'))).success).toBe(
+      true,
+    );
+  });
+  it('rejects markup and the wrong number of channels', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { aboutCopySchema } = await import('../../src/lib/page-copy');
+    const j = JSON.parse(readFileSync(file.file, 'utf8'));
+    j.who.heading = '<b>Hi</b>';
+    expect(aboutCopySchema.safeParse(j).success).toBe(false);
+    const k = JSON.parse(readFileSync(file.file, 'utf8'));
+    k.channels.items.pop();
+    expect(aboutCopySchema.safeParse(k).success).toBe(false);
+  });
+});

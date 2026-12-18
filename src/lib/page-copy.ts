@@ -2,6 +2,7 @@
 // is validated here, and is edited in the CMS (owner only). The page templates, layout, images and links stay in code,
 // so an edit can change words but never the design, the brand or the structure. Plain text only: no HTML, no scripts.
 import { z } from 'zod';
+import aboutJson from '../data/page-copy/about.json';
 import missionJson from '../data/page-copy/mission-and-vision.json';
 
 /** Plain text: no angle brackets, so markup cannot be smuggled into a page. */
@@ -42,3 +43,37 @@ export const missionCopySchema = z
   .strict();
 
 export const missionCopy = missionCopySchema.parse(missionJson);
+
+export const aboutCopySchema = z
+  .object({
+    hero: z.object({ kicker, cta_label: text(40) }).strict(),
+    who: z.object({ kicker, heading, second_paragraph: paragraph }).strict(),
+    channels: z
+      .object({
+        kicker,
+        heading,
+        items: z.array(z.object({ heading: text(40), text: text(200) }).strict()).length(4),
+      })
+      .strict(),
+    how: z
+      .object({
+        kicker,
+        heading,
+        promises: z.array(text(200)).min(1).max(8),
+        standards_label: text(60),
+      })
+      .strict(),
+    team: z.object({ kicker, heading }).strict(),
+    take_part: z
+      .object({
+        heading,
+        text: paragraph,
+        story_label: text(40),
+        advertise_label: text(40),
+        publisher_label: text(40),
+      })
+      .strict(),
+  })
+  .strict();
+
+export const aboutCopy = aboutCopySchema.parse(aboutJson);
