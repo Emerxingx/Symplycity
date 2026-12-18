@@ -32,3 +32,7 @@ replace or move it, and run automated tests on other ports such as 4323). Every 
 URL given to the owner, before/after renders (`render-evidence`), and the git revision. Code, docs, a green build or green tests do not make a visible requirement
 complete: it must be rendered in that preview, inspected, and independently verified by Codex. Before reporting, confirm the server's working directory
 (`Get-NetTCPConnection -LocalPort 4322`, then the process command line) matches the worktree being edited.
+
+OWNER DIRECTIVE (Dec 18): global form design system. Every form uses `.sc-form` + `src/styles/forms.css` (rules in `docs/design/GLOBAL-DESIGN-SYSTEM.md`, "Form design system"):
+single column, max 560 px, 48 px controls, persistent labels, no unnecessary fields (no telephone), contextual action labels, no success state unless the
+server handled the request. Run `npx playwright test forms` after any form change and render at 320/390/768/1440.
