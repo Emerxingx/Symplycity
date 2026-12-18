@@ -105,8 +105,10 @@ describe('Book a call with a publisher calendar (D22)', () => {
 
   it('keeps the city booking title and description within limits, with the v4.1 fallbacks', () => {
     const page = cityBookPage(withCalendar);
-    expect(page.title).toBe('Book a Call in Maple Meadows | SymplyCity.com');
-    expect(page.description).toContain('Test Publisher Media');
+    expect(page.title).toBe('Book a Meeting in Maple Meadows | SymplyCity.com');
+    expect(page.description).toContain('Maple Meadows');
+    // No publisher is named before the portals launch (Avi, Dec 18).
+    expect(page.description).not.toContain('Test Publisher Media');
     const long = citySchema.parse({
       ...withCalendar,
       title_name: 'T'.repeat(40),
@@ -115,9 +117,7 @@ describe('Book a call with a publisher calendar (D22)', () => {
     const fallback = cityBookPage(long);
     expect(fallback.title).toBe(PAGES.book.title);
     expect(fallback.title.length).toBeLessThanOrEqual(TITLE_MAX);
-    expect(fallback.description).toMatch(
-      /^Book a Founding Partner call with your local SymplyCity/,
-    );
+    expect(fallback.description).not.toContain('PPPP');
     expect(fallback.description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
   });
 
