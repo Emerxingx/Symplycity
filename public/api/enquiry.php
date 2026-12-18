@@ -173,7 +173,7 @@ if (($clean['email'] ?? '') !== '' && !filter_var($clean['email'], FILTER_VALIDA
 if (($clean['phone'] ?? '') !== '') {
     $phone = symply_phone_normalize($clean['phone']);
     if ($phone === null) {
-        $problems[] = 'phone must be a valid number with its area code';
+        $problems[] = 'phone must include the area code for a 10-digit number, or start with + and the country code';
     } else {
         $clean['phone'] = $phone; // one stored and mailed form: +16045550100
     }

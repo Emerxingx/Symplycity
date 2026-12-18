@@ -75,7 +75,9 @@ describe('phone structure', () => {
 
   it('shows the example and the error the owner asked for', () => {
     expect(PHONE_EXAMPLE).toBe('(604) 555-0100');
-    expect(PHONE_ERROR).toBe('Enter a 10-digit phone number including the area code.');
+    expect(PHONE_ERROR).toBe(
+      'Include the area code for a 10-digit number, or start an international number with + and the country code.',
+    );
     expect(normalizePhone(PHONE_EXAMPLE)).toBe('+16045550100');
   });
 });

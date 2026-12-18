@@ -21,7 +21,8 @@ const INTL = `\\+(?=(?:[ .\\-\\(\\)]*[0-9]){8,15}[ .\\-\\(\\)]*$)${SEP}[2-9](?:$
 export const PHONE_PATTERN = `^(?:${NANP}|${INTL})$`;
 
 /** The inline error, shown only when the number is invalid. */
-export const PHONE_ERROR = 'Enter a 10-digit phone number including the area code.';
+export const PHONE_ERROR =
+  'Include the area code for a 10-digit number, or start an international number with + and the country code.';
 export const PHONE_EXAMPLE = '(604) 555-0100';
 
 export function isValidPhone(raw: string): boolean {
