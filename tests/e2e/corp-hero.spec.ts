@@ -18,7 +18,7 @@ for (const w of WIDTHS) {
         .getByRole('link', { name: /magazines/i })
         .first(),
     ).toHaveAttribute('href', '/magazines/');
-    if (w >= 768) {
+    if (w >= 1024) {
       await page.evaluate(async () => {
         for (const i of document.images) i.loading = 'eager';
         await Promise.all([...document.images].map((i) => i.decode().catch(() => undefined)));
@@ -41,7 +41,7 @@ for (const w of WIDTHS) {
     const std = page.locator('.ph').getByRole('link', { name: 'Our editorial standards' });
     await expect(std).toBeVisible();
     expect(await std.getAttribute('href')).toMatch(/standards/);
-    if (w >= 768) await expect(page.locator('.ph-mark')).toBeVisible();
+    if (w >= 1024) await expect(page.locator('.ph-mark')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

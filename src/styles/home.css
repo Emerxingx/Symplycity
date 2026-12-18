@@ -143,6 +143,7 @@
 
 .hc-hero h1 {
   max-width: 14em;
+  overflow-wrap: break-word; /* a word that fits is never split, even inside a shrunk flex or grid item (SC-UX-11-HOME-WORD) */
   font-size: var(--text-display);
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);

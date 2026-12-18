@@ -25,7 +25,14 @@
 }
 
 /* Six covers (four titles plus the two Annual City Edition previews) sit as a balanced 3 + 3, never 4 + 2 (SC-VR-05). */
+
+/* The six-cover section is one bounded block, centred: kicker, heading, covers and link share one start edge and equal outer margins
+   (SC-VR-05-ALIGN, SC-UX-11). */
 @media (width >= 56em) {
+  .pg-wrap:has(> .pg-covers > li:nth-child(5)) {
+    max-width: calc(3 * 17.5rem + 2 * var(--space-6) + 2 * var(--page-margin));
+  }
+
   .pg-covers:has(> li:nth-child(5)) {
     grid-template-columns: repeat(3, minmax(0, 17.5rem));
     column-gap: var(--space-6);
@@ -162,6 +169,11 @@
   display: none;
 }
 
+.ph-type .ph-text {
+  min-width: min(100%, 24rem);
+  overflow-wrap: normal; /* a word such as SymplyCity is never broken across lines */
+}
+
 .ph-aside img {
   display: block;
   width: 100%;
@@ -190,7 +202,7 @@
   border: var(--rule-width) solid var(--color-text-inverse);
 }
 
-@media (width >= 48em) {
+@media (width >= 64em) {
   .ph-type .ph-aside {
     display: block;
     flex: 0 0 auto;
