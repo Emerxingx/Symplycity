@@ -7,20 +7,23 @@ import BlockImage from '../blocks/BlockImage.astro';
 import '../../styles/page.css';
 
 interface Props {
-  band: keyof typeof home.bands;
+  band?: keyof typeof home.bands;
   kicker?: string;
-  /** "split" puts the photo beside the text on desktop; "full" lays text over the photo. */
-  layout?: 'full' | 'split';
+  /** "split" puts the photo beside the text on desktop; "full" lays text over the photo; "type" is text-led with no photograph and an
+   *  optional `aside` slot (the brand mark, or real published covers) beside the text (SC-UX-11-CORP). */
+  layout?: 'full' | 'split' | 'type';
 }
 const { band, kicker, layout = 'full' } = Astro.props;
 const has = (n: string) => Astro.slots.has(n);
 ---
 
 <section class:list={['ph', `ph-${layout}`]} aria-labelledby="page-title">
-  <div class="ph-media">
-    <BlockImage image={home.bands[band]} sizes="(width < 64em) 120rem, 100vw" priority />
-    <div class="ph-scrim" aria-hidden="true"></div>
-  </div>
+  {layout !== 'type' && band && (
+    <div class="ph-media">
+      <BlockImage image={home.bands[band]} sizes="(width < 64em) 120rem, 100vw" priority />
+      <div class="ph-scrim" aria-hidden="true" />
+    </div>
+  )}
   <div class="pg-wrap ph-grid">
     <div class="ph-text">
       {kicker && <p class="kicker">{kicker}</p>}
@@ -38,5 +41,10 @@ const has = (n: string) => Astro.slots.has(n);
         </p>
       )}
     </div>
+    {has('aside') && (
+      <div class="ph-aside">
+        <slot name="aside" />
+      </div>
+    )}
   </div>
 </section>

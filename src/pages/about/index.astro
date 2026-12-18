@@ -9,15 +9,21 @@ import { site } from '../../lib/site';
 import { organization, ORG_ID, PAGES, webPage, website } from '../../lib/seo';
 import { STANDARDS_HREF } from '../../lib/nav';
 import { aboutCopy } from '../../lib/page-copy';
+import BlockImage from '../../components/blocks/BlockImage.astro';
+import { home } from '../../lib/home';
 
 const page = PAGES.about;
 const graph = [organization(), website(), webPage(page, 'AboutPage', ORG_ID)];
 const team = (await getCollection('team')).map((t) => t.data).sort((a, b) => a.order - b.order);
 const c = aboutCopy;
+// Real published and archive issues (not the annual previews): the work itself is the picture (SC-UX-11-CORP).
+const issues = home.rail.editions
+  .filter((e) => e.cover && !e.preview && e.edition_type !== 'annual' && e.status !== 'upcoming')
+  .slice(0, 3);
 ---
 
 <Base page={page} graph={graph} wide>
-  <PageHero band="about" kicker={c.hero.kicker} layout="split">
+  <PageHero kicker={c.hero.kicker} layout="type">
     <Fragment slot="title">
       About <BrandText text={site.name} />
     </Fragment>
@@ -29,6 +35,15 @@ const c = aboutCopy;
         {c.hero.cta_label}
       </a>
       <a href={PAGES.mission.path}>Mission and vision</a>
+    </Fragment>
+    <Fragment slot="aside">
+      <ul class="ph-covers">
+        {issues.map((e) => (
+          <li>
+            <BlockImage image={e.cover!} sizes="(width < 64em) 30vw, 11rem" />
+          </li>
+        ))}
+      </ul>
     </Fragment>
   </PageHero>
 

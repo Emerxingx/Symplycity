@@ -5,6 +5,7 @@ import Figure from '../../components/page/Figure.astro';
 import PageHero from '../../components/page/PageHero.astro';
 import Base from '../../layouts/Base.astro';
 import { PAGES, organization, webPage } from '../../lib/seo';
+import mark from '../../assets/brand/symplycity-seal-white.svg';
 import { STANDARDS_HREF } from '../../lib/nav';
 import { missionCopy } from '../../lib/page-copy';
 
@@ -13,13 +14,17 @@ const c = missionCopy;
 ---
 
 <Base page={page} graph={[organization(), webPage(page)]} wide>
-  <PageHero band="about" kicker={c.hero.kicker} layout="split">
+  <PageHero kicker={c.hero.kicker} layout="type">
     <Fragment slot="title">{c.hero.title}</Fragment>
     <Fragment slot="lede">{c.hero.lede}</Fragment>
     <Fragment slot="actions">
       <a class="cta" href={PAGES.magazines.path}>
         {c.hero.cta_label}
       </a>
+      <a href={STANDARDS_HREF}>Our editorial standards</a>
+    </Fragment>
+    <Fragment slot="aside">
+      <img class="ph-mark" src={mark.src} width="224" height="224" alt="" />
     </Fragment>
   </PageHero>
 

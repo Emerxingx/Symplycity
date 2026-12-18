@@ -150,6 +150,53 @@
   margin: 0;
 }
 
+/* Text-led hero (SC-UX-11-CORP): no photograph; the text sits on the brand's dark surface with an aside (brand mark or real covers). */
+.ph-type .ph-grid {
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-7);
+  min-height: clamp(16rem, 30vw, 24rem);
+}
+
+.ph-aside {
+  display: none;
+}
+
+.ph-aside img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ph-mark {
+  width: clamp(8rem, 16vw, 14rem);
+  margin-inline: auto;
+}
+
+.ph-covers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 11rem));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ph-covers li {
+  margin: 0;
+}
+
+.ph-covers img {
+  border: var(--rule-width) solid var(--color-text-inverse);
+}
+
+@media (width >= 48em) {
+  .ph-type .ph-aside {
+    display: block;
+    flex: 0 0 auto;
+  }
+}
+
 /* Polish (SC-POLISH-01A): buttons on the shared page families take the control radius. The global .cta (used by the approved
    magazine showcase and masthead baseline) stays at its approved radius until the owner approves refreshed baselines. */
 .pg-section .cta,
