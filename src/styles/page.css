@@ -6,6 +6,7 @@
   padding-inline: var(--page-margin);
 }
 
+/* Covers keep their own proportions and never grow past 17.5 rem (280 px): a row of covers, not a wall (Dec 18 directive §05). */
 .pg-covers {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -13,6 +14,13 @@
   margin: var(--space-6) 0 0;
   padding: 0;
   list-style: none;
+}
+
+@media (width >= 40em) {
+  .pg-covers {
+    grid-template-columns: repeat(auto-fill, 17.5rem);
+    justify-content: start;
+  }
 }
 
 .pg-covers > li {
@@ -33,12 +41,6 @@
 .pg-covers figcaption {
   margin-top: var(--space-2);
   font-size: var(--text-meta);
-}
-
-@media (width >= 64em) {
-  .pg-covers {
-    grid-template-columns: repeat(4, 1fr);
-  }
 }
 
 .pg-section {

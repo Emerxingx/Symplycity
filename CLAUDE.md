@@ -36,3 +36,7 @@ complete: it must be rendered in that preview, inspected, and independently veri
 OWNER DIRECTIVE (Dec 18): global form design system. Every form uses `.sc-form` + `src/styles/forms.css` (rules in `docs/design/GLOBAL-DESIGN-SYSTEM.md`, "Form design system"):
 single column, max 560 px, 48 px controls, persistent labels, no unnecessary fields (no telephone), contextual action labels, no success state unless the
 server handled the request. Run `npx playwright test forms` after any form change and render at 320/390/768/1440.
+
+OWNER DIRECTIVE (Dec 18): visual regression correction. Functional tests and HTTP 200 are not visual acceptance. Shared page CSS (`src/styles/page.css`) is loaded by `Base.astro`; never depend on a child
+component to import a stylesheet a page uses. Cover rows cap at 280 px. After any CSS or component change run `npx playwright test layout-integrity visual-baseline forms`, render the page at 1440/820/390 and look at it.
+Details: `docs/design/GLOBAL-DESIGN-SYSTEM.md`, "Visual regression enforcement". Never regenerate baselines merely to pass.

@@ -3,6 +3,9 @@
 // non-production noindex guard) and the shell (ux-spec 03 G0–G4): skip link,
 // header, <main id="main">, footer. Styles come from src/styles (tokens + base).
 import '../styles/base.css';
+// page.css holds the shared page-architecture classes (pg-section, pg-wrap, pg-covers, pg-channels...). It is loaded here for
+// every page so a page never loses its layout because a component that happened to import it was removed (Dec 18 regression).
+import '../styles/page.css';
 import serifUrl from '../assets/fonts/source-serif-4-latin-wght-normal.woff2?url';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import SiteHeader from '../components/layout/SiteHeader.astro';

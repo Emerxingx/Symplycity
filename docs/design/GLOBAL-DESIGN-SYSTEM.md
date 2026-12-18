@@ -173,3 +173,12 @@ Every public form is a `<form class="sc-form">` styled only by `src/styles/forms
 - Contextual primary action: "Express interest", "Discuss advertising", "Send enquiry". No generic Submit.
 - Never show success unless the server handled it. Preview and staging forms say so; production shows the email address when the handler is unavailable.
 - Tests: `tests/e2e/forms.spec.ts` (sizes, labels, required marks, no tel field, keyboard, 320 to 1920 px). Passing it is not visual approval.
+
+## Visual regression enforcement (owner directive, Dec 18 2026; permanent)
+
+Passing functional tests, a green build or HTTP 200 is never visual acceptance. Mark a page complete only after its actual render is inspected at 1440, 820 and 390 and the defects are fixed.
+
+- **Root cause of the Dec 18 Advertise failure:** the shared page-architecture classes (`pg-section`, `pg-wrap`, `pg-covers`, `pg-channels`...) live in `src/styles/page.css`, which pages used to receive only by accident through `PageHero`, `Figure` or `HeroBackdrop`. Removing `HeroBackdrop` from /advertise/ silently removed the layout CSS (covers 1336 px wide, bullets, headings at the edge). `page.css` is now imported by `Base.astro` for every page. Never rely on a child component to import a stylesheet that the page itself uses.
+- **Covers:** in a cover row they are at most 17.5 rem (280 px) wide, two across on phones, with their own proportions. Never full width.
+- **Gate:** `tests/e2e/layout-integrity.spec.ts` measures 13 routes at 320 to 1920 px (overflow, `.pg-wrap` styled, no bullets on component lists, covers <= 280 px, headings off the edge, no image wider than the viewport). It was verified to fail when `page.css` is removed. Run it with `npx playwright test layout-integrity` after any CSS or component change, together with `visual-baseline` and `forms`.
+- Baselines are never regenerated just to pass; a changed baseline needs the owner's visual review.
