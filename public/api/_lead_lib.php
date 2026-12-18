@@ -42,8 +42,8 @@ function lead_fields(): array
         'name' => [100, true],
         'business' => [150, true],
         'email' => [254, true],
-        'phone' => [30, true], // mandatory and structure-checked (owner, Dec 17; SC-Q1-2027-C)
-        'postal' => [10, true],
+        'phone' => [30, false], // not collected by the form (owner, Dec 18: no unnecessary phone fields); checked and normalised if an old page sends one
+        'postal' => [10, false], // routing aid only; asked as optional
         'city' => [60, true],
         'message' => [2000, false],
         'consent' => [3, false],
@@ -305,8 +305,7 @@ function lead_mail(array $clean, array $route, array $tags, bool $staging, strin
         'Name' => $clean['name'],
         'Business' => $clean['business'],
         'Email' => $clean['email'],
-        'Phone' => $clean['phone'],
-        'Postal' => $clean['postal'],
+        'Postal' => $clean['postal'] !== '' ? $clean['postal'] : '(not given)',
         'City' => $city,
         'Marketing consent' => $consent,
     ];

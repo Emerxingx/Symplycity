@@ -91,13 +91,10 @@ describe('the same expression everywhere', () => {
       expect(unescape(inPhp(file) ?? '')).toBe(PHONE_PATTERN);
     },
   );
-  it('both handlers require the phone, allow the same length and refuse an invalid one', () => {
+  it('the lead handler no longer requires a phone (owner, Dec 18) but still checks one if sent', () => {
     const lead = readFileSync('public/api/_lead_lib.php', 'utf8');
-    const enq = readFileSync('public/api/enquiry.php', 'utf8');
-    expect(lead).toContain("'phone' => [30, true]");
-    expect(enq).toContain("'phone' => [30, true]");
+    expect(lead).toContain("'phone' => [30, false]");
     expect(lead).toContain("$errors[] = 'phone-format'");
-    expect(enq).toContain("$problems[] = 'phone is not a valid phone number");
   });
   it('the PHP normaliser mirrors normalizePhone (source check; PHP is not installed to run it)', () => {
     for (const file of ['public/api/_lead_lib.php', 'public/api/enquiry.php']) {
@@ -106,14 +103,15 @@ describe('the same expression everywhere', () => {
       expect(php).toMatch(/preg_replace\('\/\\\(\\s\*0\\s\*\\\)\/'/);
     }
   });
-  it('the forms use the shared pattern, example, inputmode and error, with no standing helper paragraph', () => {
-    const lead = readFileSync('src/components/advertise/LeadForm.astro', 'utf8');
-    const pub = readFileSync('src/pages/become-a-publisher/index.astro', 'utf8');
-    for (const src of [lead, pub]) {
-      expect(src).not.toMatch(/We check the number/);
-      expect(src).toContain('PHONE_PATTERN');
-      expect(src).toContain('PHONE_EXAMPLE');
-      expect(src).toContain('Phone number (required)');
+  it('no public form collects a telephone number (owner directive, Dec 18)', () => {
+    for (const f of [
+      'src/components/advertise/LeadForm.astro',
+      'src/pages/become-a-publisher/index.astro',
+      'src/pages/contact/index.astro',
+      'src/components/page/EnquiryForm.astro',
+    ]) {
+      const src = readFileSync(f, 'utf8');
+      expect(src, f).not.toMatch(/id: 'phone'|type="tel"|Phone number/);
     }
   });
 });

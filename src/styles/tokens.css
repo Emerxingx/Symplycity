@@ -153,6 +153,17 @@
   --target-min: 2.75rem; /* 44 px: every control */
 
   /* --- Shape, depth, motion ------------------------------------------------------------------ */
+
+  /* Form design system (owner directive Dec 18). Every form inherits these; see src/styles/forms.css. */
+  --form-width: 35rem; /* 560: short commercial form */
+  --form-control-h: 3rem; /* 48 */
+  --form-text: 1rem; /* 16: also stops iOS zoom */
+  --form-label: 0.9375rem; /* 15 */
+  --form-help: 0.875rem; /* 14 */
+  --form-label-gap: 0.375rem; /* 6 */
+  --form-field-gap: 1.125rem; /* 18 */
+  --form-pad: clamp(1.25rem, 1rem + 1.2vw, 1.75rem); /* 20 to 28 */
+  --form-heading: clamp(1.75rem, 1.5rem + 0.8vw, 2.25rem); /* 28 to 36 */
   --radius-sm: 0.125rem; /* 2: inputs, tags */
   --radius-md: 0.25rem; /* 4: buttons */
   --radius-lg: 0.25rem; /* 4: cards (was 16) */

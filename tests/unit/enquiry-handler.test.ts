@@ -51,20 +51,17 @@ describe('api/enquiry.php (static checks; NOT a runtime test)', () => {
   });
   it('matches the form field ids', () => {
     for (const id of [
-      'first_name',
-      'last_name',
       'enquiry_type',
-      'subject',
       'message',
       'full_name',
       'city',
-      'why',
-      'timeline',
       'background',
-      'organization',
+      'additional',
       'community',
     ]) {
       expect(php).toContain(`'${id}'`);
     }
+    for (const gone of ['first_name', 'last_name', 'subject', 'why', 'timeline', 'organization'])
+      expect(php, gone).not.toContain(`'${gone}' =>`);
   });
 });

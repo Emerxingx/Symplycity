@@ -4,7 +4,6 @@
 // CTA order (D20): "Find your magazine" leads here; city pages lead with "Book a call".
 import BrandText from '../../components/BrandText.astro';
 import '../../styles/blocks.css';
-import HeroBackdrop from '../../components/page/HeroBackdrop.astro';
 import BlockImage from '../../components/blocks/BlockImage.astro';
 import { cardText } from '../../lib/editions';
 import { home } from '../../lib/home';
@@ -32,8 +31,7 @@ const faq = copy.faq.items;
 ---
 
 <Base page={page} graph={graph} wide>
-  <section class="block tone-inverse advertise-hero has-backdrop">
-    <HeroBackdrop band="advertise" />
+  <section class="block advertise-hero">
     <div class="block-inner hero-grid">
       <div class="hero-text">
         <p class="kicker">{copy.hero.kicker}</p>
@@ -41,6 +39,12 @@ const faq = copy.faq.items;
           Advertise with <BrandText text={site.brandName} />
         </h1>
         <p class="lede">{b(copy.hero.lede)}</p>
+        <figure class="hero-covers">
+          <BlockImage image={home.figures.advertise} sizes="(width < 64em) 90vw, 40rem" priority />
+          <figcaption>
+            Albion Life and Maple Meadows, our published and upcoming editions.
+          </figcaption>
+        </figure>
         <p>
           <a href="#find">Find your {brand} magazine</a>
         </p>
@@ -158,6 +162,16 @@ const faq = copy.faq.items;
     align-items: start;
   }
 
+  .hero-covers {
+    margin: var(--space-5) 0;
+  }
+
+  .hero-covers figcaption {
+    margin-top: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+  }
+
   .hero-text h1 {
     font-size: var(--text-display);
     line-height: var(--leading-display);
@@ -166,7 +180,8 @@ const faq = copy.faq.items;
 
   @media (width >= 64em) {
     .hero-grid {
-      grid-template-columns: 7fr 5fr;
+      grid-template-columns: 1fr minmax(0, var(--form-width));
+      gap: var(--space-8);
     }
   }
 </style>

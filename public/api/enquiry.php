@@ -46,13 +46,11 @@ function enq_fields(string $kind): array
     $common = ['kind' => [12, true], 'return' => [40, false], 'privacy' => [3, true], 'company_website' => [200, false], 'email' => [254, true]];
     if ($kind === 'publisher') {
         return $common + [
-            'full_name' => [100, true], 'phone' => [30, true], 'city' => [100, true], 'organization' => [150, false],
-            'background' => [2000, false], 'why' => [2000, true], 'timeline' => [40, false],
+            'full_name' => [100, true], 'city' => [100, true], 'background' => [2000, false], 'additional' => [2000, false],
         ];
     }
     return $common + [
-        'first_name' => [60, true], 'last_name' => [60, true], 'community' => [100, false], 'enquiry_type' => [40, true],
-        'subject' => [150, true], 'message' => [2000, true],
+        'full_name' => [100, true], 'community' => [100, false], 'enquiry_type' => [40, true], 'message' => [2000, true],
     ];
 }
 
@@ -171,14 +169,6 @@ foreach ($allowed as $name => [$max, $required]) {
 if (($clean['email'] ?? '') !== '' && !filter_var($clean['email'], FILTER_VALIDATE_EMAIL)) {
     $problems[] = 'email is not a valid address';
 }
-if ($kind === 'publisher' && ($clean['phone'] ?? '') !== '') {
-    $phone = symply_phone_normalize($clean['phone']);
-    if ($phone === null) {
-        $problems[] = 'phone is not a valid phone number (enter 10 digits including the area code, for example (604) 555-0100)';
-    } else {
-        $clean['phone'] = $phone; // one stored and mailed form: +16045550100
-    }
-}
 if (($clean['privacy'] ?? '') !== 'yes') {
     $problems[] = 'privacy consent is required';
 }
@@ -214,9 +204,8 @@ foreach (scandir("$data/enquiries") ?: [] as $old) {
     }
 }
 
-$who = $kind === 'publisher' ? $clean['full_name'] : trim($clean['first_name'] . ' ' . $clean['last_name']);
 $subject = ($staging ? '[STAGING] ' : '') . ($kind === 'publisher' ? 'Publisher enquiry: ' : 'Contact enquiry: ')
-    . enq_clean_header($kind === 'publisher' ? $clean['city'] : $clean['subject']);
+    . enq_clean_header($kind === 'publisher' ? $clean['city'] : $clean['enquiry_type'] . (($clean['community'] ?? '') !== '' ? ' (' . $clean['community'] . ')' : ''));
 $lines = [$kind === 'publisher' ? 'Someone is interested in publishing SymplyCity in their city.' : 'A message from the Contact Us form.', ''];
 foreach ($record as $k => $v) {
     if ($k !== 'at' && $k !== 'kind' && $v !== '') {

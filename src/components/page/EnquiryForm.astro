@@ -4,6 +4,7 @@
 // honest about it: nothing says "sent" unless a handler answered. Until the handler is built and tested, the
 // page shows the email address instead in production builds, and the form only in the dev preview, with a notice.
 // No JavaScript: the browser's own validation runs first. The honeypot field is hidden from people.
+import '../../styles/forms.css';
 import { devOnly } from '../../lib/dev-only';
 import { site } from '../../lib/site';
 
@@ -26,13 +27,15 @@ export interface Field {
 interface Props {
   kind: 'contact' | 'publisher';
   heading: string;
+  /** One short line under the heading (what happens next). */
+  intro?: string;
   fields: Field[];
   submitLabel: string;
   /** The privacy and consent sentence shown with the checkbox. */
   consent: string;
   returnPath: string;
 }
-const { kind, heading, fields, submitLabel, consent, returnPath } = Astro.props;
+const { kind, heading, intro, fields, submitLabel, consent, returnPath } = Astro.props;
 ---
 
 {!devOnly() && (
@@ -45,19 +48,20 @@ const { kind, heading, fields, submitLabel, consent, returnPath } = Astro.props;
   </div>
 )}
 {devOnly() && (
-  <form class="enquiry" id="enquiry-form" action="/api/enquiry.php" method="post">
+  <form class="enquiry sc-form" id="enquiry-form" action="/api/enquiry.php" method="post">
     <h2>{heading}</h2>
-    {devOnly() && (
+    {intro && <p class="form-intro">{intro}</p>}
+    {
       <p class="notice-dev" role="note">
         Preview: the enquiry handler is not connected yet, so this form does not send anything here.
         Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> in the meantime.
       </p>
-    )}
+    }
     <input type="hidden" name="kind" value={kind} />
     <input type="hidden" name="return" value={returnPath} />
-    <div class="grid">
+    <div class="fields">
       {fields.map((f) => (
-        <div class:list={['field', { wide: f.wide || f.type === 'textarea' }]}>
+        <div class="field">
           <label for={`e-${f.id}`}>
             {f.label}
             {f.required ? '' : ' (optional)'}
@@ -76,7 +80,7 @@ const { kind, heading, fields, submitLabel, consent, returnPath } = Astro.props;
             <textarea
               id={`e-${f.id}`}
               name={f.id}
-              rows="5"
+              rows="4"
               maxlength={f.max ?? 2000}
               required={f.required}
               aria-describedby={f.hint ? `e-${f.id}-hint` : undefined}
@@ -132,111 +136,12 @@ const { kind, heading, fields, submitLabel, consent, returnPath } = Astro.props;
 )}
 
 <style>
+  .enquiry .fields {
+    display: grid;
+    gap: var(--form-field-gap);
+  }
+
   .enquiry {
-    display: grid;
-    gap: var(--space-5);
-    padding: var(--space-6);
-    border: var(--rule-width) solid var(--color-rule);
-    background: var(--color-surface-raised);
-  }
-
-  .enquiry h2 {
     margin: 0;
-  }
-
-  .grid {
-    display: grid;
-    gap: var(--space-5);
-  }
-
-  .field {
-    display: grid;
-    gap: var(--space-2);
-    align-content: start;
-  }
-
-  .field label,
-  .consent label {
-    font-family: var(--font-ui);
-    font-weight: 600;
-  }
-
-  .consent label {
-    font-weight: 400;
-  }
-
-  /* Shown only once the browser judges the field invalid (after the visitor has typed). */
-  .field-error {
-    order: 2;
-    margin: 0;
-    color: var(--color-error);
-    font-weight: 600;
-    font-size: var(--text-small);
-  }
-
-  .field:has(input:user-invalid) .field-error[hidden] {
-    display: block;
-  }
-
-  .hint {
-    order: 1;
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: var(--text-small);
-  }
-
-  input:not([type='checkbox']),
-  select,
-  textarea {
-    width: 100%;
-    min-height: var(--target-min);
-    padding: var(--space-2) var(--space-3);
-    border: var(--rule-width) solid var(--color-text);
-    border-radius: var(--radius-md);
-    background: var(--color-bg);
-    color: var(--color-text);
-    font: inherit;
-  }
-
-  .consent {
-    display: flex;
-    gap: var(--space-3);
-    align-items: flex-start;
-  }
-
-  .consent input {
-    flex: none;
-    width: 1.5rem;
-    height: 1.5rem;
-    margin-top: 0.125rem;
-  }
-
-  .trap {
-    position: absolute;
-    left: -10000px;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
-
-  .notice-dev {
-    margin: 0;
-    padding: var(--space-3) var(--space-4);
-    border-inline-start: 4px solid var(--color-brand);
-    background: var(--color-bg-alt);
-  }
-
-  .cta {
-    justify-self: start;
-  }
-
-  @media (width >= 48em) {
-    .grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    .wide {
-      grid-column: 1 / -1;
-    }
   }
 </style>

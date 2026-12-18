@@ -6,8 +6,8 @@
 // The script focuses the error summary (or the send error) on load plus one frame, after the browser's
 // jump to #lead-form, which can run after a deferred script and reset focus (DEF-ARCH-4). Its 2 kB
 // cap is checked by the dist audit, so the explanation lives here.
+import '../../styles/forms.css';
 import { enquiryCities } from '../../lib/cities';
-import { PHONE_ERROR, PHONE_EXAMPLE, PHONE_PATTERN } from '../../lib/phone';
 import { site } from '../../lib/site';
 
 interface Props {
@@ -50,32 +50,12 @@ const fields = [
     max: 254,
     error: 'Please enter an email address like name@example.com.',
   },
-  {
-    id: 'phone',
-    label: 'Phone number (required)',
-    type: 'tel',
-    auto: 'tel',
-    max: 30,
-    error: PHONE_ERROR,
-    placeholder: PHONE_EXAMPLE,
-    pattern: PHONE_PATTERN,
-  },
-  {
-    id: 'postal',
-    label: 'Postal code',
-    type: 'text',
-    auto: 'postal-code',
-    max: 10,
-    error: 'Please enter a postal code, for example V2X 1A1.',
-    hint: 'For example V2X 1A1.',
-    pattern: POSTAL,
-  },
 ] as const;
 ---
 
-<form class="lead-form" id="lead-form" action="/api/lead.php" method="post" data-lead-form>
+<form class="lead-form sc-form" id="lead-form" action="/api/lead.php" method="post" data-lead-form>
   <h2>Tell us about your business</h2>
-  {intro && <p>{intro}</p>}
+  {intro && <p class="form-intro">{intro}</p>}
 
   <div class="error-summary" id="lead-errors" tabindex="-1" hidden>
     <h3>Please check these and send again.</h3>
@@ -90,11 +70,6 @@ const fields = [
     {fields.map((f) => (
       <div class="field">
         <label for={f.id}>{f.label}</label>
-        {'hint' in f && (
-          <p class="hint" id={`${f.id}-hint`}>
-            {f.hint}
-          </p>
-        )}
         <p class="field-error" id={`${f.id}-error`} hidden>
           {f.error}
         </p>
@@ -104,41 +79,53 @@ const fields = [
           type={f.type}
           autocomplete={f.auto}
           maxlength={f.max}
-          required={!('optional' in f)}
-          inputmode={f.id === 'postal' ? 'text' : f.id === 'phone' ? 'tel' : undefined}
-          placeholder={'placeholder' in f ? f.placeholder : undefined}
-          title={f.id === 'phone' ? f.error : undefined}
-          pattern={'pattern' in f ? f.pattern : undefined}
-          aria-describedby={
-            // The phone's message is shown only when the number is invalid; nothing is described while it is fine.
-            f.id === 'phone'
-              ? undefined
-              : ['hint' in f ? `${f.id}-hint` : '', `${f.id}-error`].join(' ').trim()
-          }
+          required
+          aria-describedby={`${f.id}-error`}
         />
       </div>
     ))}
-    <div class="field">
-      <label for="city">City</label>
-      <p class="field-error" id="city-error" hidden>
-        Please choose your city, or "Other" if it isn't listed.
-      </p>
-      <select id="city" name="city" required aria-describedby="city-error">
-        <option value="" selected={!city}>
-          Choose your city
-        </option>
-        {enquiryCities.map((c) => (
-          <option value={c.id} selected={c.id === city}>
-            {c.title_name}, {c.region}
+    <div class="field-pair">
+      <div class="field">
+        <label for="city">City</label>
+        <p class="field-error" id="city-error" hidden>
+          Please choose your city, or "Other" if it isn't listed.
+        </p>
+        <select id="city" name="city" required aria-describedby="city-error">
+          <option value="" selected={!city}>
+            Choose your city
           </option>
-        ))}
-        <option value="other">Other, not listed</option>
-      </select>
+          {enquiryCities.map((c) => (
+            <option value={c.id} selected={c.id === city}>
+              {c.title_name}, {c.region}
+            </option>
+          ))}
+          <option value="other">Other, not listed</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="postal">Postal code (optional)</label>
+        <p class="field-error" id="postal-error" hidden>
+          Please enter a postal code, for example V2X 1A1.
+        </p>
+        <input
+          id="postal"
+          name="postal"
+          type="text"
+          autocomplete="postal-code"
+          maxlength="10"
+          inputmode="text"
+          pattern={POSTAL}
+          aria-describedby="postal-hint postal-error"
+        />
+        <p class="hint" id="postal-hint">
+          Helps us route you if your city isn't listed.
+        </p>
+      </div>
     </div>
-    <div class="field field-wide">
-      <label for="message">Message (optional)</label>
+    <div class="field">
+      <label for="message">What would you like to advertise? (optional)</label>
       <p class="hint" id="message-hint">
-        What would you like to know?
+        Tell us anything that helps, such as timing or the kind of placement.
       </p>
       <p class="field-error" id="message-error" hidden>
         Please keep your message to 2,000 characters or fewer.
@@ -146,7 +133,7 @@ const fields = [
       <textarea
         id="message"
         name="message"
-        rows="4"
+        rows="3"
         maxlength="2000"
         aria-describedby="message-hint message-error"
       ></textarea>
@@ -192,15 +179,15 @@ const fields = [
     or write to <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
   </p>
   <button class="cta" type="submit">
-    Request advertising information
+    Discuss advertising
   </button>
 </form>
 
 <script is:inline src="/js/lead-form.js" defer></script>
 
 <style>
-  /* A raised card that keeps the page's own colours even on a #111 hero (P12): it re-sets what
-     .tone-inverse remaps, so focus, links, muted text and the red primary read as on white. */
+  /* Raised card that keeps the page's own colours even on a dark band (P12): it re-sets what .tone-inverse
+     remaps, so focus, links, muted text and the red primary read as on white. Everything else is forms.css. */
   .lead-form {
     --color-bg: var(--color-surface-raised);
     --color-heading: var(--black);
@@ -211,133 +198,6 @@ const fields = [
     --color-focus: var(--red-700);
     --color-brand: var(--red-700);
     --brand-y: var(--red-700);
-
-    /* Rows pair up by the card's own width, not the viewport's: in a hero column the card is only
-       280-380 px wide between 768 and 1024 px. */
-    container-type: inline-size;
-    padding: var(--space-5);
-    border: var(--rule-width) solid var(--color-rule);
-    border-radius: var(--radius-lg);
-    background: var(--color-bg);
-    color: var(--color-text);
-  }
-
-  .lead-form h2 {
-    margin-top: 0;
-    color: var(--color-heading);
-  }
-
-  .form-grid {
-    display: grid;
-    gap: var(--space-4);
-  }
-
-  .field {
-    display: grid;
-    gap: var(--space-1);
-    align-content: start;
-  }
-
-  .field label,
-  .consent label {
-    font-family: var(--font-ui);
-    font-weight: 600;
-  }
-
-  .hint,
-  .notice {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-family: var(--font-ui);
-    font-size: var(--text-small);
-  }
-
-  .notice {
-    margin-top: var(--space-5);
-  }
-
-  .field-error,
-  .send-error {
-    margin: 0;
-    color: var(--color-error);
-    font-family: var(--font-ui);
-    font-weight: 600;
-  }
-
-  /* Hints and errors sit under their control, so paired controls line up across columns. */
-  /* The phone's inline error appears only once the browser judges the number invalid (after the visitor has typed). */
-  .field:has(input[type='tel']:user-invalid) .field-error[hidden] {
-    display: block;
-  }
-
-  .field .hint {
-    order: 1;
-  }
-
-  .field .field-error {
-    order: 2;
-  }
-
-  input,
-  select,
-  textarea {
-    width: 100%;
-    min-height: var(--target-min);
-    padding: var(--space-2) var(--space-3);
-    border: var(--rule-width) solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-bg);
-    color: var(--color-text);
-    font-family: var(--font-ui);
-    font-size: var(--text-input);
-  }
-
-  [aria-invalid='true'] {
-    border-color: var(--color-error);
-    border-width: 2px;
-  }
-
-  .consent {
-    display: flex;
-    gap: var(--space-3);
-    align-items: flex-start;
-    margin-block: var(--space-4) var(--space-2);
-  }
-
-  .consent input {
-    flex: none;
-    width: var(--space-5);
-    min-height: var(--space-5);
-    margin: 0;
-  }
-
-  .consent label {
-    font-weight: 400;
-  }
-
-  .error-summary {
-    margin-bottom: var(--space-4);
-    padding: var(--space-4);
-    border: 2px solid var(--color-error);
-    border-radius: var(--radius-md);
-  }
-
-  .error-summary h3 {
-    margin-top: 0;
-    font-size: var(--text-card-compact);
-  }
-
-  .error-summary a {
-    color: var(--color-error);
-  }
-
-  .trap {
-    position: absolute;
-    left: -100vw;
-  }
-
-  .lead-form .cta {
-    margin-top: var(--space-4);
   }
 
   .lead-form .cta:not(.secondary) {
@@ -354,13 +214,19 @@ const fields = [
     color: var(--color-link);
   }
 
-  @container (width >= 28rem) {
-    .form-grid {
+  .lead-form .field-pair {
+    display: grid;
+    gap: var(--form-field-gap);
+  }
+
+  @container (width >= 30rem) {
+    .lead-form .field-pair {
       grid-template-columns: 1fr 1fr;
     }
+  }
 
-    .field-wide {
-      grid-column: 1 / -1;
-    }
+  .lead-form .form-grid {
+    display: grid;
+    gap: var(--form-field-gap);
   }
 </style>

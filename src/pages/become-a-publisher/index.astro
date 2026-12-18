@@ -7,7 +7,6 @@ import Base from '../../layouts/Base.astro';
 import { cardText } from '../../lib/editions';
 import { home } from '../../lib/home';
 import { site } from '../../lib/site';
-import { PHONE_ERROR, PHONE_EXAMPLE, PHONE_PATTERN } from '../../lib/phone';
 import { STANDARDS_HREF } from '../../lib/nav';
 import { organization, ORG_ID, PAGES, webPage } from '../../lib/seo';
 import '../../styles/blocks.css';
@@ -23,39 +22,21 @@ const graph = [organization(), webPage(page, 'WebPage', ORG_ID)];
 const fields = [
   { id: 'full_name', label: 'Full name', auto: 'name', required: true },
   { id: 'email', label: 'Email address', type: 'email', auto: 'email', required: true, max: 254 },
-  {
-    id: 'phone',
-    label: 'Phone number (required)',
-    type: 'tel',
-    auto: 'tel',
-    required: true,
-    max: 30,
-    pattern: PHONE_PATTERN,
-    error: PHONE_ERROR,
-    placeholder: PHONE_EXAMPLE,
-    inputmode: 'tel',
-  },
   { id: 'city', label: 'City or community of interest', auto: 'address-level2', required: true },
-  { id: 'organization', label: 'Business or organization', auto: 'organization', required: false },
   {
     id: 'background',
-    label: 'Relevant background or experience',
+    label: 'Relevant experience',
     type: 'textarea',
     required: false,
-    hint: 'Publishing, sales, community work, media, business: whatever you think is relevant.',
+    max: 2000,
+    hint: 'Publishing, sales, community work, media or business: whatever you think is relevant.',
   },
   {
-    id: 'why',
-    label: 'Why are you interested in publishing in your community?',
+    id: 'additional',
+    label: 'Anything else you would like to share',
     type: 'textarea',
-    required: true,
-  },
-  {
-    id: 'timeline',
-    label: 'When would you like to start?',
-    type: 'select',
     required: false,
-    options: ['As soon as possible', 'Within six months', 'Within a year', 'Just exploring'],
+    max: 2000,
   },
 ] as const;
 const covers = home.rail.editions.flatMap((e) =>
@@ -196,12 +177,22 @@ const faq = copy.faq.items;
   </section>
 
   <section class="pg-section" id="enquiry" aria-labelledby="enquiry-heading">
-    <div class="pg-wrap">
+    <div class="pg-wrap pg-split is-form">
+      <div class="pg-prose enquiry-side">
+        <p class="kicker">Next step</p>
+        <h2 id="enquiry-heading">Tell us where you are</h2>
+        <p>
+          A short note is enough. Your message goes to the {site.name} team at EmerXing Media, who
+          reply by email. If it looks like a fit, we talk through the model, the standards and terms
+          together.
+        </p>
+        <BlockImage image={home.figures.advertise} sizes="(width < 64em) 90vw, 36rem" />
+      </div>
       <EnquiryForm
         kind="publisher"
-        heading="Tell us about yourself"
+        heading="Express your interest"
         fields={fields as never}
-        submitLabel="Send publisher enquiry"
+        submitLabel="Express interest"
         consent={`I agree that ${site.name} (EmerXing Media) may use these details to reply to my enquiry.`}
         returnPath="/become-a-publisher/"
       />
