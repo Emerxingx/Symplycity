@@ -30,7 +30,28 @@ export function note(text: string) {
  * stays where the row left it; only the pointer moves off the page. Infinite animations (the ticker)
  * are not transitions and are not waited for.
  */
-export async function settle(page: Page) {
+/** Every linked stylesheet has loaded (a synchronous read, polled from the test side), up to 10 s. */
+export async function sheetsLoaded(page: Page): Promise<string> {
+  const start = Date.now();
+  for (;;) {
+    const pending = await page.evaluate(
+      () =>
+        Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')).filter(
+          (l) => !l.sheet,
+        ).length,
+    );
+    if (!pending) return `stylesheets in ${Date.now() - start} ms`;
+    if (Date.now() - start > 10_000) return `${pending} stylesheet(s) not loaded after 10 s`;
+    await page.waitForTimeout(50);
+  }
+}
+
+export async function settle(page: Page): Promise<string> {
+  // A row that reads styles before the stylesheet arrives (book-script-not-ready, waitUntil
+  // 'commit') starts every .cta's background transition from transparent when it lands; with
+  // book.js held the page is not loaded and Firefox/WebKit barely advance it (run 50347528020:
+  // rgba(0, 0, 0, 0) and rgba(188, 0, 0, 0.7) after 3 s). So stylesheets first.
+  const sheets = await sheetsLoaded(page);
   await page.mouse.move(0, 0);
   // Polled from the test side with synchronous reads (no promise or timer in the page), so it also
   // works with JavaScript off.
@@ -48,7 +69,12 @@ export async function settle(page: Page) {
     );
   const start = Date.now();
   await page.waitForTimeout(50); // one style update, so a transition the row just started exists
-  while (Date.now() - start < 3000 && (await busy()) > 0) await page.waitForTimeout(50);
+  let n = await busy();
+  while (Date.now() - start < 3000 && n > 0) {
+    await page.waitForTimeout(50);
+    n = await busy();
+  }
+  return n ? `${sheets}; ${n} animation(s) still running after 3 s` : sheets;
 }
 
 /** The common part of every page row. */
@@ -58,7 +84,7 @@ export async function common(
   v: { thirdParty: string[]; consoleErrors: string[] },
   opts: { allowThirdParty?: string[] } = {},
 ) {
-  await settle(page);
+  note(`settled: ${await settle(page)}`);
   const a = await audit(page);
   expect
     .soft(a.sw, `horizontal overflow (scrollWidth vs ${a.iw}); ${a.over.join(', ')}`)
@@ -81,6 +107,17 @@ export async function common(
     if (!(await target.isVisible())) continue;
     await target.hover();
     hovers++;
+    // Firefox after a native-validation submit (adv-client-validation-320/390): pointer on the
+    // target, :hover false. One more real move on the target, as a user's hand makes; the note says
+    // when it was needed. Expected colours are unchanged.
+    if (!(await target.evaluate((el) => el.matches(':hover')))) {
+      const b = await target.boundingBox();
+      if (b) {
+        await page.mouse.move(b.x + b.width / 2 + 1, b.y + b.height / 2 + 1);
+        await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+      }
+      note(`${name}: :hover took only after a second move`);
+    }
     // Up to 5 s for the hover transition; a failure reports the last value read and what is under
     // the pointer (a native popup or another element would show here).
     for (const [k, want] of [

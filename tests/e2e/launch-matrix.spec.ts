@@ -9,7 +9,7 @@
 // a skip is never a pass. Fictional values only; the lead form is never submitted to the handler.
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { common, note } from './launch/common';
+import { common, note, sheetsLoaded } from './launch/common';
 import { isOwnUrl } from './origin';
 import { visit } from './support';
 
@@ -612,6 +612,7 @@ rows('book-script-not-ready', async (page, width) => {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(BOOK, { waitUntil: 'commit' });
   await page.waitForFunction(() => document.readyState !== 'loading');
+  note(`before the early tap: ${await sheetsLoaded(page)}`);
   const button = page.locator('#booking-frame button');
   await expect.soft(button, 'button disabled until book.js runs').toBeDisabled();
   await button.click({ force: true });
