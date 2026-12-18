@@ -358,7 +358,8 @@ describe('cities collection (Head Office only)', () => {
     expect(parsed.data?.cadence).toBeNull(); // an omitted cadence means undecided (decision B1)
   });
   it('only the owner creates a city; a publisher edits only their own three fields', async () => {
-    const { violation } = await import('../../scripts/check-cms-scope.mjs');
+    const mod: any = await import('../../scripts/check-cms-scope.mjs');
+    const violation = mod.violation as (...a: any[]) => string | undefined;
     const file = 'src/content/cities/langley.json';
     expect(violation(file, 'editor', 'langley')).toMatch(/owner-only/);
     expect(
