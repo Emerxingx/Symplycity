@@ -193,10 +193,11 @@ function lead_form_path(string $return, string $city, array $routes): string
     if ($return === '/advertise/') {
         return $return;
     }
-    if (preg_match('#^/([a-z0-9-]{1,60})/advertise/$#', $return, $m) && lead_known_city($m[1], $routes)) {
+    $local = $routes['localPages'] ?? [];
+    if (preg_match('#^/([a-z0-9-]{1,60})/advertise/$#', $return, $m) && lead_known_city($m[1], $routes) && in_array($m[1], $local, true)) {
         return $return;
     }
-    return lead_known_city($city, $routes) ? "/$city/advertise/" : '/advertise/';
+    return lead_known_city($city, $routes) && in_array($city, $local, true) ? "/$city/advertise/" : '/advertise/';
 }
 
 /** Lead files older than LEAD_KEEP_MONTHS whole months, by their YYYY-MM name (purged by the handler). */

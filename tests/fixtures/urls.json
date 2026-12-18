@@ -127,7 +127,15 @@
     }
   ],
   "notFound": ["/this-page-does-not-exist/", "/maple-meadows/no-such-story/"],
-  "noindex": ["/advertise/thanks/", "/enquiry/thanks/", "/maple-meadows/advertise/thanks/", "/links/", "/search/"],
+  "noindex": [
+    "/advertise/thanks/",
+    "/enquiry/thanks/",
+    "/maple-meadows/advertise/thanks/",
+    "/langley/advertise/thanks/",
+    "/coquitlam/advertise/thanks/",
+    "/links/",
+    "/search/"
+  ],
   "devOnly": [
     "/design-system/",
     "/advisor-pages/",

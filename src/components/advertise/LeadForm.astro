@@ -6,7 +6,7 @@
 // The script focuses the error summary (or the send error) on load plus one frame, after the browser's
 // jump to #lead-form, which can run after a deferred script and reset focus (DEF-ARCH-4). Its 2 kB
 // cap is checked by the dist audit, so the explanation lives here.
-import { advertisingCities } from '../../lib/cities';
+import { enquiryCities } from '../../lib/cities';
 import { PHONE_ERROR, PHONE_PATTERN } from '../../lib/phone';
 import { site } from '../../lib/site';
 
@@ -120,7 +120,7 @@ const fields = [
         <option value="" selected={!city}>
           Choose your city
         </option>
-        {advertisingCities.map((c) => (
+        {enquiryCities.map((c) => (
           <option value={c.id} selected={c.id === city}>
             {c.title_name}, {c.region}
           </option>

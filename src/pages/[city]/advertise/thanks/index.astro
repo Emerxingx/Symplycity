@@ -3,16 +3,18 @@
 // (copy-deck v3.1). One page per city that takes advertising; noindex everywhere, no sitemap entry.
 import PageHero from '../../../../components/page/PageHero.astro';
 import Base from '../../../../layouts/Base.astro';
-import { advertisingCities, cityContact } from '../../../../lib/cities';
+import { cityContact, enquiryCities, takesAdvertising } from '../../../../lib/cities';
 import type { City } from '../../../../lib/schemas';
 import { NOINDEX_PAGES } from '../../../../lib/seo';
 
 export function getStaticPaths() {
-  return advertisingCities.map((city) => ({ params: { city: city.id }, props: { city } }));
+  return enquiryCities.map((city) => ({ params: { city: city.id }, props: { city } }));
 }
 
 const { city } = Astro.props as { city: City };
 const contact = cityContact(city);
+// An announced city that is not selling yet: Head Office answers, there is no publisher and no local advertise page.
+const prelaunch = !takesAdvertising(city);
 const page = { ...NOINDEX_PAGES.advertiseThanks, path: `/${city.id}/advertise/thanks/` };
 ---
 
@@ -20,15 +22,24 @@ const page = { ...NOINDEX_PAGES.advertiseThanks, path: `/${city.id}/advertise/th
   <PageHero band="advertise" kicker="Advertise">
     <Fragment slot="title">Thanks. We've got your details.</Fragment>
     <Fragment slot="lede">
-      Your details went to {contact.name}, the publisher of {city.display_title}. They'll be in
-      touch by email.
+      {prelaunch ? (
+        <>
+          Your enquiry about advertising in {city.title_name}, {city.region} went to {contact.name}.
+          They'll be in touch by email.
+        </>
+      ) : (
+        <>
+          Your details went to {contact.name}, the publisher of {city.display_title}. They'll be in
+          touch by email.
+        </>
+      )}
     </Fragment>
     <Fragment slot="actions">
       <a class="cta" href={contact.bookingUrl}>
         Book a call with {contact.name}
       </a>
-      <a class="cta secondary" href={`/${city.id}/advertise/`}>
-        Advertising in {city.display_title}
+      <a class="cta secondary" href={prelaunch ? '/advertise/' : `/${city.id}/advertise/`}>
+        {prelaunch ? 'Advertising with SymplyCity' : `Advertising in ${city.display_title}`}
       </a>
     </Fragment>
   </PageHero>

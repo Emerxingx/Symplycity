@@ -1048,6 +1048,9 @@ const citiesCollection = () => ({
         widget: 'text',
       }),
     ),
+    bool('prelaunch_enquiries', 'Show on the advertiser enquiry forms before launch', {
+      hint: 'For an announced city that is not selling yet. Its enquiries go to Head Office. This does not make the city live or selling.',
+    }),
   ],
 });
 

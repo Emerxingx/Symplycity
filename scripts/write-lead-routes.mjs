@@ -15,15 +15,18 @@ const PREFIX = /^([A-Z]\d[A-Z]|\d{3}|\d{5})$/;
  * The route table from the city entries (CMS citySchema, D20): a city routes to its publisher when its
  * status is selling or live and it has a `publisher` block; HQ comes from settings/site.json.
  */
-export function leadRoutes(cities, target, settings = {}) {
+export function leadRoutes(cities, target, settings = {}, localPages = []) {
   const routes = {};
   const hqCities = {};
   const owner = new Map();
   for (const c of cities) {
     const pub = c.publisher;
-    if (!['selling', 'live'].includes(c.status)) continue;
+    const advertising = ['selling', 'live'].includes(c.status);
+    // An announced city may be chosen before launch (explicit prelaunch_enquiries). It always goes to Head Office, even
+    // if a publisher block exists: no publisher receives leads until the city is selling or live.
+    if (!advertising && c.prelaunch_enquiries !== true) continue;
     // The form offers every advertising city, including those managed directly by HQ.
-    if (!pub) {
+    if (!pub || !advertising) {
       hqCities[c.id] = c.title_name ?? c.id;
       continue;
     }
@@ -64,6 +67,8 @@ export function leadRoutes(cities, target, settings = {}) {
     hq: { email: hqEmail, booking_url: settings.booking?.calendly_url ?? '' },
     cities: routes,
     hqCities,
+    // Cities that have their own /<city>/advertise/ page: an error redirect may go there, never to a page that is not built.
+    localPages: localPages.filter((id) => routes[id] || hqCities[id]),
   };
 }
 
@@ -101,7 +106,10 @@ function main() {
     .filter((f) => f.endsWith('.json'))
     .map((f) => JSON.parse(readFileSync(join(opt.cities, f), 'utf8')));
   const settings = JSON.parse(readFileSync(opt.settings, 'utf8'));
-  const table = leadRoutes(cities, opt.target, settings);
+  const localPages = cities
+    .map((c) => c.id)
+    .filter((id) => existsSync(join('src', 'pages', id, 'advertise', 'index.astro')));
+  const table = leadRoutes(cities, opt.target, settings, localPages);
   writeFileSync(join(opt.dist, 'api', '_routes.php'), routesPhp(table));
   const n = Object.keys(table.cities).length;
   console.log(`wrote ${opt.dist}/api/_routes.php for ${opt.target}: ${n} routed cities`);

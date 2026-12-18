@@ -153,6 +153,9 @@ export const citySchema = z
       .optional(),
     publisher: publisherSchema.optional(),
     advertise_intro: z.string().trim().min(1).max(600).optional(),
+    /** An announced city that is not selling yet but may be chosen on the advertiser enquiry forms. Its enquiries go to
+     *  Head Office until a publisher is assigned and the city is marked selling or live. Never changes the launch state. */
+    prelaunch_enquiries: z.boolean().default(false),
   })
   .strict()
   .superRefine((c, ctx) => {
