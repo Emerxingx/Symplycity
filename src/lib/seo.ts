@@ -38,7 +38,7 @@ export const PAGES = {
   advertise: {
     path: '/maple-meadows/advertise/',
     title: `Advertise in Maple Ridge & Pitt Meadows | ${site.brandName}`,
-    description: `Become a Founding Partner of ${site.title}, one business per category. Book a call and ask us about rates for your business.`,
+    description: `Become a Founding Partner of ${site.title}, one business per category. Book a meeting and ask us about rates for your business.`,
   },
   about: {
     path: '/about/',
