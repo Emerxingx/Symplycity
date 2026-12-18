@@ -10,7 +10,7 @@
   max-width: var(--form-width);
   padding: var(--form-pad);
   border: var(--rule-width) solid var(--color-rule);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-panel);
   background: var(--color-surface-raised);
   color: var(--color-text);
 }
@@ -84,7 +84,7 @@
   min-height: var(--form-control-h);
   padding: var(--space-2) var(--space-3);
   border: var(--rule-width) solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-field);
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-ui);
@@ -128,7 +128,7 @@
 .sc-form .error-summary {
   padding: var(--space-4);
   border: 2px solid var(--color-error);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-field);
 }
 
 .sc-form .error-summary h3 {
@@ -158,6 +158,7 @@
 
 .sc-form .cta {
   justify-self: start;
+  border-radius: var(--radius-control);
   min-height: var(--form-control-h);
 }
 

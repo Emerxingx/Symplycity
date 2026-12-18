@@ -164,6 +164,11 @@
   --form-field-gap: 1.125rem; /* 18 */
   --form-pad: clamp(1.25rem, 1rem + 1.2vw, 1.75rem); /* 20 to 28 */
   --form-heading: clamp(1.75rem, 1.5rem + 0.8vw, 2.25rem); /* 28 to 36 */
+
+  /* Polish radii (owner SC-POLISH-01A): soft, restrained edges; never a pill. Printed cover artwork stays square. */
+  --radius-field: 0.5rem; /* 8: fields, search boxes, selects, error summaries */
+  --radius-control: 0.625rem; /* 10: standard buttons */
+  --radius-panel: 0.875rem; /* 14: image panels, media placeholders, form surfaces, tiles */
   --radius-sm: 0.125rem; /* 2: inputs, tags */
   --radius-md: 0.25rem; /* 4: buttons */
   --radius-lg: 0.25rem; /* 4: cards (was 16) */

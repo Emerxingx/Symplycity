@@ -141,6 +141,13 @@
   margin: 0;
 }
 
+/* Polish (SC-POLISH-01A): buttons on the shared page families take the control radius. The global .cta (used by the approved
+   magazine showcase and masthead baseline) stays at its approved radius until the owner approves refreshed baselines. */
+.pg-section .cta,
+.pg-wrap .cta {
+  border-radius: var(--radius-control);
+}
+
 .ph .cta:not(.secondary) {
   background: var(--color-action-inverse);
   color: var(--color-on-action-inverse);
@@ -188,6 +195,7 @@
 }
 
 .pg-figure img {
+  border-radius: var(--radius-panel);
   display: block;
   width: 100%;
   height: auto;
@@ -281,6 +289,7 @@
   margin: 0;
   padding: var(--space-5);
   border: var(--rule-width) solid var(--color-rule);
+  border-radius: var(--radius-panel);
 }
 
 .pg-tile h3 {

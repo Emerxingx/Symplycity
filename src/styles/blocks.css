@@ -91,7 +91,7 @@
 }
 
 .block-hero .hero-media img {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-panel);
 }
 
 /* Card grid: a linked card's title link covers the whole card, so the whole card is clickable. The
@@ -100,7 +100,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-panel);
 }
 
 /* Advertise pages: "Ask us." rates and plain-text questions (no FAQPage markup, D2). */

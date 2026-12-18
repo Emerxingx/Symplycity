@@ -181,3 +181,34 @@ for (const f of [FORMS[1], FORMS[2]]) {
     });
   });
 }
+
+test('polish radii (SC-POLISH-01A): fields 8 px, buttons 10 px, form surface 14 px; cover artwork stays square', async ({
+  page,
+}) => {
+  for (const path of ['/advertise/', '/become-a-publisher/', '/contact/']) {
+    await page.goto(path);
+    const r = await page.evaluate(() => {
+      const px = (el: Element | null) =>
+        el ? getComputedStyle(el).borderTopLeftRadius : 'missing';
+      const f = document.querySelector('form.sc-form')!;
+      return {
+        form: px(f),
+        field: px(
+          f.querySelector('input:not([type=hidden]):not([type=checkbox]), select, textarea'),
+        ),
+        button: px(f.querySelector('button.cta')),
+        cover: px(document.querySelector('.pg-covers img')),
+      };
+    });
+    expect(r.form, path).toBe('14px');
+    expect(r.field, path).toBe('8px');
+    expect(r.button, path).toBe('10px');
+    if (r.cover !== 'missing') expect(parseFloat(r.cover), path).toBe(0);
+  }
+  await page.goto('/search/');
+  expect(
+    await page
+      .locator('.search-row input')
+      .evaluate((e) => getComputedStyle(e).borderTopLeftRadius),
+  ).toBe('8px');
+});
