@@ -57,6 +57,10 @@ const { kind, heading, intro, fields, submitLabel, consent, returnPath } = Astro
         Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> in the meantime.
       </p>
     }
+    <div class="error-summary" id="enquiry-errors" tabindex="-1" role="alert" hidden>
+      <h3>Please check these and send again.</h3>
+      <ul></ul>
+    </div>
     <input type="hidden" name="kind" value={kind} />
     <input type="hidden" name="return" value={returnPath} />
     <div class="fields">
@@ -134,6 +138,8 @@ const { kind, heading, intro, fields, submitLabel, consent, returnPath } = Astro
     </button>
   </form>
 )}
+
+<script is:inline src="/js/enquiry-form.js" defer></script>
 
 <style>
   .enquiry .fields {

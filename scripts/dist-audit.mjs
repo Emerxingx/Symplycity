@@ -368,6 +368,8 @@ if (production) {
 // same-origin files, each at most 2 kB, loaded only by the advertise pages.
 const CLIENT_JS = new Map([
   ['js/lead-form.js', /^\/([a-z0-9-]+\/)?advertise\/$/],
+  // Enquiry forms (Dec 18): error summary, focus, pending and duplicate-submit handling.
+  ['js/enquiry-form.js', /^\/(contact|become-a-publisher)\/$/],
   ['js/lead-thanks.js', /^\/([a-z0-9-]+\/)?advertise\/thanks\/$/],
   ['js/book.js', /^\/([a-z0-9-]+\/)?book\/$/],
   // Owner directive (supplementary §04-05, Dec 2026): hero video, magazine rail and digital reader.

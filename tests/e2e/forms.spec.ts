@@ -112,3 +112,72 @@ test('the preview form never claims it sent anything (no front-end success state
   await expect(form.locator('.notice-dev')).toContainText('does not send anything');
   expect(await page.locator('body').innerText()).not.toMatch(/thank you|message sent|we received/i);
 });
+
+for (const f of [FORMS[1], FORMS[2]]) {
+  test.describe(`${f.path}: error summary, focus and duplicate-submit (requests are intercepted; nothing is sent)`, () => {
+    test('empty submit shows a focused summary listing each required field', async ({ page }) => {
+      let posts = 0;
+      await page.route('**/api/enquiry.php', (r) => (posts++, r.abort()));
+      await page.goto(f.path);
+      await page.getByRole('button', { name: f.action }).click();
+      const box = page.locator('#enquiry-errors');
+      await expect(box).toBeVisible();
+      await expect(box).toBeFocused();
+      expect(await box.locator('li a').count()).toBe(f.required.length);
+      await box.locator('li a').first().click();
+      expect(await page.evaluate(() => document.activeElement?.id)).toBe(f.required[0]);
+      await expect(page.locator(`#${f.required[0]}`)).toHaveAttribute('aria-invalid', 'true');
+      expect(posts).toBe(0);
+    });
+
+    test('a valid submit goes once, shows a pending state and a second click is refused', async ({
+      page,
+    }) => {
+      const posts: string[] = [];
+      await page.route('**/api/enquiry.php', async (r) => {
+        posts.push(r.request().method());
+        await r.fulfill({ status: 200, contentType: 'text/html', body: '<p>intercepted</p>' });
+      });
+      const log: string[] = [];
+      page.on('console', (m) => m.text().startsWith('SC:') && log.push(m.text().slice(3)));
+      await page.goto(f.path);
+      await page.fill('#e-full_name', 'Test Person');
+      await page.fill('#e-email', 'test@example.com');
+      if (f.path === '/contact/') {
+        await page.selectOption('#e-enquiry_type', 'General enquiry');
+        await page.fill('#e-message', 'Test message');
+      } else await page.fill('#e-city', 'Testville');
+      await page.check('#e-privacy');
+      // Runs after the page script's own handler: records the pending state and whether each submit was refused.
+      await page.evaluate(() => {
+        const form = document.getElementById('enquiry-form') as HTMLFormElement;
+        form.addEventListener('submit', (e) => {
+          const btn = form.querySelector('button[type=submit]')!;
+          console.log(
+            'SC:' +
+              JSON.stringify({
+                refused: e.defaultPrevented,
+                busy: form.getAttribute('aria-busy'),
+                disabled: btn.getAttribute('aria-disabled'),
+                text: btn.textContent,
+              }),
+          );
+        });
+        const btn = form.querySelector('button[type=submit]') as HTMLButtonElement;
+        btn.click();
+        btn.click();
+      });
+      await expect.poll(() => log.length).toBe(2);
+      const [first, second] = log.map((l) => JSON.parse(l));
+      expect(first).toMatchObject({
+        refused: false,
+        busy: 'true',
+        disabled: 'true',
+        text: 'Sending…',
+      });
+      expect(second.refused).toBe(true);
+      await page.waitForTimeout(400);
+      expect(posts).toEqual(['POST']);
+    });
+  });
+}

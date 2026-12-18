@@ -4,15 +4,21 @@
     var url = box.getAttribute('data-share-url');
     var title = box.getAttribute('data-share-title');
     var status = box.querySelector('[data-share-status]');
-    var say = function (t) { if (status) status.textContent = t; };
+    var say = function (t) {
+      if (status) status.textContent = t;
+    };
     var copy = box.querySelector('[data-share-copy]');
     var native = box.querySelector('[data-share-native]');
     if (copy && navigator.clipboard && navigator.clipboard.writeText) {
       copy.hidden = false;
       copy.addEventListener('click', function () {
         navigator.clipboard.writeText(url).then(
-          function () { say('Link copied.'); },
-          function () { say('Could not copy the link. Copy it from the address bar.'); }
+          function () {
+            say('Link copied.');
+          },
+          function () {
+            say('Could not copy the link. Copy it from the address bar.');
+          },
         );
       });
     }
