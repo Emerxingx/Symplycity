@@ -33,9 +33,19 @@ for (const route of ROUTES)
       await expect(summary.locator('li')).toHaveCount(2);
       await phone.fill('604 555 0100');
       await expect(summary.locator('li')).toHaveCount(1);
-      // last error resolved hides the summary
+      // last error resolved hides the summary, and a returning error brings it back with one item
       await page.locator('#email').fill('a@example.com');
       await expect(summary).toBeHidden();
+      await phone.fill('555');
+      await phone.press('Tab');
+      await expect(summary).toBeVisible();
+      await expect(summary.locator('li')).toHaveCount(1);
+      await expect(summary.locator('a[href="#phone"]')).toHaveCount(1);
+      await summary.locator('a[href="#phone"]').click();
+      await expect(phone).toBeFocused();
+      await phone.fill('(604) 555-0100');
+      await expect(summary).toBeHidden();
+      await expect(page.locator('#phone-error')).toBeHidden();
     });
 
 for (const route of ['/contact/', '/become-a-publisher/'])

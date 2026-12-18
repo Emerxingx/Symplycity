@@ -88,3 +88,41 @@ test('About: two covers fill their own row with no empty third column, at every 
     expect(m.right).toBeLessThanOrEqual(m.vw);
   }
 });
+
+// SC-EXEC-12-SLOT: the declared sizes of the hero covers equal the rendered width within 1 px at every width.
+const SIZES: Record<string, string> = {
+  '/about/': '(width < 64em) 8rem, 11rem',
+  '/magazines/': '(width < 48em) min(8rem, (100vw - 3.5rem) / 3), (width < 64em) 8rem, 11rem',
+};
+const declaredPx = (route: string, w: number) =>
+  route === '/about/'
+    ? w < 1024
+      ? 128
+      : 176
+    : w < 768
+      ? Math.min(128, (w - 56) / 3)
+      : w < 1024
+        ? 128
+        : 176;
+for (const w of WIDTHS) {
+  for (const route of Object.keys(SIZES)) {
+    test(`${route} at ${w}px: hero cover sizes match the rendered width`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto(route);
+      const rows = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLImageElement>('.ph-covers img')].map((img) => ({
+          sizes: img.parentElement?.querySelector('source')?.getAttribute('sizes') ?? img.sizes,
+          actual: img.getBoundingClientRect().width,
+        })),
+      );
+      expect(rows.length).toBeGreaterThan(0);
+      for (const r of rows) {
+        expect(r.sizes).toBe(SIZES[route]);
+        expect(
+          Math.abs(declaredPx(route, w) - r.actual),
+          `${route} ${w}: ${JSON.stringify(r)}`,
+        ).toBeLessThanOrEqual(1);
+      }
+    });
+  }
+}

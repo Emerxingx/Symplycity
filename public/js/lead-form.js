@@ -39,6 +39,7 @@
     const input = form.querySelector(`#${id}`);
     if (!msg || !input) return;
     flagged.add(id);
+    summary.hidden = false; // a returning error brings the summary back even after it emptied
     msg.hidden = false;
     input.setAttribute('aria-invalid', 'true');
     if (summary.querySelector(`a[href="#${id}"]`)) return;
