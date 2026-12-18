@@ -643,3 +643,42 @@ describe('stories collection (per city)', () => {
     expect(v('src/content/stories/maple-meadows/a.json', 'editor', 'langley')).toBeUndefined();
   });
 });
+
+describe('editable page text: Advertise', () => {
+  const config = cmsConfig({ cityIds: ['maple-meadows'] });
+  const siteData = config.collections.find((c: any) => c.name === 'site-data') as any;
+  const file = siteData.files.find((f: any) => f.name === 'copy-advertise');
+  it('the form lists exactly the keys of the schema, and the committed text parses', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { advertiseCopySchema } = await import('../../src/lib/page-copy');
+    compare(file.fields, shapeOf(advertiseCopySchema)!, 'advertise');
+    expect(advertiseCopySchema.safeParse(JSON.parse(readFileSync(file.file, 'utf8'))).success).toBe(
+      true,
+    );
+  });
+  it('rejects markup, the wrong number of cards or channels, and an unknown key', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { advertiseCopySchema } = await import('../../src/lib/page-copy');
+    const load = () => JSON.parse(readFileSync(file.file, 'utf8'));
+    const a = load();
+    a.hero.lede = '<b>x</b>';
+    expect(advertiseCopySchema.safeParse(a).success).toBe(false);
+    const b = load();
+    b.steps.cards.pop();
+    expect(advertiseCopySchema.safeParse(b).success).toBe(false);
+    const c = load();
+    c.channels.items.pop();
+    expect(advertiseCopySchema.safeParse(c).success).toBe(false);
+    const d = load();
+    d.rates = '$99';
+    expect(advertiseCopySchema.safeParse(d).success).toBe(false);
+  });
+  it('is owner-only (a data file, not city content) and the brand token resolves', async () => {
+    const mod: any = await import('../../scripts/check-cms-scope.mjs');
+    expect(mod.violation(file.file, 'publisher', 'maple-meadows')).toBeDefined();
+    const { withBrand } = await import('../../src/lib/page-copy');
+    expect(withBrand('Find your {brand} magazine, {brand}.', 'SymplyCity')).toBe(
+      'Find your SymplyCity magazine, SymplyCity.',
+    );
+  });
+});

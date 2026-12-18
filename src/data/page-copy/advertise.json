@@ -1,0 +1,96 @@
+{
+  "hero": {
+    "kicker": "For local businesses",
+    "lede": "Reach your neighbours in a free community magazine, beside the stories of the people who live there. {brand} is starting in British Columbia. Find your city's magazine, or send us your details and the team for your area will be in touch.",
+    "form_intro": "Your details go to the publisher for your city, or to our head office if {brand} isn't there yet."
+  },
+  "benefits": {
+    "heading": "A place beside local stories",
+    "cards": [
+      {
+        "title": "A place in your city's magazine.",
+        "text": "Your business in the {brand} magazine for your city, in a format we agree with you."
+      },
+      {
+        "title": "Beside real local stories.",
+        "text": "Your business appears in a free magazine built around the people and places of its city."
+      },
+      {
+        "title": "Clear, honest labels.",
+        "text": "Readers can always tell what's paid. Covers and centre stories are never display ads, so the magazine keeps their trust."
+      }
+    ]
+  },
+  "steps": {
+    "heading": "Three steps to your place",
+    "cards": [
+      {
+        "title": "Tell us where you are.",
+        "text": "Pick your city, or send your details and postal code."
+      },
+      {
+        "title": "Talk to your publisher.",
+        "text": "Book a call to plan your place and go through rates."
+      },
+      {
+        "title": "Appear in your magazine.",
+        "text": "Send your artwork by your edition's deadline, and your business appears in your city's {brand}."
+      }
+    ]
+  },
+  "channels": {
+    "kicker": "Where you appear",
+    "heading": "One city, four channels",
+    "items": [
+      {
+        "name": "Monthly magazine",
+        "what": "A place in the monthly edition delivered to homes, beside local stories.",
+        "status": "Albion Life is published; Maple Meadows follows."
+      },
+      {
+        "name": "Annual City Edition",
+        "what": "A year-long place in the guide kept in libraries, cafés, recreation centres and other public places.",
+        "status": "Planned: January 2027 for Maple Meadows."
+      },
+      {
+        "name": "Social media",
+        "what": "Advertisers are promoted on SymplyCity social pages.",
+        "status": "Facebook is live; other platforms follow."
+      },
+      {
+        "name": "Video and podcasts",
+        "what": "A YouTube series for each city, with local experts.",
+        "status": "Planned, not yet in production."
+      }
+    ]
+  },
+  "faq": {
+    "heading": "Questions",
+    "items": [
+      {
+        "q": "How much does it cost?",
+        "a": "Ask us. We go through rates with you on your call."
+      },
+      {
+        "q": "Which cities have a {brand} magazine?",
+        "a": "Every city with a {brand} magazine is listed under \"Find your {brand} magazine\". New cities are added as they launch."
+      },
+      {
+        "q": "My city isn't listed. Can I still get in touch?",
+        "a": "Yes. Send the form and choose \"Other\". Your details go to our head office, and they help us decide where {brand} launches next."
+      },
+      {
+        "q": "Who will I work with?",
+        "a": "The publisher of your city's magazine. Where a city has no local publisher yet, the {brand} team at EmerXing Media works with you directly."
+      },
+      {
+        "q": "Is paid content labelled?",
+        "a": "Yes. Every paid page is labelled, and advertiser-written guides carry a \"Partner content\" label. Covers and centre stories are told as stories, never as display ads."
+      }
+    ]
+  },
+  "cta": {
+    "heading": "Ready to talk?",
+    "text": "Tell us where your business is, and we'll set up a call."
+  }
+}

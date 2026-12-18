@@ -783,6 +783,101 @@ const siteDataCollection = () => ({
       ],
     },
     {
+      name: 'copy-advertise',
+      label:
+        'Page text: Advertise (the form, city list, covers, rates and links stay in code). Write {brand} where the magazine brand name goes.',
+      file: 'src/data/page-copy/advertise.json',
+      format: 'json',
+      extension: 'json',
+      fields: [
+        {
+          name: 'hero',
+          label: 'Top of the page',
+          widget: 'object',
+          fields: [
+            str('kicker', 'Small line above the title'),
+            str('lede', 'Introduction', { widget: 'text' }),
+            str('form_intro', 'Line above the form', { widget: 'text' }),
+          ],
+        },
+        {
+          name: 'benefits',
+          label: 'A place beside local stories (the third card keeps its link to the standards)',
+          widget: 'object',
+          fields: [
+            str('heading', 'Heading'),
+            {
+              name: 'cards',
+              label: 'Exactly three cards',
+              widget: 'list',
+              min: 3,
+              max: 3,
+              fields: [str('title', 'Title'), str('text', 'Text', { widget: 'text' })],
+            },
+          ],
+        },
+        {
+          name: 'steps',
+          label: 'Three steps',
+          widget: 'object',
+          fields: [
+            str('heading', 'Heading'),
+            {
+              name: 'cards',
+              label: 'Exactly three cards',
+              widget: 'list',
+              min: 3,
+              max: 3,
+              fields: [str('title', 'Title'), str('text', 'Text', { widget: 'text' })],
+            },
+          ],
+        },
+        {
+          name: 'channels',
+          label: 'Channels',
+          widget: 'object',
+          fields: [
+            str('kicker', 'Small line'),
+            str('heading', 'Heading'),
+            {
+              name: 'items',
+              label: 'The four channels (exactly four)',
+              widget: 'list',
+              min: 4,
+              max: 4,
+              fields: [
+                str('name', 'Name'),
+                str('what', 'What it is', { widget: 'text' }),
+                str('status', 'Status line'),
+              ],
+            },
+          ],
+        },
+        {
+          name: 'faq',
+          label: 'Questions',
+          widget: 'object',
+          fields: [
+            str('heading', 'Heading'),
+            {
+              name: 'items',
+              label: 'Questions and answers (1 to 10)',
+              widget: 'list',
+              min: 1,
+              max: 10,
+              fields: [str('q', 'Question'), str('a', 'Answer', { widget: 'text' })],
+            },
+          ],
+        },
+        {
+          name: 'cta',
+          label: 'Closing band',
+          widget: 'object',
+          fields: [str('heading', 'Heading'), str('text', 'Text', { widget: 'text' })],
+        },
+      ],
+    },
+    {
       name: 'social',
       label: 'Official social accounts',
       file: 'src/data/social.json',

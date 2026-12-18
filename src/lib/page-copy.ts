@@ -3,6 +3,7 @@
 // so an edit can change words but never the design, the brand or the structure. Plain text only: no HTML, no scripts.
 import { z } from 'zod';
 import aboutJson from '../data/page-copy/about.json';
+import advertiseJson from '../data/page-copy/advertise.json';
 import contactJson from '../data/page-copy/contact.json';
 import missionJson from '../data/page-copy/mission-and-vision.json';
 
@@ -96,3 +97,38 @@ export const contactCopySchema = z
   .strict();
 
 export const contactCopy = contactCopySchema.parse(contactJson);
+
+/** Advertise (national). Lead form, city locator, covers, rates and links stay in code. "{brand}" is replaced by the
+ *  brand name at build time, so a rename never needs a text edit. */
+const card = z.object({ title: text(80), text: text(240) }).strict();
+export const advertiseCopySchema = z
+  .object({
+    hero: z.object({ kicker, lede: text(400), form_intro: text(200) }).strict(),
+    benefits: z.object({ heading, cards: z.array(card).length(3) }).strict(),
+    steps: z.object({ heading, cards: z.array(card).length(3) }).strict(),
+    channels: z
+      .object({
+        kicker,
+        heading,
+        items: z
+          .array(z.object({ name: text(40), what: text(200), status: text(80) }).strict())
+          .length(4),
+      })
+      .strict(),
+    faq: z
+      .object({
+        heading,
+        items: z
+          .array(z.object({ q: text(120), a: text(400) }).strict())
+          .min(1)
+          .max(10),
+      })
+      .strict(),
+    cta: z.object({ heading: text(80), text: text(160) }).strict(),
+  })
+  .strict();
+
+export const advertiseCopy = advertiseCopySchema.parse(advertiseJson);
+
+/** Replaces the {brand} token in editable copy. */
+export const withBrand = (s: string, brand: string) => s.replaceAll('{brand}', brand);
