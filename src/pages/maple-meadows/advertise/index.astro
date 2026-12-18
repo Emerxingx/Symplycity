@@ -28,7 +28,7 @@ const open = bookingOpen(booking_deadline, today(city.timezone));
 
 const lede =
   city.advertise_intro ??
-  `Local businesses advertise in ${title}, the free community magazine for Maple Ridge and Pitt Meadows, as Founding Partners. Your business appears beside the stories of local people, in a magazine residents never pay for. Book a call to plan your place.`;
+  `Local businesses advertise in ${title}, the free community magazine for Maple Ridge and Pitt Meadows, as Founding Partners. Your business appears beside the stories of local people, in a magazine residents never pay for. Book a meeting to plan your place.`;
 
 const questions = [
   [
@@ -57,7 +57,7 @@ const faq = open ? questions : questions.slice(0, 2);
         {open && <p class="key-date">Book by {longDate(booking_deadline)}</p>}
         <div class="cta-row">
           <a class="cta" href={bookHref}>
-            Book a Founding Partner call
+            Book a meeting
           </a>
         </div>
       </div>
@@ -112,7 +112,7 @@ const faq = open ? questions : questions.slice(0, 2);
       <p class="ask-us">Ask us.</p>
       <p>
         <a class="cta" href={bookHref}>
-          Book a call
+          Book a meeting
         </a>
       </p>
     </div>
@@ -138,7 +138,7 @@ const faq = open ? questions : questions.slice(0, 2);
       style: 'numbered',
       cards: [
         {
-          title: 'Book a call.',
+          title: 'Book a meeting.',
           text: `Pick a time that suits you, or call ${site.contact.phoneDisplay}.`,
         },
         {
@@ -210,8 +210,8 @@ const faq = open ? questions : questions.slice(0, 2);
     block={{
       type: 'cta-band',
       heading: 'Ready to talk?',
-      text: `Book a call, or reach us at ${site.contact.phoneDisplay} or ${contact.email}. Advertising in another city? Find your city's magazine.`,
-      cta: { label: 'Book a Founding Partner call', target: { kind: 'book' } },
+      text: `Book a meeting, or reach us at ${site.contact.phoneDisplay} or ${contact.email}. Advertising in another city? Find your city's magazine.`,
+      cta: { label: 'Book a meeting', target: { kind: 'book' } },
       cta_secondary: {
         label: "Find your city's magazine",
         target: { kind: 'internal', path: '/advertise/#find' },

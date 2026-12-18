@@ -50,9 +50,8 @@
     {
       "type": "cta-band",
       "heading": "Talk to us about publishing",
-      "text": "Tell us about your city and why you'd like to publish there. Book a call with our team, or email us.",
-      "cta": { "label": "Talk to us about publishing", "target": { "kind": "book" } },
-      "cta_secondary": { "label": "Email us", "target": { "kind": "email" } },
+      "text": "Tell us about your city and why you'd like to publish there.",
+      "cta": { "label": "Contact us", "target": { "kind": "internal", "path": "/contact/" } },
       "tone": "inverse"
     }
   ]
