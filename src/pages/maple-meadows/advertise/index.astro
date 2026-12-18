@@ -3,7 +3,8 @@
 // City pages lead with Book a call; the closing band also points to /advertise/ for other cities.
 // "One business per category" appears once, in the notice (v3.1 duplicate fix). Rates: "Ask us." only.
 import '../../../styles/blocks.css';
-import HeroBackdrop from '../../../components/page/HeroBackdrop.astro';
+import BlockImage from '../../../components/blocks/BlockImage.astro';
+import { home } from '../../../lib/home';
 import Figure from '../../../components/page/Figure.astro';
 import Base from '../../../layouts/Base.astro';
 import CardGrid from '../../../components/blocks/CardGrid.astro';
@@ -50,21 +51,23 @@ const faq = open ? questions : questions.slice(0, 2);
 ---
 
 <Base page={page} graph={graph} wide>
-  <section class="block tone-inverse has-backdrop">
-    <HeroBackdrop band="maple_meadows" />
-    <div class="block-inner hero-grid">
-      <div class="hero-text">
+  <section class="block advertise-hero">
+    <div class="block-inner fh-grid">
+      <div class="fh-head">
         <p class="kicker">For local businesses</p>
         <h1>Advertise in Maple Ridge &amp; Pitt Meadows</h1>
         <p class="lede">{lede}</p>
         {open && <p class="key-date">Book by {longDate(booking_deadline)}</p>}
-        <div class="cta-row">
-          <a class="cta" href={bookHref}>
+      </div>
+      <figure class="fh-art">
+        <BlockImage image={home.bands.maple_meadows} sizes="(width < 64em) 18rem, 40rem" priority />
+        <figcaption>
+          <a class="fh-link" href={bookHref}>
             Book a Founding Partner call
           </a>
-        </div>
-      </div>
-      <LeadForm city={city.id} returnPath={page.path} />
+        </figcaption>
+      </figure>
+      <LeadForm city={city.id} returnPath={page.path} line />
     </div>
   </section>
 
@@ -232,24 +235,6 @@ const faq = open ? questions : questions.slice(0, 2);
 </Base>
 
 <style>
-  .hero-grid {
-    display: grid;
-    gap: var(--space-6);
-    align-items: start;
-  }
-
-  .hero-text h1 {
-    font-size: var(--text-display);
-    line-height: var(--leading-display);
-    letter-spacing: var(--tracking-display);
-  }
-
-  @media (width >= 48em) {
-    .hero-grid {
-      grid-template-columns: 7fr 5fr;
-    }
-  }
-
   .category-note {
     padding: var(--space-4) var(--space-5);
     border-inline-start: var(--space-1) solid var(--color-brand);

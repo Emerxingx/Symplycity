@@ -18,6 +18,6 @@
       }
     ]
   },
-  "form": { "heading": "Send us a message", "submit_label": "Send enquiry" },
+  "form": { "heading": "Send us a message" },
   "aside": { "heading": "More ways to reach us" }
 }

@@ -133,11 +133,14 @@ function lead_validate(array $post, array $routes): array
     return [$clean, array_values(array_unique($errors))];
 }
 
-/** HQ: settings contact email from the route table, else the built-in address. */
+/**
+ * The ONLY recipient of a lead notification (owner decision, Dec 18, SC-FORM-14C): the built-in head-office address.
+ * It is a constant, not read from the route table, the settings or the request, so no city, publisher entry or
+ * posted value can change where a notification goes. $routes stays in the signature for the callers.
+ */
 function lead_hq(array $routes): string
 {
-    $email = (string) ($routes['hq']['email'] ?? '');
-    return filter_var($email, FILTER_VALIDATE_EMAIL) !== false ? $email : LEAD_HQ_EMAIL;
+    return LEAD_HQ_EMAIL;
 }
 
 /**
@@ -274,7 +277,7 @@ function lead_html(array $rows, string $message, string $where, string $email, s
         . "<tr><td style=\"padding:24px\">\n"
         . "<p style=\"margin:0 0 4px;color:#BC0000;font:700 12px/1.4 $sans;letter-spacing:0.08em;text-transform:uppercase\">New advertiser enquiry</p>\n"
         . "<h1 style=\"margin:0 0 16px;color:#000000;font:700 26px/1.15 $serif;letter-spacing:-0.01em\">" . lead_h($name) . "</h1>\n"
-        . "<p style=\"margin:0 0 16px;color:#333333;font:16px/1.55 $serif\">Routed to " . lead_h($where) . ".</p>\n"
+        . "<p style=\"margin:0 0 16px;color:#333333;font:16px/1.55 $serif\">City context: " . lead_h($where) . ".</p>\n"
         . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n$cells</table>\n"
         . "<h2 style=\"margin:24px 0 8px;color:#000000;font:700 18px/1.2 $serif\">Message</h2>\n"
         . "<p style=\"margin:0 0 24px;color:#333333;font:16px/1.55 $serif\">" . nl2br(lead_h($message), false) . "</p>\n"
@@ -294,13 +297,13 @@ function lead_html(array $rows, string $message, string $where, string $email, s
  */
 function lead_mail(array $clean, array $route, array $tags, bool $staging, string $hq = LEAD_HQ_EMAIL): array
 {
-    $to = $staging ? $hq : $route['email'];
+    // Every notification goes to head office, in production and staging alike; the city only adds context (SC-FORM-14C).
+    $to = $hq;
     $newMarket = $route['slug'] === null && !isset($route['hq_city']);
     $where = $newMarket ? 'new market' : $route['name'];
     $subject = ($staging ? '[STAGING] ' : '') . ($newMarket ? '[new market] ' : '')
         . 'New advertiser enquiry: ' . lead_header_value($clean['business']) . " ($where)";
-    $city = ($clean['city'] === 'other' ? 'Other' : $clean['city']) . " (routed to: $where)";
-    $consent = $clean['consent'] . ($clean['consent_v'] !== '' ? " (text {$clean['consent_v']})" : '');
+    $city = ($clean['city'] === 'other' ? 'Other' : $clean['city']) . " (city context: $where)";
     $rows = [
         'Name' => $clean['name'],
         'Business' => $clean['business'],
@@ -308,7 +311,6 @@ function lead_mail(array $clean, array $route, array $tags, bool $staging, strin
         'Phone' => $clean['phone'],
         'Postal' => $clean['postal'] !== '' ? $clean['postal'] : '(not given)',
         'City' => $city,
-        'Marketing consent' => $consent,
     ];
     $message = $clean['message'] !== '' ? $clean['message'] : '(none)';
     $utm = array_filter([
@@ -347,9 +349,6 @@ function lead_mail(array $clean, array $route, array $tags, bool $staging, strin
         'MIME-Version' => '1.0',
         'Content-Type' => "multipart/alternative; boundary=\"$boundary\"",
     ];
-    if (!$staging && $route['email'] !== $hq) {
-        $headers['Cc'] = $hq;
-    }
     return [$to, mb_encode_mimeheader($subject, 'UTF-8'), $body, $headers, $text, $html];
 }
 
@@ -357,6 +356,7 @@ function lead_mail(array $clean, array $route, array $tags, bool $staging, strin
 function lead_record(array $clean, array $route, array $tags, int $now): array
 {
     $record = $clean;
-    unset($record['company_website'], $record['t'], $record['return']);
+    // No marketing permission is recorded: the form no longer asks for one (SC-FORM-14B).
+    unset($record['company_website'], $record['t'], $record['return'], $record['consent'], $record['consent_v']);
     return ['at' => gmdate('Y-m-d\TH:i:s\Z', $now), 'routed' => $route['slug'] ?? 'hq', 'tags' => $tags] + $record;
 }

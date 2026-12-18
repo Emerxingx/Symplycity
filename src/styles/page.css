@@ -1,3 +1,118 @@
+/* Form-first opening (SC-FORM-13, 13-MOBILE, 14A): Advertise (national and city) and Become a Publisher. Below 48em the order is
+   heading, a one-row compact artwork, the form (first control above y 875 at 320 and 390). 48em to 64em: heading beside the
+   artwork, the form below. From 64em: artwork left, heading and form right. DOM order is always head, art, form. */
+.fh-grid {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.fh-head h1 {
+  margin-block: var(--space-2) var(--space-3);
+  font-size: var(--text-h1);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+}
+
+.fh-head .lede {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+.fh-art {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  margin: 0;
+}
+
+.fh-art picture {
+  flex: 0 0 8rem;
+}
+
+.fh-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-panel);
+}
+
+.fh-art figcaption {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+.fh-link {
+  display: block;
+  margin-top: var(--space-1);
+}
+
+.fh-grid > form {
+  justify-self: start;
+}
+
+@media (width >= 48em) and (width < 64em) {
+  .fh-grid {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    grid-template-areas:
+      'head art'
+      'form form';
+    column-gap: var(--space-7);
+  }
+
+  .fh-head {
+    grid-area: head;
+  }
+
+  .fh-art {
+    flex-direction: column;
+    grid-area: art;
+    align-items: flex-start;
+  }
+
+  .fh-art picture {
+    flex: none;
+    width: 100%;
+  }
+
+  .fh-grid > form {
+    grid-area: form;
+  }
+}
+
+@media (width >= 64em) {
+  .fh-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--form-width));
+    grid-template-areas:
+      'art head'
+      'art form';
+    column-gap: var(--space-8);
+  }
+
+  .fh-head {
+    grid-area: head;
+  }
+
+  .fh-art {
+    flex-direction: column;
+    grid-area: art;
+    align-items: flex-start;
+    place-self: center center;
+    max-width: 40rem;
+  }
+
+  .fh-art picture {
+    flex: none;
+    width: 100%;
+  }
+
+  .fh-grid > form {
+    grid-area: form;
+    justify-self: stretch;
+  }
+}
+
 /* Inner pages (global implementation directive §03-05). Tokens only; same editorial language as home.css:
    regular-weight serif headings, ruled sections, photography first, one clear action per audience. */
 .pg-wrap {

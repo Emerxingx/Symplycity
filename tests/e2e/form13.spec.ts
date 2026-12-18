@@ -67,3 +67,74 @@ test('Advertise: keyboard path fills the line form, an optional message opens wh
   await page.fill('#phone', '(604) 555-0100');
   await expect(page.locator('#lead-errors li')).toHaveCount(1);
 });
+
+// SC-FORM-14B: every public submission form says exactly Submit and none carries the removed copy.
+const FORM_ROUTES = [
+  '/advertise/',
+  '/maple-meadows/advertise/',
+  '/become-a-publisher/',
+  '/contact/',
+];
+for (const route of FORM_ROUTES)
+  test(`${route}: the submit action is exactly "Submit" and the removed copy is gone`, async ({
+    page,
+  }) => {
+    await page.goto(route);
+    const forms = page.locator('main form:not([role=search])');
+    await expect(forms).toHaveCount(1);
+    await expect(forms.locator('button[type=submit]')).toHaveText('Submit');
+    const text = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    for (const gone of [
+      'We use these details only',
+      'Yes, SymplyCity (EmerXing Media)',
+      'unsubscribe',
+      'A short note is enough',
+      'the enquiry handler is not connected',
+      'Discuss advertising',
+      'Express interest',
+      'Send enquiry',
+    ])
+      expect(text, gone).not.toContain(gone);
+    await expect(page.locator('input[name=consent], input[name=consent_v]')).toHaveCount(0);
+  });
+
+// SC-FORM-13-MOBILE and SC-FORM-14A: the first control is fully visible by y 875 at 320 and 390; at tablet the heading and the
+// artwork share a row above the form; the city page keeps Maple Meadows selected and uses its own photograph.
+const OPENING = [
+  ['/advertise/', '#name'],
+  ['/maple-meadows/advertise/', '#name'],
+  ['/become-a-publisher/', '#e-full_name'],
+] as const;
+for (const [route, first] of OPENING) {
+  for (const w of [320, 390]) {
+    test(`${route} at ${w}px: first control fully visible by y 875`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto(route);
+      const b = (await page.locator(first).boundingBox())!;
+      expect(b.y + b.height).toBeLessThanOrEqual(875);
+    });
+  }
+  test(`${route} at 820px: heading and artwork share a row above the form`, async ({ page }) => {
+    await page.setViewportSize({ width: 820, height: 900 });
+    await page.goto(route);
+    const h = (await page.locator('.fh-head').boundingBox())!;
+    const a = (await page.locator('.fh-art').boundingBox())!;
+    const f = (await page.locator('form.sc-form').boundingBox())!;
+    expect(Math.abs(h.y - a.y)).toBeLessThan(40);
+    expect(a.x).toBeGreaterThan(h.x + h.width - 1);
+    expect(f.y).toBeGreaterThan(Math.max(h.y + h.height, a.y + a.height) - 1);
+  });
+}
+test('Maple Meadows advertise: city preselected, own photograph, one booking action beside the form', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/maple-meadows/advertise/');
+  await expect(page.locator('#city')).toHaveValue('maple-meadows');
+  await expect(page.locator('.fh-art img')).toHaveAttribute('alt', /autumn trees/);
+  await expect(page.locator('.fh-art a')).toHaveCount(1);
+  await expect(page.locator('form.sc-form.is-line')).toHaveCount(1);
+  const options = await page.locator('#city option').allInnerTexts();
+  expect(options.join('|')).toMatch(/Langley/);
+  expect(options.join('|')).toMatch(/Coquitlam/);
+});

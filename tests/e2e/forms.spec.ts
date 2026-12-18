@@ -1,22 +1,22 @@
 // Global form design system compliance (owner directive Dec 18): every public enquiry form is a compact, single-column
-// .sc-form with persistent labels, 44-48 px controls, 14-16 px labels, one required Phone field (tel), a contextual primary action
+// .sc-form with persistent labels, 44-48 px controls, 14-16 px labels, one required Phone field (tel), the action label Submit (SC-FORM-14B)
 // and no horizontal overflow from 320 to 1920 px. Passing these is not visual approval: render and look.
 import { expect, test } from '@playwright/test';
 
 const FORMS = [
   {
     path: '/advertise/',
-    action: 'Discuss advertising',
+    action: 'Submit',
     required: ['name', 'business', 'email', 'phone', 'city'],
   },
   {
     path: '/become-a-publisher/',
-    action: 'Express interest',
+    action: 'Submit',
     required: ['e-full_name', 'e-email', 'e-phone', 'e-city', 'e-privacy'],
   },
   {
     path: '/contact/',
-    action: 'Send enquiry',
+    action: 'Submit',
     required: ['e-full_name', 'e-email', 'e-phone', 'e-enquiry_type', 'e-message', 'e-privacy'],
   },
 ] as const;
@@ -55,7 +55,7 @@ for (const f of FORMS) {
       });
     }
 
-    test('persistent labels, required marks, one required Phone field, contextual action', async ({
+    test('persistent labels, required marks, one required Phone field, the action is exactly Submit (SC-FORM-14B)', async ({
       page,
     }) => {
       await page.goto(f.path);
@@ -79,7 +79,7 @@ for (const f of FORMS) {
       await expect(tel).toHaveAttribute('autocomplete', 'tel');
       await expect(tel).toHaveAttribute('inputmode', 'tel');
       await expect(form.locator('label', { hasText: /^Phone$/ })).toHaveCount(1);
-      await expect(form.getByRole('button', { name: f.action })).toBeVisible();
+      await expect(form.getByRole('button', { name: f.action, exact: true })).toBeVisible();
     });
 
     test('keyboard: Tab moves through the labelled controls in order, focus is visible', async ({
@@ -145,7 +145,7 @@ test('the preview form never claims it sent anything (no front-end success state
 }) => {
   await page.goto('/become-a-publisher/');
   const form = page.locator('form.sc-form');
-  await expect(form.locator('.notice-dev')).toContainText('does not send anything');
+  await expect(form.locator('.notice-dev')).toContainText('nothing is sent');
   expect(await page.locator('body').innerText()).not.toMatch(/thank you|message sent|we received/i);
 });
 
@@ -155,7 +155,7 @@ for (const f of [FORMS[1], FORMS[2]]) {
       let posts = 0;
       await page.route('**/api/enquiry.php', (r) => (posts++, r.abort()));
       await page.goto(f.path);
-      await page.getByRole('button', { name: f.action }).click();
+      await page.getByRole('button', { name: f.action, exact: true }).click();
       const box = page.locator('#enquiry-errors');
       await expect(box).toBeVisible();
       await expect(box).toBeFocused();

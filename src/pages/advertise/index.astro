@@ -32,22 +32,24 @@ const faq = copy.faq.items;
 
 <Base page={page} graph={graph} wide>
   <section class="block advertise-hero">
-    <div class="block-inner hero-grid">
-      <div class="hero-head">
+    <div class="block-inner fh-grid">
+      <div class="fh-head">
         <p class="kicker">{copy.hero.kicker}</p>
         <h1>
           Advertise with <BrandText text={site.brandName} />
         </h1>
         <p class="lede">{b(copy.hero.lede)}</p>
       </div>
-      <figure class="hero-covers">
+      <figure class="fh-art">
         <BlockImage image={home.figures.advertise} sizes="(width < 64em) 18rem, 40rem" priority />
         <figcaption>
           Albion Life and Maple Meadows, our published and upcoming editions.
-          <a href="#find">Find your {brand} magazine</a>
+          <a class="fh-link" href="#find">
+            Find your {brand} magazine
+          </a>
         </figcaption>
       </figure>
-      <LeadForm returnPath={page.path} intro={b(copy.hero.form_intro)} line />
+      <LeadForm returnPath={page.path} line />
     </div>
   </section>
 
@@ -158,75 +160,3 @@ const faq = copy.faq.items;
     }}
   />
 </Base>
-
-<style>
-  /* SC-FORM-13: publication artwork on the left, one heading and the form on the right (Best Version Media pattern).
-     Below 64em the order is heading, compact artwork, form. */
-  .hero-grid {
-    display: grid;
-    gap: var(--space-5);
-    align-items: start;
-  }
-
-  .hero-covers {
-    max-width: 18rem;
-    margin: 0;
-  }
-
-  .hero-covers :global(img) {
-    border-radius: var(--radius-panel);
-  }
-
-  .hero-covers figcaption {
-    margin-top: var(--space-2);
-    color: var(--color-text-muted);
-    font-size: var(--text-small);
-  }
-
-  .hero-covers figcaption a {
-    display: block;
-    margin-top: var(--space-1);
-  }
-
-  .hero-head h1 {
-    margin-block: var(--space-2) var(--space-3);
-    font-size: var(--text-display);
-    line-height: var(--leading-display);
-    letter-spacing: var(--tracking-display);
-  }
-
-  .hero-head .lede {
-    margin: 0;
-    font-size: var(--text-body);
-    line-height: 1.5;
-  }
-
-  @media (width >= 64em) {
-    .hero-grid {
-      grid-template-columns: minmax(0, 1fr) minmax(0, var(--form-width));
-      grid-template-areas:
-        'art head'
-        'art form';
-      gap: var(--space-5) var(--space-8);
-      align-items: start;
-    }
-
-    .hero-head {
-      grid-area: head;
-    }
-
-    .hero-covers {
-      grid-area: art;
-      place-self: center center;
-      max-width: 40rem;
-    }
-
-    .hero-grid > :global(.lead-form) {
-      grid-area: form;
-    }
-
-    .hero-head h1 {
-      font-size: var(--text-h1);
-    }
-  }
-</style>

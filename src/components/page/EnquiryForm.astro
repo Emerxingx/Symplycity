@@ -32,23 +32,13 @@ interface Props {
   /** One short line under the heading (what happens next). */
   intro?: string;
   fields: Field[];
-  submitLabel: string;
   /** The privacy and consent sentence shown with the checkbox. */
   consent: string;
   returnPath: string;
   /** Light line-style presentation with optional long answers behind one disclosure (SC-FORM-13). */
   line?: boolean;
 }
-const {
-  kind,
-  heading,
-  intro,
-  fields,
-  submitLabel,
-  consent,
-  returnPath,
-  line = false,
-} = Astro.props;
+const { kind, heading, intro, fields, consent, returnPath, line = false } = Astro.props;
 // Consecutive fields marked `pair` are grouped into one row that is two columns when the form is wide, one when narrow.
 // The hint and, for pattern fields, the inline error are both announced with the control (SC-EXEC-12-TEL).
 const describedby = (f: Field) => {
@@ -88,12 +78,10 @@ for (let i = 0; i < main.length; i++) {
   >
     <h2 class:list={{ 'visually-hidden': line }}>{heading}</h2>
     {intro && <p class="form-intro">{intro}</p>}
-    {
-      <p class="notice-dev" role="note">
-        Preview: the enquiry handler is not connected yet, so this form does not send anything here.
-        Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> in the meantime.
-      </p>
-    }
+    <p class="notice-dev" role="note">
+      Preview: not connected, nothing is sent. Email{' '}
+      <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
+    </p>
     <div class="error-summary" id="enquiry-errors" tabindex="-1" role="alert" hidden>
       <h3>Please check these and send again.</h3>
       <ul></ul>
@@ -182,7 +170,7 @@ for (let i = 0; i < main.length; i++) {
     </div>
     <script is:inline src="/js/enquiry-form.js" defer></script>
     <button class="cta" type="submit">
-      {submitLabel}
+      Submit
     </button>
   </form>
 )}

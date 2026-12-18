@@ -92,7 +92,7 @@ export const contactCopySchema = z
         items: z.array(z.object({ label: text(40), text: text(200) }).strict()).length(3),
       })
       .strict(),
-    form: z.object({ heading: text(60), submit_label: text(30) }).strict(),
+    form: z.object({ heading: text(60) }).strict(),
     aside: z.object({ heading: text(60) }).strict(),
   })
   .strict();
@@ -104,7 +104,7 @@ export const contactCopy = contactCopySchema.parse(contactJson);
 const card = z.object({ title: text(80), text: text(240) }).strict();
 export const advertiseCopySchema = z
   .object({
-    hero: z.object({ kicker, lede: text(400), form_intro: text(200) }).strict(),
+    hero: z.object({ kicker, lede: text(400) }).strict(),
     benefits: z.object({ heading, cards: z.array(card).length(3) }).strict(),
     steps: z.object({ heading, cards: z.array(card).length(3) }).strict(),
     channels: z

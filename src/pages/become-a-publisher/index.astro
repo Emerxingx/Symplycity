@@ -67,25 +67,25 @@ const faq = copy.faq.items;
 
 <Base page={page} graph={graph} wide>
   <section class="pg-section pub-hero" id="enquiry" aria-labelledby="page-title">
-    <div class="pg-wrap pub-grid">
-      <div class="pub-head">
+    <div class="pg-wrap fh-grid">
+      <div class="fh-head">
         <p class="kicker">{copy.hero.kicker}</p>
         <h1 id="page-title">{copy.hero.title}</h1>
         <p class="lede">{copy.hero.lede}</p>
       </div>
-      <figure class="pub-art">
+      <figure class="fh-art">
         <BlockImage image={home.figures.advertise} sizes="(width < 64em) 18rem, 40rem" priority />
         <figcaption>
           Albion Life and Maple Meadows, our published and upcoming editions.
-          <a href={PAGES.magazines.path}>See our magazines</a>
+          <a class="fh-link" href={PAGES.magazines.path}>
+            See our magazines
+          </a>
         </figcaption>
       </figure>
       <EnquiryForm
         kind="publisher"
         heading="Express your interest"
-        intro={`A short note is enough. It goes to the ${site.name} team at EmerXing Media, who reply by email.`}
         fields={fields as never}
-        submitLabel="Express interest"
         consent={`I agree that ${site.name} (EmerXing Media) may use these details to reply to my enquiry.`}
         returnPath="/become-a-publisher/"
         line
@@ -217,75 +217,6 @@ const faq = copy.faq.items;
 </Base>
 
 <style>
-  /* SC-FORM-13: the enquiry opens the page. Artwork on the left, heading and form on the right (Best Version Media
-     pattern); below 64em: heading, compact artwork, form. The #enquiry target is this section. */
-  .pub-grid {
-    display: grid;
-    gap: var(--space-5);
-    align-items: start;
-  }
-
-  .pub-head h1 {
-    margin-block: var(--space-2) var(--space-3);
-    font-size: var(--text-display);
-    line-height: var(--leading-display);
-    letter-spacing: var(--tracking-display);
-  }
-
-  .pub-head .lede {
-    margin: 0;
-    font-size: var(--text-body);
-    line-height: 1.5;
-  }
-
-  .pub-art {
-    max-width: 18rem;
-    margin: 0;
-  }
-
-  .pub-art :global(img) {
-    border-radius: var(--radius-panel);
-  }
-
-  .pub-art figcaption {
-    margin-top: var(--space-2);
-    color: var(--color-text-muted);
-    font-size: var(--text-small);
-  }
-
-  .pub-art figcaption a {
-    display: block;
-    margin-top: var(--space-1);
-  }
-
-  @media (width >= 64em) {
-    .pub-grid {
-      grid-template-columns: minmax(0, 1fr) minmax(0, var(--form-width));
-      grid-template-areas:
-        'art head'
-        'art form';
-      column-gap: var(--space-8);
-    }
-
-    .pub-head {
-      grid-area: head;
-    }
-
-    .pub-art {
-      grid-area: art;
-      place-self: center center;
-      max-width: 40rem;
-    }
-
-    .pub-grid > :global(.enquiry) {
-      grid-area: form;
-    }
-
-    .pub-head h1 {
-      font-size: var(--text-h1);
-    }
-  }
-
   .pg-cards-3 > li h3 {
     margin: 0 0 var(--space-2);
     font-size: var(--text-card);

@@ -16,15 +16,11 @@ interface Props {
   city?: string;
   /** This page's path, for the handler's error redirect. */
   returnPath: string;
-  /** One line under the heading (national page). */
-  intro?: string;
   /** Light line-style presentation (SC-FORM-13): no enclosing card, underlined controls, heading supplied by the page. */
   line?: boolean;
 }
-const { city, returnPath, intro, line = false } = Astro.props;
+const { city, returnPath, line = false } = Astro.props;
 
-/** The wording version recorded with each consent (copy-deck v3 §D, Dec 14). */
-const CONSENT_V = '2026-12-16';
 const POSTAL =
   '[ABCEGHJ-NPRSTVXYabceghj-nprstvxy][0-9][ABCEGHJ-NPRSTV-Zabceghj-nprstv-z] ?[0-9][ABCEGHJ-NPRSTV-Zabceghj-nprstv-z][0-9]|[0-9]{5}(-[0-9]{4})?';
 
@@ -56,7 +52,6 @@ const fields = [
   data-lead-form
 >
   <h2 class:list={{ 'visually-hidden': line }}>Tell us about your business</h2>
-  {intro && <p class:list={['form-intro', { 'visually-hidden': line }]}>{intro}</p>}
 
   <div class="error-summary" id="lead-errors" tabindex="-1" hidden>
     <h3>Please check these and send again.</h3>
@@ -191,36 +186,14 @@ const fields = [
       autocomplete="off"
     />
   </div>
-  <input type="hidden" name="consent_v" value={CONSENT_V} />
   <input type="hidden" name="return" value={returnPath} />
   <input type="hidden" name="t" value="" />
   {['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].map((n) => (
     <input type="hidden" name={n} value="" />
   ))}
 
-  <p class="notice">
-    We use these details only to reply to your enquiry. We share them with the {site.name} publisher
-    for the city you choose, so they can contact you.
-  </p>
-  <div class="consent">
-    <input
-      type="checkbox"
-      id="consent"
-      name="consent"
-      value="yes"
-      aria-describedby="consent-note"
-    />
-    <label for="consent">
-      Yes, {site.name} (EmerXing Media) and the {site.name} publisher for my city may contact me by
-      email about advertising.
-    </label>
-  </div>
-  <p class="hint" id="consent-note">
-    You can unsubscribe or withdraw your consent at any time: use the unsubscribe link in any email,
-    or write to <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
-  </p>
   <button class="cta" type="submit">
-    Discuss advertising
+    Submit
   </button>
 </form>
 

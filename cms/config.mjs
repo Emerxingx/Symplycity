@@ -816,7 +816,7 @@ const siteDataCollection = () => ({
           name: 'form',
           label: 'Form',
           widget: 'object',
-          fields: [str('heading', 'Heading'), str('submit_label', 'Send button label')],
+          fields: [str('heading', 'Heading')],
         },
         {
           name: 'aside',
@@ -841,7 +841,6 @@ const siteDataCollection = () => ({
           fields: [
             str('kicker', 'Small line above the title'),
             str('lede', 'Introduction', { widget: 'text' }),
-            str('form_intro', 'Line above the form', { widget: 'text' }),
           ],
         },
         {

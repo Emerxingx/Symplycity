@@ -1,8 +1,7 @@
 {
   "hero": {
     "kicker": "For local businesses",
-    "lede": "Reach your neighbours in a free community magazine, beside the stories of the people who live there. {brand} is starting in British Columbia.",
-    "form_intro": "Your details go to the publisher for your city, or to our head office if {brand} isn't there yet."
+    "lede": "Reach your neighbours in a free community magazine, beside the stories of the people who live there. {brand} is starting in British Columbia."
   },
   "benefits": {
     "heading": "A place beside local stories",
