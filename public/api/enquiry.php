@@ -165,7 +165,7 @@ if ($problems) {
     enq_page(422, 'Please check your details', "<p>Nothing was sent. Please go back and fix:</p><ul>$li</ul><p><a href=\"$return\">Back to the form</a></p>");
 }
 
-// 4. Rate limit: answered like a success, nothing sent.
+// 4. Rate limit: refused with HTTP 429 and Retry-After; the page says nothing was sent (never a thanks page).
 $now = time();
 $staging = !(isset($config['production']) && $config['production'] === true);
 $data = $staging ? "$dir/staging" : $dir;
