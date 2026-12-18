@@ -8,8 +8,20 @@ export function cmsPagePath(id: string): string {
   return folder === 'site' ? `/${slug}/` : `/${folder}/${slug}/`;
 }
 
-/** A CMS page in the sitemap: published (drafts are not built) and not hidden from search engines.
+type PageState = { status: string; publish_on?: string | undefined };
+
+/** Is this page public in a build made on `today` (YYYY-MM-DD)? Published pages always; a scheduled page from its
+ *  publish day on; drafts never. One rule for the page route, the sitemap and the search index. */
+export function cmsPageIsLive(data: PageState, today: string): boolean {
+  if (data.status === 'published') return true;
+  return data.status === 'scheduled' && !!data.publish_on && data.publish_on <= today;
+}
+
+/** A CMS page in the sitemap: live (see cmsPageIsLive) and not hidden from search engines.
  *  The CMS saves noindex: false when an editor turns the switch back off, so only true hides it. */
-export function cmsPageInSitemap(data: { status: string; noindex?: boolean }): boolean {
-  return data.status === 'published' && data.noindex !== true;
+export function cmsPageInSitemap(
+  data: PageState & { noindex?: boolean | undefined },
+  today: string,
+): boolean {
+  return cmsPageIsLive(data, today) && data.noindex !== true;
 }

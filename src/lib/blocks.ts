@@ -212,12 +212,19 @@ export const pageSchema = z
   .object({
     title: text(90), // the CMS list label; the hero heading is the h1
     city: z.union([slug, z.literal('site')]),
-    status: z.enum(['draft', 'published']),
+    status: z.enum(['draft', 'scheduled', 'published']),
+    /** For a scheduled page: the first day it is public (YYYY-MM-DD, Vancouver time). The site is static, so the page
+     *  appears at the first build on or after that day; a daily rebuild is what makes it appear on the day. */
+    publish_on: isoDate.optional(),
     seo: z.object({ title: text(60), description: text(155) }).strict(),
     noindex: z.boolean().optional(), // true = never indexed (meta robots, out of the sitemap); absent = indexable
     blocks: blocksSchema,
   })
-  .strict();
+  .strict()
+  .refine((p) => p.status !== 'scheduled' || !!p.publish_on, {
+    message: 'a scheduled page needs a publish date',
+    path: ['publish_on'],
+  });
 
 /** The running banner on every page (global, not a block). Dates are read with now() at build time. */
 export const bannerSchema = z

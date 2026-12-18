@@ -7,6 +7,7 @@ import { cities } from './cities';
 import { cmsPageInSitemap, cmsPagePath } from './cms-pages';
 import { cardText } from './editions';
 import { home } from './home';
+import { today } from './now';
 import { PAGES } from './seo';
 
 export interface SearchEntry {
@@ -32,7 +33,7 @@ export async function searchIndex(): Promise<SearchEntry[]> {
       text: p.description,
       href: p.path,
     });
-  for (const c of await getCollection('pages', (x) => cmsPageInSitemap(x.data)))
+  for (const c of await getCollection('pages', (x) => cmsPageInSitemap(x.data, today())))
     add({
       kind: 'Page',
       title: c.data.seo.title.replace(/ \| SymplyCity$/, ''),

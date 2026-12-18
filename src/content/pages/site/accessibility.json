@@ -41,7 +41,10 @@
       "heading": "Tell us about a problem",
       "text": "If something on the site doesn't work for you, email or call us. Say which page you were on and what happened, and we'll work on a fix.",
       "cta": { "label": "Email us", "target": { "kind": "email" } },
-      "cta_secondary": { "label": "Contact us", "target": { "kind": "internal", "path": "/contact/" } }
+      "cta_secondary": {
+        "label": "Contact us",
+        "target": { "kind": "internal", "path": "/contact/" }
+      }
     }
   ]
 }

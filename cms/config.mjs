@@ -240,7 +240,12 @@ function pagesCollection(city) {
     fields: [
       str('title', 'Name in the CMS'),
       { name: 'city', label: 'City', widget: 'hidden', default: city },
-      select('status', 'Status', ['draft', 'published'], { default: 'draft' }),
+      select('status', 'Status', ['draft', 'scheduled', 'published'], { default: 'draft' }),
+      opt(
+        date('publish_on', 'Publish on (for Scheduled)', {
+          hint: 'The page goes live on the first site rebuild on or after this day (Vancouver time). Needs a daily rebuild to appear on the day.',
+        }),
+      ),
       seo,
       bool('noindex', 'Hide from search engines', {
         required: false,

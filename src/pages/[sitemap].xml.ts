@@ -1,6 +1,7 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { getCollection } from 'astro:content';
 import { cmsPageInSitemap, cmsPagePath } from '../lib/cms-pages';
+import { today } from '../lib/now';
 import { deployTarget } from '../lib/deploy-target';
 import { bookingCities } from '../lib/cities';
 import { cityBookPage, PAGES, sitemapXml } from '../lib/seo';
@@ -15,7 +16,7 @@ export const getStaticPaths = (() =>
 
 // Coded pages, city booking pages and published CMS pages that search engines may index.
 export const GET: APIRoute = async () => {
-  const cmsPages = await getCollection('pages', (p) => cmsPageInSitemap(p.data));
+  const cmsPages = await getCollection('pages', (p) => cmsPageInSitemap(p.data, today()));
   return new Response(
     sitemapXml([
       ...Object.values(PAGES).map((p) => p.path),
