@@ -369,8 +369,10 @@
   align-items: center;
 }
 
+/* The six inset editorial photographs below the hero take the panel radius (SC-Q-HOME-FINISH); not the hero, rail or covers. */
 .hc-feature-img img,
 .hc-story-img img {
+  border-radius: var(--radius-panel);
   display: block;
   width: 100%;
   height: auto;

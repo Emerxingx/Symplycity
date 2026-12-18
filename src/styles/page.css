@@ -26,6 +26,12 @@
 
 /* Six covers (four titles plus the two Annual City Edition previews) sit as a balanced 3 + 3, never 4 + 2 (SC-VR-05). */
 
+/* Below 56em the two columns sit together: the block is capped at two covers plus one gutter, so the gap is the gutter, never a wide space-between
+   (Poll 36 tablet gap). */
+.pg-wrap:has(> .pg-covers > li:nth-child(5)) {
+  max-width: calc(35rem + var(--gutter) + 2 * var(--page-margin));
+}
+
 /* The six-cover section is one bounded block, centred: kicker, heading, covers and link share one start edge and equal outer margins
    (SC-VR-05-ALIGN, SC-UX-11). */
 @media (width >= 56em) {

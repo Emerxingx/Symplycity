@@ -65,3 +65,27 @@ test('SC-VR-05-SIZES: the rendered cover width matches the slot the sizes attrib
         expect(Math.abs(px - coverSlot6Px(w)), `${path} ${w}`).toBeLessThan(2);
     }
 });
+
+test('Poll 36: at tablet widths the two cover columns sit together (inner gap = the gutter, about 20 px) and stay aligned with the heading', async ({
+  page,
+}) => {
+  for (const path of ['/advertise/', '/become-a-publisher/'])
+    for (const w of [768, 820]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto(path);
+      const m = await page.evaluate(() => {
+        const li = [...document.querySelectorAll('.pg-covers li')].map((e) =>
+          e.getBoundingClientRect(),
+        );
+        const h = document.querySelector('#s-mags')!.getBoundingClientRect();
+        return {
+          gap: Math.round(li[1]!.left - li[0]!.right),
+          first: Math.round(li[0]!.left),
+          h2: Math.round(h.left),
+        };
+      });
+      expect(m.gap, `${path} ${w}`).toBeLessThanOrEqual(24);
+      expect(m.gap).toBeGreaterThanOrEqual(16);
+      expect(Math.abs(m.first - m.h2)).toBeLessThanOrEqual(2);
+    }
+});
