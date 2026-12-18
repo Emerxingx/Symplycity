@@ -214,7 +214,7 @@ export const pageSchema = z
     city: z.union([slug, z.literal('site')]),
     status: z.enum(['draft', 'scheduled', 'published']),
     /** For a scheduled page: the first day it is public (YYYY-MM-DD, Vancouver time). The site is static, so the page
-     *  appears at the first build on or after that day; a daily rebuild is what makes it appear on the day. */
+     *  appears at the first build on or after that day. Staging rebuilds daily; production changes only on a manual release. */
     publish_on: isoDate.optional(),
     seo: z.object({ title: text(60), description: text(155) }).strict(),
     noindex: z.boolean().optional(), // true = never indexed (meta robots, out of the sitemap); absent = indexable

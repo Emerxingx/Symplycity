@@ -243,7 +243,7 @@ function pagesCollection(city) {
       select('status', 'Status', ['draft', 'scheduled', 'published'], { default: 'draft' }),
       opt(
         date('publish_on', 'Publish on (for Scheduled)', {
-          hint: 'The page goes live on the first site rebuild on or after this day (Vancouver time). Needs a daily rebuild to appear on the day.',
+          hint: 'The page is included in the first site build on or after this day (Vancouver time). The test site is rebuilt daily; the live site changes only when a production release is run.',
         }),
       ),
       seo,
