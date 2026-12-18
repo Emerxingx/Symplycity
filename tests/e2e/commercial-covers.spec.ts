@@ -1,6 +1,7 @@
 // SC-VR-05 (owner, Dec 18): both illustrated Annual City Edition covers (Langley, Coquitlam) appear wherever editions
 // appear, with a visible Preview and Coming Q1 2027 caption, no blank slot, no overflow, at every width.
 import { expect, test } from '@playwright/test';
+import { coverSlot6Px } from '../../src/lib/image-sizes';
 
 for (const path of ['/advertise/', '/become-a-publisher/']) {
   for (const w of [320, 390, 768, 1024, 1280, 1440, 1920]) {
@@ -49,3 +50,18 @@ for (const w of [320, 390, 768]) {
     expect(form.y, 'form is at the top of the view after the jump').toBeLessThan(200);
   });
 }
+
+test('SC-VR-05-SIZES: the rendered cover width matches the slot the sizes attribute describes (6 covers, 3 columns)', async ({
+  page,
+}) => {
+  for (const path of ['/advertise/', '/become-a-publisher/'])
+    for (const w of [900, 1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto(path);
+      const widths = await page
+        .locator('.pg-covers img')
+        .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+      for (const px of widths)
+        expect(Math.abs(px - coverSlot6Px(w)), `${path} ${w}`).toBeLessThan(2);
+    }
+});

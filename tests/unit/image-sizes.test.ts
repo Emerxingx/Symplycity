@@ -1,6 +1,11 @@
 // D19: the cover grid `sizes` is calculated from the layout, so the chosen file is never narrower than the slot.
 import { describe, expect, it } from 'vitest';
-import { COVER_GRID_SIZES, coverSlotPx } from '../../src/lib/image-sizes';
+import {
+  COVER_GRID_SIZES,
+  COVER_GRID_SIZES_6,
+  coverSlot6Px,
+  coverSlotPx,
+} from '../../src/lib/image-sizes';
 
 /** Evaluates the sizes string at a viewport width the way the browser does (rem = 16 px). */
 function evalSizes(sizes: string, vw: number): number {
@@ -32,6 +37,12 @@ describe('cover grid sizes', () => {
     expect(coverSlotPx(1024)).toBe(218);
     expect(coverSlotPx(1440)).toBe(280);
     expect(coverSlotPx(1920)).toBe(280);
+  });
+  it('the six-cover (3 column) sizes equal its slot at every width (SC-VR-05-SIZES)', () => {
+    for (const w of widths)
+      expect(evalSizes(COVER_GRID_SIZES_6, w), `${w}px`).toBeCloseTo(coverSlot6Px(w), 3);
+    expect(coverSlot6Px(896)).toBeCloseTo(261.33, 1);
+    expect(coverSlot6Px(1440)).toBe(280);
   });
   it('is never the old approximation (45vw / 23vw)', () => {
     expect(COVER_GRID_SIZES).not.toMatch(/45vw|23vw/);

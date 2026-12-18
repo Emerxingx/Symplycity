@@ -15,7 +15,7 @@ import LeadForm from '../../components/advertise/LeadForm.astro';
 import { BOOK_HREF, STANDARDS_HREF } from '../../lib/nav';
 import { organization, PAGES, webPage, website } from '../../lib/seo';
 import { site } from '../../lib/site';
-import { COVER_GRID_SIZES } from '../../lib/image-sizes';
+import { COVER_GRID_SIZES, COVER_GRID_SIZES_6 } from '../../lib/image-sizes';
 import { advertiseCopy as copy, withBrand } from '../../lib/page-copy';
 
 const page = PAGES.advertiseNational;
@@ -108,7 +108,10 @@ const faq = copy.faq.items;
         {covers.map(({ cover, t }) => (
           <li>
             <figure>
-              <BlockImage image={cover} sizes={COVER_GRID_SIZES} />
+              <BlockImage
+                image={cover}
+                sizes={covers.length > 4 ? COVER_GRID_SIZES_6 : COVER_GRID_SIZES}
+              />
               <figcaption>
                 {t.title}, {t.edition}
                 {t.preview && (

@@ -11,7 +11,7 @@ import { PHONE_ERROR, PHONE_PATTERN } from '../../lib/phone';
 import { STANDARDS_HREF } from '../../lib/nav';
 import { organization, ORG_ID, PAGES, webPage } from '../../lib/seo';
 import '../../styles/blocks.css';
-import { COVER_GRID_SIZES } from '../../lib/image-sizes';
+import { COVER_GRID_SIZES, COVER_GRID_SIZES_6 } from '../../lib/image-sizes';
 import { publisherCopy as copy } from '../../lib/page-copy';
 
 // Page architecture: publisher opportunity page (owner directive Dec 17). Only approved content: the Brief's
@@ -173,7 +173,10 @@ const faq = copy.faq.items;
         {covers.map(({ cover, t }) => (
           <li>
             <figure>
-              <BlockImage image={cover} sizes={COVER_GRID_SIZES} />
+              <BlockImage
+                image={cover}
+                sizes={covers.length > 4 ? COVER_GRID_SIZES_6 : COVER_GRID_SIZES}
+              />
               <figcaption>
                 {t.title}, {t.edition}
                 {t.preview && (

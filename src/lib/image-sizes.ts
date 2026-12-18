@@ -27,3 +27,19 @@ export function coverSlotPx(viewportPx: number): number {
   if (em >= 48) return Math.min(cap, (viewportPx - 48 - 20) / 2);
   return Math.min(cap, (viewportPx - 32 - 16) / 2);
 }
+
+/** The six-cover galleries (.pg-covers with a fifth item): 3 columns from 56em, still capped at 17.5rem, 2 columns below (SC-VR-05-SIZES). */
+export const COVER_GRID_SIZES_6 = [
+  '(width >= 64em) min(17.5rem, (min(100vw, 87.5rem) - 5rem - 4rem) / 3)', // 2 gutters of 2rem
+  '(width >= 56em) min(17.5rem, (100vw - 3rem - 4rem) / 3)',
+  '(width >= 48em) min(17.5rem, (100vw - 3rem - 1.25rem) / 2)',
+  'min(17.5rem, (100vw - 2rem - 1rem) / 2)',
+].join(', ');
+
+export function coverSlot6Px(viewportPx: number): number {
+  const em = viewportPx / 16;
+  const wrap = Math.min(viewportPx, 87.5 * 16);
+  if (em >= 64) return Math.min(280, (wrap - 80 - 64) / 3);
+  if (em >= 56) return Math.min(280, (viewportPx - 48 - 64) / 3);
+  return coverSlotPx(viewportPx);
+}
