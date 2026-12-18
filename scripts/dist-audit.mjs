@@ -395,6 +395,7 @@ const CAP = new Map([
   ['js/rail.js', 13312], // marquee plus drift plus motion-utility wiring (SC-HOME-10)
   ['js/reader.js', 6144],
   ['js/share.js', 2048],
+  ['js/lead-form.js', 3072], // plus revalidation of flagged fields (SC-LEAD-RECOVERY-12)
   ['js/search.js', 3072],
 ]);
 // The development-only portal sandbox ships an Astro-bundled script; its pages never reach production.

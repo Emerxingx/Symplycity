@@ -39,6 +39,13 @@ interface Props {
 }
 const { kind, heading, intro, fields, submitLabel, consent, returnPath } = Astro.props;
 // Consecutive fields marked `pair` are grouped into one row that is two columns when the form is wide, one when narrow.
+// The hint and, for pattern fields, the inline error are both announced with the control (SC-EXEC-12-TEL).
+const describedby = (f: Field) => {
+  const ids = [f.hint && `e-${f.id}-hint`, f.pattern && f.error && `e-${f.id}-error`].filter(
+    Boolean,
+  );
+  return ids.length ? ids.join(' ') : undefined;
+};
 const rows: Field[][] = [];
 for (let i = 0; i < fields.length; i++) {
   const f = fields[i]!;
@@ -98,14 +105,14 @@ for (let i = 0; i < fields.length; i++) {
                   rows="4"
                   maxlength={f.max ?? 2000}
                   required={f.required}
-                  aria-describedby={f.hint ? `e-${f.id}-hint` : undefined}
+                  aria-describedby={describedby(f)}
                 />
               ) : f.type === 'select' ? (
                 <select
                   id={`e-${f.id}`}
                   name={f.id}
                   required={f.required}
-                  aria-describedby={f.hint ? `e-${f.id}-hint` : undefined}
+                  aria-describedby={describedby(f)}
                 >
                   <option value="">Choose one</option>
                   {f.options?.map((o) => (
@@ -124,7 +131,7 @@ for (let i = 0; i < fields.length; i++) {
                   title={f.error}
                   placeholder={f.placeholder}
                   inputmode={f.inputmode}
-                  aria-describedby={f.hint ? `e-${f.id}-hint` : undefined}
+                  aria-describedby={describedby(f)}
                 />
               )}
             </div>

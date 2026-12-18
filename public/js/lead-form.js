@@ -33,18 +33,36 @@
   const sendError = form.querySelector('#send-error');
   const summary = form.querySelector('#lead-errors');
   const list = summary.querySelector('ul');
-  for (const id of new Set(codes.map((c) => c.split('-')[0]))) {
+  const flagged = new Set();
+  const flag = (id) => {
     const msg = form.querySelector(`#${id}-error`);
     const input = form.querySelector(`#${id}`);
-    if (!msg || !input) continue;
+    if (!msg || !input) return;
+    flagged.add(id);
     msg.hidden = false;
     input.setAttribute('aria-invalid', 'true');
+    if (summary.querySelector(`a[href="#${id}"]`)) return;
     const a = document.createElement('a');
     a.href = `#${id}`;
     a.textContent = msg.textContent.trim();
     list.append(document.createElement('li'));
     list.lastChild.append(a);
-  }
+  };
+  for (const id of new Set(codes.map((c) => c.split('-')[0]))) flag(id);
+  // Revalidate flagged fields: a corrected value clears only its own error (message, aria-invalid, summary item);
+  // leaving a flagged field invalid again restores it. Values, consent and the other errors are untouched.
+  const sync = (e, leaving) => {
+    const el = e.target;
+    if (!flagged.has(el.id)) return;
+    if (!el.validity.valid) return leaving ? flag(el.id) : undefined;
+    form.querySelector(`#${el.id}-error`).hidden = true;
+    el.removeAttribute('aria-invalid');
+    summary.querySelector(`a[href="#${el.id}"]`)?.parentNode.remove();
+    summary.hidden = !list.children.length;
+  };
+  form.addEventListener('input', (e) => sync(e, false));
+  form.addEventListener('change', (e) => sync(e, false));
+  form.addEventListener('focusout', (e) => sync(e, true));
   if (codes.includes('send')) sendError.hidden = false;
   summary.hidden = !list.children.length;
   const t = summary.hidden ? sendError : summary;
