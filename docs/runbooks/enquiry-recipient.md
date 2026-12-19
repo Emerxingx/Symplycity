@@ -23,3 +23,10 @@ case and spacing normalised to `V2X 1A1`, stored and mailed in that form. Phone 
 `public/js/phone-mask.js` formats typed, pasted and autofilled North American numbers as `(604) 555-0100`, drops a leading 1 or +1, and leaves other `+` numbers and numbers
 with more than ten digits exactly as entered (no silent truncation). The server still normalises to `+16045550100`. Without JavaScript the plain field and the server checks work.
 Search, reader controls and CMS logins collect no contact details.
+
+## Readiness checklist for the first isolated handler run (dependency: PHP is not installed in this environment)
+
+1. Run `scripts/security/lead-handler.test.mjs` where PHP 8 is available (CI ubuntu-latest ships it): covers storage, mail spool, head-office-only recipient, no Cc, no consent record, blank and normalised postal, send-error path.
+2. Walk `docs/runbooks/enquiry-handler-staging-test.md` against a staging host with the mail spool or a test inbox: storage, mail failure with storage (thanks page, "mail() failed (stored)"), both failing (HTTP 500 email page, never thanks).
+3. Production enablement is separate: deploy `api/enquiry.php`, then flip the Contact and Publisher pages from the email-only fallback to the form (`devOnly()` in `EnquiryForm.astro`). Until then production shows the address, not the form.
+4. Receipt is a fourth, separate fact: a real inbox at `info@emerxing.com` receiving a staging message. Nothing here claims it.

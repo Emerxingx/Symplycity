@@ -22,16 +22,19 @@ Contact, valid:
 ```
 curl -i -X POST https://HOST/api/enquiry.php -H "Origin: https://HOST" \
   --data-urlencode kind=contact --data-urlencode return=/contact/ \
-  --data-urlencode first_name=Test --data-urlencode last_name=Person \
-  --data-urlencode email=test@example.com --data-urlencode enquiry_type=general \
-  --data-urlencode "subject=Staging test" --data-urlencode "message=Test message, please ignore." \
+  --data-urlencode full_name="Test Person" --data-urlencode email=test@example.com \
+  --data-urlencode "phone=604 555 0100" --data-urlencode "postal=v2x1a1" \
+  --data-urlencode "enquiry_type=General enquiry" --data-urlencode "message=Test message, please ignore." \
   --data-urlencode privacy=yes
 ```
 | # | Variation | Expected |
 |---|-----------|----------|
 | 4 | As above | `302` to `/enquiry/thanks/`. One new line in `symplycity-private/staging/enquiries/`. One email with a `[STAGING] Contact enquiry:` subject. |
-| 5 | Publisher valid (`kind=publisher`, `full_name`, `phone=604 555 0100`, `city`, `why`, `email`, `privacy`) | Same as 4 with `Publisher enquiry:`. |
+| 5 | Publisher valid (`kind=publisher`, `full_name`, `phone=604 555 0100`, `postal`, `city`, `email`, `privacy`) | Same as 4 with `Publisher enquiry:`. |
 | 6 | Publisher with `phone=12345` | HTTP 422 page listing the phone problem. Nothing stored, nothing mailed, no redirect. |
+| 6a | Contact or Publisher with `postal` empty or spaces, or `postal=D2X 1A1` | HTTP 422 listing the postal problem (required, SC-FORM-15). Nothing stored or mailed. |
+| 6b | Valid `postal=v2x1a1` | Stored and mailed as `V2X 1A1`. |
+| 6c | Every successful enquiry, whatever the page or city | The only recipient is `info@emerxing.com`; no Cc or Bcc (SC-FORM-14C). |
 | 7 | Contact with empty `message` | HTTP 422 listing the problem. Nothing stored or mailed. |
 | 8 | Add `--data-urlencode company_website=x` (honeypot) | HTTP 422 "Nothing was sent". Nothing stored or mailed. |
 | 9 | Message containing four `https://example.com` links | HTTP 422 "too many web links". Nothing stored or mailed. |
