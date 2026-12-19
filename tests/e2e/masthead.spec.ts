@@ -81,7 +81,19 @@ test('opening the phone menu over the hero makes the bar solid and readable', as
   const colour = await page
     .locator('.primary-nav .pn-top', { hasText: 'Communities' })
     .evaluate((el) => getComputedStyle(el).color);
-  expect(colour).not.toBe('rgb(255, 255, 255)');
+  // Readable means contrast against the now-solid bar (the pilot Home bar is navy with white links), not "not white".
+  const lum = (c: string) => {
+    const [r, g, b] = c
+      .match(/[\d.]+/g)!
+      .slice(0, 3)
+      .map((v) => {
+        const x = Number(v) / 255;
+        return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  };
+  const [a, b] = [lum(colour), lum(await bg(page))];
+  expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5);
 });
 
 test('anchors and keyboard focus are not hidden under the sticky bar', async ({ page }) => {

@@ -58,3 +58,50 @@ body[data-type-pilot] .lede {
 body[data-type-pilot] .lede:has(.tagline) {
   font-family: var(--font-heading);
 }
+
+/* SC-BRAND-41-H: the masthead on the four pilot routes is the ocean-900 navy surface with white name, tagline and navigation, the
+   turquoise Contact action with navy type, and one set of states for the bar, dropdowns and phone drawer. The seal artwork, geometry,
+   hide/reveal and every behaviour are untouched; Contact and all other routes keep the current header. Everything keys off custom
+   properties so the dropdown panels and drawer (which read the same tokens) follow the bar. */
+body[data-type-pilot] .site-header {
+  --color-bg: var(--ocean-900);
+  --color-bg-alt: color-mix(in srgb, var(--white) 14%, transparent);
+  --color-text: var(--white);
+  --color-heading: var(--white);
+  --color-rule: color-mix(in srgb, var(--white) 24%, transparent);
+  --color-brand: var(--aqua-400); /* the active-page underline */
+  --color-focus: var(--white);
+  --lockup-ink: var(--white);
+  --header-control-edge: color-mix(in srgb, var(--white) 70%, transparent);
+  --header-panel-edge: color-mix(in srgb, var(--white) 30%, transparent);
+
+  border-bottom-color: var(--color-rule);
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+/* Home over the video: a navy-tinted gradient instead of black, then solid navy once scrolled or the menu is open. */
+body[data-type-pilot] .site-header[data-overlay]:not([data-compact], [data-menu-open]) {
+  border-bottom-color: transparent;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--ocean-900) 90%, transparent),
+    color-mix(in srgb, var(--ocean-900) 62%, transparent) 65%,
+    transparent
+  );
+}
+
+/* Controls: a visible 3:1 edge on the Menu button, a clear hover, white focus, navy focus on the turquoise action. */
+body[data-type-pilot] .site-header .pn-menu {
+  border-color: var(--header-control-edge);
+}
+
+body[data-type-pilot] .site-header .pn-item[data-action] .pn-top:focus-visible,
+body[data-type-pilot] .site-header .pn-item[data-action] .pn-more:focus-visible {
+  outline-color: var(--ocean-900);
+  box-shadow: 0 0 0 0.125rem var(--white);
+}
+
+body[data-type-pilot] .site-header .pn-panel {
+  border-color: var(--header-panel-edge);
+}

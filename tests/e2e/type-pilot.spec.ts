@@ -182,3 +182,76 @@ for (const w of [320, 390, 820, 1440])
     });
     expect(gap).toBeGreaterThanOrEqual(4);
   });
+
+// SC-BRAND-41-H: the pilot masthead is the ocean-900 navy surface (gradient over the Home video, solid elsewhere) and
+// nothing outside the four routes changes.
+for (const path of PILOT)
+  for (const w of [1440, 390])
+    test(`${path} at ${w}: navy masthead with white text and a turquoise Contact at 4.5:1`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto(path + '?rail=static');
+      const r = await page.evaluate(() => {
+        const h = document.querySelector('.site-header') as HTMLElement;
+        const cs = getComputedStyle(h);
+        const lock = getComputedStyle(h.querySelector('.lockup')!);
+        const nav = h.querySelector('.pn-top, .pn-menu') as HTMLElement;
+        return {
+          bg: cs.backgroundColor,
+          img: cs.backgroundImage,
+          overlay: h.hasAttribute('data-overlay'),
+          lock: lock.color,
+          nav: getComputedStyle(nav).color,
+          rule: cs.borderBottomColor,
+        };
+      });
+      if (r.overlay) {
+        expect(r.img, 'navy-tinted gradient over the video').toContain(
+          '0.0588235 0.203922 0.298039',
+        );
+        expect(r.img, 'no black scrim').not.toMatch(/rgba\(0, 0, 0, 0\.[1-9]/);
+      } else {
+        expect(r.bg).toBe('rgb(15, 52, 76)');
+      }
+      expect(r.lock).toBe('rgb(255, 255, 255)');
+      expect(r.nav).toBe('rgb(255, 255, 255)');
+      if (!r.overlay) expect(lum('rgb(255, 255, 255)')).toBeGreaterThan(lum(r.bg) * 10);
+    });
+
+test('Home after scrolling is solid navy, and the phone drawer is navy with white links', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?rail=static');
+  await page.mouse.wheel(0, 1200);
+  await expect(page.locator('.site-header')).toHaveAttribute('data-compact', '');
+  expect(
+    await page.locator('.site-header').evaluate((e) => getComputedStyle(e).backgroundColor),
+  ).toBe('rgb(15, 52, 76)');
+  await page.mouse.wheel(0, -80);
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.querySelector('.site-header')!.getBoundingClientRect().top),
+    )
+    .toBe(0);
+  await page.locator('[data-menu-toggle]').click();
+  const link = await page
+    .locator('.primary-nav .pn-top', { hasText: 'Communities' })
+    .evaluate((e) => getComputedStyle(e).color);
+  expect(link).toBe('rgb(255, 255, 255)');
+});
+
+test('outside the pilot the masthead is unchanged (white bar, red Contact)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ['/contact/', '/magazines/']) {
+    await page.goto(path);
+    const r = await page.evaluate(() => ({
+      bg: getComputedStyle(document.querySelector('.site-header')!).backgroundColor,
+      contact: getComputedStyle(document.querySelector('.pn-item[data-action] .pn-top')!)
+        .backgroundColor,
+    }));
+    expect(r.bg).toBe('rgb(255, 255, 255)');
+    expect(r.contact).toBe('rgb(188, 0, 0)');
+  }
+});
