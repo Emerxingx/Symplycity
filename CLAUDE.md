@@ -15,11 +15,11 @@ OWNER-APPROVED DESIGN BASELINE (Dec 17, 2026; masthead part SUPERSEDED Dec 18, s
 layout. Read `docs/design/OWNER-APPROVED-DESIGN-BASELINE.md` before touching the header, the magazine rail or cards, and run
 `npx playwright test visual-baseline nav` after any CSS or component change. Agent design preferences never override it.
 
-OWNER DIRECTIVE SC-NAV-01 (Dec 18, supersedes the Dec 17 hamburger-only rule and the horizontal-links prohibition): the masthead shows five always-visible
-labels, About | Home | Advertise | Publish | Services, from `src/data/navigation.json` via `primaryNav()` in `src/lib/nav.ts`. Home is a direct link; the other four are
-native `<details>` dropdowns (overview link first; `public/js/nav.js` adds one-open-at-a-time, Escape with focus return, outside-click close). There is no Menu tab or hamburger
-at any width; below 70em the labels sit in a row beneath the brand. Logo, red Y, tagline, hero video/poster, rail and footer are unchanged. Guard: `tests/e2e/nav.spec.ts`.
-The two old masthead/menu screenshot tests are skipped (snapshots kept, never regenerated) until the owner approves new masthead captures.
+OWNER DIRECTIVE SC-NAV-28 (Dec 19, supersedes SC-NAV-01, the five fixed labels, the no-hamburger rule and SC-UX-23): the masthead is one desktop row from 72em: logo (linked Home), Magazines, Communities, Advertise,
+Publish, About, Search and one brand-red Contact action, from `src/data/navigation.json` via `primaryNav()` in `src/lib/nav.ts`. Every label is a direct link; secondary choices open from a separate adjacent
+button (`public/js/nav.js`: one open at a time, Escape with focus return, outside-click close). Below 72em a single bar (brand left, Search and Menu right, 72-84 px) opens a vertical panel with Home and Contact; no JS
+leaves the panel open. Home floats the bar over the hero (scrim, light lockup backing) and turns solid and compact after scrolling; interior pages are solid and sticky. Logo, red Y, tagline, hero video/poster,
+rail and footer are unchanged. Guards: `tests/e2e/nav.spec.ts`, `tests/e2e/masthead.spec.ts`. The two old masthead/menu screenshot tests stay skipped (snapshots kept, never regenerated) until the owner approves new captures.
 
 OWNER CORRECTION (Dec 17): the Latest edition announcement strip is removed everywhere (above the masthead and inside Discover our
 magazines). Never restore or relocate it during audits or redesigns; the showcase layout is the approved baseline.

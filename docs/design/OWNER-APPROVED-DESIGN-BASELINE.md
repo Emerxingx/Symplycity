@@ -2,6 +2,8 @@
 
 Authority: project owner. Status: permanent. It outranks an agent's or an audit's design preference.
 
+> **Dec 19 amendment (owner directive SC-NAV-28) supersedes the Dec 18 note below: the masthead is Magazines, Communities, Advertise, Publish, About, Search and a red Contact action, with a Menu button below 72em; see GLOBAL-DESIGN-SYSTEM.md, Primary navigation.**
+>
 > **Dec 18 amendment (owner directive SC-NAV-01):** items 1 and 2 below (the hamburger Menu and its panel) are SUPERSEDED. The masthead now shows five visible labels, About | Home | Advertise | Publish | Services, with native-disclosure dropdowns (`SiteHeader.astro`, `src/lib/nav.ts` `primaryNav()`, `src/data/navigation.json`, `public/js/nav.js`). The logo, red Y, tagline, hero video and poster, magazine showcase, footer and brand identity are unchanged. "No horizontal navigation tabs" and "replace the Menu with tabs" no longer apply; there must be NO Menu tab or hamburger at any width. The old masthead and menu-open screenshots are retained unchanged but their tests are skipped until the owner approves new captures; behaviour is guarded by `tests/e2e/nav.spec.ts`.
 
 ## Protected

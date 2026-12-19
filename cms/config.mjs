@@ -584,21 +584,22 @@ const siteDataCollection = () => ({
       fields: [
         {
           name: 'primary',
-          label: 'Main navigation (the five labels in the header, in order)',
+          label:
+            'Main navigation (the links in the header, in order; Search is added automatically)',
           widget: 'list',
           summary: '{{fields.label}}',
           min: 1,
-          max: 6,
+          max: 8,
           fields: [
             str('label', 'Label shown in the header'),
-            opt(
-              str('href', 'Direct link (leave empty when this label opens a dropdown)', {
-                pattern: ['^/[a-z0-9\\-/]*(#[a-z0-9-]+)?$', 'an address on this site, like /'],
-              }),
-            ),
+            str('href', 'Where the label goes', {
+              pattern: ['^/[a-z0-9\\-/]*(#[a-z0-9-]+)?$', 'an address on this site, like /'],
+              hint: 'Every label is a real link to its own page.',
+            }),
             opt({
               name: 'items',
-              label: 'Dropdown links (leave empty for a direct link). Put the overview page first.',
+              label:
+                'More choices (optional). They open from a small arrow button beside the label.',
               widget: 'list',
               summary: '{{fields.label}}',
               fields: [
@@ -615,6 +616,14 @@ const siteDataCollection = () => ({
                   hint: 'Shows only in the preview. Use for pages that are not ready.',
                 }),
               ],
+            }),
+            bool('action', 'Show as the red button', {
+              required: false,
+              hint: 'Only one entry may be the red button (Contact).',
+            }),
+            bool('mobile_only', 'Show only in the phone menu', {
+              required: false,
+              hint: 'Used for Home, which the logo covers on larger screens.',
             }),
           ],
         },

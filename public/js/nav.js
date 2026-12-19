@@ -28,51 +28,102 @@
   }
 })();
 (function () {
-  var nav = document.querySelector('.site-header .primary-nav');
+  // Phone menu and secondary panels (owner directive SC-NAV-28). The labels are real links; each secondary list opens from its own
+  // adjacent button. One panel open at a time, Escape closes and returns focus to the control that opened it, a click outside or
+  // focus leaving closes it, choosing a link closes it, and nothing depends on hover. Without this script the phone panel is open.
+  var header = document.querySelector('.site-header');
+  var nav = header && header.querySelector('.primary-nav');
   if (!nav) return;
-  var all = Array.prototype.slice.call(nav.querySelectorAll('details.pn-dd'));
-  var trigger = function (d) {
-    return d.querySelector('summary');
+  var toggle = header.querySelector('[data-menu-toggle]');
+  var mores = Array.prototype.slice.call(nav.querySelectorAll('[data-more]'));
+  var panelOf = function (b) {
+    return document.getElementById(b.getAttribute('aria-controls'));
   };
-  var sync = function (d) {
-    trigger(d).setAttribute('aria-expanded', d.open ? 'true' : 'false');
+  var setMore = function (b, open) {
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    var p = panelOf(b);
+    if (open) p.setAttribute('data-open', '');
+    else p.removeAttribute('data-open');
   };
-  all.forEach(function (d) {
-    sync(d);
-    d.addEventListener('toggle', function () {
-      if (d.open)
-        all.forEach(function (o) {
-          if (o !== d && o.open) o.open = false;
+  var closeMores = function (except) {
+    mores.forEach(function (b) {
+      if (b !== except && b.getAttribute('aria-expanded') === 'true') setMore(b, false);
+    });
+  };
+  var setMenu = function (open) {
+    if (!toggle) return;
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) header.setAttribute('data-menu-open', '');
+    else {
+      header.removeAttribute('data-menu-open');
+      closeMores();
+    }
+  };
+  var menuOpen = function () {
+    return toggle && toggle.getAttribute('aria-expanded') === 'true';
+  };
+  if (toggle)
+    toggle.addEventListener('click', function () {
+      setMenu(!menuOpen());
+    });
+  mores.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var open = b.getAttribute('aria-expanded') !== 'true';
+      closeMores(b);
+      setMore(b, open);
+    });
+    panelOf(b)
+      .querySelectorAll('a')
+      .forEach(function (a) {
+        a.addEventListener('click', function () {
+          setMore(b, false);
         });
-      sync(d);
-    });
-    d.querySelectorAll('.pn-panel a').forEach(function (a) {
-      a.addEventListener('click', function () {
-        d.open = false;
       });
-    });
   });
-  var openOne = function () {
-    return all.filter(function (d) {
-      return d.open;
+  var openMore = function () {
+    return mores.filter(function (b) {
+      return b.getAttribute('aria-expanded') === 'true';
     })[0];
   };
   document.addEventListener('keydown', function (e) {
-    var d = openOne();
-    if (e.key === 'Escape' && d) {
+    if (e.key !== 'Escape') return;
+    var b = openMore();
+    if (b) {
       e.preventDefault();
-      d.open = false;
-      trigger(d).focus();
+      setMore(b, false);
+      b.focus();
+    } else if (menuOpen()) {
+      e.preventDefault();
+      setMenu(false);
+      toggle.focus();
     }
   });
   document.addEventListener('click', function (e) {
-    all.forEach(function (d) {
-      if (d.open && !d.contains(e.target)) d.open = false;
-    });
+    if (header.contains(e.target)) return;
+    closeMores();
+    setMenu(false);
   });
-  nav.addEventListener('focusout', function (e) {
-    var d = openOne();
-    if (d && e.relatedTarget && !d.contains(e.relatedTarget)) d.open = false;
+  // A press on another control must not collapse a panel under the pointer (the layout would move before the click lands).
+  var pressing = false;
+  header.addEventListener('pointerdown', function () {
+    pressing = true;
+  });
+  document.addEventListener('pointerup', function () {
+    setTimeout(function () {
+      pressing = false;
+    }, 0);
+  });
+  header.addEventListener('focusout', function (e) {
+    var to = e.relatedTarget;
+    if (!to || pressing) return;
+    var b = openMore();
+    // Focus leaving the open panel and its button closes it (no keyboard trap, nothing left hanging open).
+    if (b && !b.closest('.pn-item').contains(to)) setMore(b, false);
+    if (!header.contains(to) && toggle && getComputedStyle(toggle).display !== 'none')
+      setMenu(false);
+  });
+  window.addEventListener('resize', function () {
+    if (toggle && getComputedStyle(toggle).display === 'none') setMenu(false);
   });
 })();
 (function () {

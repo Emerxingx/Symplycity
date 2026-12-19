@@ -38,21 +38,28 @@ const navItem = z
 const navGroup = z
   .object({ heading: z.string().min(2).max(40), items: z.array(navItem).min(1).max(12) })
   .strict();
-/** A primary-navigation entry: either a direct link (href) or a dropdown (items), never both (SC-NAV-01). */
+/**
+ * A primary-navigation entry (owner directive SC-NAV-28): always a direct link (href). Optional secondary choices (items) open from a
+ * separate adjacent control, so the label itself is never a dead disclosure. `action` marks the one brand-red button;
+ * `mobile_only` shows an entry in the phone menu only (Home).
+ */
 const primaryEntry = z
   .object({
     label: z.string().min(2).max(20),
-    href: navItem.shape.href.optional(),
+    href: navItem.shape.href,
     items: z.array(navItem).min(1).max(8).optional(),
+    action: z.boolean().optional(),
+    mobile_only: z.boolean().optional(),
   })
-  .strict()
-  .refine((e) => !!e.href !== !!e.items, {
-    message: 'give either a link or a dropdown list, not both',
-  });
-/** src/data/navigation.json: the five visible primary labels and the footer, editable in the CMS (owner only). */
+  .strict();
+/** src/data/navigation.json: the primary entries and the footer, editable in the CMS (owner only). */
 export const navigationSchema = z
   .object({
-    primary: z.array(primaryEntry).min(1).max(6),
+    primary: z
+      .array(primaryEntry)
+      .min(1)
+      .max(8)
+      .refine((p) => p.filter((e) => e.action).length <= 1, 'at most one red action button'),
     footer: z.array(navGroup).min(1).max(6),
   })
   .strict();
@@ -67,14 +74,18 @@ const shown = (groups: z.infer<typeof navGroup>[]) =>
 
 export interface PrimaryEntry {
   label: string;
-  /** A direct link (Home). */
-  href?: string;
-  /** A dropdown, overview link first. */
+  /** The entry's own page. */
+  href: string;
+  /** Secondary choices behind a separate control. */
   items?: NavItem[];
+  /** The one brand-red button. */
+  action?: boolean;
+  /** Phone menu only. */
+  mobileOnly?: boolean;
 }
 
 /**
- * The visible primary navigation (owner directive SC-NAV-01, Dec 18): About | Home | Advertise | Publish | Services, from
+ * The visible primary navigation (owner directive SC-NAV-28, Dec 19): Magazines, Communities, Advertise, Publish, About, Search and one Contact action, from
  * src/data/navigation.json. Advertise links follow the page's city (navAdvertiseHref) except Find Your Magazine, which lives only on
  * the national page; Book a Call follows headerBookHref. Items marked dev_only show in preview only.
  */
@@ -87,7 +98,9 @@ export function primaryNav(advertiseHref: string, bookHref: string): PrimaryEntr
   };
   return navigation.primary.map((e) => ({
     label: e.label,
-    ...(e.href ? { href: e.href } : {}),
+    href: fix({ href: e.href, label: e.label }).href,
+    ...(e.action ? { action: true } : {}),
+    ...(e.mobile_only ? { mobileOnly: true } : {}),
     ...(e.items
       ? {
           items: e.items

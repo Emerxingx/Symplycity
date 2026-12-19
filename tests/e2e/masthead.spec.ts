@@ -1,104 +1,89 @@
-// SC-UX-23: masthead and mobile navigation. Phones from 375 px keep the five labels on one row (header about 110 px, was 158);
-// desktop is sticky with a compact scrolled state; one filled Book a call action from 48em; focus rings are visible; anchors and
-// keyboard focus are never hidden under the sticky bar. All five labels and every destination stay reachable (nav.spec covers those).
-import { expect, test } from '@playwright/test';
+// SC-NAV-28 masthead behaviour: Home floats over the hero (transparent, protected, light lockup backing) and turns solid and compact
+// after scrolling; interior pages are solid and sticky from the start; no layout shift, nothing hidden under the bar, visible focus.
+import { expect, test, type Page } from '@playwright/test';
 
-const rows = (page: import('@playwright/test').Page) =>
-  page.evaluate(
-    () =>
-      new Set(
-        [...document.querySelectorAll('.pn-top')].map((e) =>
-          Math.round(e.getBoundingClientRect().top),
-        ),
-      ).size,
-  );
-const headerH = (page: import('@playwright/test').Page) =>
-  page.evaluate(() =>
-    Math.round(document.querySelector('.site-header')!.getBoundingClientRect().height),
-  );
-
-for (const [w, oneRow, max] of [
-  [320, false, 175],
-  [360, false, 175],
-  [375, true, 125],
-  [390, true, 125],
-  [430, true, 125],
-  [768, true, 125],
-  [1024, true, 125],
-] as const)
-  test(`masthead at ${w}: ${oneRow ? 'one' : 'two'} label row(s), no overflow, height at most ${max}`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: w, height: 800 });
-    await page.goto('/');
-    expect(await rows(page)).toBe(oneRow ? 1 : 2);
-    expect(await headerH(page)).toBeLessThanOrEqual(max);
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
-    ).toBeLessThanOrEqual(0);
-    // every label still fully inside the viewport
-    const out = await page.evaluate(
-      () =>
-        [...document.querySelectorAll('.pn-top')].filter(
-          (e) => e.getBoundingClientRect().right > innerWidth + 0.5,
-        ).length,
-    );
-    expect(out).toBe(0);
+const bg = (page: Page) =>
+  page.locator('.site-header').evaluate((el) => getComputedStyle(el).backgroundColor);
+const rect = (page: Page, sel: string) =>
+  page.locator(sel).evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { top: Math.round(r.top), height: Math.round(r.height), bottom: Math.round(r.bottom) };
   });
 
-test('Book a call: filled action from 768, follows the page city, absent on phones', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 768, height: 800 });
-  await page.goto('/');
-  const book = page.locator('.site-header .pn-book');
-  await expect(book).toBeVisible();
-  await expect(book).toHaveAttribute('href', '/book/');
-  await page.goto('/maple-meadows/');
-  expect(await page.locator('.site-header .pn-book').getAttribute('href')).toMatch(
-    /^\/maple-meadows\/.*book|\/book\//,
-  );
+for (const w of [390, 820, 1440]) {
+  test(`Home at ${w}: bar floats over the hero, then is solid and sticky after scrolling`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto('/?rail=static');
+    const hero = await rect(page, '.hc-hero');
+    expect(hero.top, 'hero starts at the top of the page (no layout shift)').toBe(0);
+    expect(await bg(page)).toMatch(/rgba\(0, 0, 0, 0\)|transparent/); // gradient only, no solid fill
+    const gradient = await page
+      .locator('.site-header')
+      .evaluate((el) => getComputedStyle(el).backgroundImage);
+    expect(gradient, 'top scrim').toContain('linear-gradient');
+    // the lockup keeps a light backing over the moving video
+    const brandBg = await page
+      .locator('.site-header .brand')
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(brandBg).not.toMatch(/rgba\(0, 0, 0, 0\)/);
+    await page.mouse.wheel(0, 900);
+    await expect(page.locator('.site-header')).toHaveAttribute('data-compact', '');
+    await page.waitForTimeout(250);
+    expect((await rect(page, '.site-header')).top).toBe(0);
+    expect(await bg(page)).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+    await page.mouse.wheel(0, -3000);
+    await expect(page.locator('.site-header')).not.toHaveAttribute('data-compact', '');
+  });
+}
+
+for (const w of [390, 1440])
+  test(`interior page at ${w}: solid and sticky from the start, content begins below the bar`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto('/advertise/');
+    expect(await bg(page)).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+    const bar = await rect(page, '.site-header');
+    const main = await rect(page, 'main');
+    expect(main.top).toBeGreaterThanOrEqual(bar.bottom - 1);
+    await page.mouse.wheel(0, 1200);
+    await page.waitForTimeout(200);
+    expect((await rect(page, '.site-header')).top).toBe(0);
+  });
+
+test('opening the phone menu over the hero makes the bar solid and readable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
-  await expect(page.locator('.site-header .pn-book')).toBeHidden();
+  await page.goto('/?rail=static');
+  await page.locator('[data-menu-toggle]').click();
+  expect(await bg(page)).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+  const colour = await page
+    .locator('.primary-nav .pn-top', { hasText: 'Communities' })
+    .evaluate((el) => getComputedStyle(el).color);
+  expect(colour).not.toBe('rgb(255, 255, 255)');
 });
 
-test('desktop masthead is sticky and compacts after scrolling, then restores', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/faq/');
-  const tall = await headerH(page);
-  await page.mouse.wheel(0, 700);
-  await expect(page.locator('.site-header')).toHaveAttribute('data-compact', '');
-  await page.waitForTimeout(300);
-  const top = await page.evaluate(() =>
-    Math.round(document.querySelector('.site-header')!.getBoundingClientRect().top),
-  );
-  expect(top).toBe(0);
-  expect(await headerH(page)).toBeLessThan(tall);
-  await page.mouse.wheel(0, -2000);
-  await expect(page.locator('.site-header')).not.toHaveAttribute('data-compact', '');
-});
-
-test('phones: the masthead is not sticky (no scroll-covering bar on a small screen)', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto('/faq/');
-  await page.mouse.wheel(0, 700);
-  await page.waitForTimeout(200);
-  expect(
-    await page.evaluate(() => document.querySelector('.site-header')!.getBoundingClientRect().top),
-  ).toBeLessThan(0);
-});
-
-test('anchors and focus are not hidden under the sticky bar', async ({ page }) => {
+test('anchors and keyboard focus are not hidden under the sticky bar', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/advertise/#find');
   await page.waitForTimeout(400);
-  const gap = await page.evaluate(() => {
-    const t = document.getElementById('find')!.getBoundingClientRect().top;
-    return t - document.querySelector('.site-header')!.getBoundingClientRect().bottom;
-  });
+  const gap = await page.evaluate(
+    () =>
+      document.getElementById('find')!.getBoundingClientRect().top -
+      document.querySelector('.site-header')!.getBoundingClientRect().bottom,
+  );
   expect(gap).toBeGreaterThanOrEqual(0);
+  await page.goto('/faq/');
+  for (let i = 0; i < 40; i++) await page.keyboard.press('Tab');
+  const hidden = await page.evaluate(() => {
+    const e = document.activeElement as HTMLElement;
+    return (
+      e.getBoundingClientRect().top <
+      document.querySelector('.site-header')!.getBoundingClientRect().bottom
+    );
+  });
+  expect(hidden, 'focused control is clear of the bar').toBe(false);
 });
 
 for (const w of [390, 1440])
@@ -120,5 +105,5 @@ for (const w of [390, 1440])
         expect(r.w, String(r.cls)).toBeGreaterThan(0);
       }
     }
-    expect(seen).toBeGreaterThanOrEqual(5);
+    expect(seen).toBeGreaterThanOrEqual(3);
   });

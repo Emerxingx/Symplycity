@@ -169,7 +169,9 @@ test('Langley and Coquitlam preview tiles: distinct decoded artwork, same size a
       expect(r.text).toContain('Coming Q1 2027');
       expect(r.text).toContain('Preview');
       expect(r.links, `${t} no dead link`).toBe(0);
-      expect(r.alt, `${t} decorative`).toBe('');
+      // Langley is the owner's real photograph (SC-LANGLEY-16) and is described; Coquitlam is still a decorative preview illustration.
+      if (t === 'Langley') expect((r.alt ?? '').length, `${t} described`).toBeGreaterThan(20);
+      else expect(r.alt, `${t} decorative`).toBe('');
       expect(r.preview).toBe(true);
     }
     expect(out.distinct, `${w}`).toBe(true);

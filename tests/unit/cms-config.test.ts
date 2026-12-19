@@ -293,7 +293,13 @@ describe('menu and footer data', () => {
     const siteData = config.collections.find((c: any) => c.name === 'site-data') as any;
     const f = siteData.files.find((x: any) => x.name === 'navigation');
     expect(f.fields.map((x: any) => x.name)).toEqual(Object.keys(nav));
-    expect(f.fields[0].fields.map((x: any) => x.name)).toEqual(['label', 'href', 'items']);
+    expect(f.fields[0].fields.map((x: any) => x.name)).toEqual([
+      'label',
+      'href',
+      'items',
+      'action',
+      'mobile_only',
+    ]);
     expect(f.fields[0].fields[2].fields.map((x: any) => x.name)).toEqual([
       'label',
       'href',

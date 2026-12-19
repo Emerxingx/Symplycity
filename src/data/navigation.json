@@ -1,37 +1,33 @@
 {
   "primary": [
     {
-      "label": "About",
+      "label": "Home",
+      "href": "/",
+      "mobile_only": true
+    },
+    {
+      "label": "Magazines",
+      "href": "/magazines/",
       "items": [
         {
-          "label": "About Us",
-          "href": "/about/"
+          "label": "Magazine Archive",
+          "href": "/albion-life/"
         },
         {
-          "label": "Mission and Vision",
-          "href": "/mission-and-vision/"
-        },
-        {
-          "label": "Editorial Standards",
-          "href": "/about/standards/"
-        },
-        {
-          "label": "Contact Us",
-          "href": "/contact/"
+          "label": "Stories & Lifestyle",
+          "href": "/stories/",
+          "dev_only": true
         }
       ]
     },
     {
-      "label": "Home",
-      "href": "/"
+      "label": "Communities",
+      "href": "/communities/"
     },
     {
       "label": "Advertise",
+      "href": "/advertise/",
       "items": [
-        {
-          "label": "Advertise With Us",
-          "href": "/advertise/"
-        },
         {
           "label": "Find Your Magazine",
           "href": "/advertise/#find"
@@ -48,11 +44,8 @@
     },
     {
       "label": "Publish",
+      "href": "/become-a-publisher/",
       "items": [
-        {
-          "label": "Become a Publisher",
-          "href": "/become-a-publisher/"
-        },
         {
           "label": "What Publishers Do",
           "href": "/become-a-publisher/#s-does"
@@ -72,29 +65,28 @@
       ]
     },
     {
-      "label": "Services",
+      "label": "About",
+      "href": "/about/",
       "items": [
         {
-          "label": "Our Communities",
-          "href": "/communities/"
+          "label": "Mission and Vision",
+          "href": "/mission-and-vision/"
         },
         {
-          "label": "Our Magazines",
-          "href": "/magazines/"
-        },
-        {
-          "label": "Magazine Archive",
-          "href": "/albion-life/"
-        },
-        {
-          "label": "Stories & Lifestyle",
-          "href": "/stories/",
-          "dev_only": true
+          "label": "Editorial Standards",
+          "href": "/about/standards/"
         },
         {
           "label": "FAQs",
           "href": "/faq/"
-        },
+        }
+      ]
+    },
+    {
+      "label": "Contact",
+      "href": "/contact/",
+      "action": true,
+      "items": [
         {
           "label": "Book a Call",
           "href": "/book/"

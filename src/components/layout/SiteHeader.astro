@@ -1,10 +1,12 @@
 ---
-// Corporate masthead. It names the company, never one city or magazine: the approved SymplyCity logo with the exact
-// tagline directly beneath it, then the primary navigation. A city or magazine page carries its own title beneath (PageHero).
-// OWNER DIRECTIVE SC-NAV-01 (Dec 18): the five labels are always visible, About | Home | Advertise | Publish | Services, read from
-// src/data/navigation.json. Home is a direct link; the other four open native <details> dropdowns (overview link first, sharing one `name` so a browser opens only one at a time even without JS), so they
-// work with click, touch and keyboard and without JS. public/js/nav.js adds one-open-at-a-time, Escape with focus return and
-// outside-click dismissal. This SUPERSEDES the Dec 17 hamburger-only rule: there is no stand-alone Menu tab. No phone number.
+// Corporate masthead (owner directive SC-NAV-28, Dec 19, replacing SC-NAV-01 and SC-UX-23). It names the company, never one city or
+// magazine: the approved SymplyCity logo with the exact tagline, then the primary navigation read from src/data/navigation.json:
+// Magazines, Communities, Advertise, Publish, About, Search and one brand-red Contact action. Every label is a real link. Secondary
+// choices open from a separate adjacent button (never a dead label, never hover-only, never a control inside a control).
+// Home: the bar floats over the hero, transparent with a top scrim and a light backing for the lockup, and turns solid and compact
+// after scrolling. Interior pages: solid from the start, sticky. Phones (below 72em, so links never wrap): brand left, Search and a
+// Menu button right, and a vertical panel. Without JavaScript the phone panel is simply open and the secondary links show inline.
+// public/js/nav.js: menu and panel state, Escape with focus return, outside-click close, compact state. No phone number.
 import BrandLockup from '../BrandLockup.astro';
 import Icon from '../Icon.astro';
 import { headerBookHref, navAdvertiseHref, primaryNav } from '../../lib/nav';
@@ -17,26 +19,63 @@ const { path } = Astro.props;
 const entries = primaryNav(navAdvertiseHref(path), headerBookHref(path));
 const here = (href: string) => href === path; // fragments are never "current"
 const active = (e: (typeof entries)[number]) =>
-  e.href ? here(e.href) : (e.items ?? []).some((i) => here(i.href));
+  here(e.href) || (e.items ?? []).some((i) => here(i.href));
+const overlay = path === '/';
+// The Pause motion utility (WCAG 2.2.2) sits in the first secondary panel; nav.js reveals it only on pages with motion.
+const motionAt = entries.findIndex((e) => e.items?.length);
 ---
 
-<header class="site-header">
+<header class="site-header" data-overlay={overlay ? '' : undefined}>
   <div class="bar">
     <div class="brand">
       <BrandLockup href="/" size="header" />
     </div>
 
-    <nav class="primary-nav" aria-label="Primary">
+    <a class="pn-search pn-search-bar" href="/search/">
+      <Icon name="search" />
+      <span class="pn-sr">Search</span>
+    </a>
+
+    <button
+      class="pn-menu"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      data-menu-toggle
+    >
+      <Icon name="menu" class="pn-ico-open" />
+      <Icon name="close" class="pn-ico-close" />
+      <span class="pn-sr">Menu</span>
+    </button>
+
+    <nav class="primary-nav" id="site-nav" aria-label="Primary">
       <ul class="pn-list">
-        {entries.map((e) => (
-          <li class="pn-item">
-            {e.items ? (
-              <details class="pn-dd" name="primary-nav" data-active={active(e) ? '' : undefined}>
-                <summary class="pn-top" aria-current={active(e) ? 'true' : undefined}>
-                  <span>{e.label}</span>
+        {entries.map((e, n) => (
+          <li
+            class="pn-item"
+            data-action={e.action ? '' : undefined}
+            data-mobile-only={e.mobileOnly ? '' : undefined}
+          >
+            <a
+              class="pn-top"
+              href={e.href}
+              aria-current={here(e.href) ? 'page' : active(e) ? 'true' : undefined}
+            >
+              {e.label}
+            </a>
+            {e.items && (
+              <>
+                <button
+                  class="pn-more"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls={`pn-panel-${n}`}
+                  data-more
+                >
                   <Icon name="chevron" class="pn-chevron" />
-                </summary>
-                <ul class="pn-panel">
+                  <span class="pn-sr">More from {e.label}</span>
+                </button>
+                <ul class="pn-panel" id={`pn-panel-${n}`}>
                   {e.items.map((i) => (
                     <li>
                       <a href={i.href} aria-current={here(i.href) ? 'page' : undefined}>
@@ -44,7 +83,7 @@ const active = (e: (typeof entries)[number]) =>
                       </a>
                     </li>
                   ))}
-                  {e.label === 'Services' && (
+                  {n === motionAt && (
                     <li class="pn-motion" hidden>
                       <button type="button" data-motion-toggle aria-pressed="false">
                         Pause motion
@@ -52,62 +91,58 @@ const active = (e: (typeof entries)[number]) =>
                     </li>
                   )}
                 </ul>
-              </details>
-            ) : (
-              <a class="pn-top" href={e.href} aria-current={here(e.href!) ? 'page' : undefined}>
-                <span>{e.label}</span>
-              </a>
+              </>
             )}
           </li>
         ))}
+        <li class="pn-item pn-search-item">
+          <a class="pn-top pn-search" href="/search/">
+            <Icon name="search" />
+            <span>Search</span>
+          </a>
+        </li>
       </ul>
     </nav>
-
-    <a class="pn-book" href={headerBookHref(path)}>
-      Book a call
-    </a>
-
-    <a class="pn-search" href="/search/">
-      <Icon name="search" />
-      <span class="pn-search-label">Search</span>
-    </a>
   </div>
 </header>
 <script is:inline src="/js/nav.js" defer></script>
 
 <style>
+  /* --- Solid bar (default, and every interior page) ------------------------------------------------ */
   .site-header {
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 30;
     border-bottom: 1px solid var(--color-rule);
     background: var(--color-bg);
+    color: var(--color-text);
   }
 
-  /* Below 70em: brand and Search on the first row, the five labels as a balanced row beneath; from 70em all inline. */
+  /* Home: the bar floats over the hero (out of flow, so the hero starts at the top of the page and nothing shifts). */
+  .site-header[data-overlay] {
+    position: fixed;
+    inset: 0 0 auto;
+    width: 100%;
+  }
+
   .bar {
     display: grid;
     grid-template-areas:
-      'brand book search'
+      'brand search menu'
       'nav nav nav';
     grid-template-columns: 1fr auto auto;
     align-items: center;
-    column-gap: var(--space-4);
+    column-gap: var(--space-2);
     max-width: var(--container);
     margin-inline: auto;
-    padding: var(--space-3) var(--page-margin) 0;
+    padding: var(--space-2) var(--page-margin);
   }
 
   .brand {
     grid-area: brand;
     min-width: 0;
+    min-height: 3.5rem;
     justify-self: start;
-    min-height: var(--target-min);
-  }
-
-  .primary-nav {
-    grid-area: nav;
-    margin-top: var(--space-2);
-    border-top: 1px solid var(--color-rule);
   }
 
   ul {
@@ -120,75 +155,7 @@ const active = (e: (typeof entries)[number]) =>
     margin-top: 0;
   }
 
-  /* Narrowest phones: an intentional two-row layout, three labels over two (never squeezed, never a horizontal scroll).
-     From 23.4375em (375 px) the five labels fit on one row, which takes the masthead from 158 px to about 110 px (SC-UX-23). */
-  .pn-list {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-  }
-
-  .pn-item {
-    display: flex;
-    grid-column: span 2;
-    justify-content: center;
-  }
-
-  .pn-item:nth-child(n + 4) {
-    grid-column: span 3;
-  }
-
-  .pn-top,
-  .pn-search {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    min-height: var(--target-min);
-    padding-inline: var(--space-1);
-    border-bottom: 0.1875rem solid transparent;
-    color: var(--color-text);
-    font-family: var(--font-ui);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    line-height: 1.2;
-    text-decoration: none;
-    cursor: pointer;
-    list-style: none;
-  }
-
-  .pn-top::-webkit-details-marker {
-    display: none;
-  }
-
-  /* The current page or section is marked by a heavier underline and weight, never by colour alone. */
-  .pn-top[aria-current] {
-    border-bottom-color: var(--color-brand);
-    font-weight: 700;
-  }
-
-  .pn-chevron {
-    flex: none;
-    width: 0.875rem;
-    height: 0.875rem;
-  }
-
-  .pn-dd[open] .pn-chevron {
-    transform: rotate(180deg);
-  }
-
-  .pn-search {
-    grid-area: search;
-    justify-self: end;
-    padding-inline: var(--space-3);
-    border: var(--rule-width) solid var(--color-rule);
-    border-radius: var(--radius-control);
-  }
-
-  .pn-search :global(svg) {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-
-  .pn-search-label {
+  .pn-sr {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -197,19 +164,124 @@ const active = (e: (typeof entries)[number]) =>
     white-space: nowrap;
   }
 
-  /* Dropdown panel: opaque, rounded, quiet border, one soft shadow. On narrow widths it spans the page margin below the masthead. */
-  .pn-panel {
-    position: absolute;
-    inset-inline: var(--page-margin);
-    top: calc(100% - var(--space-1));
-    z-index: 40;
-    display: grid;
-    gap: var(--space-1);
-    padding: var(--space-2);
+  /* --- Phone bar controls --------------------------------------------------------------------------- */
+  .pn-search-bar {
+    grid-area: search;
+  }
+
+  .pn-menu {
+    grid-area: menu;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--target-min);
+    height: var(--target-min);
+    padding: 0;
     border: var(--rule-width) solid var(--color-rule);
-    border-radius: var(--radius-panel);
-    background: var(--color-bg);
-    box-shadow: var(--shadow-panel);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .pn-menu :global(svg),
+  .pn-search :global(svg) {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  .pn-menu :global(.pn-ico-close) {
+    display: none;
+  }
+
+  .pn-menu[aria-expanded='true'] :global(.pn-ico-open) {
+    display: none;
+  }
+
+  .pn-menu[aria-expanded='true'] :global(.pn-ico-close) {
+    display: block;
+  }
+
+  .pn-search {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-width: var(--target-min);
+    min-height: var(--target-min);
+    border: var(--rule-width) solid var(--color-rule);
+    border-radius: var(--radius-control);
+    color: inherit;
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    text-decoration: none;
+  }
+
+  /* --- Phone panel: vertical, direct links, Contact and Home visible ------------------------------------ */
+  .primary-nav {
+    grid-area: nav;
+    margin-top: var(--space-2);
+    border-top: 1px solid var(--color-rule);
+    padding-bottom: var(--space-3);
+  }
+
+  .pn-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .pn-item:last-child {
+    border-bottom: 0;
+  }
+
+  .pn-top {
+    display: flex;
+    align-items: center;
+    min-height: var(--target-min);
+    padding-inline: var(--space-1);
+    color: inherit;
+    font-family: var(--font-ui);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .pn-top[aria-current] {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--color-brand);
+    text-decoration-thickness: 0.1875rem;
+    text-underline-offset: 0.35em;
+  }
+
+  .pn-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--target-min);
+    height: var(--target-min);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .pn-more :global(.pn-chevron) {
+    width: 1.125rem;
+    height: 1.125rem;
+    transition: transform 0.15s ease;
+  }
+
+  .pn-more[aria-expanded='true'] :global(.pn-chevron) {
+    transform: rotate(180deg);
+  }
+
+  .pn-panel {
+    grid-column: 1 / -1;
+    padding: 0 0 var(--space-2) var(--space-4);
   }
 
   .pn-panel a,
@@ -219,10 +291,18 @@ const active = (e: (typeof entries)[number]) =>
     min-height: var(--target-min);
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-field);
-    color: var(--color-text);
+    color: inherit;
     font-family: var(--font-ui);
     font-size: 1rem;
     text-decoration: none;
+  }
+
+  .pn-panel a[aria-current='page'] {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--color-brand);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
   }
 
   .pn-motion {
@@ -245,112 +325,166 @@ const active = (e: (typeof entries)[number]) =>
   }
 
   .pn-top:hover,
+  .pn-more:hover,
   .pn-search:hover,
+  .pn-menu:hover,
   .pn-panel a:hover,
   .pn-motion button:hover {
     background: var(--color-bg-alt);
   }
 
-  .pn-panel a[aria-current='page'] {
-    font-weight: 700;
-    text-decoration: underline;
-    text-decoration-color: var(--color-brand);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.3em;
-  }
-
-  /* Primary commercial action: one filled button, never competing with the labels. Shown from 48em; on phones it stays in the Advertise and Services menus. */
-  .pn-book {
-    display: none;
-    align-items: center;
-    min-height: var(--target-min);
-    padding-inline: var(--space-4);
-    border-radius: var(--radius-control);
-    background: var(--color-brand);
-    color: var(--white);
-    font-family: var(--font-ui);
-    font-size: 0.9375rem;
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  .pn-book:hover {
-    background: var(--color-link-hover);
-  }
-
   /* The ring sits inside the control so a sticky or clipped parent never hides it. */
   .pn-top:focus-visible,
+  .pn-more:focus-visible,
   .pn-search:focus-visible,
-  .pn-book:focus-visible,
+  .pn-menu:focus-visible,
   .pn-panel a:focus-visible,
   .pn-motion button:focus-visible {
     outline-offset: -0.1875rem;
   }
 
-  @media (width >= 23.4375em) {
-    .pn-list {
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .pn-item {
-      display: block;
-    }
-
-    .pn-top {
-      gap: 0.125rem;
-      padding-inline: 0.125rem;
-      font-size: 0.8125rem;
-    }
-
-    .pn-chevron {
-      width: 0.75rem;
-      height: 0.75rem;
-    }
+  .pn-search-item {
+    display: none;
   }
 
-  @media (width >= 40em) {
-    .pn-list {
-      display: flex;
-      justify-content: space-between;
-      column-gap: var(--space-1);
-    }
-
-    .pn-item {
-      display: block;
-    }
-
-    .pn-top {
-      padding-inline: var(--space-3);
-      font-size: 1rem;
-    }
+  /* --- Script-dependent states (last, so they win by order): with JavaScript the menu and panels are closed until opened;
+         without it the phone panel is open and secondary links list inline ------------------------------------------------- */
+  :global(html.js) .pn-menu {
+    display: inline-flex;
   }
 
-  @media (width >= 48em) {
-    .pn-book {
-      display: inline-flex;
+  :global(html:not(.js)) .pn-search-bar,
+  :global(html:not(.js)) .pn-more {
+    display: none;
+  }
+
+  :global(html:not(.js)) .pn-search-item {
+    display: grid;
+  }
+
+  :global(html.js) .primary-nav {
+    display: none;
+  }
+
+  :global(html.js) .site-header[data-menu-open] .primary-nav {
+    display: block;
+    max-height: calc(100vh - 6rem);
+    overflow-y: auto;
+  }
+
+  :global(html.js) .pn-panel:not([data-open]) {
+    display: none;
+  }
+
+  :global(html.js) .pn-item[data-action] .pn-panel {
+    display: block;
+    padding-left: 0;
+  }
+
+  @media (width >= 72em) {
+    :global(html.js) .pn-menu {
+      display: none;
     }
 
-    .pn-search-label {
-      position: static;
-      width: auto;
-      height: auto;
+    :global(html.js) .primary-nav,
+    :global(html.js) .site-header[data-menu-open] .primary-nav {
+      display: block;
+      max-height: none;
       overflow: visible;
-      clip-path: none;
+    }
+
+    :global(html:not(.js)) .pn-search-item {
+      display: flex;
+    }
+
+    :global(html.js) .pn-panel[data-open] {
+      display: grid;
+    }
+
+    :global(html.js) .pn-item[data-action] .pn-panel:not([data-open]) {
+      display: none;
     }
   }
 
-  @media (width >= 70em) {
-    /* Desktop: the masthead stays with the reader and tightens once the page is scrolled (nav.js sets data-compact). */
-    .site-header {
-      position: sticky;
-      top: 0;
-    }
+  /* The one red action: a block button at the foot of the phone panel. */
+  .pn-item[data-action] {
+    display: block;
+    padding-top: var(--space-3);
+    border-bottom: 0;
+  }
 
+  .pn-item[data-action] .pn-top {
+    display: inline-flex;
+    justify-content: center;
+    padding-inline: var(--space-6);
+    border-radius: var(--radius-control);
+    background: var(--color-brand);
+    color: var(--white);
+    font-weight: 600;
+  }
+
+  .pn-item[data-action] .pn-top[aria-current] {
+    text-decoration: none;
+    box-shadow: inset 0 -0.1875rem 0 var(--white);
+  }
+
+  .pn-item[data-action] .pn-top:hover {
+    background: var(--color-link-hover);
+  }
+
+  .pn-item[data-action] .pn-more {
+    display: none;
+  }
+
+  .pn-item[data-action] .pn-panel a {
+    justify-content: flex-start;
+    padding-inline: var(--space-1);
+  }
+
+  /* --- Home over the hero: transparent with protection until scrolled or the menu is open ---------------- */
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) {
+    border-bottom-color: transparent;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--black) 72%, transparent),
+      color-mix(in srgb, var(--black) 40%, transparent) 60%,
+      transparent
+    );
+    background-origin: border-box;
+    color: var(--color-text-inverse);
+  }
+
+  /* The approved lockup is black lettering for light grounds: it keeps a light, rounded backing over the video. */
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) .brand {
+    padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+    border-radius: var(--radius-control);
+    background: var(--color-bg);
+  }
+
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) .pn-search,
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) .pn-menu {
+    border-color: var(--color-text-inverse);
+  }
+
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) .pn-top:hover,
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) .pn-more:hover,
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) .pn-search:hover,
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) .pn-menu:hover {
+    background: color-mix(in srgb, var(--white) 18%, transparent);
+  }
+
+  .site-header[data-overlay]:not([data-compact], [data-menu-open])
+    .pn-item[data-action]
+    .pn-top:hover {
+    background: var(--color-link-hover);
+  }
+
+  /* --- From 72em all links sit on one row; links never wrap, so below it the menu is used ---------------- */
+  @media (width >= 72em) {
     .bar {
-      grid-template-areas: 'brand nav book search';
-      grid-template-columns: auto 1fr auto auto;
+      grid-template-areas: 'brand nav';
+      grid-template-columns: auto 1fr;
+      column-gap: var(--space-6);
       padding-block: var(--space-3);
       transition: padding-block 0.15s ease;
     }
@@ -359,31 +493,100 @@ const active = (e: (typeof entries)[number]) =>
       padding-block: var(--space-1);
     }
 
+    .brand {
+      min-height: 0;
+    }
+
+    .pn-search-bar,
+    .pn-menu {
+      display: none;
+    }
+
     .primary-nav {
+      display: block;
       margin-top: 0;
+      padding-bottom: 0;
       border-top: 0;
     }
 
     .pn-list {
+      display: flex;
+      align-items: center;
       justify-content: flex-end;
-      column-gap: var(--space-2);
+      gap: var(--space-1);
     }
 
     .pn-item {
       position: relative;
+      display: flex;
+      align-items: center;
+      border-bottom: 0;
+    }
+
+    .pn-item[data-mobile-only] {
+      display: none;
+    }
+
+    .pn-top {
+      padding-inline: var(--space-2);
+      font-size: 0.9375rem;
+    }
+
+    .pn-more {
+      width: 1.75rem;
+      margin-inline-start: -0.5rem;
+    }
+
+    .pn-search-item {
+      display: flex;
+    }
+
+    .pn-search {
+      border-color: transparent;
+      padding-inline: var(--space-2);
     }
 
     .pn-panel {
-      inset-inline: 0 auto;
+      display: none;
+      position: absolute;
       top: calc(100% + var(--space-1));
+      inset-inline-start: 0;
+      z-index: 40;
+      gap: var(--space-1);
       width: max-content;
-      min-width: 16rem;
-      max-width: min(24rem, calc(100vw - 2 * var(--page-margin)));
+      min-width: 14rem;
+      max-width: min(22rem, calc(100vw - 2 * var(--page-margin)));
+      padding: var(--space-2);
+      border: var(--rule-width) solid var(--color-rule);
+      border-radius: var(--radius-panel);
+      background: var(--color-bg);
+      box-shadow: var(--shadow-panel);
+      color: var(--color-text);
     }
 
-    /* The last dropdown opens leftward so it never runs off the right edge. */
-    .pn-item:last-child .pn-panel {
+    /* The last items open leftward so a panel never runs off the right edge. */
+    .pn-item:nth-last-child(-n + 4) .pn-panel {
       inset-inline: auto 0;
+    }
+
+    .pn-item[data-action] {
+      display: flex;
+      padding-top: 0;
+    }
+
+    .pn-item[data-action] .pn-top {
+      min-height: 2.5rem;
+      padding-inline: var(--space-4);
+    }
+
+    .pn-item[data-action] .pn-more {
+      display: inline-flex;
+      margin-inline-start: 0;
+    }
+
+    .pn-item[data-action] .pn-panel {
+      display: none;
+      padding: var(--space-2);
     }
   }
 </style>
