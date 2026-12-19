@@ -480,7 +480,7 @@ export const homeCollection = () => ({
             }),
             opt(
               str('action', 'Action line shown under the headline', {
-                hint: 'Say where the link goes when the story has no article of its own, for example In the November 2026 edition. 48 characters or fewer.',
+                hint: 'Say where the link goes when the story has no article of its own, for example Read it in the edition. 48 characters or fewer.',
               }),
             ),
             homeImage('image', 'Photo (3:2, at least 1600 x 1067)'),
