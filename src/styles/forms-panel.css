@@ -1,0 +1,136 @@
+/* Loaded after forms.css, only by the Contact form. */
+
+/* Contact panel (SC-CONTACT-37, owner reference): one generous centred deep ink-navy panel with a fine border and a soft perimeter,
+   pill controls tinted from white, calm white labels and a compact red pill Submit. Contact only: every other form keeps the
+   standard surface above. */
+.sc-form.is-panel {
+  --panel-field: color-mix(in srgb, var(--white) 9%, var(--ink-navy));
+  --panel-line: color-mix(in srgb, var(--white) 38%, var(--ink-navy));
+  --panel-edge: color-mix(in srgb, var(--white) 18%, var(--ink-navy));
+
+  max-width: var(--form-width-panel);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 1rem + 2.4vw, 3rem);
+  border-color: var(--panel-edge);
+  border-radius: 1.75rem;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--white) 6%, var(--ink-navy)),
+    var(--ink-navy) 55%
+  );
+  color: var(--color-text-inverse);
+  color-scheme: dark;
+  gap: var(--space-5);
+}
+
+.sc-form.is-panel h2,
+.sc-form.is-panel .error-summary h3 {
+  color: var(--color-text-inverse);
+}
+
+.sc-form.is-panel .form-intro,
+.sc-form.is-panel .hint {
+  color: var(--color-text-inverse-muted);
+}
+
+.sc-form.is-panel label {
+  color: var(--color-text-inverse);
+  font-weight: 500;
+}
+
+.sc-form.is-panel .field {
+  gap: var(--space-2);
+}
+
+.sc-form.is-panel input:not([type='checkbox'], [type='hidden']),
+.sc-form.is-panel select {
+  min-height: 3.25rem;
+  padding-inline: var(--space-5);
+  border-color: var(--panel-line);
+  border-radius: 999px;
+  background-color: var(--panel-field);
+  color: var(--color-text-inverse);
+}
+
+.sc-form.is-panel textarea {
+  min-height: 8rem;
+  padding: var(--space-4) var(--space-5);
+  border-color: var(--panel-line);
+  border-radius: 1.5rem;
+  background-color: var(--panel-field);
+  color: var(--color-text-inverse);
+}
+
+.sc-form.is-panel ::placeholder {
+  color: var(--color-text-inverse-muted);
+  opacity: 1;
+}
+
+.sc-form.is-panel option {
+  background: var(--ink-navy);
+  color: var(--color-text-inverse);
+}
+
+.sc-form.is-panel input:focus-visible,
+.sc-form.is-panel select:focus-visible,
+.sc-form.is-panel textarea:focus-visible {
+  outline: 3px solid var(--color-text-inverse);
+  outline-offset: 2px;
+}
+
+.sc-form.is-panel input:-webkit-autofill,
+.sc-form.is-panel input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-text-inverse);
+  caret-color: var(--color-text-inverse);
+  box-shadow: 0 0 0 100rem var(--panel-field) inset;
+}
+
+.sc-form.is-panel [aria-invalid='true'],
+.sc-form.is-panel :user-invalid {
+  border-color: var(--error-on-ink);
+}
+
+.sc-form.is-panel .field-error,
+.sc-form.is-panel .send-error {
+  color: var(--error-on-ink);
+}
+
+.sc-form.is-panel .error-summary {
+  border-color: var(--error-on-ink);
+}
+
+.sc-form.is-panel .error-summary a {
+  color: var(--error-on-ink);
+}
+
+.sc-form.is-panel .consent a,
+.sc-form.is-panel .hint a {
+  color: var(--color-text-inverse);
+}
+
+.sc-form.is-panel .cta {
+  justify-self: start;
+  gap: var(--space-2);
+  min-height: 3.25rem;
+  padding-inline: var(--space-6);
+  border: var(--rule-width) solid var(--color-brand);
+  border-radius: 999px;
+  background: var(--color-brand);
+  color: var(--white);
+}
+
+.sc-form.is-panel .cta::after {
+  content: '\2192' / '';
+  font-weight: 400;
+}
+
+.sc-form.is-panel .cta:hover {
+  border-color: var(--color-link-hover);
+  background: var(--color-link-hover);
+}
+
+@container (width < 30rem) {
+  .sc-form.is-panel .cta {
+    justify-self: stretch;
+  }
+}

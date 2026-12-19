@@ -42,7 +42,8 @@ for (const f of FORMS) {
           true,
         );
         const box = (await form.boundingBox())!;
-        expect(box.width).toBeLessThanOrEqual(560.5);
+        // The Contact panel is the one wider form (SC-CONTACT-37, 736 px); every other form stays at 560.
+        expect(box.width).toBeLessThanOrEqual(f.path === '/contact/' ? 736.5 : 560.5);
         const m = await form.evaluate((el) => {
           const ctl = [
             ...el.querySelectorAll<HTMLElement>(
@@ -246,9 +247,11 @@ test('polish radii (SC-POLISH-01A): fields 8 px, buttons 10 px, form surface 14 
       };
     });
     const line = path !== '/contact/';
-    expect(r.form, path).toBe(line ? '0px' : '14px');
-    expect(r.field, path).toBe(line ? '0px' : '8px');
-    expect(r.button, path).toBe('10px');
+    // Contact is the ink panel with pill controls (SC-CONTACT-37).
+    const contact = path === '/contact/';
+    expect(r.form, path).toBe(contact ? '28px' : line ? '0px' : '14px');
+    expect(r.field, path).toBe(contact ? '999px' : line ? '0px' : '8px');
+    expect(r.button, path).toBe(contact ? '999px' : '10px');
   }
   await page.goto('/search/');
   expect(
@@ -256,4 +259,81 @@ test('polish radii (SC-POLISH-01A): fields 8 px, buttons 10 px, form surface 14 
       .locator('.search-row input')
       .evaluate((e) => getComputedStyle(e).borderTopLeftRadius),
   ).toBe('8px');
+});
+
+// SC-CONTACT-37: the Contact panel is deep ink with readable controls, two equal columns when wide, one when narrow, and the form leads.
+for (const [w, h] of [
+  [320, 640],
+  [390, 844],
+  [820, 1000],
+  [1440, 900],
+  [1280, 540],
+] as const)
+  test(`/contact/ ${w}x${h}: ink panel, equal columns when wide, no clipping, form before More ways`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/contact/');
+    const m = await page.evaluate(() => {
+      const f = document.querySelector('form.sc-form')!;
+      const lum = (c: string) => {
+        const [r, g, b] = c.match(/[\d.]+/g)!.map(Number);
+        const t = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * t(r!) + 0.7152 * t(g!) + 0.0722 * t(b!);
+      };
+      const fb = getComputedStyle(f.querySelector('input')!);
+      const label = getComputedStyle(f.querySelector('label')!);
+      const pairs = [...f.querySelectorAll('.field-pair')].map((p) =>
+        [...p.children].map((c) => c.getBoundingClientRect().width),
+      );
+      const aside = document.querySelector('#more-ways')!.getBoundingClientRect().top;
+      const cr = (a: string, b: string) => {
+        const x = lum(a),
+          y = lum(b);
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+      };
+      return {
+        pairs,
+        formBottom: f.getBoundingClientRect().bottom + scrollY,
+        aside: aside + scrollY,
+        label: cr(label.color, 'rgb(15, 27, 45)'),
+        inputText: cr(fb.color, 'rgb(42, 51, 66)'),
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        controls: [
+          ...f.querySelectorAll<HTMLElement>(
+            'input:not([type=hidden],[type=checkbox]),select,textarea',
+          ),
+        ]
+          .filter((c) => c.offsetWidth > 5)
+          .map((c) => c.offsetHeight),
+        clipped: [...f.querySelectorAll<HTMLElement>('input,select,textarea,button,label')].some(
+          (c) => c.getBoundingClientRect().right > innerWidth + 1,
+        ),
+      };
+    });
+    expect(m.overflow).toBeLessThanOrEqual(0);
+    expect(m.clipped).toBe(false);
+    for (const hgt of m.controls) expect(hgt).toBeGreaterThanOrEqual(48);
+    expect(m.label).toBeGreaterThanOrEqual(7);
+    expect(m.inputText).toBeGreaterThanOrEqual(4.5);
+    expect(m.aside).toBeGreaterThan(m.formBottom);
+    for (const p of m.pairs) {
+      if (w >= 700) expect(Math.abs(p[0]! - p[1]!)).toBeLessThanOrEqual(1);
+    }
+  });
+
+test('/contact/ keyboard: the panel focus ring is visible, the phone is masked and errors are text', async ({
+  page,
+}) => {
+  await page.goto('/contact/');
+  const phone = page.locator('#e-phone');
+  await phone.focus();
+  expect(
+    await phone.evaluate((el) => parseFloat(getComputedStyle(el).outlineWidth)),
+  ).toBeGreaterThanOrEqual(2);
+  await phone.pressSequentially('6045551234');
+  await expect(phone).toHaveValue('(604) 555-1234');
+  await page.locator('#e-email').fill('not-an-email');
+  await page.locator('#e-email').blur();
+  await expect(page.locator('#e-email')).toHaveJSProperty('validity.valid', false);
 });

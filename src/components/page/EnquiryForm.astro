@@ -5,6 +5,7 @@
 // page shows the email address instead in production builds, and the form only in the dev preview, with a notice.
 // No JavaScript: the browser's own validation runs first. The honeypot field is hidden from people.
 import '../../styles/forms.css';
+import '../../styles/forms-panel.css';
 import { devOnly } from '../../lib/dev-only';
 import { site } from '../../lib/site';
 
@@ -37,8 +38,19 @@ interface Props {
   returnPath: string;
   /** Light line-style presentation with optional long answers behind one disclosure (SC-FORM-13). */
   line?: boolean;
+  /** Deep ink panel with pill controls, for the Contact page only (SC-CONTACT-37). */
+  panel?: boolean;
 }
-const { kind, heading, intro, fields: given, consent, returnPath, line = false } = Astro.props;
+const {
+  kind,
+  heading,
+  intro,
+  fields: given,
+  consent,
+  returnPath,
+  line = false,
+  panel = false,
+} = Astro.props;
 // A required single-line text field with an error message must hold a non-space character: `required` alone accepts "   " (SC-FORM-15-EDIT).
 const fields: Field[] = given.map((f) =>
   !f.pattern && f.required && f.error && (!f.type || f.type === 'text')
@@ -77,7 +89,7 @@ for (let i = 0; i < main.length; i++) {
 )}
 {devOnly() && (
   <form
-    class:list={['enquiry', 'sc-form', { 'is-line': line }]}
+    class:list={['enquiry', 'sc-form', { 'is-line': line, 'is-panel': panel }]}
     id="enquiry-form"
     action="/api/enquiry.php"
     method="post"

@@ -22,6 +22,7 @@ const fields = [
     auto: 'name',
     required: true,
     error: 'Please enter your name.',
+    pair: true,
   },
   {
     id: 'email',
@@ -30,7 +31,6 @@ const fields = [
     auto: 'email',
     required: true,
     max: 254,
-    pair: true,
   },
   {
     id: 'phone',
@@ -43,6 +43,7 @@ const fields = [
     pattern: PHONE_PATTERN,
     error: PHONE_ERROR,
     placeholder: '(___) ___-____',
+    pair: true,
   },
   {
     id: 'postal',
@@ -84,8 +85,9 @@ const fields = [
   </PageHero>
 
   <section class="pg-section" aria-labelledby="enquiry-heading">
-    <div class="pg-wrap pg-split is-form">
+    <div class="pg-wrap contact-stack">
       <EnquiryForm
+        panel
         kind="contact"
         heading={c.form.heading}
         intro="We reply by email."
@@ -111,3 +113,17 @@ const fields = [
     </div>
   </section>
 </Base>
+
+<style>
+  /* The form panel leads and is centred; the other ways to reach us follow below it (SC-CONTACT-37). */
+  .contact-stack {
+    display: grid;
+    gap: var(--space-8);
+    justify-items: center;
+  }
+
+  .contact-stack > aside {
+    width: 100%;
+    max-width: var(--form-width-panel);
+  }
+</style>
