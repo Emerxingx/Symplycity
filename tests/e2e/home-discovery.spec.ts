@@ -28,3 +28,25 @@ for (const width of [1440, 820, 390]) {
     await Promise.all([page.waitForURL('**/maple-meadows/'), page.keyboard.press('Enter')]);
   });
 }
+
+// SC-DISC-19: the reader panel action is plural too, so it opens the directory; every plural action and View all magazines agree.
+for (const width of [1440, 820, 390]) {
+  test(`Home at ${width}: Explore magazines (reader panel) reaches /magazines/ by keyboard`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/?rail=static');
+    const hrefs = await page
+      .locator('a')
+      .filter({ hasText: /^(Explore our magazines|Explore magazines|View all magazines)$/ })
+      .evaluateAll((els) => els.map((e) => (e as HTMLAnchorElement).getAttribute('href')));
+    expect(hrefs.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(hrefs)).toEqual(new Set(['/magazines/']));
+    const link = page.getByRole('link', { name: 'Explore magazines', exact: true });
+    await link.scrollIntoViewIfNeeded();
+    await link.focus();
+    await expect(link).toBeFocused();
+    await Promise.all([page.waitForURL('**/magazines/'), page.keyboard.press('Enter')]);
+    await expect(page.locator('h1')).toContainText('One magazine for each city');
+  });
+}
