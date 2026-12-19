@@ -255,3 +255,28 @@ test('outside the pilot the masthead is unchanged (white bar, red Contact)', asy
     expect(r.contact).toBe('rgb(188, 0, 0)');
   }
 });
+
+// SC-BRAND-41-H-R1: the intact tagline keeps at least 8 px clear of the 44 px Menu button on the narrowest phones, measured after
+// fonts load, closed and with the drawer open.
+for (const path of PILOT)
+  for (const w of [320, 330, 340, 360, 390])
+    test(`${path} at ${w}: tagline clears the Menu button by 8 px or more`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 640 });
+      await page.goto(path + '?rail=static');
+      await page.evaluate(() => document.fonts.ready);
+      const measure = () =>
+        page.evaluate(() => {
+          const t = document.querySelector('.site-header .tag')!;
+          const rg = document.createRange();
+          rg.selectNodeContents(t);
+          const m = document.querySelector('.site-header .pn-menu')!.getBoundingClientRect();
+          return { gap: m.left - rg.getBoundingClientRect().right, w: m.width, h: m.height };
+        });
+      for (const open of [false, true]) {
+        if (open) await page.locator('[data-menu-toggle]').click();
+        const r = await measure();
+        expect(r.gap, `open=${open}`).toBeGreaterThanOrEqual(8);
+        expect(r.w).toBeGreaterThanOrEqual(44);
+        expect(r.h).toBeGreaterThanOrEqual(44);
+      }
+    });
