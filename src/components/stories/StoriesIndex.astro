@@ -16,7 +16,9 @@ const [first, second] = supportingStories;
 <section class="st-section" aria-labelledby="st-lead-h">
   <div class="pg-wrap">
     <nav class="pg-catnav" aria-label="Story topics">
-      <a href="/stories/" aria-current={cat ? undefined : 'page'}>All</a>
+      <a href="/stories/" aria-current={cat ? undefined : 'page'}>
+        All
+      </a>
       {STORY_CATS.map(([c, n]) => (
         <a href={`/stories/category/${c}/`} aria-current={cat?.[0] === c ? 'page' : undefined}>
           {n}
@@ -31,7 +33,9 @@ const [first, second] = supportingStories;
       </p>
     ) : (
       <>
-        <h2 id="st-lead-h" class="st-label">Lead story</h2>
+        <h2 id="st-lead-h" class="st-label">
+          Lead story
+        </h2>
         <article class="st-lead">
           {leadStory.photo && (
             <StoryImage
@@ -43,37 +47,51 @@ const [first, second] = supportingStories;
           )}
           <div class="st-lead-text">
             <p class="kicker">
-              {leadStory.topic}{leadStory.place ? ` · ${leadStory.place}` : ''}
+              {leadStory.topic}
+              {leadStory.place ? ` · ${leadStory.place}` : ''}
             </p>
             <h3 class="st-lead-h">
               <a href={leadStory.href}>{leadStory.headline}</a>
             </h3>
             <p class="st-meta">
-              <span>From {leadStory.source}, {leadStory.edition} edition</span>
+              <span>
+                From {leadStory.source}, {leadStory.edition} edition
+              </span>
               <span class="st-pending">Byline and publish date: pending</span>
             </p>
             <a class="st-go" href={leadStory.href}>
-              Read in the {leadStory.edition} edition<span class="st-sr"> : {leadStory.headline}</span>
+              Read in the {leadStory.edition} edition
+              <span class="st-sr"> : {leadStory.headline}</span>
             </a>
           </div>
         </article>
 
         <h2 class="st-label">Also in the editions</h2>
         <ul class="st-support">
-          {[first, second].map((s) => s && (
-            <li class="st-card">
-              {s.photo && <StoryImage photo={s.photo} sizes="(width >= 48em) 28rem, 100vw" />}
-              <p class="kicker">{s.topic}{s.place ? ` · ${s.place}` : ''}</p>
-              <h3><a href={s.href}>{s.headline}</a></h3>
-              <p class="st-meta">
-                <span>From {s.source}, {s.edition} edition</span>
-                {!s.photo && <span class="st-pending">Approved photograph: pending</span>}
-              </p>
-              <a class="st-go" href={s.href}>
-                Read in the {s.edition} edition<span class="st-sr"> : {s.headline}</span>
-              </a>
-            </li>
-          ))}
+          {[first, second].map(
+            (s) =>
+              s && (
+                <li class="st-card">
+                  {s.photo && <StoryImage photo={s.photo} sizes="(width >= 48em) 28rem, 100vw" />}
+                  <p class="kicker">
+                    {s.topic}
+                    {s.place ? ` · ${s.place}` : ''}
+                  </p>
+                  <h3 class="st-card-h">
+                    <a href={s.href}>{s.headline}</a>
+                  </h3>
+                  <p class="st-meta">
+                    <span>
+                      From {s.source}, {s.edition} edition
+                    </span>
+                    {!s.photo && <span class="st-pending">Approved photograph: pending</span>}
+                  </p>
+                  <a class="st-go" href={s.href}>
+                    Read in the {s.edition} edition<span class="st-sr"> : {s.headline}</span>
+                  </a>
+                </li>
+              ),
+          )}
         </ul>
 
         {moreStories.length > 0 && (
@@ -82,7 +100,9 @@ const [first, second] = supportingStories;
             <ul class="st-more">
               {moreStories.map((s) => (
                 <li>
-                  <p class="kicker">{s.topic} · {s.edition}</p>
+                  <p class="kicker">
+                    {s.topic} · {s.edition}
+                  </p>
                   <a href={s.href}>{s.headline}</a>
                 </li>
               ))}
@@ -97,7 +117,9 @@ const [first, second] = supportingStories;
 <section class="st-section st-discover" aria-labelledby="st-discover-h">
   <div class="pg-wrap st-discover-grid">
     <div>
-      <h2 id="st-discover-h" class="st-label">Browse by topic</h2>
+      <h2 id="st-discover-h" class="st-label">
+        Browse by topic
+      </h2>
       <ul class="st-links">
         {STORY_CATS.map(([c, n, d]) => (
           <li>

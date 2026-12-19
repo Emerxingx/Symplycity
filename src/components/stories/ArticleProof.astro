@@ -21,7 +21,9 @@ const related = draftStories.slice(0, 2);
     <nav class="st-crumb" aria-label="Breadcrumb">
       <a href="/stories/">Stories</a>
     </nav>
-    <p class="kicker">Layout sample {index + 1} of {SAMPLES.length} · Not a real story</p>
+    <p class="kicker">
+      Layout sample {index + 1} of {SAMPLES.length} · Not a real story
+    </p>
     <h1>Development layout sample: how a story headline and standfirst are set</h1>
     <p class="st-dek">
       The standfirst is one or two sentences under the headline. This is layout text for reviewing
@@ -59,17 +61,26 @@ const related = draftStories.slice(0, 2);
     </p>
     <p class="st-source">
       <strong>Source edition.</strong> Real stories open the edition they appear in:
-      <a href={draftStories[0]!.href}>{draftStories[0]!.source}, {draftStories[0]!.edition}</a>.
+      <a href={draftStories[0]!.href}>
+        {draftStories[0]!.source}, {draftStories[0]!.edition}
+      </a>
+      .
     </p>
-    <p><a href={NOMINATE_CHOOSE_HREF}>Find your community to nominate a story</a></p>
+    <p>
+      <a href={NOMINATE_CHOOSE_HREF}>Find your community to nominate a story</a>
+    </p>
   </div>
 
   <section class="pg-wrap st-related" aria-labelledby="st-related-h">
-    <h2 id="st-related-h" class="st-label">Related stories</h2>
+    <h2 id="st-related-h" class="st-label">
+      Related stories
+    </h2>
     <ul class="st-related-list">
       {related.map((s) => (
         <li>
-          <p class="kicker">{s.topic} · {s.edition}</p>
+          <p class="kicker">
+            {s.topic} · {s.edition}
+          </p>
           <a href={s.href}>{s.headline}</a>
         </li>
       ))}
@@ -79,7 +90,8 @@ const related = draftStories.slice(0, 2);
   <nav class="pg-wrap st-next" aria-label="Next story">
     <p class="st-label">Next story</p>
     <a href={`/stories/${nextSlug}/`} rel="next">
-      Layout sample {SAMPLES.findIndex((s) => s.slug === nextSlug) + 1}: the same template with a different photograph
+      Layout sample {SAMPLES.findIndex((s) => s.slug === nextSlug) + 1}: the same template with a
+      different photograph
     </a>
   </nav>
 </article>
