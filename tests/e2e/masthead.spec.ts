@@ -11,7 +11,7 @@ const rect = (page: Page, sel: string) =>
   });
 
 for (const w of [390, 820, 1440]) {
-  test(`Home at ${w}: bar floats over the hero, then is solid and sticky after scrolling`, async ({
+  test(`Home at ${w}: bar floats over the hero, then is solid after scrolling and hides on down / returns on up (SC-NAV-43)`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: w, height: 900 });
@@ -41,7 +41,13 @@ for (const w of [390, 820, 1440]) {
     await page.mouse.wheel(0, 900);
     await expect(page.locator('.site-header')).toHaveAttribute('data-compact', '');
     await page.waitForTimeout(250);
-    expect((await rect(page, '.site-header')).top).toBe(0);
+    expect(
+      (await rect(page, '.site-header')).top,
+      'hidden on a deliberate scroll down',
+    ).toBeLessThan(0);
+    await page.mouse.wheel(0, -60);
+    await page.waitForTimeout(350);
+    expect((await rect(page, '.site-header')).top, 'back on a scroll up').toBe(0);
     expect(await bg(page)).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
     await page.mouse.wheel(0, -3000);
     await expect(page.locator('.site-header')).not.toHaveAttribute('data-compact', '');
@@ -59,7 +65,11 @@ for (const w of [390, 1440])
     const main = await rect(page, 'main');
     expect(main.top).toBeGreaterThanOrEqual(bar.bottom - 1);
     await page.mouse.wheel(0, 1200);
-    await page.waitForTimeout(200);
+    await expect
+      .poll(async () => (await rect(page, '.site-header')).top, { message: 'hides on scroll down' })
+      .toBeLessThan(0);
+    await page.mouse.wheel(0, -60);
+    await page.waitForTimeout(350);
     expect((await rect(page, '.site-header')).top).toBe(0);
   });
 

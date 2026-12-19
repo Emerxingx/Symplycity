@@ -390,6 +390,8 @@ const CLIENT_JS = new Map([
   ['js/share.js', /^\/(maple-meadows|albion-life\/\d{4}-\d{2})\/$/],
   // Primary navigation dropdowns (owner directive SC-NAV-01, Dec 18): one open at a time, Escape, outside click. Same-origin, every page.
   ['js/nav.js', /^\//],
+  // Masthead hide on scroll down, reveal on up (SC-NAV-43): same-origin, every page, no storage.
+  ['js/header-hide.js', /^\//],
   // Script-capable flag in <head> (SC-NAV-28): one line, so the closed menu never flashes open.
   ['js/js-flag.js', /^\//],
   // Site search (Dec 17): filters /search-index.json in the browser, only on /search/.
@@ -399,6 +401,7 @@ const CLIENT_JS = new Map([
 const CAP = new Map([
   ['js/hero-video.js', 6144],
   ['js/nav.js', 6144], // menu toggle, secondary panels, compact state and the Pause motion utility (SC-NAV-28, SC-HOME-10)
+  ['js/header-hide.js', 2560],
   ['js/js-flag.js', 256],
   ['js/rail.js', 13312], // marquee plus drift plus motion-utility wiring (SC-HOME-10)
   ['js/reader.js', 6144],
