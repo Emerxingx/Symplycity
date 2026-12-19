@@ -184,6 +184,10 @@
 
 .st-body {
   padding-block: var(--space-5) var(--space-6);
+  font-family: var(
+    --font-heading
+  ); /* long-form article text stays Source Serif 4 inside the Poppins type family (SC-TYPE-39-R2) */
+
   font-size: var(--text-story);
   line-height: var(--leading-story);
 }

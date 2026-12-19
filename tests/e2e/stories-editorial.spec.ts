@@ -1,5 +1,5 @@
 // SC-EDITORIAL-02: the Stories index and article proof (development draft). No horizontal overflow, credited images,
-// pending slots labelled, and a keyboard path index -> article -> next story. Passing is not visual approval.
+// pending slots labelled, and keyboard paths: sample article (entered by direct URL; the index does not link to the samples) -> next story and back, and index lead -> edition page. Passing is not visual approval.
 import { expect, test } from '@playwright/test';
 
 const WIDTHS = [320, 390, 768, 1440];
@@ -66,7 +66,7 @@ test('article proof: hierarchy, credit, related and next story', async ({ page }
   ).toContain('Source Serif');
 });
 
-test('keyboard path: index -> article -> next story', async ({ page }) => {
+test('keyboard path: sample article (direct URL) -> next story -> back', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/stories/');
   await page.goto('/stories/dev-layout-sample/'); // index has no article link (editions only), so the draft sample is reached by URL

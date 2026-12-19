@@ -26,7 +26,11 @@ interface Props {
 }
 
 // The four routes of the SC-TYPE-39 typography pilot (src/styles/type-pilot.css); every other route keeps the D21 tokens.
+// Type and palette family (SC-TYPE-39-R2 / SC-IDENTITY-01-A): the four study routes, now with the Stories route family as the first
+// staged batch (index, topic pages and articles).
 const TYPE_PILOT = new Set(['/', '/about/', '/advertise/', '/become-a-publisher/']);
+const inTypeFamily = (p: string) =>
+  TYPE_PILOT.has(p) || p === '/stories/' || p.startsWith('/stories/');
 const { page, graph, noindex: alwaysNoindex = false, wide = false } = Astro.props;
 const noindex = alwaysNoindex || deployTarget() !== 'production';
 const url = canonical(page.path);
@@ -86,7 +90,7 @@ const ogUrl = canonical(og.path);
       }
     </style>
   </head>
-  <body data-type-pilot={TYPE_PILOT.has(page.path) ? '' : undefined}>
+  <body data-type-pilot={inTypeFamily(page.path) ? '' : undefined}>
     <SkipLink />
     <SiteHeader path={page.path} />
     <slot name="band" />
