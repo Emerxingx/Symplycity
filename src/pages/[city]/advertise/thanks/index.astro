@@ -6,6 +6,7 @@ import Base from '../../../../layouts/Base.astro';
 import { cityContact, enquiryCities, takesAdvertising } from '../../../../lib/cities';
 import type { City } from '../../../../lib/schemas';
 import { NOINDEX_PAGES } from '../../../../lib/seo';
+import { site } from '../../../../lib/site';
 
 export function getStaticPaths() {
   return enquiryCities.map((city) => ({ params: { city: city.id }, props: { city } }));
@@ -22,21 +23,12 @@ const page = { ...NOINDEX_PAGES.advertiseThanks, path: `/${city.id}/advertise/th
   <PageHero band="advertise" kicker="Advertise">
     <Fragment slot="title">Thanks. We've got your details.</Fragment>
     <Fragment slot="lede">
-      {prelaunch ? (
-        <>
-          Your enquiry about advertising in {city.title_name}, {city.region} went to {contact.name}.
-          They'll be in touch by email.
-        </>
-      ) : (
-        <>
-          Your details went to {contact.name}, the publisher of {city.display_title}. They'll be in
-          touch by email.
-        </>
-      )}
+      Your enquiry about advertising in {city.title_name}, {city.region} is in. We'll reply by email
+      or phone.
     </Fragment>
     <Fragment slot="actions">
       <a class="cta" href={contact.bookingUrl}>
-        Book a call with {contact.name}
+        Book a call
       </a>
       <a class="cta secondary" href={prelaunch ? '/advertise/' : `/${city.id}/advertise/`}>
         {prelaunch ? 'Advertising with SymplyCity' : `Advertising in ${city.display_title}`}
@@ -46,7 +38,7 @@ const page = { ...NOINDEX_PAGES.advertiseThanks, path: `/${city.id}/advertise/th
   <div class="pg-wrap pg-section">
     <h2>Prefer email?</h2>
     <p>
-      Write to {contact.name} at <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+      Write to us at <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
     </p>
   </div>
   <script is:inline src="/js/lead-thanks.js"></script>

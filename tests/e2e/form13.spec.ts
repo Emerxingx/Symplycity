@@ -138,3 +138,29 @@ test('Maple Meadows advertise: city preselected, own photograph, one booking act
   expect(options.join('|')).toMatch(/Langley/);
   expect(options.join('|')).toMatch(/Coquitlam/);
 });
+
+// SC-FORM-14C: receipt pages are neutral. All enquiries go to head office, so no page names a publisher or says where the details went; the
+// city and booking links stay. (The handler redirects once the lead is stored, so the copy never claims delivery.)
+for (const route of ['/advertise/thanks/', '/maple-meadows/advertise/thanks/', '/enquiry/thanks/'])
+  test(`${route}: neutral receipt copy`, async ({ page }) => {
+    await page.goto(route);
+    const text = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    for (const gone of [
+      'EmerXing',
+      'went to',
+      'the publisher of',
+      'publisher team',
+      'Book a call with',
+    ])
+      expect(text, gone).not.toContain(gone);
+    if (route.startsWith('/maple-meadows')) {
+      expect(text).toContain('Maple Meadows');
+      await expect(
+        page.locator('main').getByRole('link', { name: 'Book a call', exact: true }),
+      ).toHaveCount(1);
+      await expect(page.locator('main a[href^="mailto:"]')).toHaveAttribute(
+        'href',
+        'mailto:info@emerxing.com',
+      );
+    }
+  });
