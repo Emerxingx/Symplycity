@@ -1,0 +1,124 @@
+---
+// The Stories index (development draft): one lead feature, supporting stories, more from the editions, and
+// topic and community discovery. Every entry is a real edition headline; slots with no approved photo are text-only.
+import { STORY_CATS } from '../../lib/dev-only';
+import { leadStory, moreStories, supportingStories } from '../../data/stories-draft';
+import StoryImage from './StoryImage.astro';
+import '../../styles/stories.css';
+
+interface Props {
+  cat?: (typeof STORY_CATS)[number] | undefined;
+}
+const { cat } = Astro.props;
+const [first, second] = supportingStories;
+---
+
+<section class="st-section" aria-labelledby="st-lead-h">
+  <div class="pg-wrap">
+    <nav class="pg-catnav" aria-label="Story topics">
+      <a href="/stories/" aria-current={cat ? undefined : 'page'}>All</a>
+      {STORY_CATS.map(([c, n]) => (
+        <a href={`/stories/category/${c}/`} aria-current={cat?.[0] === c ? 'page' : undefined}>
+          {n}
+        </a>
+      ))}
+    </nav>
+
+    {cat ? (
+      <p class="pg-note">
+        No approved story is filed under {cat[1]} yet. The stories we have are listed on
+        <a href="/stories/">the Stories page</a>.
+      </p>
+    ) : (
+      <>
+        <h2 id="st-lead-h" class="st-label">Lead story</h2>
+        <article class="st-lead">
+          {leadStory.photo && (
+            <StoryImage
+              photo={leadStory.photo}
+              sizes="(width >= 64em) 44rem, 100vw"
+              priority
+              ratio="3x2"
+            />
+          )}
+          <div class="st-lead-text">
+            <p class="kicker">
+              {leadStory.topic}{leadStory.place ? ` · ${leadStory.place}` : ''}
+            </p>
+            <h3 class="st-lead-h">
+              <a href={leadStory.href}>{leadStory.headline}</a>
+            </h3>
+            <p class="st-meta">
+              <span>From {leadStory.source}, {leadStory.edition} edition</span>
+              <span class="st-pending">Byline and publish date: pending</span>
+            </p>
+            <a class="st-go" href={leadStory.href}>
+              Read in the {leadStory.edition} edition<span class="st-sr"> : {leadStory.headline}</span>
+            </a>
+          </div>
+        </article>
+
+        <h2 class="st-label">Also in the editions</h2>
+        <ul class="st-support">
+          {[first, second].map((s) => s && (
+            <li class="st-card">
+              {s.photo && <StoryImage photo={s.photo} sizes="(width >= 48em) 28rem, 100vw" />}
+              <p class="kicker">{s.topic}{s.place ? ` · ${s.place}` : ''}</p>
+              <h3><a href={s.href}>{s.headline}</a></h3>
+              <p class="st-meta">
+                <span>From {s.source}, {s.edition} edition</span>
+                {!s.photo && <span class="st-pending">Approved photograph: pending</span>}
+              </p>
+              <a class="st-go" href={s.href}>
+                Read in the {s.edition} edition<span class="st-sr"> : {s.headline}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        {moreStories.length > 0 && (
+          <>
+            <h2 class="st-label">More from the editions</h2>
+            <ul class="st-more">
+              {moreStories.map((s) => (
+                <li>
+                  <p class="kicker">{s.topic} · {s.edition}</p>
+                  <a href={s.href}>{s.headline}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </>
+    )}
+  </div>
+</section>
+
+<section class="st-section st-discover" aria-labelledby="st-discover-h">
+  <div class="pg-wrap st-discover-grid">
+    <div>
+      <h2 id="st-discover-h" class="st-label">Browse by topic</h2>
+      <ul class="st-links">
+        {STORY_CATS.map(([c, n, d]) => (
+          <li>
+            <a href={`/stories/category/${c}/`}>{n}</a>
+            <span>{d}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div>
+      <h2 class="st-label">Browse by community</h2>
+      <ul class="st-links">
+        <li>
+          <a href="/maple-meadows/">Maple Ridge and Pitt Meadows</a>
+          <span>The communities served by Maple Meadows.</span>
+        </li>
+        <li>
+          <a href="/communities/">All communities</a>
+          <span>Cities in British Columbia, Canada.</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>

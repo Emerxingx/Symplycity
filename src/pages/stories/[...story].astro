@@ -1,28 +1,28 @@
 ---
-// Development-only story templates (never in production): the Stories index, a category page and an
-// article. The sample story is clearly labelled layout text, not editorial content: no approved
-// stories, photos or releases exist yet, so none is invented. Real stories will come from the CMS.
+// Development-only Stories templates (never in production): the index, topic pages and the article proof. The index lists
+// real edition headlines (src/data/stories-draft.ts); the two article samples are layout text only and are labelled
+// as such. No approved standalone stories, bylines or release-cleared people exist yet, so none is invented.
 import DraftBanner from '../../components/page/DraftBanner.astro';
-import Figure from '../../components/page/Figure.astro';
 import PageHero from '../../components/page/PageHero.astro';
+import ArticleProof from '../../components/stories/ArticleProof.astro';
+import StoriesIndex from '../../components/stories/StoriesIndex.astro';
+import { SAMPLES } from '../../data/stories-draft';
 import Base from '../../layouts/Base.astro';
 import { devOnly, STORY_CATS } from '../../lib/dev-only';
-import { NOMINATE_HREF } from '../../lib/nav';
 import { organization, webPage } from '../../lib/seo';
 import { site } from '../../lib/site';
 
-const CATS = STORY_CATS;
 export function getStaticPaths() {
   if (!devOnly()) return [];
   return [
     { params: { story: undefined } },
     ...STORY_CATS.map(([c]) => ({ params: { story: `category/${c}` } })),
-    { params: { story: 'dev-layout-sample' } },
+    ...SAMPLES.map((s) => ({ params: { story: s.slug } })),
   ];
 }
 const story = Astro.params.story;
-const cat = CATS.find(([c]) => story === `category/${c}`);
-const article = story === 'dev-layout-sample';
+const cat = STORY_CATS.find(([c]) => story === `category/${c}`);
+const sample = SAMPLES.find((s) => s.slug === story);
 const page = {
   path: `/stories/${story ? story + '/' : ''}`,
   title: `Stories (draft) | ${site.brandName}`,
@@ -33,72 +33,18 @@ const page = {
 <Base page={page} graph={[organization(), webPage(page)]} wide noindex>
   <DraftBanner
     kind="draft"
-    note="Story templates with layout text only. No approved stories exist yet; real ones will come from the CMS."
+    note="Story templates. Headlines are real edition stories; article samples are layout text only. Bylines, dates and photo credits marked pending do not exist yet."
   />
 
-  {article ? (
-    <>
-      <PageHero band="maple_meadows" kicker="People">
-        <Fragment slot="title">A sample story headline sets the type</Fragment>
-        <Fragment slot="lede">The standfirst introduces the story in a sentence or two.</Fragment>
-      </PageHero>
-      <article class="pg-section">
-        <div class="pg-wrap pg-prose">
-          <p class="kicker">Maple Ridge · Layout sample · Not a real story</p>
-          <p>
-            Article body copy appears at a comfortable reading width in Source Serif 4. This is
-            layout text so the template can be reviewed. It names no person, business or fact.
-          </p>
-          <Figure name="community" ratio="3x2" />
-          <p>
-            Photographs carry a credit and a release on file before publication. Paid content is
-            labelled, and a home address is never printed.
-          </p>
-          <p>
-            <a href={NOMINATE_HREF}>Nominate a story</a>
-          </p>
-        </div>
-      </article>
-    </>
+  {sample ? (
+    <ArticleProof slug={sample.slug} />
   ) : (
     <>
-      <PageHero band="about" kicker="Stories">
+      <PageHero layout="type" kicker="Stories">
         <Fragment slot="title">{cat ? cat[1] : 'Stories worth sharing'}</Fragment>
         <Fragment slot="lede">{cat ? cat[2] : 'People, places and local businesses.'}</Fragment>
       </PageHero>
-      <section class="pg-section">
-        <div class="pg-wrap">
-          <nav class="pg-catnav" aria-label="Story categories">
-            <a href="/stories/" aria-current={story ? undefined : 'page'}>
-              All
-            </a>
-            {CATS.map(([c, n]) => (
-              <a
-                href={`/stories/category/${c}/`}
-                aria-current={cat?.[0] === c ? 'page' : undefined}
-              >
-                {n}
-              </a>
-            ))}
-          </nav>
-          <ul class="pg-grid3">
-            {[0, 1, 2].map((i) => (
-              <li class="pg-card">
-                <a href="/stories/dev-layout-sample/">
-                  <Figure name={(['community', 'process', 'team'] as const)[i]!} ratio="3x2" />
-                  <p class="kicker">{cat ? cat[1] : 'Layout sample'} · Maple Ridge</p>
-                  <h3>Sample story headline, set in regular-weight serif</h3>
-                  <p>One or two lines of standfirst. Layout text only, no real story.</p>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <p class="pg-note">
-            No stories are published yet; the cards above are layout samples. Real stories will come
-            from the CMS.
-          </p>
-        </div>
-      </section>
+      <StoriesIndex cat={cat} />
     </>
   )}
 </Base>

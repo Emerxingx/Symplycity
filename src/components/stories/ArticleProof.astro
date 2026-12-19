@@ -1,0 +1,85 @@
+---
+// The article proof template (development draft): credited opening image, headline, dek, byline and date slots,
+// a readable reading column, source edition, related stories and the next story. The text is layout text only: it
+// names no person, business, quote or fact. Byline, date and photographer are shown as pending until they exist.
+import { draftStories, SAMPLES } from '../../data/stories-draft';
+import { NOMINATE_HREF } from '../../lib/nav';
+import StoryImage from './StoryImage.astro';
+import '../../styles/stories.css';
+
+interface Props {
+  slug: (typeof SAMPLES)[number]['slug'];
+}
+const sample = SAMPLES.find((s) => s.slug === Astro.props.slug)!;
+const index = SAMPLES.indexOf(sample);
+const nextSlug = sample.next;
+const related = draftStories.slice(0, 2);
+---
+
+<article class="st-article">
+  <header class="pg-wrap st-article-head">
+    <nav class="st-crumb" aria-label="Breadcrumb">
+      <a href="/stories/">Stories</a>
+    </nav>
+    <p class="kicker">Layout sample {index + 1} of {SAMPLES.length} · Not a real story</p>
+    <h1>Development layout sample: how a story headline and standfirst are set</h1>
+    <p class="st-dek">
+      The standfirst is one or two sentences under the headline. This is layout text for reviewing
+      the template.
+    </p>
+    <p class="st-meta">
+      <span class="st-pending">Byline: pending</span>
+      <span class="st-pending">Publish date: pending</span>
+    </p>
+  </header>
+
+  <div class="pg-wrap st-opening">
+    <StoryImage
+      photo={sample.photo}
+      caption="A credited opening image sits under the headline, full column width."
+      sizes="(width >= 64em) 70rem, 100vw"
+      priority
+      ratio="16x9"
+    />
+  </div>
+
+  <div class="pg-wrap st-body">
+    <p>
+      Article text is set in Source Serif 4 at a comfortable line length, with generous leading, so
+      a reader can settle into a long piece. This sample names no person, business or fact.
+    </p>
+    <p>
+      Photographs carry a credit and, where a person appears, a release on file before publication.
+      Paid content is labelled by the site, and a home address is never printed.
+    </p>
+    <h2>A subheading breaks a long story</h2>
+    <p>
+      Subheadings, short paragraphs and clear captions keep the page easy to scan on a phone and on
+      a desktop alike. Real reporting will replace this text when stories launch.
+    </p>
+    <p class="st-source">
+      <strong>Source edition.</strong> Real stories open the edition they appear in:
+      <a href={draftStories[0]!.href}>{draftStories[0]!.source}, {draftStories[0]!.edition}</a>.
+    </p>
+    <p><a href={NOMINATE_HREF}>Nominate a story</a></p>
+  </div>
+
+  <section class="pg-wrap st-related" aria-labelledby="st-related-h">
+    <h2 id="st-related-h" class="st-label">Related stories</h2>
+    <ul class="st-related-list">
+      {related.map((s) => (
+        <li>
+          <p class="kicker">{s.topic} · {s.edition}</p>
+          <a href={s.href}>{s.headline}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <nav class="pg-wrap st-next" aria-label="Next story">
+    <p class="st-label">Next story</p>
+    <a href={`/stories/${nextSlug}/`} rel="next">
+      Layout sample {SAMPLES.findIndex((s) => s.slug === nextSlug) + 1}: the same template with a different photograph
+    </a>
+  </nav>
+</article>

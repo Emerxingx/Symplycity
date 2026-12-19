@@ -1,0 +1,25 @@
+---
+// A credited story photograph: the image, its caption and the credit line. Only owned photographs are passed in.
+import BlockImage from '../blocks/BlockImage.astro';
+import '../../styles/stories.css';
+
+interface Props {
+  photo: { src: string; alt: string; credit: string };
+  caption?: string;
+  sizes: string;
+  priority?: boolean;
+  ratio?: '3x2' | '16x9';
+}
+const { photo, caption, sizes, priority = false, ratio = '3x2' } = Astro.props;
+---
+
+<figure class:list={['st-figure', `st-${ratio}`]}>
+  <BlockImage
+    image={{ src: photo.src, alt: photo.alt, decorative: false, focus: 'centre' }}
+    sizes={sizes}
+    priority={priority}
+  />
+  <figcaption>
+    {caption && <span>{caption} </span>}<span class="st-credit">Photo: {photo.credit}</span>
+  </figcaption>
+</figure>
