@@ -23,9 +23,9 @@ export interface PageSeo {
 const BASE_PAGES = {
   home: {
     path: '/',
-    title: `${site.brandName}: Stories from Maple Ridge & Pitt Meadows`,
+    title: `${site.brandName} | Community Magazines and Local Stories`,
     description:
-      'The community magazine for Maple Ridge & Pitt Meadows, BC: local families, businesses and organizations, in their own words.',
+      'A family of community magazines published by EmerXing Media. Meet the neighbours, groups and local businesses that shape your city.',
   },
   city: {
     path: '/maple-meadows/',
@@ -45,9 +45,9 @@ const BASE_PAGES = {
   },
   about: {
     path: '/about/',
-    title: `About ${site.brandName}, a Community Magazine by EmerXing Media`,
+    title: `About ${site.brandName} | Community Magazines by EmerXing Media`,
     description:
-      'SymplyCity is a series of city magazines by EmerXing Media, starting with Maple Ridge & Pitt Meadows. Meet the team and see how we tell local stories.',
+      'A family of free community magazines published by EmerXing Media. Each city has its own title, built around the people who live and work there.',
   },
   albionLife: {
     path: '/albion-life/',
@@ -253,7 +253,6 @@ export function organization() {
     url: `${ORIGIN}/`,
     slogan: site.tagline,
     email: site.contact.email,
-    areaServed: places,
     parentOrganization: { '@type': 'Organization', name: 'EmerXing Media' },
     ...(sameAs().length ? { sameAs: sameAs() } : {}),
   };
