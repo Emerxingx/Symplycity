@@ -835,3 +835,154 @@
     padding-right: var(--space-4);
   }
 }
+
+/* --- Home finish (SC-EDITORIAL-02-R2 HOME-FINISH-01), concept D only ------------------------------------------------ */
+
+/* 1. One immersive, edge-to-edge scene straight after the rail (the owner's own Maple Ridge lake photograph, 2400 px wide, never
+   upscaled). The reading area is an unboxed navy-shaded zone on the left, so the text clears 4.5:1 over the sky and water. Below 64em
+   the picture is a plain band and the text flows underneath it on navy. */
+.home-d .hc-featured {
+  padding-block: 0;
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+.home-d .hc-featured .hc-wrap {
+  max-width: none;
+  padding-inline: 0;
+}
+
+.home-d .hc-feature-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+}
+
+.home-d .hc-feature-img {
+  display: block;
+}
+
+.home-d .hc-feature-img img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+.home-d .hc-feature-text {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-6) var(--page-margin) var(--space-7);
+}
+
+.home-d .hc-feature-text h2,
+.home-d .hc-feature-text .kicker,
+.home-d .hc-feature-text .hc-dek,
+.home-d .hc-feature-text p {
+  margin: 0;
+  color: var(--white);
+}
+
+.home-d .hc-feature-text .cta {
+  background: var(--aqua-400);
+  color: var(--ocean-900);
+}
+
+.home-d .hc-feature-text .cta:hover {
+  background: var(--aqua-100);
+  color: var(--ocean-900);
+}
+
+@media (width >= 64em) {
+  .home-d .hc-feature-grid > * {
+    grid-area: 1 / 1;
+  }
+
+  .home-d .hc-feature-img img {
+    height: clamp(28rem, 62vh, 40rem);
+    aspect-ratio: auto;
+  }
+
+  .home-d .hc-feature-grid::after {
+    content: '';
+    grid-area: 1 / 1;
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--ocean-900) 90%, transparent) 0,
+      color-mix(in srgb, var(--ocean-900) 76%, transparent) 38%,
+      transparent 72%
+    );
+    pointer-events: none;
+  }
+
+  .home-d .hc-feature-text {
+    z-index: 2;
+    align-content: end;
+    max-width: 36rem;
+    padding: var(--space-8) var(--space-6) var(--space-8) 0;
+    margin-inline-start: max(
+      var(--page-margin),
+      calc((100% - var(--container)) / 2 + var(--page-margin))
+    );
+  }
+}
+
+/* 2. Stories: one strong lead, then a quiet typographic sequence. No card frames, rules or uniform thumbnails; a photograph appears
+   only where an owned, cleared one exists. */
+.home-d .hc-lead,
+.home-d .hc-story {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.home-d .hc-story .kicker,
+.home-d .hc-lead .kicker {
+  margin-top: var(--space-3);
+}
+
+.home-d .hc-story h3 {
+  font-size: var(--text-card);
+  line-height: var(--leading-card);
+}
+
+.home-d .hc-story .hc-story-img {
+  max-width: 16rem;
+  margin-bottom: var(--space-2);
+}
+
+@media (width >= 64em) {
+  .home-d .hc-lead {
+    grid-column: 1 / span 7;
+    grid-row: span 6;
+  }
+
+  .home-d .hc-story {
+    grid-column: 9 / span 4;
+  }
+}
+
+/* 3. One open invitation: the nominate links are plain lines with an arrow, and the paths row has no ruled cells. */
+.home-d .hc-paths-list > li {
+  border-top: 0;
+  padding-block: var(--space-4);
+}
+
+.home-d .hc-engage {
+  gap: 0 var(--gutter);
+}
+
+.home-d .hc-engage a {
+  padding-inline: 0;
+  border: 0;
+  border-bottom: var(--rule-width) solid transparent;
+  background: transparent;
+}
+
+.home-d .hc-engage a:hover {
+  border-color: var(--color-heading);
+}

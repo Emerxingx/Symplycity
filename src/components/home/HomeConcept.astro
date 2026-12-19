@@ -169,11 +169,13 @@ const full = variant !== 'a';
               {rest.map((s) => (
                 <article class="hc-story">
                   <a class="hc-card-link" href={s.href}>
-                    <BlockImage
-                      class="hc-story-img"
-                      image={s.image}
-                      sizes="(width >= 64em) 20rem, 100vw"
-                    />
+                    {!isPlaceholder(s.image.src) && (
+                      <BlockImage
+                        class="hc-story-img"
+                        image={s.image}
+                        sizes="(width >= 64em) 20rem, 100vw"
+                      />
+                    )}
                     <p class="kicker">{s.category}</p>
                     <h3>{s.headline}</h3>
                     {s.action && <span class="hc-action">{s.action}</span>}

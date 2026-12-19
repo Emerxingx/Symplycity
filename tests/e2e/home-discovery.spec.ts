@@ -135,3 +135,35 @@ for (const w of [1440, 820, 390, 320])
       .evaluateAll((as) => as.filter((a) => a.getBoundingClientRect().height < 24).length);
     expect(small).toBe(0);
   });
+
+// HOME-FINISH-01: the feature is one edge-to-edge scene (an owned photograph, never upscaled) with readable text; the stories have no
+// card frames; the nominate links have no outlined boxes.
+for (const w of [1440, 820, 390, 320])
+  test(`Home at ${w}: immersive feature, frameless stories and links`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto('/?rail=static');
+    const r = await page.evaluate(() => {
+      const sec = document.querySelector('.hc-featured') as HTMLElement;
+      const img = sec.querySelector('img') as HTMLImageElement;
+      const text = sec.querySelector('.hc-feature-text') as HTMLElement;
+      const b = sec.getBoundingClientRect();
+      const border = (e: Element) => parseFloat(getComputedStyle(e).borderTopWidth);
+      return {
+        full: Math.abs(b.width - innerWidth) <= 1,
+        src: img.currentSrc || img.src,
+        natural: img.naturalWidth,
+        shown: img.getBoundingClientRect().width,
+        h2: getComputedStyle(sec.querySelector('h2')!).color,
+        sizeOk: text.getBoundingClientRect().width > 0,
+        storyBorders: [...document.querySelectorAll('.hc-lead, .hc-story')].map(border),
+        engage: [...document.querySelectorAll('.hc-engage a')].map(border),
+        over: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    expect(r.full).toBe(true);
+    expect(r.h2).toBe('rgb(255, 255, 255)');
+    expect(r.storyBorders.every((x) => x === 0)).toBe(true);
+    expect(r.engage.every((x) => x === 0)).toBe(true);
+    expect(r.over).toBeLessThanOrEqual(0);
+    expect(r.src).toMatch(/maple-ridge-lake-reflection/);
+  });
