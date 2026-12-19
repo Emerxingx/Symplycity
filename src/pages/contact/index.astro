@@ -7,13 +7,13 @@ import { site } from '../../lib/site';
 import { PHONE_ERROR, PHONE_PATTERN } from '../../lib/phone';
 import { POSTAL_ERROR, POSTAL_EXAMPLE, POSTAL_PATTERN } from '../../lib/postal';
 import { contactCopy } from '../../lib/page-copy';
-import { PUBLISHER_HREF, ADVERTISE_HREF, NOMINATE_HREF } from '../../lib/nav';
+import { PUBLISHER_HREF, ADVERTISE_HREF, NOMINATE_CHOOSE_HREF } from '../../lib/nav';
 import { organization, ORG_ID, PAGES, webPage } from '../../lib/seo';
 
 const page = PAGES.contact;
 const graph = [organization(), webPage(page, 'ContactPage', ORG_ID)];
 const c = contactCopy;
-const doorHrefs = [ADVERTISE_HREF, PUBLISHER_HREF, NOMINATE_HREF] as const;
+const doorHrefs = [ADVERTISE_HREF, PUBLISHER_HREF, NOMINATE_CHOOSE_HREF] as const;
 const doors = c.doors.items.map((d, i) => [doorHrefs[i]!, d.label, d.text] as const);
 const fields = [
   {

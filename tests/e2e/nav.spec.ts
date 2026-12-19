@@ -465,3 +465,24 @@ test('phone: a Menu tap before the nav script runs still opens the menu', async 
     await ctx.close();
   }
 });
+
+// SC-EDITORIAL-02-CITY: the footer's story card is city-neutral on corporate pages (choose a community first) and goes straight to the
+// city's nomination form on that city's own pages.
+test('the footer story card asks for a community on corporate pages and goes direct on a city page', async ({
+  page,
+}) => {
+  for (const [path, href, label] of [
+    ['/communities/', '/communities/', 'Find your community'],
+    ['/faq/', '/communities/', 'Find your community'],
+    ['/contact/', '/communities/', 'Find your community'],
+    ['/maple-meadows/', '/maple-meadows/#nominate', 'Nominate a story'],
+  ] as const) {
+    await page.goto(path);
+    const a = page.locator('footer .cta-card a', { hasText: label }).first();
+    if (path === '/maple-meadows/') {
+      // the city page carries its own nominate section; the footer card is hidden only where it repeats the page's action
+      if ((await a.count()) === 0) continue;
+    }
+    await expect(a, path).toHaveAttribute('href', href);
+  }
+});

@@ -7,7 +7,7 @@ import Figure from '../../components/page/Figure.astro';
 import PageHero from '../../components/page/PageHero.astro';
 import Base from '../../layouts/Base.astro';
 import { devOnly, STORY_CATS } from '../../lib/dev-only';
-import { NOMINATE_HREF } from '../../lib/nav';
+import { NOMINATE_CHOOSE_HREF } from '../../lib/nav';
 import { organization, webPage } from '../../lib/seo';
 import { site } from '../../lib/site';
 
@@ -55,7 +55,7 @@ const page = {
             labelled, and a home address is never printed.
           </p>
           <p>
-            <a href={NOMINATE_HREF}>Nominate a story</a>
+            <a href={NOMINATE_CHOOSE_HREF}>Find your community to nominate a story</a>
           </p>
         </div>
       </article>
