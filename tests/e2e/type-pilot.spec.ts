@@ -348,3 +348,39 @@ for (const path of [...PILOT, '/faq/', '/contact/', '/maple-meadows/advertise/']
         expect(r.htmlX).toBe('visible');
         expect(r.bodyX).toBe('visible');
       });
+
+// SC-TYPE-39-R2-REFLOW: the Advertise / Publish heading keeps every word intact at large text (no mid-word break) and still grows.
+for (const path of ['/advertise/', '/become-a-publisher/'])
+  for (const w of [320, 360, 390])
+    test(`${path} at ${w}: heading words stay whole at 100, 150 and 200% text`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: 640 });
+      const sizes: number[] = [];
+      for (const scale of [1, 1.5, 2]) {
+        await page.goto(path + '?rail=static');
+        await page.addStyleTag({ content: `html{font-size:${scale * 100}%}` });
+        await page.evaluate(() => document.fonts.ready);
+        const r = await page.evaluate(() => {
+          const h = document.querySelector('.fh-head h1') as HTMLElement;
+          const cs = getComputedStyle(h);
+          const c = document.createElement('span');
+          c.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${cs.font};letter-spacing:${cs.letterSpacing}`;
+          document.body.append(c);
+          const widest = Math.max(
+            ...h
+              .textContent!.trim()
+              .split(/\s+/)
+              .map((wd) => {
+                c.textContent = wd;
+                return c.getBoundingClientRect().width;
+              }),
+          );
+          c.remove();
+          return { widest, box: h.getBoundingClientRect().width, size: parseFloat(cs.fontSize) };
+        });
+        expect(r.widest, `scale ${scale}`).toBeLessThanOrEqual(r.box + 1);
+        sizes.push(r.size);
+      }
+      expect(sizes[2]!).toBeGreaterThan(sizes[0]!);
+    });
