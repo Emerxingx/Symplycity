@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 
 const PILOT = ['/', '/about/', '/advertise/', '/become-a-publisher/'];
-const OTHERS = ['/contact/', '/magazines/', '/faq/', '/communities/', '/mission-and-vision/'];
+const OTHERS = ['/contact/', '/faq/', '/mission-and-vision/'];
 
 const sizes = (page: import('@playwright/test').Page) =>
   page.evaluate(() => {
@@ -141,12 +141,12 @@ for (const path of PILOT)
       expect(['Poppins 400', 'Poppins 500', 'Poppins 600']).toContain(f);
   });
 
-test('outside the pilot nothing requests Poppins and DM Sans stays the interface face', async ({
+test('outside the type family nothing requests Poppins and DM Sans stays the interface face', async ({
   page,
 }) => {
   const fonts: string[] = [];
   page.on('request', (r) => /poppins/i.test(r.url()) && fonts.push(r.url()));
-  await page.goto('/magazines/');
+  await page.goto('/contact/');
   await page.evaluate(() => document.fonts.ready);
   expect(fonts).toEqual([]);
   expect(
@@ -532,5 +532,39 @@ for (const path of ['/stories/', '/stories/category/people/', '/stories/dev-layo
       expect(r.h1).toContain('Source Serif');
       expect(r.nav).toContain('Poppins');
       expect(r.bg).toBe('rgb(15, 52, 76)');
+      expect(r.over).toBeLessThanOrEqual(0);
+    });
+
+// SC-TYPE-39-R2 batch 2: magazine, community, archive, reader and city templates join the type family (Poppins UI, Source Serif headings).
+for (const path of [
+  '/magazines/',
+  '/communities/',
+  '/albion-life/',
+  '/albion-life/2026-11/',
+  '/read/',
+  '/maple-meadows/',
+  '/maple-meadows/advertise/',
+])
+  for (const w of [1440, 390])
+    test(`${path} at ${w}: Poppins navigation and UI, Source Serif 4 H1, no sideways overflow`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const r = await page.evaluate(() => {
+        const btn = document.querySelector('main button, main .cta, main a.cta, footer .cta');
+        return {
+          h1: getComputedStyle(document.querySelector('main h1, h1')!).fontFamily,
+          nav: getComputedStyle(
+            document.querySelector('.site-header .pn-top, .site-header .pn-menu')!,
+          ).fontFamily,
+          ui: btn ? getComputedStyle(btn).fontFamily : 'Poppins',
+          over: document.documentElement.scrollWidth - innerWidth,
+        };
+      });
+      expect(r.h1).toContain('Source Serif');
+      expect(r.nav).toContain('Poppins');
+      expect(r.ui).toContain('Poppins');
       expect(r.over).toBeLessThanOrEqual(0);
     });

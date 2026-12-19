@@ -29,8 +29,17 @@ interface Props {
 // Type and palette family (SC-TYPE-39-R2 / SC-IDENTITY-01-A): the four study routes, now with the Stories route family as the first
 // staged batch (index, topic pages and articles).
 const TYPE_PILOT = new Set(['/', '/about/', '/advertise/', '/become-a-publisher/']);
+// Batch 2: magazine, community, archive, reader and the city family, so their navigation and UI are Poppins too.
+const TYPE_FAMILY_PREFIXES = [
+  '/stories/',
+  '/magazines/',
+  '/communities/',
+  '/albion-life/',
+  '/read/',
+  '/maple-meadows/',
+];
 const inTypeFamily = (p: string) =>
-  TYPE_PILOT.has(p) || p === '/stories/' || p.startsWith('/stories/');
+  TYPE_PILOT.has(p) || TYPE_FAMILY_PREFIXES.some((x) => p === x || p.startsWith(x));
 const { page, graph, noindex: alwaysNoindex = false, wide = false } = Astro.props;
 const noindex = alwaysNoindex || deployTarget() !== 'production';
 const url = canonical(page.path);
