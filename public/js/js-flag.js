@@ -1,2 +1,5 @@
-// Marks the page as script-capable before first paint, so the closed phone menu and desktop panels never flash open (SC-NAV-28).
+// Script-capable before paint; keeps a Menu tap made before nav.js runs.
 document.documentElement.classList.add('js');
+document.addEventListener('click', function (e) {
+  if (e.target.closest('[data-menu-toggle]')) window.scMenu = 1;
+});

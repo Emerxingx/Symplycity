@@ -1,6 +1,4 @@
-// Primary navigation dropdowns (owner directive SC-NAV-01). Each dropdown is a native <details>, so it works without JS; this adds:
-// one panel open at a time, aria-expanded kept in step on the trigger, Escape closes it and returns focus to the trigger,
-// a click outside or focus leaving closes it, and choosing a link inside closes it (same-page fragments). Nothing depends on hover.
+// Pause motion button (SC-HOME-10) and the masthead menu (SC-NAV-28). Nothing depends on hover.
 // Motion utility (owner directive SC-HOME-10): one "Pause motion / Resume motion" button in the Services panel stops and restarts the
 // hero video and the magazine rail together (WCAG 2.2.2). It appears only when a page has motion (hero-video.js and rail.js mark
 // <html data-motion> when theirs is running). State lives in <html data-motion-paused> and is announced as a 'sc:motion' event.
@@ -66,6 +64,7 @@
     toggle.addEventListener('click', function () {
       setMenu(!menuOpen());
     });
+  if (window.scMenu) setMenu(true); // a tap made before this script ran
   mores.forEach(function (b) {
     b.addEventListener('click', function () {
       var open = b.getAttribute('aria-expanded') !== 'true';

@@ -445,3 +445,23 @@ test('Advertise and Book a Call are national on every corporate route at every w
     page.locator('.primary-nav').getByRole('link', { name: 'Advertise', exact: true }),
   ).toHaveAttribute('href', '/maple-meadows/advertise/');
 });
+
+// Codex pass 13: a Menu tap made before nav.js has run on a slow load is kept, not lost.
+test('phone: a Menu tap before the nav script runs still opens the menu', async ({ browser }) => {
+  test.setTimeout(120_000);
+  for (let i = 0; i < 4; i++) {
+    const ctx = await browser.newContext({ hasTouch: true, viewport: { width: 320, height: 640 } });
+    const page = await ctx.newPage();
+    await page.route('**/js/nav.js', async (r) => {
+      await new Promise((s) => setTimeout(s, 900)); // the nav script arrives late
+      await r.continue();
+    });
+    await page.goto('/', { waitUntil: 'commit' });
+    await page.waitForSelector('[data-menu-toggle]', { state: 'attached' });
+    await page.locator('[data-menu-toggle]').tap();
+    await expect(page.locator('.site-header')).toHaveAttribute('data-menu-open', '', {
+      timeout: 10_000,
+    });
+    await ctx.close();
+  }
+});
