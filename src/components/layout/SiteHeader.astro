@@ -115,6 +115,10 @@ const motionAt = entries.findIndex((e) => e.items?.length);
 
     /* SC-NAV-43: header-hide.js sets data-hidden on a deliberate scroll down; the whole banner slides off by transform only, so nothing reflows. */
     transition: transform var(--dur-base) var(--ease);
+
+    /* Lets the narrow-bar rules below react to the bar's width in rem, so enlarged text (a larger root font, a large browser default) is
+       handled as well as a narrow window (SC-BRAND-41-H-R2). */
+    container-type: inline-size;
   }
 
   .site-header[data-hidden] {
@@ -583,6 +587,32 @@ const motionAt = entries.findIndex((e) => e.items?.length);
     .pn-item[data-action] .pn-panel {
       display: none;
       padding: var(--space-2);
+    }
+  }
+
+  /* Enlarged text or a very narrow window: under 19rem of bar (a 320 px phone at normal size is 20rem, so nothing changes there) the Menu
+     button drops to its own row under the lockup, the tagline may wrap and the name may break, so nothing overlaps or is clipped and the
+     44 px target keeps its size (SC-BRAND-41-H-R2). */
+  @container (inline-size < 19rem) {
+    .bar {
+      grid-template-areas:
+        'brand'
+        'menu'
+        'nav';
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-2);
+    }
+
+    .pn-menu {
+      justify-self: end;
+    }
+
+    .brand :global(.tag) {
+      white-space: normal;
+    }
+
+    .brand :global(.name) {
+      overflow-wrap: anywhere;
     }
   }
 </style>

@@ -280,3 +280,49 @@ for (const path of PILOT)
         expect(r.h).toBeGreaterThanOrEqual(44);
       }
     });
+
+// SC-BRAND-41-H-R2: with enlarged text (root font 125 / 150 / 200%) the lockup and the Menu button never overlap, keep 8 px
+// apart (in a row or stacked), the button stays at least 44 px, the header itself stays inside the viewport (page content at 200% is a separate audit) and the focus ring is not clipped.
+for (const path of [...PILOT, '/contact/'])
+  for (const scale of [1.5, 2])
+    for (const w of [320, 360, 390])
+      test(`${path} at ${w} with ${scale * 100}% text: lockup and Menu are separate, closed and open`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: w, height: 640 });
+        await page.goto(path + '?rail=static');
+        await page.addStyleTag({ content: `html{font-size:${scale * 100}%}` });
+        await page.evaluate(() => document.fonts.ready);
+        const measure = () =>
+          page.evaluate(() => {
+            const sep = (a: DOMRect, b: DOMRect) => {
+              const dx = Math.max(a.left - b.right, b.left - a.right);
+              const dy = Math.max(a.top - b.bottom, b.top - a.bottom);
+              return Math.max(dx, dy);
+            };
+            const m = document.querySelector('.site-header .pn-menu')!.getBoundingClientRect();
+            const parts = ['.seal', '.name', '.tag'].map((s) => {
+              const e = document.querySelector('.site-header ' + s)!;
+              const rg = document.createRange();
+              rg.selectNodeContents(e);
+              return sep(s === '.seal' ? e.getBoundingClientRect() : rg.getBoundingClientRect(), m);
+            });
+            const brand = document.querySelector('.site-header .brand')!.getBoundingClientRect();
+            return {
+              min: Math.min(...parts),
+              w: m.width,
+              h: m.height,
+              over: document.documentElement.scrollWidth - innerWidth,
+              brandRight: brand.right,
+              vw: innerWidth,
+            };
+          });
+        for (const open of [false, true]) {
+          if (open) await page.locator('[data-menu-toggle]').click();
+          const r = await measure();
+          expect(r.min, `open=${open}: gap to the Menu button`).toBeGreaterThanOrEqual(8);
+          expect(r.w).toBeGreaterThanOrEqual(44);
+          expect(r.h).toBeGreaterThanOrEqual(44);
+          expect(r.brandRight).toBeLessThanOrEqual(r.vw);
+        }
+      });

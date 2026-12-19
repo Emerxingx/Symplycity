@@ -85,6 +85,9 @@ const Tag = href ? 'a' : 'div';
 
   .is-footer .tag {
     font-size: 0.9375rem;
+
+    /* Wraps when text is enlarged, so the footer lockup never pushes the page sideways (SC-BRAND-41-H-R2). */
+    white-space: normal;
   }
 
   /* Phones: the footer tagline may wrap so the page never scrolls sideways (the masthead one stays on a single line). */
