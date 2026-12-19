@@ -40,11 +40,25 @@ function symply_phone_normalize(string $raw): ?string
     return '+' . $digits;
 }
 
+/** Canonical postal code: "V2X 1A1" or "12345" / "12345-6789"; null when neither shape. Mirrors lead_postal() in _lead_lib.php and normalizePostal() in src/lib/postal.ts. */
+function enq_postal(string $raw): ?string
+{
+    $p = strtoupper(preg_replace('/\s+/', '', $raw) ?? '');
+    if (preg_match('/^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]\d[ABCEGHJ-NPRSTV-Z]\d$/', $p)) {
+        return substr($p, 0, 3) . ' ' . substr($p, 3);
+    }
+    if (preg_match('/^\d{5}(-\d{4})?$/', $p)) {
+        return $p;
+    }
+    return null;
+}
+
 /** Allow-listed fields per kind: [max length, required]. Any other field name is refused. */
 function enq_fields(string $kind): array
 {
     $common = ['kind' => [12, true], 'return' => [40, false], 'privacy' => [3, true], 'company_website' => [200, false], 'email' => [254, true],
-        'phone' => [30, true]]; // required callback number with area code (owner decision Dec 18, SC-PA-01D)
+        'phone' => [30, true], // required callback number with area code (owner decision Dec 18, SC-PA-01D)
+        'postal' => [10, true]]; // required on every business form (owner decision Dec 18, SC-FORM-15)
     if ($kind === 'publisher') {
         return $common + [
             'full_name' => [100, true], 'city' => [100, true], 'background' => [2000, false], 'additional' => [2000, false],
@@ -176,6 +190,14 @@ if (($clean['phone'] ?? '') !== '') {
         $problems[] = 'phone must include the area code for a 10-digit number, or start with + and the country code';
     } else {
         $clean['phone'] = $phone; // one stored and mailed form: +16045550100
+    }
+}
+if (($clean['postal'] ?? '') !== '') {
+    $postal = enq_postal($clean['postal']);
+    if ($postal === null) {
+        $problems[] = 'postal code must be a valid postal code, for example V2X 1A1';
+    } else {
+        $clean['postal'] = $postal; // one stored and mailed form: V2X 1A1
     }
 }
 if (($clean['privacy'] ?? '') !== 'yes') {

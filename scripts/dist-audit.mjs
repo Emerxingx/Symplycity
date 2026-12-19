@@ -372,6 +372,7 @@ if (production) {
 const CLIENT_JS = new Map([
   ['js/lead-form.js', /^\/([a-z0-9-]+\/)?advertise\/$/],
   // Enquiry forms (Dec 18): error summary, focus, pending and duplicate-submit handling.
+  ['js/phone-mask.js', /^\/(([a-z0-9-]+\/)?advertise|contact|become-a-publisher)\/$/],
   ['js/enquiry-form.js', /^\/(contact|become-a-publisher)\/$/],
   ['js/lead-thanks.js', /^\/([a-z0-9-]+\/)?advertise\/thanks\/$/],
   ['js/book.js', /^\/([a-z0-9-]+\/)?book\/$/],
@@ -395,6 +396,7 @@ const CAP = new Map([
   ['js/rail.js', 13312], // marquee plus drift plus motion-utility wiring (SC-HOME-10)
   ['js/reader.js', 6144],
   ['js/share.js', 2048],
+  ['js/phone-mask.js', 3072], // shared (___) ___-____ phone mask with caret and deletion handling (SC-FORM-15)
   ['js/enquiry-form.js', 3072], // plus opening the optional-details disclosure before focusing a field (SC-FORM-13)
   ['js/lead-form.js', 3584], // plus revalidation of flagged fields (SC-LEAD-RECOVERY-12) and opening the message disclosure (SC-FORM-13)
   ['js/search.js', 4096], // plus unique results, contextual links and an outage recovery path (SC-SEARCH-12)

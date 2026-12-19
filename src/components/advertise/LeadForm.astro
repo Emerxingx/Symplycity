@@ -9,6 +9,7 @@
 import '../../styles/forms.css';
 import { enquiryCities } from '../../lib/cities';
 import { site } from '../../lib/site';
+import { POSTAL_ERROR, POSTAL_EXAMPLE, POSTAL_PATTERN } from '../../lib/postal';
 import { PHONE_ERROR, PHONE_PATTERN } from '../../lib/phone';
 
 interface Props {
@@ -20,9 +21,6 @@ interface Props {
   line?: boolean;
 }
 const { city, returnPath, line = false } = Astro.props;
-
-const POSTAL =
-  '[ABCEGHJ-NPRSTVXYabceghj-nprstvxy][0-9][ABCEGHJ-NPRSTV-Zabceghj-nprstv-z] ?[0-9][ABCEGHJ-NPRSTV-Zabceghj-nprstv-z][0-9]|[0-9]{5}(-[0-9]{4})?';
 
 const fields = [
   {
@@ -111,6 +109,7 @@ const fields = [
           inputmode="tel"
           maxlength="30"
           required
+          placeholder="(___) ___-____"
           pattern={PHONE_PATTERN}
           title={PHONE_ERROR}
           aria-describedby="phone-error"
@@ -136,9 +135,9 @@ const fields = [
         </select>
       </div>
       <div class="field">
-        <label for="postal">Postal code (optional)</label>
+        <label for="postal">Postal code</label>
         <p class="field-error" id="postal-error" hidden>
-          Please enter a postal code, for example V2X 1A1.
+          {POSTAL_ERROR}
         </p>
         <input
           id="postal"
@@ -146,13 +145,12 @@ const fields = [
           type="text"
           autocomplete="postal-code"
           maxlength="10"
+          required
+          placeholder={POSTAL_EXAMPLE}
           inputmode="text"
-          pattern={POSTAL}
-          aria-describedby="postal-hint postal-error"
+          pattern={POSTAL_PATTERN}
+          aria-describedby="postal-error"
         />
-        <p class="hint" id="postal-hint">
-          Helps us route you if your city isn't listed.
-        </p>
       </div>
     </div>
     <details class="field-more">
@@ -197,6 +195,7 @@ const fields = [
   </button>
 </form>
 
+<script is:inline src="/js/phone-mask.js" defer></script>
 <script is:inline src="/js/lead-form.js" defer></script>
 
 <style>

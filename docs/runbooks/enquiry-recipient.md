@@ -14,3 +14,12 @@ collected or stored, and nobody is added to a mailing list. The Contact and Publ
 
 **Open owner points.** (1) There is no privacy page to link; one is needed for the "minimal privacy link" (not invented here). (2) In production builds the Contact and Publisher forms still show the email address
 instead of the form until `/api/enquiry.php` is deployed and tested: a flagged blocker, not a decision made here.
+
+## Required fields and phone format (owner decision, Dec 18, SC-FORM-15)
+
+Every business form requires Name, Email, Phone and Postal Code, in the browser and in both PHP handlers: Advertise (national and city, `lead.php`), Become a Publisher and
+Contact (`enquiry.php`). There are no CMS-generated form blocks in this codebase. Postal uses `src/lib/postal.ts` (browser pattern) and `lead_postal()` / `enq_postal()` (server):
+case and spacing normalised to `V2X 1A1`, stored and mailed in that form. Phone is a `tel` input with `autocomplete="tel"` and the placeholder `(___) ___-____`;
+`public/js/phone-mask.js` formats typed, pasted and autofilled North American numbers as `(604) 555-0100`, drops a leading 1 or +1, and leaves other `+` numbers and numbers
+with more than ten digits exactly as entered (no silent truncation). The server still normalises to `+16045550100`. Without JavaScript the plain field and the server checks work.
+Search, reader controls and CMS logins collect no contact details.

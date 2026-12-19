@@ -43,7 +43,7 @@ function lead_fields(): array
         'business' => [150, true],
         'email' => [254, true],
         'phone' => [30, true], // required callback number with area code (owner decision Dec 18, SC-PA-01D); structure-checked and normalised below
-        'postal' => [10, false], // routing aid only; asked as optional
+        'postal' => [10, true], // required (owner decision Dec 18, SC-FORM-15); shape-checked and normalised below
         'city' => [60, true],
         'message' => [2000, false],
         'consent' => [3, false],

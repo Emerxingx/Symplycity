@@ -78,10 +78,6 @@ for (let i = 0; i < main.length; i++) {
   >
     <h2 class:list={{ 'visually-hidden': line }}>{heading}</h2>
     {intro && <p class="form-intro">{intro}</p>}
-    <p class="notice-dev" role="note">
-      Preview: not connected, nothing is sent. Email{' '}
-      <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
-    </p>
     <div class="error-summary" id="enquiry-errors" tabindex="-1" role="alert" hidden>
       <h3>Please check these and send again.</h3>
       <ul></ul>
@@ -168,6 +164,7 @@ for (let i = 0; i < main.length; i++) {
       <input type="checkbox" id="e-privacy" name="privacy" value="yes" required />
       <label for="e-privacy">{consent}</label>
     </div>
+    <script is:inline src="/js/phone-mask.js" defer></script>
     <script is:inline src="/js/enquiry-form.js" defer></script>
     <button class="cta" type="submit">
       Submit

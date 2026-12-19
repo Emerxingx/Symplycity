@@ -5,6 +5,7 @@ import PageHero from '../../components/page/PageHero.astro';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../lib/site';
 import { PHONE_ERROR, PHONE_PATTERN } from '../../lib/phone';
+import { POSTAL_ERROR, POSTAL_EXAMPLE, POSTAL_PATTERN } from '../../lib/postal';
 import { contactCopy } from '../../lib/page-copy';
 import { PUBLISHER_HREF, ADVERTISE_HREF, NOMINATE_HREF } from '../../lib/nav';
 import { organization, ORG_ID, PAGES, webPage } from '../../lib/seo';
@@ -35,6 +36,17 @@ const fields = [
     max: 30,
     pattern: PHONE_PATTERN,
     error: PHONE_ERROR,
+    placeholder: '(___) ___-____',
+  },
+  {
+    id: 'postal',
+    label: 'Postal code',
+    auto: 'postal-code',
+    required: true,
+    max: 10,
+    pattern: POSTAL_PATTERN,
+    error: POSTAL_ERROR,
+    placeholder: POSTAL_EXAMPLE,
   },
   {
     id: 'enquiry_type',

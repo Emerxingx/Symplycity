@@ -259,6 +259,20 @@ describe('lead.php', { skip }, () => {
       '/maple-meadows/advertise/?errors=name,email-format,phone-format,postal-format#lead-form',
     );
   });
+  test('a missing or blank postal code is refused and nothing is stored or mailed (SC-FORM-15)', async () => {
+    const before = h.mails().length;
+    for (const postal of ['', '   ']) {
+      const r = await h.post(lead({ postal }));
+      assert.equal(r.status, 303);
+      assert.match(r.headers.get('location'), /\?errors=postal#lead-form$/);
+    }
+    assert.equal(h.mails().length, before);
+  });
+  test('postal case and spacing are normalised in the record and the mail (SC-FORM-15)', async () => {
+    await h.post(lead({ postal: ' v2x1a1 ' }));
+    assert.equal(h.leads().at(-1).postal, 'V2X 1A1');
+    assert.match(h.mails().at(-1).text, /Postal: {12}V2X 1A1/);
+  });
   test('a valid lead is stored, then mailed to head office only: no publisher recipient and no Cc (SC-FORM-14C)', async () => {
     const r = await h.post(lead({ utm_source: 'postcard' }));
     assert.equal(r.headers.get('location'), '/maple-meadows/advertise/thanks/');

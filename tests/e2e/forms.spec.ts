@@ -7,17 +7,25 @@ const FORMS = [
   {
     path: '/advertise/',
     action: 'Submit',
-    required: ['name', 'business', 'email', 'phone', 'city'],
+    required: ['name', 'business', 'email', 'phone', 'city', 'postal'],
   },
   {
     path: '/become-a-publisher/',
     action: 'Submit',
-    required: ['e-full_name', 'e-email', 'e-phone', 'e-city', 'e-privacy'],
+    required: ['e-full_name', 'e-email', 'e-phone', 'e-city', 'e-postal', 'e-privacy'],
   },
   {
     path: '/contact/',
     action: 'Submit',
-    required: ['e-full_name', 'e-email', 'e-phone', 'e-enquiry_type', 'e-message', 'e-privacy'],
+    required: [
+      'e-full_name',
+      'e-email',
+      'e-phone',
+      'e-postal',
+      'e-enquiry_type',
+      'e-message',
+      'e-privacy',
+    ],
   },
 ] as const;
 const WIDTHS = [320, 390, 768, 1024, 1280, 1440, 1920];
@@ -136,7 +144,7 @@ for (const path of ['/contact/', '/become-a-publisher/', '/advertise/']) {
       if (v) expect(isValidPhone(v), v).toBe(ok);
       if (ok) expect(normalizePhone(v)).toMatch(/^\+\d{8,15}$/);
     }
-    await expect(phone).toHaveValue('+1 555 0100'); // never cleared or rewritten under the person's hands
+    await expect(phone).toHaveValue('(555) 010-0'); // the mask formats what was typed; it never clears it or drops digits
   });
 }
 
@@ -145,7 +153,7 @@ test('the preview form never claims it sent anything (no front-end success state
 }) => {
   await page.goto('/become-a-publisher/');
   const form = page.locator('form.sc-form');
-  await expect(form.locator('.notice-dev')).toContainText('nothing is sent');
+  await expect(form.locator('.notice-dev')).toHaveCount(0); // SC-FORM-14B: no preview paragraph inside the public form
   expect(await page.locator('body').innerText()).not.toMatch(/thank you|message sent|we received/i);
 });
 
@@ -180,6 +188,7 @@ for (const f of [FORMS[1], FORMS[2]]) {
       await page.fill('#e-full_name', 'Test Person');
       await page.fill('#e-email', 'test@example.com');
       await page.fill('#e-phone', '(604) 555-0100'); // synthetic: a reserved-style number, nothing is sent
+      await page.fill('#e-postal', 'V2X 1A1');
       if (f.path === '/contact/') {
         await page.selectOption('#e-enquiry_type', 'General enquiry');
         await page.fill('#e-message', 'Test message');
