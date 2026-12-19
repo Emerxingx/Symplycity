@@ -474,7 +474,9 @@ const motionAt = entries.findIndex((e) => e.items?.length);
       transition: padding-block 0.15s ease;
     }
 
-    .site-header[data-compact] .bar {
+    /* Only the floating Home bar (out of flow) tightens; a sticky interior bar keeps its height so scrolling past 64 px never moves the page 16 px
+       (a layout shift), and it hides on scroll down anyway (SC-NAV-43). */
+    .site-header[data-overlay][data-compact] .bar {
       padding-block: var(--space-1);
     }
 
