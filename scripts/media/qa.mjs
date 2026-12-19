@@ -40,9 +40,20 @@ export const TARGET_PX = {
   thumb: 480,
 };
 
-/** The WebP among a picture's sources closest to `target` px wide. */
-function webpNear(picture, target) {
-  const m = picture.match(/<source[^>]*type="image\/webp"[^>]*srcset="([^"]+)"/);
+/**
+ * Bounded exceptions (SC-Q-BUDGET, answered Dec 18): two WebP fallback derivatives may exceed their budget at the approved
+ * quality, up to a growth ceiling in bytes (independently measured 422,322 and 308,516, plus 1%). Their AVIF, which current
+ * browsers download, is inside budget and is printed beside the WebP. Anything else over budget, or either of these growing past
+ * its ceiling, is an error.
+ */
+export const BUDGET_EXCEPTIONS = {
+  'pitt-meadows-autumn-trees': 427000,
+  'maple-meadows-2027-annual-promo-cover': 312000,
+};
+
+/** The WebP (or other format) among a picture's sources closest to `target` px wide. */
+function webpNear(picture, target, type = 'webp') {
+  const m = picture.match(new RegExp(`<source[^>]*type="image\\/${type}"[^>]*srcset="([^"]+)"`));
   if (!m) return undefined;
   const cands = m[1].split(',').map((c) => c.trim().split(/\s+/));
   cands.sort((a, b) => Math.abs(parseInt(a[1]) - target) - Math.abs(parseInt(b[1]) - target));
@@ -82,11 +93,17 @@ if (process.argv[1]?.endsWith('qa.mjs')) {
         src,
       });
       const w = webpNear(block, TARGET_PX[kind]);
+      const av = webpNear(block, TARGET_PX[kind], 'avif');
       if (w && onDisk(w)) {
-        if (kb(w) > BUDGET_KB[kind])
-          warnings.push(
-            `${where}: ${kb(w)} KB at ~${TARGET_PX[kind]} px exceeds the ${kind} budget of ${BUDGET_KB[kind]} KB`,
-          );
+        const avifKb = av && onDisk(av) ? ` (AVIF ${kb(av)} KB)` : '';
+        const over = `${where}: WebP ${kb(w)} KB${avifKb} at ~${TARGET_PX[kind]} px exceeds the ${kind} budget of ${BUDGET_KB[kind]} KB`;
+        if (kb(w) > BUDGET_KB[kind]) {
+          const ceiling = BUDGET_EXCEPTIONS[base.split('/').pop()];
+          if (ceiling === undefined) errors.push(over);
+          else if (statSync(join(DIST, w.replace(/^\//, ''))).size > ceiling)
+            errors.push(`${over}; grew past its bounded-exception ceiling of ${ceiling} bytes`);
+          else warnings.push(`${over}; bounded exception (WebP fallback only)`);
+        }
       }
     }
     for (const v of html.matchAll(/<video[^>]*>/g)) {

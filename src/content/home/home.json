@@ -7,7 +7,7 @@
       "label": "Explore our magazines",
       "target": {
         "kind": "internal",
-        "path": "/maple-meadows/"
+        "path": "/magazines/"
       }
     },
     "cta_secondary": {
