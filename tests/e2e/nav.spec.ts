@@ -472,9 +472,9 @@ test('the footer story card asks for a community on corporate pages and goes dir
   page,
 }) => {
   for (const [path, href, label] of [
-    ['/communities/', '/communities/', 'Find your community'],
-    ['/faq/', '/communities/', 'Find your community'],
-    ['/contact/', '/communities/', 'Find your community'],
+    ['/communities/', '/communities/#s-cities', 'Find your community'],
+    ['/faq/', '/communities/#s-cities', 'Find your community'],
+    ['/contact/', '/communities/#s-cities', 'Find your community'],
     ['/maple-meadows/', '/maple-meadows/#nominate', 'Nominate a story'],
   ] as const) {
     await page.goto(path);

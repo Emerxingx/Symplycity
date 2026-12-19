@@ -23,7 +23,7 @@ export const ACCESSIBILITY_HREF = '/accessibility/';
 export const NOMINATE_HREF = `${PAGES.city.path}#nominate`;
 
 /** Corporate (city-neutral) pages send a nominator to choose their community first; a city's own pages go straight to its form. */
-export const NOMINATE_CHOOSE_HREF = PAGES.communities.path;
+export const NOMINATE_CHOOSE_HREF = `${PAGES.communities.path}#s-cities`;
 export function nominateHref(path: string): string {
   return path.startsWith(`${PAGES.city.path}`) ? NOMINATE_HREF : NOMINATE_CHOOSE_HREF;
 }

@@ -24,7 +24,9 @@ const graph = [organization(), webPage(page, 'CollectionPage')];
 
   <section class="pg-section" aria-labelledby="s-cities">
     <div class="pg-wrap">
-      <h2 id="s-cities">Communities with a magazine</h2>
+      <h2 id="s-cities" tabindex="-1">
+        Communities with a magazine
+      </h2>
       <ul class="pg-tiles is-two">
         {advertisingCities.map((c) => (
           <li class="pg-tile">

@@ -469,3 +469,41 @@ test('About carries the approved Y for Your. brand story', async ({ page }) => {
     'It stands for Your. Every issue begins with the people, places and stories that make a city yours.',
   );
 });
+
+// SC-ABOUT-Y-SPACE: the question and the answer are separated by a space at every width, in the rendered text.
+for (const w of [390, 820, 1440])
+  test(`About brand story at ${w}: a space between the question and the answer`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto('/about/?rail=static');
+    const t = await page.locator('section[aria-labelledby="s-y"] p:not(.kicker)').innerText();
+    expect(t).toContain('SymplyCity? It stands for Your.');
+    expect(t).not.toContain('SymplyCity?It');
+  });
+
+// SC-EDITORIAL-02-CITY-R1: Enter on the footer's story action on /communities/ moves to the community list (focus on its heading), not a reload.
+test('/communities/ footer Find your community focuses the community list instead of reloading', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/communities/');
+  const a = page.locator('footer .cta-card a', { hasText: 'Find your community' });
+  await a.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/communities\/#s-cities$/);
+  await expect(page.locator('#s-cities')).toBeFocused();
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+});
+
+// From a story, Contact and the directory the action lands on the same actionable choice.
+for (const path of ['/contact/', '/stories/dev-layout-sample/', '/faq/'])
+  test(`${path}: the story action lands on the community choice`, async ({ page }) => {
+    await page.goto(path);
+    const a = page
+      .locator('a', { hasText: /Find your community|Share a story|nominate a story/i })
+      .first();
+    await a.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/communities\/(#s-cities)?$|\/maple-meadows\/#nominate$/);
+  });
