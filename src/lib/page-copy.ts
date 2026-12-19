@@ -50,6 +50,7 @@ export const missionCopy = missionCopySchema.parse(missionJson);
 export const aboutCopySchema = z
   .object({
     hero: z.object({ kicker, cta_label: text(40) }).strict(),
+    brand_story: z.object({ kicker, heading, question: text(80), text: paragraph }).strict(),
     who: z.object({ kicker, heading, second_paragraph: paragraph }).strict(),
     channels: z
       .object({

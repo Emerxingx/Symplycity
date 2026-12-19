@@ -458,3 +458,14 @@ test('the footer lockup is the light mark with the teal accent', async ({ page }
   expect(c.dark).toBe('none');
   expect(c.y).toBe('rgb(0, 121, 137)');
 });
+
+// SC-IDENTITY-01-A: the approved "Y for Your." brand story on About, verbatim from the owner review document, from CMS-editable copy.
+test('About carries the approved Y for Your. brand story', async ({ page }) => {
+  await page.goto('/about/?rail=static');
+  const s = page.locator('section[aria-labelledby="s-y"]');
+  await expect(s.getByRole('heading', { level: 2, name: 'Y for Your.' })).toBeVisible();
+  await expect(s).toContainText('Why the y in SymplyCity?');
+  await expect(s).toContainText(
+    'It stands for Your. Every issue begins with the people, places and stories that make a city yours.',
+  );
+});

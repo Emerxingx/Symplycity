@@ -1,5 +1,11 @@
 {
   "hero": { "kicker": "About", "cta_label": "See our magazines" },
+  "brand_story": {
+    "kicker": "Our name",
+    "heading": "Y for Your.",
+    "question": "Why the y in SymplyCity?",
+    "text": "It stands for Your. Every issue begins with the people, places and stories that make a city yours."
+  },
   "who": {
     "kicker": "Who we are",
     "heading": "A community magazine for every city, published by EmerXing Media",

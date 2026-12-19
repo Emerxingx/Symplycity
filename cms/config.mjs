@@ -727,6 +727,17 @@ const siteDataCollection = () => ({
           fields: [str('kicker', 'Small line above the title'), str('cta_label', 'Button label')],
         },
         {
+          name: 'brand_story',
+          label: 'Why the y in SymplyCity (the approved brand story; keep the wording as approved)',
+          widget: 'object',
+          fields: [
+            str('kicker', 'Small line'),
+            str('heading', 'Heading'),
+            str('question', 'The question'),
+            str('text', 'The answer', { widget: 'text' }),
+          ],
+        },
+        {
           name: 'who',
           label:
             'Who we are (the first paragraph, which names the magazine and links to it, is kept in the page template)',
