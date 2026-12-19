@@ -120,11 +120,11 @@ html {
   text-size-adjust: 100%;
 }
 
-/* The desktop masthead is sticky, so anchors and keyboard focus must not land underneath it (WCAG 2.4.11). */
-@media (width >= 70em) {
-  html {
-    scroll-padding-top: 5.5rem;
-  }
+/* The masthead is sticky at every width (73 px on phones and tablets, up to 82 px on desktop), so anchors and keyboard focus must not
+   land underneath it (WCAG 2.4.11, SC-ANCHOR-33). 6rem is the tallest solid bar plus breathing room. Elements with their own
+   scroll-margin must not add to it. */
+html {
+  scroll-padding-top: 6rem;
 }
 
 body {

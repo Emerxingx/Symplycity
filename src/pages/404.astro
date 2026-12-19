@@ -1,7 +1,6 @@
 ---
 // Real 404 (ux-spec 03 P11, copy-deck "404"). Astro builds it to /404.html; .htaccess serves it for
 // every 404 (ErrorDocument). Never indexed, so it has no canonical and is not in PAGES or the sitemap.
-import { NOMINATE_HREF } from '../lib/nav';
 import PageHero from '../components/page/PageHero.astro';
 import Base from '../layouts/Base.astro';
 import { site } from '../lib/site';
@@ -14,9 +13,9 @@ const page: PageSeo = {
 };
 const links = [
   { href: PAGES.home.path, label: 'Home' },
-  { href: PAGES.albionLife.path, label: 'Latest edition' },
-  // The same destination as every other "Nominate" link (D7-09, DEF-WEB-2).
-  { href: NOMINATE_HREF, label: 'Nominate a story' },
+  { href: PAGES.magazines.path, label: 'Browse magazines' },
+  // Corporate pages never default to one city (SC-404-32): story ideas start at Contact, where the type is chosen.
+  { href: PAGES.contact.path, label: 'Share a story' },
 ];
 ---
 

@@ -80,6 +80,10 @@
         });
       });
   });
+  // Choosing any link closes the phone menu, so a same-page anchor is not left under an open panel.
+  nav.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) setMenu(false);
+  });
   var openMore = function () {
     return mores.filter(function (b) {
       return b.getAttribute('aria-expanded') === 'true';
