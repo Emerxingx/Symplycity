@@ -1,8 +1,12 @@
 /* SC-TYPE-39 typography and SC-BRAND-41 colour (owner approved, Dec 19): combined pilot on four routes only: /, /about/, /advertise/, /become-a-publisher/.
    Base.astro sets data-type-pilot on <body> for exactly those paths, so every other route keeps the D21 tokens untouched. Source Serif 4
-   stays for headings and editorial copy. The supporting face (navigation, UI, forms, buttons, footer) is DM Sans until a licensed local
-   Poppins file is supplied: then declare its @font-face and set --font-ui below; nothing else changes. No runtime font service. */
+   stays for headings and story copy; Poppins (self-hosted, OFL, latin 400/500/600) is the supporting face for navigation, interface, forms,
+   buttons, footer and corporate prose. No runtime font service. */
 body[data-type-pilot] {
+  /* Supporting face: navigation, interface, forms, buttons, footer and corporate prose. Headings and story copy stay Source Serif 4. */
+  --font-ui: 'Poppins', 'DM Sans', 'DM Sans Fallback', system-ui, sans-serif;
+  --font-body: var(--font-ui);
+
   /* Commercial and corporate H1 46-52 desktop, 32-36 phone. The Home headline keeps its own clamp in home.css (52-60 / 34-38). */
   --text-display: clamp(2rem, 1.2rem + 2.6vw, 3.25rem);
   --text-h1: clamp(2rem, 1.2rem + 2.6vw, 3.25rem);

@@ -225,6 +225,9 @@
 
 .sc-form.is-line .field-more[open] > summary {
   min-height: 2rem;
+  margin-block-end: var(
+    --space-3
+  ); /* the focus outline never touches the first label below (SC-QA-30-FORM-GAP) */
 }
 
 .sc-form.is-line .cta {

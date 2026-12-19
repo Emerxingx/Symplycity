@@ -108,3 +108,77 @@ test('outside the pilot the red brand is unchanged (Contact page header action s
       .evaluate((e) => getComputedStyle(e).backgroundColor),
   ).toBe('rgb(188, 0, 0)');
 });
+
+// SC-TYPE-39: the faces actually loaded on the pilot routes (not just declared), and nowhere else.
+for (const path of PILOT)
+  test(`${path}: Poppins loads for navigation and UI, Source Serif 4 for headings, and the weights are the licensed three`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(path + '?rail=static');
+    await page.evaluate(() => document.fonts.ready);
+    const r = await page.evaluate(() => {
+      const loaded = [...document.fonts]
+        .filter((f) => f.status === 'loaded')
+        .map((f) => `${f.family.replace(/"/g, '')} ${f.weight}`);
+      const fam = (s: string) => {
+        const e = document.querySelector(s);
+        return e ? getComputedStyle(e).fontFamily.split(',')[0]!.replace(/["']/g, '') : null;
+      };
+      return {
+        loaded,
+        nav: fam('.primary-nav .pn-top'),
+        h1: fam('main h1'),
+        lede: fam('main .lede, main p'),
+        footer: fam('footer a'),
+      };
+    });
+    expect(r.nav).toBe('Poppins');
+    expect(r.footer).toBe('Poppins');
+    expect(r.h1).toBe('Source Serif 4');
+    expect(r.loaded.some((f) => f.startsWith('Poppins'))).toBe(true);
+    for (const f of r.loaded.filter((x) => x.startsWith('Poppins')))
+      expect(['Poppins 400', 'Poppins 500', 'Poppins 600']).toContain(f);
+  });
+
+test('outside the pilot nothing requests Poppins and DM Sans stays the interface face', async ({
+  page,
+}) => {
+  const fonts: string[] = [];
+  page.on('request', (r) => /poppins/i.test(r.url()) && fonts.push(r.url()));
+  await page.goto('/magazines/');
+  await page.evaluate(() => document.fonts.ready);
+  expect(fonts).toEqual([]);
+  expect(
+    await page
+      .locator('.primary-nav .pn-top')
+      .first()
+      .evaluate((e) => getComputedStyle(e).fontFamily.split(',')[0]),
+  ).toContain('DM Sans');
+});
+
+// SC-QA-30-FORM-GAP: the optional-details disclosure's focus outline never touches the first label once expanded.
+for (const w of [320, 390, 820, 1440])
+  test(`/advertise/ at ${w}: the opened disclosure leaves space under its focus outline`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto('/advertise/');
+    const summary = page.locator('.field-more > summary');
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    const gap = await page.evaluate(() => {
+      const s = document.querySelector('.field-more > summary')!.getBoundingClientRect();
+      const next = document.querySelector('.field-more .field label')!.getBoundingClientRect();
+      const off =
+        parseFloat(
+          getComputedStyle(document.querySelector('.field-more > summary')!).outlineOffset,
+        ) || 0;
+      const ow =
+        parseFloat(
+          getComputedStyle(document.querySelector('.field-more > summary')!).outlineWidth,
+        ) || 0;
+      return next.top - (s.bottom + off + ow);
+    });
+    expect(gap).toBeGreaterThanOrEqual(4);
+  });

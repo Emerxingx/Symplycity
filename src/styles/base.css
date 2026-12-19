@@ -24,6 +24,32 @@
   src: url('../assets/fonts/source-serif-4-latin-wght-italic.woff2') format('woff2');
 }
 
+/* Poppins (SC-TYPE-39, SIL OFL 1.1, licence in src/assets/fonts/OFL-poppins.txt): latin 400, 500 and 600 only (about 8 KB each), used by the pilot
+   routes' supporting text through --font-ui in type-pilot.css; no other route requests the files. Source: @fontsource/poppins 5.3.1 latin subsets. */
+@font-face {
+  font-family: Poppins;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/poppins-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Poppins;
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/poppins-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Poppins;
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/poppins-latin-600-normal.woff2') format('woff2');
+}
+
 @font-face {
   font-family: 'DM Sans';
   font-style: normal;
