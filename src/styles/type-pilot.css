@@ -1,4 +1,4 @@
-/* SC-TYPE-39 (owner approved, Dec 19): typography pilot on four routes only: /, /about/, /advertise/, /become-a-publisher/.
+/* SC-TYPE-39 typography and SC-BRAND-41 colour (owner approved, Dec 19): combined pilot on four routes only: /, /about/, /advertise/, /become-a-publisher/.
    Base.astro sets data-type-pilot on <body> for exactly those paths, so every other route keeps the D21 tokens untouched. Source Serif 4
    stays for headings and editorial copy. The supporting face (navigation, UI, forms, buttons, footer) is DM Sans until a licensed local
    Poppins file is supplied: then declare its @font-face and set --font-ui below; nothing else changes. No runtime font service. */
@@ -17,4 +17,30 @@ body[data-type-pilot] {
   --text-body: clamp(1rem, 0.9375rem + 0.35vw, 1.125rem);
   --text-nav: 1rem;
   --nav-phone-size: 1rem;
+
+  /* SC-BRAND-41: the navy, Atlantic, turquoise, aqua and warm-white palette on the same four routes. Red Ys and red actions are retired
+     here: the name and tagline are one colour with no glow, buttons are dark ink on light grounds, and the Contact action is turquoise with
+     navy text (never white on turquoise). Seal artwork, hero video and poster, covers and every journey are unchanged. */
+  --color-heading: var(--ocean-900);
+  --color-nav: var(--ocean-900);
+  --color-nav-active: var(--ocean-700);
+  --color-brand: var(--ocean-900);
+  --city-accent: var(--ocean-900);
+  --color-action: var(--ocean-900);
+  --color-action-hover: var(--ocean-700);
+  --color-link: var(--ocean-700);
+  --color-link-hover: var(--ocean-900);
+  --color-focus: var(--ocean-700);
+  --color-bg-inverse: var(--ocean-900);
+  --color-bg-alt: var(--warm-white);
+  --brand-y: currentcolor;
+  --tagline-y: currentcolor;
+  --y-halo: none;
+  --lead-heading: var(--ocean-900);
+  --lead-link: var(--ocean-700);
+  --lead-link-hover: var(--ocean-900);
+  --lead-brand: var(--ocean-900);
+  --contact-bg: var(--aqua-400);
+  --contact-ink: var(--ocean-900);
+  --contact-hover: var(--aqua-100);
 }

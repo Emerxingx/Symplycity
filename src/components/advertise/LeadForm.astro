@@ -207,14 +207,14 @@ const fields = [
      remaps, so focus, links, muted text and the red primary read as on white. Everything else is forms.css. */
   .lead-form {
     --color-bg: var(--color-surface-raised);
-    --color-heading: var(--black);
+    --color-heading: var(--lead-heading, var(--black));
     --color-text: var(--charcoal-800);
     --color-text-muted: var(--grey-650);
-    --color-link: var(--red-700);
-    --color-link-hover: var(--red-900);
-    --color-focus: var(--red-700);
-    --color-brand: var(--red-700);
-    --brand-y: var(--red-700);
+    --color-link: var(--lead-link, var(--red-700));
+    --color-link-hover: var(--lead-link-hover, var(--red-900));
+    --color-focus: var(--lead-link, var(--red-700));
+    --color-brand: var(--lead-brand, var(--red-700));
+    --brand-y: var(--lead-brand, var(--red-700));
   }
 
   .lead-form .cta:not(.secondary) {

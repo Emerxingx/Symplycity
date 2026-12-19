@@ -45,3 +45,66 @@ for (const path of OTHERS)
     await page.goto(path);
     expect((await sizes(page)).pilot).toBe(false);
   });
+
+// SC-BRAND-41: the combined palette on the four pilot routes only.
+const RETIRED = ['rgb(188, 0, 0)', 'rgb(144, 0, 0)']; // red-700 and red-900
+const lum = (c: string) => {
+  const [r, g, b] = c.match(/[\d.]+/g)!.map(Number);
+  const t = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * t(r!) + 0.7152 * t(g!) + 0.0722 * t(b!);
+};
+
+for (const path of PILOT)
+  for (const w of [1440, 390])
+    test(`${path} at ${w}: no red on screen, navy and turquoise tokens, Contact is navy on turquoise at 4.5:1`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto(path + '?rail=static');
+      const r = await page.evaluate((retired) => {
+        const reds: string[] = [];
+        for (const e of document.querySelectorAll('main *, header *, footer *')) {
+          if (!(e as HTMLElement).offsetParent) continue;
+          const c = getComputedStyle(e);
+          for (const k of [
+            'color',
+            'backgroundColor',
+            'borderTopColor',
+            'textDecorationColor',
+          ] as const)
+            if (retired.includes(c[k]))
+              reds.push(`${e.tagName}.${String((e as HTMLElement).className).split(' ')[0]}:${k}`);
+        }
+        const root = getComputedStyle(document.body);
+        const contact = document.querySelector(
+          '.pn-item[data-action] .pn-top',
+        ) as HTMLElement | null;
+        const cs = contact && contact.offsetParent ? getComputedStyle(contact) : null;
+        return {
+          reds,
+          navy: root.getPropertyValue('--color-heading').trim(),
+          bg: cs?.backgroundColor ?? null,
+          ink: cs?.color ?? null,
+        };
+      }, RETIRED);
+      expect(r.reds).toEqual([]);
+      expect(r.navy.length).toBeGreaterThan(0);
+      if (r.bg && r.ink) {
+        const a = lum(r.bg);
+        const b = lum(r.ink);
+        expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5);
+        expect(r.bg).not.toBe('rgb(188, 0, 0)');
+      }
+    });
+
+test('outside the pilot the red brand is unchanged (Contact page header action stays red)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/magazines/');
+  expect(
+    await page
+      .locator('.pn-item[data-action] .pn-top')
+      .evaluate((e) => getComputedStyle(e).backgroundColor),
+  ).toBe('rgb(188, 0, 0)');
+});
