@@ -63,6 +63,10 @@ const active = (e: (typeof entries)[number]) =>
       </ul>
     </nav>
 
+    <a class="pn-book" href={headerBookHref(path)}>
+      Book a call
+    </a>
+
     <a class="pn-search" href="/search/">
       <Icon name="search" />
       <span class="pn-search-label">Search</span>
@@ -83,9 +87,9 @@ const active = (e: (typeof entries)[number]) =>
   .bar {
     display: grid;
     grid-template-areas:
-      'brand search'
-      'nav nav';
-    grid-template-columns: 1fr auto;
+      'brand book search'
+      'nav nav nav';
+    grid-template-columns: 1fr auto auto;
     align-items: center;
     column-gap: var(--space-4);
     max-width: var(--container);
@@ -116,7 +120,8 @@ const active = (e: (typeof entries)[number]) =>
     margin-top: 0;
   }
 
-  /* Phones: an intentional two-row layout, three labels over two (never squeezed, never a horizontal scroll). */
+  /* Narrowest phones: an intentional two-row layout, three labels over two (never squeezed, never a horizontal scroll).
+     From 23.4375em (375 px) the five labels fit on one row, which takes the masthead from 158 px to about 110 px (SC-UX-23). */
   .pn-list {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
@@ -162,8 +167,8 @@ const active = (e: (typeof entries)[number]) =>
 
   .pn-chevron {
     flex: none;
-    width: 1rem;
-    height: 1rem;
+    width: 0.875rem;
+    height: 0.875rem;
   }
 
   .pn-dd[open] .pn-chevron {
@@ -254,6 +259,57 @@ const active = (e: (typeof entries)[number]) =>
     text-underline-offset: 0.3em;
   }
 
+  /* Primary commercial action: one filled button, never competing with the labels. Shown from 48em; on phones it stays in the Advertise and Services menus. */
+  .pn-book {
+    display: none;
+    align-items: center;
+    min-height: var(--target-min);
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-control);
+    background: var(--color-brand);
+    color: var(--white);
+    font-family: var(--font-ui);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .pn-book:hover {
+    background: var(--color-link-hover);
+  }
+
+  /* The ring sits inside the control so a sticky or clipped parent never hides it. */
+  .pn-top:focus-visible,
+  .pn-search:focus-visible,
+  .pn-book:focus-visible,
+  .pn-panel a:focus-visible,
+  .pn-motion button:focus-visible {
+    outline-offset: -0.1875rem;
+  }
+
+  @media (width >= 23.4375em) {
+    .pn-list {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .pn-item {
+      display: block;
+    }
+
+    .pn-top {
+      gap: 0.125rem;
+      padding-inline: 0.125rem;
+      font-size: 0.8125rem;
+    }
+
+    .pn-chevron {
+      width: 0.75rem;
+      height: 0.75rem;
+    }
+  }
+
   @media (width >= 40em) {
     .pn-list {
       display: flex;
@@ -272,6 +328,10 @@ const active = (e: (typeof entries)[number]) =>
   }
 
   @media (width >= 48em) {
+    .pn-book {
+      display: inline-flex;
+    }
+
     .pn-search-label {
       position: static;
       width: auto;
@@ -282,10 +342,21 @@ const active = (e: (typeof entries)[number]) =>
   }
 
   @media (width >= 70em) {
+    /* Desktop: the masthead stays with the reader and tightens once the page is scrolled (nav.js sets data-compact). */
+    .site-header {
+      position: sticky;
+      top: 0;
+    }
+
     .bar {
-      grid-template-areas: 'brand nav search';
-      grid-template-columns: auto 1fr auto;
+      grid-template-areas: 'brand nav book search';
+      grid-template-columns: auto 1fr auto auto;
       padding-block: var(--space-3);
+      transition: padding-block 0.15s ease;
+    }
+
+    .site-header[data-compact] .bar {
+      padding-block: var(--space-1);
     }
 
     .primary-nav {

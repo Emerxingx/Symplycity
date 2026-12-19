@@ -75,3 +75,26 @@
     if (d && e.relatedTarget && !d.contains(e.relatedTarget)) d.open = false;
   });
 })();
+(function () {
+  // Desktop compact state (SC-UX-23): the sticky masthead tightens after the first screenful of scrolling, with a little hysteresis.
+  var h = document.querySelector('.site-header');
+  if (!h) return;
+  var queued = false;
+  var paint = function () {
+    queued = false;
+    var y = window.scrollY;
+    if (y > 64) h.setAttribute('data-compact', '');
+    else if (y < 24) h.removeAttribute('data-compact');
+  };
+  window.addEventListener(
+    'scroll',
+    function () {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(paint);
+      }
+    },
+    { passive: true },
+  );
+  paint();
+})();
