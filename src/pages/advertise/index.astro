@@ -5,7 +5,6 @@
 import BrandText from '../../components/BrandText.astro';
 import '../../styles/blocks.css';
 import BlockImage from '../../components/blocks/BlockImage.astro';
-import { cardText } from '../../lib/editions';
 import { home } from '../../lib/home';
 import Base from '../../layouts/Base.astro';
 import CardGrid from '../../components/blocks/CardGrid.astro';
@@ -15,7 +14,6 @@ import LeadForm from '../../components/advertise/LeadForm.astro';
 import { BOOK_HREF, STANDARDS_HREF } from '../../lib/nav';
 import { organization, PAGES, webPage, website } from '../../lib/seo';
 import { site } from '../../lib/site';
-import { COVER_GRID_SIZES, COVER_GRID_SIZES_6 } from '../../lib/image-sizes';
 import { advertiseCopy as copy, withBrand } from '../../lib/page-copy';
 
 const page = PAGES.advertiseNational;
@@ -23,9 +21,6 @@ const graph = [organization(), website(), webPage(page)];
 const brand = site.name;
 const b = (t: string) => withBrand(t, brand);
 
-const covers = home.rail.editions.flatMap((e) =>
-  e.cover ? [{ cover: e.cover, t: cardText(e) }] : [],
-);
 const channels = copy.channels.items;
 const faq = copy.faq.items;
 ---
@@ -94,34 +89,6 @@ const faq = copy.faq.items;
           </li>
         ))}
       </ul>
-    </div>
-  </section>
-
-  <section class="pg-section" aria-labelledby="s-mags">
-    <div class="pg-wrap">
-      <p class="kicker">Our magazines</p>
-      <h2 id="s-mags">Every edition is built around the people of its city</h2>
-      <ul class="pg-covers">
-        {covers.map(({ cover, t }) => (
-          <li>
-            <figure>
-              <BlockImage
-                image={cover}
-                sizes={covers.length > 4 ? COVER_GRID_SIZES_6 : COVER_GRID_SIZES}
-              />
-              <figcaption>
-                {t.title}, {t.edition}
-                {t.preview && (
-                  <span class="cap-preview"> · Preview{t.coming ? `, ${t.coming}` : ''}</span>
-                )}
-              </figcaption>
-            </figure>
-          </li>
-        ))}
-      </ul>
-      <p>
-        <a href={PAGES.magazines.path}>See all our magazines</a>
-      </p>
     </div>
   </section>
 

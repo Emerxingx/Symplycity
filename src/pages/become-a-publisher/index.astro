@@ -3,7 +3,6 @@ import BlockImage from '../../components/blocks/BlockImage.astro';
 import EnquiryForm from '../../components/page/EnquiryForm.astro';
 import Figure from '../../components/page/Figure.astro';
 import Base from '../../layouts/Base.astro';
-import { cardText } from '../../lib/editions';
 import { home } from '../../lib/home';
 import { site } from '../../lib/site';
 import { PHONE_ERROR, PHONE_PATTERN } from '../../lib/phone';
@@ -11,7 +10,6 @@ import { POSTAL_ERROR, POSTAL_EXAMPLE, POSTAL_PATTERN } from '../../lib/postal';
 import { STANDARDS_HREF } from '../../lib/nav';
 import { organization, ORG_ID, PAGES, webPage } from '../../lib/seo';
 import '../../styles/blocks.css';
-import { COVER_GRID_SIZES, COVER_GRID_SIZES_6 } from '../../lib/image-sizes';
 import { publisherCopy as copy } from '../../lib/page-copy';
 
 // Page architecture: publisher opportunity page (owner directive Dec 17). Only approved content: the Brief's
@@ -83,9 +81,6 @@ const fields = [
     max: 2000,
   },
 ] as const;
-const covers = home.rail.editions.flatMap((e) =>
-  e.cover ? [{ cover: e.cover, t: cardText(e) }] : [],
-);
 const channels = copy.model.items;
 const faq = copy.faq.items;
 ---
@@ -200,31 +195,6 @@ const faq = copy.faq.items;
           </li>
         ))}
       </ol>
-    </div>
-  </section>
-
-  <section class="pg-section" aria-labelledby="s-mags">
-    <div class="pg-wrap">
-      <p class="kicker">{copy.magazines.kicker}</p>
-      <h2 id="s-mags">{copy.magazines.heading}</h2>
-      <ul class="pg-covers">
-        {covers.map(({ cover, t }) => (
-          <li>
-            <figure>
-              <BlockImage
-                image={cover}
-                sizes={covers.length > 4 ? COVER_GRID_SIZES_6 : COVER_GRID_SIZES}
-              />
-              <figcaption>
-                {t.title}, {t.edition}
-                {t.preview && (
-                  <span class="cap-preview"> · Preview{t.coming ? `, ${t.coming}` : ''}</span>
-                )}
-              </figcaption>
-            </figure>
-          </li>
-        ))}
-      </ul>
     </div>
   </section>
 

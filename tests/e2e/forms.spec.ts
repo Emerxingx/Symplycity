@@ -243,14 +243,12 @@ test('polish radii (SC-POLISH-01A): fields 8 px, buttons 10 px, form surface 14 
           f.querySelector('input:not([type=hidden]):not([type=checkbox]), select, textarea'),
         ),
         button: px(f.querySelector('button.cta')),
-        cover: px(document.querySelector('.pg-covers img')),
       };
     });
     const line = path !== '/contact/';
     expect(r.form, path).toBe(line ? '0px' : '14px');
     expect(r.field, path).toBe(line ? '0px' : '8px');
     expect(r.button, path).toBe('10px');
-    if (r.cover !== 'missing') expect(parseFloat(r.cover), path).toBe(0);
   }
   await page.goto('/search/');
   expect(

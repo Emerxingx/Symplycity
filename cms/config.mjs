@@ -1054,12 +1054,6 @@ const siteDataCollection = () => ({
           ],
         },
         {
-          name: 'magazines',
-          label: 'The magazines so far',
-          widget: 'object',
-          fields: [str('kicker', 'Small line'), str('heading', 'Heading')],
-        },
-        {
           name: 'faq',
           label: 'Questions',
           widget: 'object',

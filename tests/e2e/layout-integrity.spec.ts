@@ -7,8 +7,8 @@ import { expect, test } from '@playwright/test';
 /** Route -> components that must exist on it. Routes with a form list it (the form is dev/preview only). */
 const ROUTES: Record<string, string[]> = {
   '/': [],
-  '/advertise/': ['.pg-covers', '.pg-channels', '#lead-form'],
-  '/become-a-publisher/': ['.pg-covers', '.pg-channels', '#enquiry-form'],
+  '/advertise/': ['.pg-channels', '#lead-form'],
+  '/become-a-publisher/': ['.pg-channels', '#enquiry-form'],
   '/contact/': ['#enquiry-form'],
   '/about/': [],
   '/mission-and-vision/': [],

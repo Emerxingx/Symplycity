@@ -104,10 +104,6 @@
       }
     ]
   },
-  "magazines": {
-    "kicker": "Our publications",
-    "heading": "The magazines so far"
-  },
   "faq": {
     "heading": "Questions",
     "items": [

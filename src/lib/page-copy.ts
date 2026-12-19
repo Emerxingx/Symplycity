@@ -179,7 +179,6 @@ export const publisherCopySchema = z
         cards: z.array(z.object({ title: text(60), text: text(240) }).strict()).length(3),
       })
       .strict(),
-    magazines: z.object({ kicker, heading }).strict(),
     faq: z
       .object({
         heading,
