@@ -5,7 +5,8 @@
 // only: black lettering never sits on a dark band (the footer has a light brand area for it). The seal is
 // the approved artwork, unmodified; its own ring lettering is decorative, so the image has no alt text and
 // the name beside it is the accessible name. The masthead link has no aria-label, so its name is the visible words (WCAG 2.5.3) plus a hidden ", home". Never place this where the name or tagline already shows.
-import seal from '../assets/brand/symplycity-seal.svg';
+import mark from '../assets/brand/symplycity-under-one-roof.svg';
+import markReverse from '../assets/brand/symplycity-under-one-roof-reverse.svg';
 import BrandText from './BrandText.astro';
 import TaglineText from './TaglineText.astro';
 import { site } from '../lib/site';
@@ -21,10 +22,11 @@ const Tag = href ? 'a' : 'div';
 ---
 
 <Tag class:list={['lockup', `is-${size}`]} href={href}>
-  <img class="seal" src={seal.src} width="64" height="64" alt="" />
+  <img class="seal seal-light" src={mark.src} width="64" height="64" alt="" />
+  <img class="seal seal-dark" src={markReverse.src} width="64" height="64" alt="" />
   <span class="text">
     <span class="name">
-      <BrandText text={site.brandName} />
+      <BrandText text={site.brandName} firstOnly />
     </span>
     <span class="tag">
       <TaglineText />
@@ -42,9 +44,22 @@ const Tag = href ? 'a' : 'div';
     /* --lockup-ink is set by a header floating over the video (light letters there); every Y stays the brand red. */
     color: var(--lockup-ink, var(--black));
     text-decoration: none;
+
+    /* SC-IDENTITY-01-A: only the first lowercase y of the name carries the accent (teal on light, light teal on navy); the tagline Ys
+       are ordinary tagline letters, and no halo is needed because the accent is chosen for both grounds. */
+    --brand-y: var(--lockup-accent, var(--accent-on-light));
+    --tagline-y: currentcolor;
+    --y-halo: none;
   }
 
   /* Seal, name and tagline size independently and fluidly (SC-HERO-29); nothing is rasterised and the group is never scaled as one image. */
+
+  /* The approved Under One Roof mark: the navy-pane version on light grounds, the reverse on navy (a header that sets --lockup-dark, the
+     pilot bar and the floating Home bar, shows the reverse). Both are the owner's vectors, unmodified (SC-IDENTITY-01-A). */
+  .seal-dark {
+    display: none;
+  }
+
   .seal {
     flex: none;
     width: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem);

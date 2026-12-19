@@ -384,3 +384,77 @@ for (const path of ['/advertise/', '/become-a-publisher/'])
       }
       expect(sizes[2]!).toBeGreaterThan(sizes[0]!);
     });
+
+// SC-IDENTITY-01-A (shared lockup): the owner-approved Under One Roof vectors, only the first lowercase y accented, and the right
+// mark for the ground (reverse on navy, navy-pane on light). The name stays one word and the link keeps its accessible name.
+for (const [path, dark] of [
+  ['/about/', true],
+  ['/advertise/', true],
+  ['/contact/', false],
+  ['/magazines/', false],
+] as const)
+  for (const w of [1440, 390])
+    test(`${path} at ${w}: Under One Roof lockup (${dark ? 'reverse on navy' : 'light'})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto(path + '?rail=static');
+      const r = await page.evaluate(() => {
+        const h = document.querySelector('.site-header') as HTMLElement;
+        const vis = (s: string) => {
+          const e = h.querySelector(s) as HTMLElement;
+          return e.getBoundingClientRect().width > 0 && getComputedStyle(e).display !== 'none';
+        };
+        const ys = [...h.querySelectorAll('.name .brand-y')].map((e) => ({
+          t: e.textContent,
+          c: getComputedStyle(e).color,
+        }));
+        const link = h.querySelector('a.lockup') as HTMLElement;
+        return {
+          light: vis('.seal-light'),
+          dark: vis('.seal-dark'),
+          ys,
+          name: h.querySelector('.name')!.textContent,
+          label: link.textContent!.replace(/\s+/g, ' ').trim(),
+          tagY: getComputedStyle(h.querySelector('.tagline-y')!).color,
+          tag: getComputedStyle(h.querySelector('.tag')!).color,
+        };
+      });
+      expect(r.dark).toBe(dark);
+      expect(r.light).toBe(!dark);
+      expect(r.name!.trim()).toBe('SymplyCity');
+      expect(r.ys).toHaveLength(1);
+      expect(r.ys[0]!.c).toBe(dark ? 'rgb(89, 208, 219)' : 'rgb(0, 121, 137)');
+      expect(r.tagY).toBe(r.tag);
+      expect(r.label).toContain('SymplyCity');
+      expect(r.label).toContain('Your City. Your Community. Your Story.');
+    });
+
+test('Home: the floating bar over the video uses the reverse mark and the light accent', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/?rail=static');
+  const c = await page.evaluate(() => ({
+    dark: getComputedStyle(document.querySelector('.site-header .seal-dark')!).display,
+    y: getComputedStyle(document.querySelector('.site-header .name .brand-y')!).color,
+  }));
+  expect(c.dark).not.toBe('none');
+  expect(c.y).toBe('rgb(89, 208, 219)');
+});
+
+test('the footer lockup is the light mark with the teal accent', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/about/?rail=static');
+  const c = await page.evaluate(() => {
+    const f = document.querySelector('footer .lockup')!;
+    return {
+      light: getComputedStyle(f.querySelector('.seal-light')!).display,
+      dark: getComputedStyle(f.querySelector('.seal-dark')!).display,
+      y: getComputedStyle(f.querySelector('.name .brand-y')!).color,
+    };
+  });
+  expect(c.light).not.toBe('none');
+  expect(c.dark).toBe('none');
+  expect(c.y).toBe('rgb(0, 121, 137)');
+});

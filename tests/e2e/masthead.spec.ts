@@ -184,7 +184,7 @@ for (const [w, h] of [
     expect(m.text.replace(/\s+/g, ' ')).toBe('Bringing Communities Together');
   });
 
-test('the tagline stays on one line in the masthead from 320 to 1920 and every Y keeps the brand red', async ({
+test('the tagline stays on one line in the masthead from 320 to 1920 and the name carries one accent y and the tagline Ys are plain', async ({
   page,
 }) => {
   for (const w of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {
@@ -192,19 +192,23 @@ test('the tagline stays on one line in the masthead from 320 to 1920 and every Y
     await page.goto('/about/');
     const r = await page.evaluate(() => {
       const tag = document.querySelector('.site-header .tag') as HTMLElement;
-      const ys = [
-        ...document.querySelectorAll('.site-header .tagline-y, .site-header .brand-y'),
-      ].map((e) => getComputedStyle(e).color);
+      // SC-IDENTITY-01-A: one accented y in the name; the three tagline Ys take the tagline's own colour.
+      const ys = [...document.querySelectorAll('.site-header .tagline-y')].map(
+        (e) => getComputedStyle(e).color,
+      );
+      const accents = document.querySelectorAll('.site-header .brand-y').length;
       return {
         lines: Math.round(
           tag.getBoundingClientRect().height / parseFloat(getComputedStyle(tag).lineHeight),
         ),
         ys,
+        accents,
+        tagColour: getComputedStyle(tag).color,
       };
     });
     expect(r.lines, `one line at ${w}`).toBe(1);
-    expect(new Set(r.ys).size).toBe(1);
-    expect(r.ys.length).toBe(6);
+    expect(r.accents).toBe(1);
+    expect(r.ys).toEqual([r.tagColour, r.tagColour, r.tagColour]);
   }
 });
 
@@ -227,7 +231,14 @@ for (const [w, h] of [
           const r = document.querySelector(s)!.getBoundingClientRect();
           return (r.top + r.bottom) / 2;
         };
-        return [c('.site-header .lockup .seal'), c('.site-header .lockup .text'), c(menu)];
+        return [
+          [...document.querySelectorAll('.site-header .lockup .seal')]
+            .map((e) => e.getBoundingClientRect())
+            .filter((r) => r.width > 0)
+            .map((r) => (r.top + r.bottom) / 2)[0]!,
+          c('.site-header .lockup .text'),
+          c(menu),
+        ];
       },
       w < 1152 ? '[data-menu-toggle]' : '.primary-nav .pn-top',
     );

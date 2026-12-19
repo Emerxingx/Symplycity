@@ -443,6 +443,15 @@ const motionAt = entries.findIndex((e) => e.items?.length);
     /* The lockup floats with no backing, border or shadow (SC-NAV-28-C): light neutral letters over the video, the approved seal and
        red Ys untouched. On solid states --lockup-ink is unset and the letters are the normal dark. */
     --lockup-ink: var(--color-text-inverse);
+    --lockup-accent: var(--accent-on-navy);
+  }
+
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) :global(.seal-light) {
+    display: none;
+  }
+
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) :global(.seal-dark) {
+    display: block;
   }
 
   /* The approved red Ys would vanish on a dark frame, so over the video they keep their colour and gain a soft light halo. */

@@ -27,6 +27,8 @@
   --ocean-900: #0f344c; /* SC-BRAND-41 pilot: headings, header, footer, dark bands. White on it 12.9:1 */
   --ocean-700: #184162; /* panels and links on light: 10.3:1 on white */
   --aqua-400: #3ebac8; /* signature accent; navy text on it 5.6:1, never white text */
+  --accent-on-light: #007989; /* SC-IDENTITY-01-A: the signature y on light grounds, 5.3:1 on white */
+  --accent-on-navy: #59d0db; /* the signature y on navy, 7.4:1 on #0f344c */
   --aqua-100: #bbe7ec; /* pale feature tint, sparingly */
   --warm-white: #f6f5f2; /* editorial surface */
   --silver-400: #a7a8ab; /* never text on white (2.38:1); muted text on #111 only (7.94:1) */

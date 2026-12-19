@@ -72,6 +72,7 @@ body[data-type-pilot] .site-header {
   --color-brand: var(--aqua-400); /* the active-page underline */
   --color-focus: var(--white);
   --lockup-ink: var(--white);
+  --lockup-accent: var(--accent-on-navy);
   --header-control-edge: color-mix(in srgb, var(--white) 70%, transparent);
   --header-panel-edge: color-mix(in srgb, var(--white) 30%, transparent);
 
@@ -116,4 +117,13 @@ body[data-type-pilot] .site-header .pn-panel {
   body[data-type-pilot] .site-header .tag {
     letter-spacing: -0.01em;
   }
+}
+
+/* SC-IDENTITY-01-A: the pilot bar is navy in every state, so its lockup always uses the reverse mark. */
+body[data-type-pilot] .site-header .seal-light {
+  display: none;
+}
+
+body[data-type-pilot] .site-header .seal-dark {
+  display: block;
 }
