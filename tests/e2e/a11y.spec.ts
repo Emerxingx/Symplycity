@@ -135,17 +135,12 @@ test('the primary links are present at every width with no horizontal overflow',
     if (width < 1152) await page.locator('[data-menu-toggle]').click();
     const labels = await page.locator('.primary-nav .pn-top:visible').allInnerTexts();
     expect(
-      labels.map((l) => l.trim()).filter((l) => l !== 'Home'),
+      labels.map((l) => l.trim()).filter((l) => l !== 'Home' && l !== 'Search'),
       `labels at ${width}`,
-    ).toEqual([
-      'Magazines',
-      'Communities',
-      'Advertise',
-      'Publish',
-      'About',
-      'Contact',
-      ...(width < 1152 ? [] : ['Search']), // below 72em Search sits in the bar beside Menu
-    ]);
+    ).toEqual(['Magazines', 'Communities', 'Advertise', 'Publish', 'About', 'Contact']);
+    await expect(
+      page.locator('.primary-nav').getByRole('link', { name: 'Search', exact: true }),
+    ).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );

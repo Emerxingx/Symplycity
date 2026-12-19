@@ -8,7 +8,6 @@ import Base from '../../layouts/Base.astro';
 import { advertisingCities } from '../../lib/cities';
 import { organization, PAGES, webPage } from '../../lib/seo';
 import { site } from '../../lib/site';
-import { BOOK_HREF } from '../../lib/nav';
 
 const page = PAGES.communities;
 const graph = [organization(), webPage(page, 'CollectionPage')];
@@ -56,8 +55,8 @@ const graph = [organization(), webPage(page, 'CollectionPage')];
           would like to publish it, talk to us.
         </p>
         <p class="pg-actions">
-          <a class="cta" href={BOOK_HREF}>
-            Book a call
+          <a class="cta" href={`${PAGES.publisher.path}#enquiry`}>
+            Become a publisher
           </a>
           <a class="cta secondary" href={PAGES.advertiseNational.path}>
             Advertise with us

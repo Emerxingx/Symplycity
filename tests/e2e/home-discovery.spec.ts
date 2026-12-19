@@ -3,13 +3,18 @@
 import { expect, test } from '@playwright/test';
 
 for (const width of [1440, 820, 390]) {
-  test(`Home at ${width}: Enter on Explore our magazines reaches /magazines/`, async ({ page }) => {
+  test(`Home at ${width}: the hero holds only the headline; magazines are reached from the navigation and the section`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
-    const link = page.getByRole('link', { name: 'Explore our magazines', exact: true });
+    await page.goto('/?rail=static');
+    // SC-HERO-29: one headline over the video, no eyebrow, tagline, paragraph or buttons.
+    await expect(page.locator('.hc-hero h1')).toHaveText('Bringing Communities Together');
+    await expect(page.locator('.hc-hero p, .hc-hero a, .hc-hero button')).toHaveCount(0);
+    if (width < 1152) await page.locator('[data-menu-toggle]').click();
+    const link = page.locator('.primary-nav').getByRole('link', { name: 'Magazines', exact: true });
     await expect(link).toHaveAttribute('href', '/magazines/');
     await link.focus();
-    await expect(link).toBeFocused();
     await Promise.all([page.waitForURL('**/magazines/'), page.keyboard.press('Enter')]);
     await expect(page.locator('h1')).toBeVisible();
   });
@@ -40,7 +45,7 @@ for (const width of [1440, 820, 390]) {
       .locator('a')
       .filter({ hasText: /^(Explore our magazines|Explore magazines|View all magazines)$/ })
       .evaluateAll((els) => els.map((e) => (e as HTMLAnchorElement).getAttribute('href')));
-    expect(hrefs.length).toBeGreaterThanOrEqual(3);
+    expect(hrefs.length).toBeGreaterThanOrEqual(2);
     expect(new Set(hrefs)).toEqual(new Set(['/magazines/']));
     const link = page.getByRole('link', { name: 'Explore magazines', exact: true });
     await link.scrollIntoViewIfNeeded();

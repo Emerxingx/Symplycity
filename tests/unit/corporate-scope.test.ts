@@ -18,6 +18,9 @@ describe('corporate scope', () => {
     for (const p of [PAGES.home, PAGES.about, PAGES.magazines, PAGES.communities, PAGES.faq])
       expect(`${p.title} ${p.description}`).not.toMatch(LOCAL);
     expect(PAGES.home.title).toBe('SymplyCity | Community Magazines and Local Stories');
-    expect(`${home.hero.eyebrow} ${home.hero.support}`).not.toMatch(LOCAL);
+    expect(home.hero.heading).toBe('Bringing Communities Together');
+    expect(Object.keys(home.hero)).not.toEqual(expect.arrayContaining(['eyebrow']));
+    for (const k of ['eyebrow', 'support', 'cta_primary', 'cta_secondary'])
+      expect(home.hero).not.toHaveProperty(k);
   });
 });

@@ -15,7 +15,6 @@ export function homeFeed() {
   return {
     hero: {
       heading: home.hero.heading,
-      support: home.hero.support,
       image: img(home.hero.image),
     },
     magazines: home.rail.editions.map((e) => ({

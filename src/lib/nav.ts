@@ -124,8 +124,8 @@ function contextCity(pagePath: string, list: City[]): City | undefined {
   if (own) return own;
   // "Launched" = takes advertising (selling or live), the advertisingCities rule (P13, ux-spec 07).
   const launched = list.filter(takesAdvertising);
-  const launch =
-    pagePath.startsWith(PAGES.albionLife.path) || (pagePath === '/' && launched.length === 1);
+  // Home is corporate (SC-NAV-28-A): it never inherits a city, so Advertise and Book a Call stay national there.
+  const launch = pagePath.startsWith(PAGES.albionLife.path) && launched.length >= 1;
   return launch ? list.find((c) => `/${c.id}/` === site.cityPath) : undefined;
 }
 

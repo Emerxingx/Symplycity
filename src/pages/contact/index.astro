@@ -83,23 +83,6 @@ const fields = [
     <Fragment slot="lede">{c.hero.lede}</Fragment>
   </PageHero>
 
-  <section class="pg-section" aria-labelledby="s-doors">
-    <div class="pg-wrap">
-      <p class="kicker">{c.doors.kicker}</p>
-      <h2 id="s-doors">{c.doors.heading}</h2>
-      <ul class="pg-tiles">
-        {doors.map(([href, h, t]) => (
-          <li class="pg-tile">
-            <h3>
-              <a href={href}>{h}</a>
-            </h3>
-            <p>{t}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
   <section class="pg-section" aria-labelledby="enquiry-heading">
     <div class="pg-wrap pg-split is-form">
       <EnquiryForm
@@ -116,6 +99,14 @@ const fields = [
           Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
         </p>
         <p>{site.publisherLine}</p>
+        <h3>{c.doors.heading}</h3>
+        <ul class="pg-links">
+          {doors.map(([href, h, t]) => (
+            <li>
+              <a href={href}>{h}</a>: {t}
+            </li>
+          ))}
+        </ul>
       </aside>
     </div>
   </section>

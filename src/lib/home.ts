@@ -17,11 +17,8 @@ export const homeSchema = z
   .object({
     hero: z
       .object({
-        eyebrow: text(60).optional(),
+        /** The only text over the video (owner directive SC-HERO-29): one headline, nothing else. */
         heading: text(60),
-        support: text(160),
-        cta_primary: ctaSchema,
-        cta_secondary: ctaSchema,
         image: imageSchema,
         image_mobile: imageSchema.optional(),
         video: z

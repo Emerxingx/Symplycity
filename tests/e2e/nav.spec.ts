@@ -57,12 +57,20 @@ test.describe('layout', () => {
       expect(await isMenuMode(page)).toBe(menuMode);
       await openMenu(page);
       const tops = page.locator('.primary-nav .pn-top:visible');
-      const texts = (await tops.allInnerTexts()).map((t) => t.trim());
-      expect(texts).toEqual([
-        ...(menuMode ? ['Home'] : []),
-        ...TOP.map(([l]) => l),
-        ...(menuMode ? [] : ['Search']),
-      ]);
+      // read in visual order: top to bottom in the phone panel, left to right in the desktop row
+      const texts = (
+        await tops.evaluateAll((els) =>
+          els
+            .map((e) => ({ t: (e.textContent ?? '').trim(), r: e.getBoundingClientRect() }))
+            .sort((a, b) => a.r.top - b.r.top || a.r.left - b.r.left)
+            .map((x) => x.t),
+        )
+      ).map((t) => t);
+      expect(texts).toEqual(
+        menuMode
+          ? ['Search', 'Home', ...TOP.map(([l]) => l)]
+          : [...TOP.slice(0, 5).map(([l]) => l), 'Search', 'Contact'],
+      );
       for (const t of await tops.all()) {
         const b = (await t.boundingBox())!;
         expect(b.height, 'target height').toBeGreaterThanOrEqual(39.5);
@@ -395,4 +403,45 @@ test('no serious axe violations with the menu or a panel open, phone and desktop
       `${p}@${w}`,
     ).toEqual([]);
   }
+});
+
+// SC-NAV-28-A: corporate and generic routes never inherit a city; the city's own pages do.
+test('Advertise and Book a Call are national on every corporate route at every width and local only in a city context', async ({
+  page,
+}) => {
+  test.setTimeout(300_000);
+  for (const w of [390, 820, 1440]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    for (const p of [
+      '/',
+      '/about/',
+      '/contact/',
+      '/magazines/',
+      '/communities/',
+      '/faq/',
+      '/mission-and-vision/',
+      '/advertise/',
+    ]) {
+      await visit(page, p);
+      await openMenu(page);
+      const adv = page
+        .locator('.primary-nav')
+        .getByRole('link', { name: 'Advertise', exact: true });
+      await expect(adv, `${p}@${w}`).toHaveAttribute('href', '/advertise/');
+      await more(page, 'Advertise').click();
+      await expect(
+        page
+          .locator('.primary-nav')
+          .getByRole('link', { name: 'Advertising Enquiry', exact: true }),
+      ).toHaveAttribute('href', '/advertise/#lead-form');
+      if (w >= 1152) await more(page, 'Contact').click(); // on the phone Book a Call is always listed under Contact
+      await expect(
+        page.locator('.primary-nav').getByRole('link', { name: 'Book a Call', exact: true }),
+      ).toHaveAttribute('href', '/book/');
+    }
+  }
+  await visit(page, '/maple-meadows/');
+  await expect(
+    page.locator('.primary-nav').getByRole('link', { name: 'Advertise', exact: true }),
+  ).toHaveAttribute('href', '/maple-meadows/advertise/');
 });

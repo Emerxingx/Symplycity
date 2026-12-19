@@ -23,11 +23,21 @@ for (const w of [390, 820, 1440]) {
       .locator('.site-header')
       .evaluate((el) => getComputedStyle(el).backgroundImage);
     expect(gradient, 'top scrim').toContain('linear-gradient');
-    // the lockup keeps a light backing over the moving video
-    const brandBg = await page
-      .locator('.site-header .brand')
-      .evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(brandBg).not.toMatch(/rgba\(0, 0, 0, 0\)/);
+    // SC-NAV-28-C: the lockup has no backing, border or shadow, and its letters are light over the video
+    const brand = await page.locator('.site-header .brand').evaluate((el) => {
+      const cs = getComputedStyle(el);
+      const lk = getComputedStyle(el.querySelector('.lockup')!);
+      return {
+        bg: cs.backgroundColor,
+        border: cs.borderTopWidth,
+        shadow: cs.boxShadow,
+        ink: lk.color,
+      };
+    });
+    expect(brand.bg).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+    expect(brand.border).toBe('0px');
+    expect(brand.shadow).toBe('none');
+    expect(brand.ink).toBe('rgb(255, 255, 255)');
     await page.mouse.wheel(0, 900);
     await expect(page.locator('.site-header')).toHaveAttribute('data-compact', '');
     await page.waitForTimeout(250);
@@ -105,5 +115,73 @@ for (const w of [390, 1440])
         expect(r.w, String(r.cls)).toBeGreaterThan(0);
       }
     }
-    expect(seen).toBeGreaterThanOrEqual(3);
+    expect(seen).toBeGreaterThanOrEqual(2);
   });
+
+// SC-HERO-29 / SC-NAV-28-C: the headline is clear of the floating header at short windows and at the standard widths.
+for (const [w, h] of [
+  [1280, 540],
+  [1366, 600],
+  [1536, 645],
+  [1920, 805],
+  [1440, 900],
+  [820, 900],
+  [430, 932],
+  [390, 844],
+  [375, 667],
+  [320, 640],
+] as const)
+  test(`Home ${w}x${h}: the headline never meets the header and the hero meets the next section`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/?rail=static');
+    const m = await page.evaluate(() => {
+      const hd = document.querySelector('.site-header')!.getBoundingClientRect();
+      const h1 = document.querySelector('.hc-hero h1')!.getBoundingClientRect();
+      const hero = document.querySelector('.hc-hero')!.getBoundingClientRect();
+      const next = document.querySelector('.hc-hero')!.nextElementSibling!.getBoundingClientRect();
+      const lk = document.querySelector('.site-header .lockup')!.getBoundingClientRect();
+      const mid = (h1.left + h1.right) / 2;
+      return {
+        gap: h1.top - hd.bottom,
+        lockGap: h1.top - lk.bottom,
+        centre: Math.abs(mid - innerWidth / 2),
+        seam: Math.abs(next.top - hero.bottom),
+        side: Math.max(hero.left, innerWidth - hero.right),
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        text: (document.querySelector('.hc-hero h1') as HTMLElement).innerText,
+      };
+    });
+    expect(m.gap, 'h1 below the header').toBeGreaterThanOrEqual(8);
+    expect(m.lockGap).toBeGreaterThan(0);
+    expect(m.centre, 'centred').toBeLessThanOrEqual(2);
+    expect(m.seam, 'hero meets the next section').toBeLessThanOrEqual(1);
+    expect(m.side, 'full bleed').toBeLessThanOrEqual(0.5);
+    expect(m.overflow).toBeLessThanOrEqual(0);
+    expect(m.text.replace(/\s+/g, ' ')).toBe('Bringing Communities Together');
+  });
+
+test('the tagline stays on one line in the masthead from 320 to 1920 and every Y keeps the brand red', async ({
+  page,
+}) => {
+  for (const w of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    await page.goto('/about/');
+    const r = await page.evaluate(() => {
+      const tag = document.querySelector('.site-header .tag') as HTMLElement;
+      const ys = [
+        ...document.querySelectorAll('.site-header .tagline-y, .site-header .brand-y'),
+      ].map((e) => getComputedStyle(e).color);
+      return {
+        lines: Math.round(
+          tag.getBoundingClientRect().height / parseFloat(getComputedStyle(tag).lineHeight),
+        ),
+        ys,
+      };
+    });
+    expect(r.lines, `one line at ${w}`).toBe(1);
+    expect(new Set(r.ys).size).toBe(1);
+    expect(r.ys.length).toBe(6);
+  }
+});

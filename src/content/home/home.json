@@ -1,22 +1,6 @@
 {
   "hero": {
-    "eyebrow": "Community magazines published by EmerXing Media",
-    "heading": "Bringing communities closer.",
-    "support": "Meet the neighbours, community groups and local businesses that shape your city. Discover their stories and find practical guides in your city's magazine.",
-    "cta_primary": {
-      "label": "Explore our magazines",
-      "target": {
-        "kind": "internal",
-        "path": "/magazines/"
-      }
-    },
-    "cta_secondary": {
-      "label": "Advertise with us",
-      "target": {
-        "kind": "internal",
-        "path": "/advertise/"
-      }
-    },
+    "heading": "Bringing Communities Together",
     "image": {
       "src": "original-photos/pitt-meadows-fields-mountains.jpg",
       "alt": "Autumn fields below snow-dusted mountains in the Pitt Meadows area, with red maples and a low white building",

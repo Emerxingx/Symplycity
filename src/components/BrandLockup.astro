@@ -38,14 +38,17 @@ const Tag = href ? 'a' : 'div';
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
-    color: var(--black);
+
+    /* --lockup-ink is set by a header floating over the video (light letters there); every Y stays the brand red. */
+    color: var(--lockup-ink, var(--black));
     text-decoration: none;
   }
 
+  /* Seal, name and tagline size independently and fluidly (SC-HERO-29); nothing is rasterised and the group is never scaled as one image. */
   .seal {
     flex: none;
-    width: 3rem;
-    height: 3rem;
+    width: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem);
+    height: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem);
   }
 
   .text {
@@ -55,16 +58,16 @@ const Tag = href ? 'a' : 'div';
 
   .name {
     font-family: var(--font-heading);
-    font-size: 1.625rem;
+    font-size: clamp(1.25rem, 1rem + 1.1vw, 1.625rem);
     font-weight: 700;
     letter-spacing: -0.01em;
     line-height: 1.05;
   }
 
   .tag {
-    color: var(--black);
+    color: inherit;
     font-family: var(--font-ui);
-    font-size: 0.8125rem;
+    font-size: clamp(0.625rem, 0.45rem + 0.75vw, 0.8125rem);
     font-weight: 500;
     letter-spacing: 0.02em;
     line-height: 1.2;
@@ -84,23 +87,23 @@ const Tag = href ? 'a' : 'div';
     font-size: 0.9375rem;
   }
 
-  /* Phones: the tagline may wrap to two lines so the menu button always fits. */
+  /* Phones: the footer tagline may wrap so the page never scrolls sideways (the masthead one stays on a single line). */
   @media (width <= 30em) {
-    .seal {
-      width: 2.5rem;
-      height: 2.5rem;
+    .is-footer .seal {
+      width: 3rem;
+      height: 3rem;
     }
 
-    .name {
-      font-size: 1.375rem;
+    .is-footer .name {
+      font-size: 1.5rem;
     }
 
-    .tag {
-      font-size: 0.6875rem;
+    .is-footer .tag {
+      font-size: 0.8125rem;
       white-space: normal;
     }
 
-    .text {
+    .is-footer .text {
       min-width: 0;
     }
   }

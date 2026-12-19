@@ -309,11 +309,9 @@ export const homeCollection = () => ({
           label: 'Hero',
           widget: 'object',
           fields: [
-            opt(str('eyebrow', 'Small line above the headline')),
-            str('heading', 'Headline', { hint: '60 characters or fewer' }),
-            str('support', 'Supporting line', { hint: '160 characters or fewer' }),
-            cta('cta_primary', 'Main button'),
-            cta('cta_secondary', 'Second button'),
+            str('heading', 'Headline (the only words over the video)', {
+              hint: '60 characters or fewer. Used exactly as written, for example Bringing Communities Together.',
+            }),
             homeImage('image', 'Desktop photo (16:9, at least 1920 px wide)'),
             opt(homeImage('image_mobile', 'Phone photo (4:5, at least 1080 x 1350)')),
             {

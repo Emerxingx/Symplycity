@@ -151,6 +151,7 @@
   --container: 87.5rem; /* 1400 px max width */
   --container-wide: 87.5rem;
   --target-min: 2.75rem; /* 44 px: every control */
+  --header-reserve: 5.5rem; /* the floating Home masthead's height, so hero text starts clear of it (SC-NAV-28-C); 6rem from 72em */
 
   /* --- Shape, depth, motion ------------------------------------------------------------------ */
 
@@ -225,5 +226,11 @@
   :root {
     --dur-fast: 0s;
     --dur-base: 0s;
+  }
+}
+
+@media (width >= 72em) {
+  :root {
+    --header-reserve: 6rem;
   }
 }
