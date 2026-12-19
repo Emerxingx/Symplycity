@@ -1,4 +1,5 @@
 // SC-STORY-20: each featured homepage story opens the verified edition line it comes from, with an explicit edition action,
+// The action label is "View issue contents": the edition month is printed once in the card (SC-STORY-20-E/F).
 // never the archive overview. No article pages exist, so nothing is invented; the target line must match the headline.
 import { expect, test } from '@playwright/test';
 
@@ -7,27 +8,17 @@ const STORIES = [
     'One season at the Bell-Irving Hatchery',
     '/albion-life/2026-11/',
     'topic-1',
-    'In the November 2026 edition',
+    'View issue contents',
   ],
-  [
-    'A Japanese Canadian farming family',
-    '/albion-life/2026-11/',
-    'topic-2',
-    'In the November 2026 edition',
-  ],
+  ['A Japanese Canadian farming family', '/albion-life/2026-11/', 'topic-2', 'View issue contents'],
   [
     'Halloween displays, Diwali shopping',
     '/albion-life/2026-11/',
     'topic-3',
-    'In the November 2026 edition',
+    'View issue contents',
   ],
-  ['A family-run Albion market', '/albion-life/2026-10/', 'topic-1', 'In the October 2026 edition'],
-  [
-    'How Kanaka Creek got its name',
-    '/albion-life/2026-10/',
-    'topic-2',
-    'In the October 2026 edition',
-  ],
+  ['A family-run Albion market', '/albion-life/2026-10/', 'topic-1', 'View issue contents'],
+  ['How Kanaka Creek got its name', '/albion-life/2026-10/', 'topic-2', 'View issue contents'],
 ] as const;
 
 test('the five featured stories are five different, correct destinations', async ({ page }) => {

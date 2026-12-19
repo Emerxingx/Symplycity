@@ -97,7 +97,7 @@ for (const path of PILOT)
       }
     });
 
-test('outside the pilot the red brand is unchanged (Contact page header action stays red)', async ({
+test('the palette is global: /magazines/ Contact is turquoise with navy type, not red (SC-IDENTITY-01-A)', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -106,7 +106,7 @@ test('outside the pilot the red brand is unchanged (Contact page header action s
     await page
       .locator('.pn-item[data-action] .pn-top')
       .evaluate((e) => getComputedStyle(e).backgroundColor),
-  ).toBe('rgb(188, 0, 0)');
+  ).toBe('rgb(62, 186, 200)');
 });
 
 // SC-TYPE-39: the faces actually loaded on the pilot routes (not just declared), and nowhere else.
@@ -242,7 +242,9 @@ test('Home after scrolling is solid navy, and the phone drawer is navy with whit
   expect(link).toBe('rgb(255, 255, 255)');
 });
 
-test('outside the pilot the masthead is unchanged (white bar, red Contact)', async ({ page }) => {
+test('the masthead palette is global: navy bar and turquoise Contact on /contact/ and /magazines/', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const path of ['/contact/', '/magazines/']) {
     await page.goto(path);
@@ -251,8 +253,8 @@ test('outside the pilot the masthead is unchanged (white bar, red Contact)', asy
       contact: getComputedStyle(document.querySelector('.pn-item[data-action] .pn-top')!)
         .backgroundColor,
     }));
-    expect(r.bg).toBe('rgb(255, 255, 255)');
-    expect(r.contact).toBe('rgb(188, 0, 0)');
+    expect(r.bg).toBe('rgb(15, 52, 76)');
+    expect(r.contact).toBe('rgb(62, 186, 200)');
   }
 });
 
@@ -390,8 +392,8 @@ for (const path of ['/advertise/', '/become-a-publisher/'])
 for (const [path, dark] of [
   ['/about/', true],
   ['/advertise/', true],
-  ['/contact/', false],
-  ['/magazines/', false],
+  ['/contact/', true],
+  ['/magazines/', true],
 ] as const)
   for (const w of [1440, 390])
     test(`${path} at ${w}: Under One Roof lockup (${dark ? 'reverse on navy' : 'light'})`, async ({

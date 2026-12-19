@@ -90,7 +90,7 @@ const ogUrl = canonical(og.path);
       }
     </style>
   </head>
-  <body data-type-pilot={inTypeFamily(page.path) ? '' : undefined}>
+  <body data-palette data-type-pilot={inTypeFamily(page.path) ? '' : undefined}>
     <SkipLink />
     <SiteHeader path={page.path} />
     <slot name="band" />

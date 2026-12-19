@@ -39,6 +39,6 @@ test('the Langley and Coquitlam thanks pages exist, are noindex and do not claim
     const html = await r.text();
     expect(html).toMatch(/noindex/);
     expect(html).not.toMatch(/the publisher of/);
-    expect(html).toMatch(/went to/);
+    expect(html).toMatch(/enquiry about advertising in/); // the page says the enquiry is in and we will reply by email (no publisher named)
   }
 });

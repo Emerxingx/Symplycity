@@ -22,7 +22,11 @@ body[data-type-pilot] {
   --text-body: clamp(1rem, 0.9375rem + 0.35vw, 1.125rem);
   --text-nav: 1rem;
   --nav-phone-size: 1rem;
+}
 
+/* SC-IDENTITY-01-A palette (owner approved, Dec 19): the ocean palette on every public route via shared tokens. Base.astro sets
+   data-palette on <body>; type (data-type-pilot) is separate and staged. */
+body[data-palette] {
   /* SC-BRAND-41: the navy, Atlantic, turquoise, aqua and warm-white palette on the same four routes. Red Ys and red actions are retired
      here: the name and tagline are one colour with no glow, buttons are dark ink on light grounds, and the Contact action is turquoise with
      navy text (never white on turquoise). Seal artwork, hero video and poster, covers and every journey are unchanged. */
@@ -63,7 +67,7 @@ body[data-type-pilot] .lede:has(.tagline) {
    turquoise Contact action with navy type, and one set of states for the bar, dropdowns and phone drawer. The seal artwork, geometry,
    hide/reveal and every behaviour are untouched; Contact and all other routes keep the current header. Everything keys off custom
    properties so the dropdown panels and drawer (which read the same tokens) follow the bar. */
-body[data-type-pilot] .site-header {
+body[data-palette] .site-header {
   --color-bg: var(--ocean-900);
   --color-bg-alt: color-mix(in srgb, var(--white) 14%, transparent);
   --color-text: var(--white);
@@ -82,7 +86,7 @@ body[data-type-pilot] .site-header {
 }
 
 /* Home over the video: a navy-tinted gradient instead of black, then solid navy once scrolled or the menu is open. */
-body[data-type-pilot] .site-header[data-overlay]:not([data-compact], [data-menu-open]) {
+body[data-palette] .site-header[data-overlay]:not([data-compact], [data-menu-open]) {
   border-bottom-color: transparent;
   background: linear-gradient(
     to bottom,
@@ -93,37 +97,37 @@ body[data-type-pilot] .site-header[data-overlay]:not([data-compact], [data-menu-
 }
 
 /* Controls: a visible 3:1 edge on the Menu button, a clear hover, white focus, navy focus on the turquoise action. */
-body[data-type-pilot] .site-header .pn-menu {
+body[data-palette] .site-header .pn-menu {
   border-color: var(--header-control-edge);
 }
 
-body[data-type-pilot] .site-header .pn-item[data-action] .pn-top:focus-visible,
-body[data-type-pilot] .site-header .pn-item[data-action] .pn-more:focus-visible {
+body[data-palette] .site-header .pn-item[data-action] .pn-top:focus-visible,
+body[data-palette] .site-header .pn-item[data-action] .pn-more:focus-visible {
   outline-color: var(--ocean-900);
   box-shadow: 0 0 0 0.125rem var(--white);
 }
 
-body[data-type-pilot] .site-header .pn-panel {
+body[data-palette] .site-header .pn-panel {
   border-color: var(--header-panel-edge);
 }
 
 /* SC-BRAND-41-H-R1: Poppins is wider than the face it replaced, so on the narrowest phones the intact tagline is tightened (no
    letter-spacing, a smaller seal gap) to keep at least 8 px clear of the 44 px Menu button. Nothing is clipped and the control is not shrunk. */
 @media (width < 22.5em) {
-  body[data-type-pilot] .site-header .lockup {
+  body[data-palette] .site-header .lockup {
     gap: var(--space-2);
   }
 
-  body[data-type-pilot] .site-header .tag {
+  body[data-palette] .site-header .tag {
     letter-spacing: -0.01em;
   }
 }
 
 /* SC-IDENTITY-01-A: the pilot bar is navy in every state, so its lockup always uses the reverse mark. */
-body[data-type-pilot] .site-header .seal-light {
+body[data-palette] .site-header .seal-light {
   display: none;
 }
 
-body[data-type-pilot] .site-header .seal-dark {
+body[data-palette] .site-header .seal-dark {
   display: block;
 }
