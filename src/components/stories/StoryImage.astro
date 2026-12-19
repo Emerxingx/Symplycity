@@ -20,6 +20,7 @@ const { photo, caption, sizes, priority = false, ratio = '3x2' } = Astro.props;
     priority={priority}
   />
   <figcaption>
-    {caption && <span>{caption} </span>}<span class="st-credit">Photo: {photo.credit}</span>
+    {caption && <span>{caption} </span>}
+    <span class="st-credit">Photo: {photo.credit}</span>
   </figcaption>
 </figure>

@@ -80,19 +80,11 @@
 }
 
 .st-lead-h a,
-.st-card h3 a,
+.st-card-h a,
 .st-more a,
 .st-related-list a {
   color: var(--color-heading);
   text-decoration: none;
-}
-
-.st-lead-h a:hover,
-.st-card h3 a:hover,
-.st-more a:hover,
-.st-related-list a:hover {
-  color: var(--color-link-hover);
-  text-decoration: underline;
 }
 
 .st-go {
@@ -124,7 +116,7 @@
   list-style: none;
 }
 
-.st-card h3 {
+.st-card-h {
   margin: var(--space-2) 0 0;
   font-size: var(--text-card-featured);
   font-weight: 400;
@@ -228,6 +220,14 @@
   overflow-wrap: break-word;
 }
 
+.st-lead-h a:hover,
+.st-card-h a:hover,
+.st-more a:hover,
+.st-related-list a:hover {
+  color: var(--color-link-hover);
+  text-decoration: underline;
+}
+
 @media (width >= 48em) {
   .st-support,
   .st-related-list {
@@ -246,4 +246,8 @@
     gap: var(--space-6);
     align-items: center;
   }
+}
+
+.st-card .st-figure {
+  margin-bottom: var(--space-3);
 }
