@@ -185,7 +185,7 @@
         "label": "Talk to us about publishing",
         "target": {
           "kind": "internal",
-          "path": "/contact/"
+          "path": "/become-a-publisher/#enquiry"
         }
       },
       "image": {

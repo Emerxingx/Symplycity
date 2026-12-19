@@ -50,3 +50,46 @@ for (const width of [1440, 820, 390]) {
     await expect(page.locator('h1')).toContainText('One magazine for each city');
   });
 }
+
+// SC-PUB-21: both "Talk to us about publishing" links open the publisher enquiry, heading in view, keyboard-operable;
+// general Contact stays its own destination.
+for (const width of [1440, 820, 390]) {
+  test(`Home at ${width}: both Talk to us about publishing links reach /become-a-publisher/#enquiry`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/?rail=static');
+    const links = page.getByRole('link', { name: 'Talk to us about publishing', exact: true });
+    expect(await links.count()).toBe(2);
+    for (let i = 0; i < 2; i++) {
+      await page.goto('/?rail=static');
+      const link = page
+        .getByRole('link', { name: 'Talk to us about publishing', exact: true })
+        .nth(i);
+      await expect(link).toHaveAttribute('href', '/become-a-publisher/#enquiry');
+      await link.scrollIntoViewIfNeeded();
+      await link.focus();
+      await Promise.all([
+        page.waitForURL('**/become-a-publisher/#enquiry'),
+        page.keyboard.press('Enter'),
+      ]);
+      const h1 = page.locator('#page-title');
+      await expect(h1).toBeVisible();
+      const top = await h1.evaluate((el) => el.getBoundingClientRect().top);
+      expect(top).toBeGreaterThanOrEqual(0);
+      expect(top).toBeLessThan(500);
+      // focus starts at the enquiry section (programmatic target); within two Tabs the person is in the form
+      expect(await page.evaluate(() => document.activeElement?.id)).toBe('enquiry');
+      let inForm = false;
+      for (let t = 0; t < 3 && !inForm; t++) {
+        await page.keyboard.press('Tab');
+        inForm = await page.evaluate(() => document.activeElement?.closest('form') !== null);
+      }
+      expect(inForm).toBe(true);
+    }
+  });
+}
+test('general Contact is still its own page with its own form', async ({ page }) => {
+  await page.goto('/contact/');
+  await expect(page.locator('form')).toHaveCount(1);
+});
