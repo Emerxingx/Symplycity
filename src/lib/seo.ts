@@ -75,13 +75,14 @@ const BASE_PAGES = {
   magazines: {
     path: '/magazines/',
     title: `Our Magazines | ${site.brandName}`,
-    description: `One community magazine for each city, written with the people who live there. Start with ${site.title}, then browse the Albion Life archive.`,
+    description:
+      'One community magazine for each city, written with the people who live there. Browse our titles and their back issues, or find your city.',
   },
   communities: {
     path: '/communities/',
     title: `Find Your Community | ${site.brandName}`,
     description:
-      'Maple Ridge and Pitt Meadows are the community SymplyCity serves today. More cities will appear here once their magazines are ready.',
+      'Find your city or community and open its SymplyCity magazine. More cities will appear here as their magazines are ready.',
   },
   mission: {
     path: '/mission-and-vision/',
@@ -92,7 +93,8 @@ const BASE_PAGES = {
   faq: {
     path: '/faq/',
     title: `Questions and Answers | ${site.brandName}`,
-    description: `Answers about ${site.title}: how to be featured, how paid content is labelled, what we never print, and how to ask about advertising.`,
+    description:
+      'Answers about SymplyCity magazines: how to be featured, how paid content is labelled, what we never print, and how to ask about advertising or publishing.',
   },
   albionLifeNov: {
     path: '/albion-life/2026-11/',

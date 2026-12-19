@@ -15,7 +15,7 @@ describe('corporate scope', () => {
     expect(JSON.stringify(albionLifePeriodical())).toMatch(/Albion/);
   });
   it('home and About titles, descriptions and the hero are not tied to one city', () => {
-    for (const p of [PAGES.home, PAGES.about])
+    for (const p of [PAGES.home, PAGES.about, PAGES.magazines, PAGES.communities, PAGES.faq])
       expect(`${p.title} ${p.description}`).not.toMatch(LOCAL);
     expect(PAGES.home.title).toBe('SymplyCity | Community Magazines and Local Stories');
     expect(`${home.hero.eyebrow} ${home.hero.support}`).not.toMatch(LOCAL);
