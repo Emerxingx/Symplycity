@@ -15,7 +15,7 @@
         : d.length <= 6
           ? `(${d.slice(0, 3)}) ${d.slice(3)}`
           : `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
-  const apply = (el, deleting) => {
+  const apply = (el, mode) => {
     const raw = el.value;
     if (/^\s*\+\s*[02-9]/.test(raw)) return; // another country: as typed
     const caret = el.selectionStart ?? raw.length;
@@ -24,9 +24,15 @@
     if (d.length > 10) return; // never cut digits
     let before = digitsOf(raw.slice(0, caret)).length;
     let out = format(d);
-    if (deleting && out === el.dataset.last && before > 0) {
-      d = d.slice(0, before - 1) + d.slice(before); // backspace over a bracket, space or hyphen removes the digit before it
-      before -= 1;
+    if (mode && out === el.dataset.last) {
+      // The browser only removed a bracket, space or hyphen the mask puts straight back: Backspace takes the digit before the
+      // caret, forward Delete the digit after it, so deleting always makes progress and the caret keeps its place.
+      if (mode === 'back' && before > 0) {
+        d = d.slice(0, before - 1) + d.slice(before);
+        before -= 1;
+      } else if (mode === 'fwd' && before < d.length) {
+        d = d.slice(0, before) + d.slice(before + 1);
+      }
       out = format(d);
     }
     el.dataset.last = out;
@@ -46,11 +52,19 @@
   };
   const isTel = (el) => el instanceof HTMLInputElement && el.type === 'tel';
   document.addEventListener('input', (e) => {
-    if (isTel(e.target)) apply(e.target, e.inputType === 'deleteContentBackward');
+    if (isTel(e.target))
+      apply(
+        e.target,
+        e.inputType === 'deleteContentBackward'
+          ? 'back'
+          : e.inputType === 'deleteContentForward'
+            ? 'fwd'
+            : null,
+      );
   });
   for (const ev of ['change', 'focusout'])
     document.addEventListener(ev, (e) => {
-      if (isTel(e.target)) apply(e.target, false);
+      if (isTel(e.target)) apply(e.target, null);
     });
-  for (const el of document.querySelectorAll('input[type=tel]')) if (el.value) apply(el, false);
+  for (const el of document.querySelectorAll('input[type=tel]')) if (el.value) apply(el, null);
 })();

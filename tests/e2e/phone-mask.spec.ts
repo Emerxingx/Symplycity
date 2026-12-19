@@ -101,3 +101,108 @@ test('without the script the plain phone field still takes a valid number', asyn
   );
   await ctx.close();
 });
+
+// SC-FORM-15-EDIT: forward Delete skips formatting and deletes the next digit, keeping the caret; Backspace and selection still work.
+for (const [route, tel] of [
+  ['/advertise/', '#phone'],
+  ['/become-a-publisher/', '#e-phone'],
+] as const) {
+  test(`${route}: forward Delete across separators, Backspace and selection regressions`, async ({
+    page,
+  }) => {
+    await page.goto(route);
+    const p = page.locator(tel);
+    const caret = () => p.evaluate((el: HTMLInputElement) => el.selectionStart);
+    const reset = async () => {
+      await p.fill('');
+      await p.click();
+      await page.keyboard.type('6045550100');
+    };
+    await reset();
+    await p.evaluate((el: HTMLInputElement) => el.setSelectionRange(9, 9)); // just before the hyphen
+    await page.keyboard.press('Delete');
+    await expect(p).toHaveValue('(604) 555-100');
+    expect(await caret()).toBe(9);
+    await page.keyboard.press('Delete');
+    await expect(p).toHaveValue('(604) 555-00');
+    await reset();
+    await p.evaluate((el: HTMLInputElement) => el.setSelectionRange(4, 4)); // just before the closing bracket
+    await page.keyboard.press('Delete');
+    await expect(p).toHaveValue('(604) 550-100');
+    expect(await caret()).toBe(4);
+    await reset();
+    await p.evaluate((el: HTMLInputElement) => el.setSelectionRange(5, 5)); // just before the space
+    await page.keyboard.press('Delete');
+    await expect(p).toHaveValue('(604) 550-100');
+    // forward Delete on a digit and at the end behave normally
+    await reset();
+    await p.evaluate((el: HTMLInputElement) => el.setSelectionRange(1, 1));
+    await page.keyboard.press('Delete');
+    await expect(p).toHaveValue('(045) 550-100');
+    await p.evaluate((el: HTMLInputElement) =>
+      el.setSelectionRange(el.value.length, el.value.length),
+    );
+    await page.keyboard.press('Delete');
+    await expect(p).toHaveValue('(045) 550-100');
+    // Backspace across each separator still removes the digit before it
+    await reset();
+    await p.evaluate((el: HTMLInputElement) => el.setSelectionRange(10, 10)); // just after the hyphen
+    await page.keyboard.press('Backspace');
+    await expect(p).toHaveValue('(604) 550-100');
+    await p.evaluate((el: HTMLInputElement) => el.setSelectionRange(6, 6)); // just after the space
+    await page.keyboard.press('Backspace');
+    await expect(p).toHaveValue('(605) 501-00');
+    // selection replacement and select-all clear
+    await reset();
+    await p.evaluate((el: HTMLInputElement) => el.setSelectionRange(0, 5));
+    await page.keyboard.type('778');
+    await expect(p).toHaveValue('(778) 555-0100');
+    await page.keyboard.press('Control+A');
+    await page.keyboard.press('Delete');
+    await expect(p).toHaveValue('');
+  });
+}
+
+// SC-FORM-15-EDIT: a Name of spaces is not a name; real names in any script are.
+for (const [route, name] of [
+  ['/advertise/', '#name'],
+  ['/maple-meadows/advertise/', '#name'],
+  ['/become-a-publisher/', '#e-full_name'],
+  ['/contact/', '#e-full_name'],
+] as const) {
+  test(`${route}: whitespace-only name is rejected with inline guidance, other names pass`, async ({
+    page,
+  }) => {
+    await page.goto(route);
+    const n = page.locator(name);
+    const valid = () => n.evaluate((el: HTMLInputElement) => el.validity.valid);
+    for (const blank of ['', ' ', '   ', '  \t']) {
+      await n.fill(blank);
+      await n.blur();
+      expect(await valid(), JSON.stringify(blank)).toBe(false);
+    }
+    await n.fill('   ');
+    await n.blur();
+    const msg = page.locator(`${name}-error, #${(await n.getAttribute('id')) ?? ''}-error`).first();
+    await expect(msg).toBeVisible();
+    await expect(n).toHaveAttribute('aria-describedby', /error/);
+    for (const ok of ['Zoë O’Brien-Lee', "D'Arcy", '李小龍', 'Søren Åberg', 'A']) {
+      await n.fill(ok);
+      await n.blur();
+      expect(await valid(), ok).toBe(true);
+    }
+    await n.fill('  Pat  ');
+    expect(await valid()).toBe(true);
+  });
+}
+
+test('without JavaScript a name of spaces is still refused by the browser', async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('/advertise/');
+  await page.locator('#name').fill('   ');
+  expect(await page.locator('#name').evaluate((el: HTMLInputElement) => el.validity.valid)).toBe(
+    false,
+  );
+  await ctx.close();
+});

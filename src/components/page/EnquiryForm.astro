@@ -38,7 +38,13 @@ interface Props {
   /** Light line-style presentation with optional long answers behind one disclosure (SC-FORM-13). */
   line?: boolean;
 }
-const { kind, heading, intro, fields, consent, returnPath, line = false } = Astro.props;
+const { kind, heading, intro, fields: given, consent, returnPath, line = false } = Astro.props;
+// A required single-line text field with an error message must hold a non-space character: `required` alone accepts "   " (SC-FORM-15-EDIT).
+const fields: Field[] = given.map((f) =>
+  !f.pattern && f.required && f.error && (!f.type || f.type === 'text')
+    ? { ...f, pattern: '.*\\S.*' }
+    : f,
+);
 // Consecutive fields marked `pair` are grouped into one row that is two columns when the form is wide, one when narrow.
 // The hint and, for pattern fields, the inline error are both announced with the control (SC-EXEC-12-TEL).
 const describedby = (f: Field) => {

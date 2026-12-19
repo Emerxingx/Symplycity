@@ -16,7 +16,13 @@ const c = contactCopy;
 const doorHrefs = [ADVERTISE_HREF, PUBLISHER_HREF, NOMINATE_HREF] as const;
 const doors = c.doors.items.map((d, i) => [doorHrefs[i]!, d.label, d.text] as const);
 const fields = [
-  { id: 'full_name', label: 'Full name', auto: 'name', required: true },
+  {
+    id: 'full_name',
+    label: 'Full name',
+    auto: 'name',
+    required: true,
+    error: 'Please enter your name.',
+  },
   {
     id: 'email',
     label: 'Email address',

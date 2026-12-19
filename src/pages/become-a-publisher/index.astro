@@ -21,7 +21,13 @@ import { publisherCopy as copy } from '../../lib/page-copy';
 const page = PAGES.publisher;
 const graph = [organization(), webPage(page, 'WebPage', ORG_ID)];
 const fields = [
-  { id: 'full_name', label: 'Full name', auto: 'name', required: true },
+  {
+    id: 'full_name',
+    label: 'Full name',
+    auto: 'name',
+    required: true,
+    error: 'Please enter your name.',
+  },
   {
     id: 'email',
     label: 'Email address',
@@ -48,6 +54,7 @@ const fields = [
     label: 'City or community of interest',
     auto: 'address-level2',
     required: true,
+    error: 'Please enter your city or community.',
     pair: true,
   },
   {

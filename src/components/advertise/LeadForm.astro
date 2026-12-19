@@ -22,6 +22,8 @@ interface Props {
 }
 const { city, returnPath, line = false } = Astro.props;
 
+/** A required single-line text field must hold a non-space character: `required` alone accepts "   " (SC-FORM-15-EDIT). */
+const NOT_BLANK = '.*\\S.*';
 const fields = [
   {
     id: 'name',
@@ -75,6 +77,8 @@ const fields = [
             autocomplete={f.auto}
             maxlength={f.max}
             required
+            pattern={NOT_BLANK}
+            title={f.error}
             aria-describedby={`${f.id}-error`}
           />
         </div>
