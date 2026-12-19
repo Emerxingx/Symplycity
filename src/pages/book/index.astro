@@ -1,7 +1,7 @@
 ---
 // /book/ (M7, ux-spec P5, decision D13): HQ's neutral booking page, for advertisers in every city
 // without a publisher calendar (those have /<city>/book/, D22) and for would-be publishers
-// (architect, ux-spec 07). The phone and booking-page link sit above the frame as
+// (architect, ux-spec 07). The calendar comes first (SC-BOOK-35); the booking-page link sits under the frame as
 // the no-iframe fallback. No footer CTA pair here (ux-spec G3). Copy: copy-deck v5.1 §5.
 import BrandText from '../../components/BrandText.astro';
 import PageHero from '../../components/page/PageHero.astro';
@@ -15,18 +15,28 @@ const graph = [organization(), website(), webPage(page)];
 ---
 
 <Base page={page} graph={graph} wide>
-  <PageHero band="advertise" kicker="Book a call">
+  <PageHero band="about" kicker="Book a call">
     <Fragment slot="title">
       Book a call with <BrandText text={site.name} />
     </Fragment>
     <Fragment slot="lede">
       Talk to us about advertising in your city's magazine, or about publishing {site.name} in
-      yours. Pick a time below and tell us which it's about.
+      yours. Pick a time and tell us which it's about; what we cover follows.
     </Fragment>
   </PageHero>
 
   <section class="pg-section" aria-labelledby="s-agenda">
-    <div class="pg-wrap pg-split">
+    <div class="pg-wrap pg-split is-flip">
+      <div>
+        <h2 id="s-pick">Pick a time</h2>
+        <BookingFrame url={site.booking.url} title="Book a call with SymplyCity" />
+        <p class="fallback">
+          Prefer a new tab?{' '}
+          <a href={site.booking.url} target="_blank" rel="noopener">
+            Open the calendar in a new tab
+          </a>
+        </p>
+      </div>
       <div>
         <h2 id="s-agenda">What we cover</h2>
         <h3>Advertising</h3>
@@ -42,15 +52,6 @@ const graph = [organization(), website(), webPage(page)];
           <li>Ask your questions about the role</li>
         </ul>
       </div>
-      <div>
-        <p class="fallback">
-          Calendar not loading?{' '}
-          <a href={site.booking.url} target="_blank" rel="noopener">
-            Open the calendar in a new tab
-          </a>
-        </p>
-        <BookingFrame url={site.booking.url} title="Book a call with SymplyCity" />
-      </div>
     </div>
   </section>
 </Base>
@@ -61,6 +62,7 @@ const graph = [organization(), website(), webPage(page)];
   }
 
   .fallback {
+    margin-block-start: var(--space-4);
     font-family: var(--font-ui);
   }
 </style>

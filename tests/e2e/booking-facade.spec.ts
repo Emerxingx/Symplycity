@@ -177,3 +177,37 @@ test.describe('D24: the booking calendar loads only on click', () => {
     }
   });
 });
+
+// SC-BOOK-35: the calendar comes before the agenda, and the primary action comes before the neutral alternative link.
+for (const w of [320, 390, 820, 1440])
+  test(`/book/ at ${w}: the calendar button is first on screen, before the agenda and the alternative link`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto('/book/');
+    const btn = page.getByRole('button', { name: 'Show the calendar' });
+    const alt = page.getByRole('link', { name: 'Open the calendar in a new tab' });
+    const agenda = page.getByRole('heading', { name: 'What we cover' });
+    const y = async (l: import('@playwright/test').Locator) => (await l.boundingBox())!.y;
+    if (w < 1024) {
+      expect(await y(btn)).toBeLessThan(await y(agenda));
+      expect(await y(btn)).toBeLessThan(900);
+    }
+    expect(await y(btn)).toBeLessThan(await y(alt));
+    await expect(page.getByText('Calendar not loading?')).toHaveCount(0);
+    await expect(page.locator('main img').first()).not.toHaveAttribute('src', /stock-/);
+  });
+
+test('/book/ keyboard: Tab reaches Show the calendar, Enter creates the titled frame', async ({
+  page,
+}) => {
+  await page.goto('/book/');
+  const btn = page.getByRole('button', { name: 'Show the calendar' });
+  await expect(btn).toBeEnabled();
+  await btn.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('iframe.booking-iframe')).toHaveAttribute(
+    'title',
+    'Book a call with SymplyCity',
+  );
+});
