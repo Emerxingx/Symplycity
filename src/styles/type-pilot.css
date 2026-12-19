@@ -6,6 +6,7 @@ body[data-type-pilot] {
   /* Supporting face: navigation, interface, forms, buttons, footer and corporate prose. Headings and story copy stay Source Serif 4. */
   --font-ui: 'Poppins', 'DM Sans', 'DM Sans Fallback', system-ui, sans-serif;
   --font-body: var(--font-ui);
+  --font-serif: var(--font-ui); /* ledes and introductions are corporate prose here */
 
   /* Commercial and corporate H1 46-52 desktop, 32-36 phone. The Home headline keeps its own clamp in home.css (52-60 / 34-38). */
   --text-display: clamp(2rem, 1.2rem + 2.6vw, 3.25rem);
@@ -47,4 +48,13 @@ body[data-type-pilot] {
   --contact-bg: var(--aqua-400);
   --contact-ink: var(--ocean-900);
   --contact-hover: var(--aqua-100);
+}
+
+/* The tagline shown as a display line keeps the serif; every other lede is Poppins at a 55-75 character measure. */
+body[data-type-pilot] .lede {
+  max-width: 38em;
+}
+
+body[data-type-pilot] .lede:has(.tagline) {
+  font-family: var(--font-heading);
 }
