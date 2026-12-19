@@ -8,9 +8,12 @@
   var acc = 0;
   var queued = false;
   var until = 0; // movement is deliberate only shortly after input; scroll anchoring from late images is not a reversal
-  var intent = function (ms) {
-    return function () {
+  var up = null; // direction the last input asked for: true up, false down, null unknown (scrollbar, pointer)
+  var ty = 0;
+  var intent = function (ms, dir) {
+    return function (e) {
       until = performance.now() + ms;
+      up = dir ? dir(e) : null;
     };
   };
   var show = function () {
@@ -31,7 +34,7 @@
     var d = y - last;
     last = y;
     if (y <= h.offsetHeight || busy()) return show();
-    if (d < 0 && performance.now() > until) return;
+    if (d < 0 && (performance.now() > until || up === false)) return;
     acc = d * acc < 0 ? d : acc + d;
     if (acc > 24) h.setAttribute('data-hidden', '');
     else if (acc < -12) show();
@@ -46,10 +49,34 @@
     },
     { passive: true },
   );
-  ['wheel', 'touchmove', 'keydown', 'pointerdown', 'pointermove'].forEach(function (t) {
-    window.addEventListener(t, intent(350), { passive: true });
+  var on = function (t, ms, dir) {
+    window.addEventListener(t, intent(ms, dir), { passive: true });
+  };
+  on('wheel', 350, function (e) {
+    return e.deltaY < 0;
   });
-  window.addEventListener('touchend', intent(1200), { passive: true });
+  on('keydown', 350, function (e) {
+    return /^(ArrowUp|PageUp|Home)$/.test(e.key)
+      ? true
+      : /^(ArrowDown|PageDown|End| )$/.test(e.key)
+        ? false
+        : null;
+  });
+  on('touchmove', 350, function (e) {
+    var y = e.touches[0].clientY;
+    var r = y > ty;
+    ty = y;
+    return r;
+  });
+  on('touchstart', 350, function (e) {
+    ty = e.touches[0].clientY;
+    return null;
+  });
+  on('touchend', 1200, function () {
+    return up;
+  });
+  on('pointerdown', 350);
+  on('pointermove', 350);
   h.addEventListener('focusin', show);
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Tab') show();
