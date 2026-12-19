@@ -1,5 +1,7 @@
 # Cleared-media inventory (SC 26.06, Dec 19 2026)
 
+> **Route claims in this file are superseded** by `RENDERED-ROUTE-INVENTORY-26.06.md` (rendered-route crawl) and the slot map in `REPLACEMENT-SLOT-MAP-26.06.md`. The register counts and group table below still hold; the "What this means for the public pages" section does not (for example, the Advertise band is not what `/advertise/` renders).
+
 Read-only audit of `docs/media/register.csv` (131 rows) and where each group is used. No media was added, downloaded or changed. This is an inventory, not a clearance: nothing here is approved for production until the owner and Codex say so.
 
 | Group | Files | Register status | Licence / source | Production position |

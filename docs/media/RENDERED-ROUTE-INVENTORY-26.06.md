@@ -55,7 +55,7 @@ Built site (`DEPLOY_TARGET=e2e`, non-DEV, so the SC-HERO-42 dev cut is not inclu
 
 ## Corrections to the first inventory (c3480f0)
 
-- `/advertise/` and `/become-a-publisher/` render **mockup-three-covers** (magazine-preview, people shown, no releases) in the main area; `stock-bread-loaves` is **not** on `/advertise/`. It appears only on the three advertise thanks pages and `/advisor-pages/`.
+- `/advertise/` and `/become-a-publisher/` render **mockup-three-covers** (magazine-preview, people shown, no releases) in the main area; `stock-bread-loaves` is **not** on `/advertise/`. It appears only on the four advertise thanks pages (global, Coquitlam, Langley, Maple Meadows) and `/advisor-pages/`.
 - `/contact/`, `/enquiry/thanks/` and `/enquiry/saved/` render **stock-golden-ears-bridge-dusk** (stock-preview).
 - Home (`/`) renders seven stock-preview files (coffee, market produce, typewriter, Golden Ears winter and the three story images: pumpkin field, pumpkin rows, Albion ferry), three magazine-preview covers, two promo covers, the Coquitlam development SVG and the Pitt Meadows / Kanaka Creek / Fraser River owned photos (credit pending).
 - The four design-concept routes and `/design-system/` are review pages, noindex, and not part of production.
