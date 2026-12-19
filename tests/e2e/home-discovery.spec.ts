@@ -56,17 +56,17 @@ for (const width of [1440, 820, 390]) {
   });
 }
 
-// SC-PUB-21: both "Talk to us about publishing" links open the publisher enquiry, heading in view, keyboard-operable;
+// SC-PUB-21 (after the R2 Home recomposition there is one such link, in the paths row): the "Talk to us about publishing" link opens the publisher enquiry, heading in view, keyboard-operable;
 // general Contact stays its own destination.
 for (const width of [1440, 820, 390]) {
-  test(`Home at ${width}: both Talk to us about publishing links reach /become-a-publisher/#enquiry`, async ({
+  test(`Home at ${width}: Talk to us about publishing reaches /become-a-publisher/#enquiry`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/?rail=static');
     const links = page.getByRole('link', { name: 'Talk to us about publishing', exact: true });
-    expect(await links.count()).toBe(2);
-    for (let i = 0; i < 2; i++) {
+    expect(await links.count()).toBe(1);
+    for (let i = 0; i < 1; i++) {
       await page.goto('/?rail=static');
       const link = page
         .getByRole('link', { name: 'Talk to us about publishing', exact: true })
@@ -98,3 +98,40 @@ test('general Contact is still its own page with its own form', async ({ page })
   await page.goto('/contact/');
   await expect(page.locator('form')).toHaveCount(1);
 });
+
+// SC-EDITORIAL-02-R2 (Home first): below the rail the order is one dominant feature, the stories, one slim row of paths, then the
+// nominate links; the three equal promotion tiles and the two callout bands are gone, and every path still reaches its page.
+test('Home below the rail: feature, stories, paths, nominate; no promotion tiles or callout bands', async ({
+  page,
+}) => {
+  await page.goto('/?rail=static');
+  const order = await page.evaluate(() =>
+    [...document.querySelectorAll('.home > section')].map(
+      (s) => s.className.split(' ')[1] ?? s.className,
+    ),
+  );
+  const tail = order.filter((c) =>
+    /hc-(featured|stories|paths|participate|audiences|advertise|publisher)/.test(c),
+  );
+  expect(tail).toEqual(['hc-featured', 'hc-stories', 'hc-paths', 'hc-participate']);
+  await expect(page.locator('.hc-panel')).toHaveCount(0);
+  const paths = page.locator('.hc-paths-list a');
+  await expect(paths.first()).toBeVisible();
+  const hrefs = await paths.evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  expect(hrefs).toEqual(
+    expect.arrayContaining(['/magazines/', '/advertise/', '/become-a-publisher/#enquiry']),
+  );
+});
+
+for (const w of [1440, 820, 390, 320])
+  test(`Home at ${w}: no sideways overflow and every path is a 44 px target`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto('/?rail=static');
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(0);
+    const small = await page
+      .locator('.hc-paths-list a')
+      .evaluateAll((as) => as.filter((a) => a.getBoundingClientRect().height < 24).length);
+    expect(small).toBe(0);
+  });

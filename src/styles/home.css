@@ -760,3 +760,78 @@
     outline-offset: -2px;
   }
 }
+
+/* --- Below the rail, SC-EDITORIAL-02-R2 (Home first) -------------------------------------------------- */
+
+/* One dominant feature: the image leads and takes most of the width from 64em, on the warm editorial ground. */
+.hc-featured {
+  background: var(--color-bg-alt);
+}
+
+/* Ways to take part: one slim ruled row of three short paths, so the advertiser and publisher routes stay distinct and quiet. */
+.hc-paths-title {
+  margin-block: 0 var(--space-5);
+  font-size: var(--text-h3);
+}
+
+.hc-paths-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hc-paths-list > li {
+  padding-block: var(--space-5);
+  border-top: var(--rule-width) solid var(--color-rule);
+}
+
+.hc-path-kicker {
+  margin: 0 0 var(--space-2);
+  color: var(--color-link);
+  font-family: var(--font-ui);
+  font-size: var(--text-kicker);
+  font-weight: 700;
+  letter-spacing: var(--tracking-kicker);
+  line-height: var(--leading-ui);
+  text-transform: uppercase;
+}
+
+.hc-path-text {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-card);
+  line-height: var(--leading-card);
+  color: var(--color-heading);
+}
+
+.hc-paths-list .link-editorial,
+.hc-paths-list .hc-path-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+
+.hc-path-note {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+@media (width >= 64em) {
+  .hc-featured .hc-feature-grid {
+    grid-template-columns: 1.6fr 1fr;
+    column-gap: var(--space-7);
+  }
+
+  .hc-paths-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+
+  .hc-paths-list > li {
+    padding-right: var(--space-4);
+  }
+}

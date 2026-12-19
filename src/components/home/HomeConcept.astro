@@ -27,7 +27,9 @@ const order: Record<Variant, string[]> = {
   a: ['stories', 'magazines', 'featured', 'audiences', 'advertise', 'publisher', 'participate'],
   b: ['magazines', 'advertise', 'featured', 'stories', 'audiences', 'participate', 'publisher'],
   c: ['audiences', 'featured', 'publisher', 'advertise', 'magazines', 'stories', 'participate'],
-  d: ['magazines', 'audiences', 'featured', 'stories', 'advertise', 'publisher', 'participate'],
+  // SC-EDITORIAL-02-R2 Home: below the rail, one dominant feature, the stories, one slim row of paths (readers, advertisers, publishers)
+  // in place of three equal promotion tiles and two callout bands, then the nominate links.
+  d: ['magazines', 'featured', 'stories', 'paths', 'participate'],
 };
 
 const monthName = (m: string) =>
@@ -86,6 +88,36 @@ const full = variant !== 'a';
                 </article>
               ))}
             </div>
+          </div>
+        </section>
+      )}
+
+      {key === 'paths' && (
+        <section class="hc-section hc-paths" aria-labelledby="hc-paths">
+          <div class="hc-wrap">
+            <h2 id="hc-paths" class="hc-paths-title">
+              Ways to take part
+            </h2>
+            <ul class="hc-paths-list">
+              {home.panels.map((p) => (
+                <li>
+                  <p class="hc-path-kicker">{p.audience}</p>
+                  <p class="hc-path-text">{p.heading}</p>
+                  <TargetLink target={p.cta.target} class="link-editorial">
+                    {p.cta.label}
+                  </TargetLink>
+                  {p.audience === 'For businesses' && (
+                    <p class="hc-path-note">
+                      Founding Partner bookings open {longDate(site.sales.booking_opens)}. Rates:
+                      Ask us.{' '}
+                      <a class="hc-path-link" href={book}>
+                        Book a call
+                      </a>
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       )}
