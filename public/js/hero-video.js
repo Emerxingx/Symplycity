@@ -42,7 +42,23 @@
         '" type="video/webm"><source src="' +
         d.cMp4 +
         '" type="video/mp4">';
-    } else video.src = matchMedia('(max-width: 47.99em)').matches ? d.phone : d.desktop;
+    } else {
+      var phone = matchMedia('(max-width: 47.99em)').matches;
+      /* SC-HERO-44: ?quality=high is a private local comparison only; the default request stays the light file. */
+      var high = /[?&]quality=high/.test(location.search);
+      video.src = phone ? (high ? d.qPhone : d.phone) : high ? d.qDesktop : d.desktop;
+      if (!phone) {
+        /* Art direction: in a tall or squarish window the wide file would crop the reader (8-14 s), so it is framed at 18% there. */
+        var frame = function () {
+          var t = video.currentTime;
+          var tall = innerWidth / innerHeight < 1.4;
+          video.style.objectPosition = tall && t >= 8 && t < 14 ? '18% 50%' : '';
+          if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(frame);
+        };
+        if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(frame);
+        else video.addEventListener('timeupdate', frame);
+      }
+    }
   }
 
   video.preload = 'auto';

@@ -110,3 +110,41 @@ test('without JavaScript the header stays visible', async ({ browser }) => {
   expect((await page.locator('.site-header').boundingBox())!.y).toBeGreaterThanOrEqual(-1);
   await ctx.close();
 });
+
+// SC-NAV-43-R1: the 77 to 61 px compact shrink (and late layout shifts) must not read as an upward scroll, so every
+// deliberate down hides and every real up reveals, repeatedly, on Contact and About at 1440.
+for (const path of ['/contact/', '/about/'])
+  test(`${path} at 1440: repeated down hides every time, up reveals, top shows`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(path);
+    await page.mouse.move(160, 370);
+    for (const dy of [470, 200, 470]) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+      await expect.poll(() => hidden(page)).toBe(false);
+      await page.mouse.wheel(0, dy);
+      await expect.poll(() => hidden(page), { timeout: 5000 }).toBe(true);
+      await page.waitForTimeout(700); // the compact shrink and any shift have settled
+      expect(await hidden(page)).toBe(true);
+      await page.mouse.wheel(0, -80);
+      await expect.poll(() => hidden(page), { timeout: 5000 }).toBe(false);
+    }
+  });
+
+// SC-NAV-43 mobile recheck: an early scroll while the page is still loading, and a height-only resize (address bar), keep the bar
+// hidden; a width change reveals it.
+test('390: early scroll hides, a height-only resize keeps it hidden, a width change reveals', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.mouse.wheel(0, 930);
+  await expect.poll(() => hidden(page), { timeout: 8000 }).toBe(true);
+  await page.setViewportSize({ width: 390, height: 860 });
+  await page.waitForTimeout(500);
+  expect(await hidden(page)).toBe(true);
+  await page.setViewportSize({ width: 800, height: 390 });
+  await expect.poll(() => hidden(page)).toBe(false);
+});

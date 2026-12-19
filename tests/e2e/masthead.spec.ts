@@ -40,14 +40,15 @@ for (const w of [390, 820, 1440]) {
     expect(brand.ink).toBe('rgb(255, 255, 255)');
     await page.mouse.wheel(0, 900);
     await expect(page.locator('.site-header')).toHaveAttribute('data-compact', '');
-    await page.waitForTimeout(250);
-    expect(
-      (await rect(page, '.site-header')).top,
-      'hidden on a deliberate scroll down',
-    ).toBeLessThan(0);
+    await expect
+      .poll(async () => (await rect(page, '.site-header')).top, {
+        message: 'hidden on a deliberate scroll down',
+      })
+      .toBeLessThan(0);
     await page.mouse.wheel(0, -60);
-    await page.waitForTimeout(350);
-    expect((await rect(page, '.site-header')).top, 'back on a scroll up').toBe(0);
+    await expect
+      .poll(async () => (await rect(page, '.site-header')).top, { message: 'back on a scroll up' })
+      .toBe(0);
     expect(await bg(page)).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
     await page.mouse.wheel(0, -3000);
     await expect(page.locator('.site-header')).not.toHaveAttribute('data-compact', '');
@@ -69,8 +70,7 @@ for (const w of [390, 1440])
       .poll(async () => (await rect(page, '.site-header')).top, { message: 'hides on scroll down' })
       .toBeLessThan(0);
     await page.mouse.wheel(0, -60);
-    await page.waitForTimeout(350);
-    expect((await rect(page, '.site-header')).top).toBe(0);
+    await expect.poll(async () => (await rect(page, '.site-header')).top).toBe(0);
   });
 
 test('opening the phone menu over the hero makes the bar solid and readable', async ({ page }) => {

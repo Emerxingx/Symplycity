@@ -81,5 +81,11 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Tab') show();
   });
-  window.addEventListener('resize', show);
+  var wide = innerWidth;
+  window.addEventListener('resize', function () {
+    /* A phone's address bar sliding away resizes only the height; that must not re-reveal the bar. A width change (rotation, window) does. */
+    if (innerWidth !== wide) show();
+    wide = innerWidth;
+    last = window.scrollY;
+  });
 })();
