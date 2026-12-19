@@ -154,7 +154,10 @@
   --brand-y: currentcolor;
 
   display: grid;
-  min-height: min(82vh, 52rem);
+
+  /* A full first viewport, including under the overlay header; 100vh is the fallback and the hero still grows under zoom. */
+  min-height: 100vh;
+  min-height: 100svh;
   color: var(--color-text-inverse);
 }
 
@@ -180,6 +183,7 @@
 .hc-hero-full h1 {
   max-width: 16em;
   margin-inline: auto;
+  font-size: clamp(2.25rem, 1.1rem + 2.9vw, 4.25rem);
   color: var(--color-text-inverse);
   text-align: center;
   text-wrap: balance;

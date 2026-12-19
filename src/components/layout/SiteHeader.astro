@@ -428,9 +428,7 @@ const motionAt = entries.findIndex((e) => e.items?.length);
   /* The approved red Ys would vanish on a dark frame, so over the video they keep their colour and gain a soft light halo. */
   .site-header[data-overlay]:not([data-compact], [data-menu-open]) :global(.brand-y),
   .site-header[data-overlay]:not([data-compact], [data-menu-open]) :global(.tagline-y) {
-    text-shadow:
-      0 0 0.1em var(--white),
-      0 0 0.3em var(--white);
+    text-shadow: 0 0 0.12em var(--white);
   }
 
   .site-header[data-overlay]:not([data-compact], [data-menu-open]) .pn-menu {
@@ -540,14 +538,28 @@ const motionAt = entries.findIndex((e) => e.items?.length);
       padding-top: 0;
     }
 
+    /* One red action: the label and its chevron are a single split button, so the caret is never detached (SC-HERO-34). */
     .pn-item[data-action] .pn-top {
       min-height: 2.5rem;
-      padding-inline: var(--space-4);
+      padding-inline: var(--space-4) var(--space-2);
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
     }
 
     .pn-item[data-action] .pn-more {
       display: inline-flex;
+      width: 2.25rem;
+      height: 2.5rem;
       margin-inline-start: 0;
+      border-start-end-radius: var(--radius-control);
+      border-end-end-radius: var(--radius-control);
+      background: var(--color-brand);
+      color: var(--white);
+    }
+
+    .pn-item[data-action] .pn-more:hover,
+    .pn-item[data-action] .pn-more:focus-visible {
+      background: var(--color-link-hover);
     }
 
     .pn-item[data-action] .pn-panel {
