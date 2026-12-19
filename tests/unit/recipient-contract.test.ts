@@ -33,7 +33,9 @@ describe('SC-FORM-14C recipient contract', () => {
   });
   it('the contact and publisher enquiry handler mails the same constant, never a request value', () => {
     expect(enquiry).toMatch(/const ENQ_HQ_EMAIL = 'info@emerxing\.com';/);
+    // Delivery goes through enq_deliver, which takes no recipient argument and always mails the constant (SC-CONTACT-37 MAIL).
     expect(enquiry).toMatch(/mail\(ENQ_HQ_EMAIL,/);
+    expect(enquiry).not.toMatch(/function enq_deliver\([^)]*\$to/);
     expect(enquiry).not.toMatch(/mail\(\$/);
   });
   it('a stored lead whose mail failed still gets the thanks page, and nothing is stored AND unmailed only on the send-error path (so receipt copy must not claim delivery)', () => {

@@ -45,6 +45,14 @@
       return;
     }
     box.hidden = true;
+    if (form.hasAttribute('data-preview')) {
+      // A preview is not connected to the mail handler: never post, say so plainly.
+      e.preventDefault();
+      const n = document.getElementById('enquiry-preview-note');
+      n.hidden = false;
+      n.focus();
+      return;
+    }
     form.dataset.sending = '1';
     btn.setAttribute('aria-disabled', 'true');
     btn.textContent = 'Sending…';

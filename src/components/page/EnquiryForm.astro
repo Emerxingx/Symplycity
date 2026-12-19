@@ -6,7 +6,7 @@
 // No JavaScript: the browser's own validation runs first. The honeypot field is hidden from people.
 import '../../styles/forms.css';
 import '../../styles/forms-panel.css';
-import { devOnly } from '../../lib/dev-only';
+import { formAvailable, handlerVerified } from '../../lib/enquiry-gate';
 import { site } from '../../lib/site';
 
 export interface Field {
@@ -78,7 +78,7 @@ for (let i = 0; i < main.length; i++) {
 }
 ---
 
-{!devOnly() && (
+{!formAvailable() && (
   <div class="enquiry">
     <h2>{heading}</h2>
     <p>
@@ -87,12 +87,13 @@ for (let i = 0; i < main.length; i++) {
     </p>
   </div>
 )}
-{devOnly() && (
+{formAvailable() && (
   <form
     class:list={['enquiry', 'sc-form', { 'is-line': line, 'is-panel': panel }]}
     id="enquiry-form"
-    action="/api/enquiry.php"
+    action={handlerVerified() ? '/api/enquiry.php' : returnPath}
     method="post"
+    data-preview={handlerVerified() ? undefined : ''}
   >
     <h2 class:list={{ 'visually-hidden': line }}>{heading}</h2>
     {intro && <p class="form-intro">{intro}</p>}
@@ -187,6 +188,12 @@ for (let i = 0; i < main.length; i++) {
     <button class="cta" type="submit">
       Submit
     </button>
+    {!handlerVerified() && (
+      <p class="notice" id="enquiry-preview-note" role="status" tabindex="-1" hidden>
+        Preview only: this form is not connected to email yet, so nothing was sent. Please email{' '}
+        <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
+      </p>
+    )}
   </form>
 )}
 

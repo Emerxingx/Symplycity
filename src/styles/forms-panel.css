@@ -127,6 +127,7 @@
 .sc-form.is-panel .cta:hover {
   border-color: var(--color-link-hover);
   background: var(--color-link-hover);
+  color: var(--white);
 }
 
 @container (width < 30rem) {

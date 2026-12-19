@@ -21,7 +21,7 @@ describe('api/enquiry.php (static checks; NOT a runtime test)', () => {
   it('never says thanks when nothing was stored or sent', () => {
     expect(php).toContain('if (!$stored && !$sent)');
     expect(php.indexOf('if (!$stored && !$sent)')).toBeLessThan(
-      php.lastIndexOf("enq_redirect('/enquiry/thanks/')"),
+      php.lastIndexOf("enq_redirect($sent ? '/enquiry/thanks/' : '/enquiry/saved/')"),
     );
   });
   it('validates server side with a 422 and no redirect to thanks', () => {
@@ -29,9 +29,12 @@ describe('api/enquiry.php (static checks; NOT a runtime test)', () => {
     expect(php).toContain('privacy consent is required');
   });
   it('shows the thanks page once, only after the enquiry was stored or mailed', () => {
-    const thanks = [...php.matchAll(/enq_redirect\('\/enquiry\/thanks\/'\)/g)];
-    expect(thanks).toHaveLength(1);
-    expect(thanks[0]!.index).toBeGreaterThan(php.indexOf('if (!$stored && !$sent)'));
+    const done = [
+      ...php.matchAll(/enq_redirect\(\$sent \? '\/enquiry\/thanks\/' : '\/enquiry\/saved\/'\)/g),
+    ];
+    expect(done).toHaveLength(1);
+    expect(done[0]!.index).toBeGreaterThan(php.indexOf('if (!$stored && !$sent)'));
+    expect(php.match(/enq_redirect\('\/enquiry\/thanks\//g)).toBeNull();
   });
   it('answers bot trap, link filter and rate limit with a page that says nothing was sent', () => {
     for (const marker of [
@@ -46,7 +49,9 @@ describe('api/enquiry.php (static checks; NOT a runtime test)', () => {
   });
   it('only redirects to fixed paths (no open redirect)', () => {
     for (const m of php.matchAll(/enq_redirect\(([^)]*)\)/g))
-      expect(m[1]).toMatch(/^'\/enquiry\/thanks\/'$|^string \$path$/);
+      expect(m[1]).toMatch(
+        /^'\/enquiry\/thanks\/'$|^string \$path$|^\$sent \? '\/enquiry\/thanks\/' : '\/enquiry\/saved\/'$/,
+      );
     expect(php).toContain("'/become-a-publisher/' : '/contact/'");
   });
   it('matches the form field ids', () => {

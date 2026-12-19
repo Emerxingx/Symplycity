@@ -1,0 +1,21 @@
+---
+// /enquiry/saved/: where api/enquiry.php sends a visitor when the enquiry was STORED but the mail system refused the notification
+// (it is queued for retry). It says exactly that: saved, team not yet emailed. noindex, outside the sitemap.
+import PageHero from '../../../components/page/PageHero.astro';
+import Base from '../../../layouts/Base.astro';
+import { NOINDEX_PAGES } from '../../../lib/seo';
+import { site } from '../../../lib/site';
+
+const page = NOINDEX_PAGES.enquirySaved;
+---
+
+<Base page={page} graph={[]} noindex wide>
+  <PageHero band="contact" kicker="Saved">
+    <Fragment slot="title">Your message is saved.</Fragment>
+    <Fragment slot="lede">
+      We have kept your message, but the email to our team has not gone out yet and will be tried
+      again. If it is urgent, please email{' '}
+      <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
+    </Fragment>
+  </PageHero>
+</Base>

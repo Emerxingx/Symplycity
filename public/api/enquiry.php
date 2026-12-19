@@ -6,6 +6,11 @@
 // Server-only settings live in ~/symplycity-private/config.php (never in git; shared with lead.php):
 //   <?php return ['salt' => '<40+ random characters>'];
 // Enquiries and rate-limit files: ~/symplycity-private/{enquiries,ratelimit}/ (staging/ off production).
+// Delivery (SC-CONTACT-37 MAIL): three honest outcomes. (1) stored and handed to the mail system: /enquiry/thanks/. (2) stored but the mail
+// system refused it: the message is queued in <data>/outbox/ for server/enquiry-retry.php (cron, CLI only) and the visitor sees
+// /enquiry/saved/, which says the team has not been emailed yet. (3) neither: an error page, never thanks. A mail() success means the
+// local mail system accepted it, not that an inbox received it. config.php may set 'mail_transport' to 'file' (write .eml files under
+// <data>/mailtest/, no mail leaves the server) or 'fail' (always refuse, to test the queue); a request can never choose it.
 // STATUS: written without a PHP runtime available; NOT YET TESTED. See docs/runbooks/enquiry-handler.md.
 declare(strict_types=1);
 
@@ -105,6 +110,20 @@ function enq_private_dir(): ?string
 function enq_clean_header(string $v): string
 {
     return mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]+/', ' ', $v) ?? ''), 0, 200, 'UTF-8');
+}
+
+/** Hand one message to the mail system, or to a test transport chosen only by the server's config.php. true = accepted (not 'in an inbox'). */
+function enq_deliver(string $transport, string $data, string $id, string $subject, string $body, array $headers): bool
+{
+    if ($transport === 'fail') {
+        return false;
+    }
+    if ($transport === 'file') {
+        @mkdir("$data/mailtest", 0700);
+        $eml = "To: " . ENQ_HQ_EMAIL . "\r\nSubject: $subject\r\n" . implode("\r\n", array_map(fn($k, $v) => "$k: $v", array_keys($headers), $headers)) . "\r\n\r\n$body";
+        return file_put_contents("$data/mailtest/$id.eml", $eml, LOCK_EX) !== false;
+    }
+    return mail(ENQ_HQ_EMAIL, $subject, $body, $headers, '-f' . ENQ_ENVELOPE);
 }
 
 function enq_throttled(string $dir, string $salt, int $now): bool
@@ -225,7 +244,8 @@ if (enq_throttled($data, $salt, $now)) {
 // 5. Store first (one JSON line, mode 0600), then mail.
 @mkdir("$data/enquiries", 0700);
 $file = "$data/enquiries/" . gmdate('Y-m', $now) . '.jsonl';
-$record = ['at' => gmdate('c', $now), 'kind' => $kind] + array_diff_key($clean, ['kind' => 1, 'return' => 1, 'privacy' => 1]);
+$id = bin2hex(random_bytes(8)); // the reference shared by the stored line, the mail and any queued retry (one message, never two)
+$record = ['id' => $id, 'at' => gmdate('c', $now), 'kind' => $kind] + array_diff_key($clean, ['kind' => 1, 'return' => 1, 'privacy' => 1]);
 $stored = file_put_contents($file, json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX) !== false;
 @chmod($file, 0600);
 $cutoff = gmdate('Y-m', strtotime('-' . ENQ_KEEP_MONTHS . ' months', $now));
@@ -239,24 +259,38 @@ $subject = ($staging ? '[STAGING] ' : '') . ($kind === 'publisher' ? 'Publisher 
     . enq_clean_header($kind === 'publisher' ? $clean['city'] : $clean['enquiry_type'] . (($clean['community'] ?? '') !== '' ? ' (' . $clean['community'] . ')' : ''));
 $lines = [$kind === 'publisher' ? 'Someone is interested in publishing SymplyCity in their city.' : 'A message from the Contact Us form.', ''];
 foreach ($record as $k => $v) {
-    if ($k !== 'at' && $k !== 'kind' && $v !== '') {
+    if ($k !== 'id' && $k !== 'at' && $k !== 'kind' && $v !== '') {
         $lines[] = ucfirst(str_replace('_', ' ', $k)) . ': ' . $v;
     }
 }
 $lines[] = '';
+$lines[] = 'Reference: ' . $id;
 $lines[] = 'Reply to this email to answer them directly.';
 $headers = [
     'From' => ENQ_FROM,
     'Reply-To' => enq_clean_header($clean['email']),
     'MIME-Version' => '1.0',
     'Content-Type' => 'text/plain; charset=UTF-8',
+    'Message-ID' => '<' . $id . '@enquiry.symplycity.com>', // a retry reuses it, so a duplicate is recognisable
 ];
-$sent = mail(ENQ_HQ_EMAIL, mb_encode_mimeheader($subject, 'UTF-8'), implode("\r\n", $lines) . "\r\n", $headers, '-f' . ENQ_ENVELOPE);
+$body = implode("\r\n", $lines) . "\r\n";
+$transport = is_array($config) ? (string) ($config['mail_transport'] ?? 'mail') : 'mail';
+$sent = enq_deliver($transport, $data, $id, mb_encode_mimeheader($subject, 'UTF-8'), $body, $headers);
 if (!$sent) {
-    error_log('symplycity enquiry: mail() failed' . ($stored ? ' (stored)' : ' (NOT stored)'));
+    error_log('symplycity enquiry: mail refused' . ($stored ? ' (stored, queued for retry)' : ' (NOT stored)'));
+    if ($stored) {
+        // Durable queue: one file per message, mode 0600, picked up by server/enquiry-retry.php. Nothing here says the team was emailed.
+        @mkdir("$data/outbox", 0700);
+        $job = ['id' => $id, 'mail_subject' => mb_encode_mimeheader($subject, 'UTF-8'), 'body' => $body, 'headers' => $headers, 'attempts' => 1, 'queued' => gmdate('c', $now)];
+        $queued = @file_put_contents("$data/outbox/$id.json", json_encode($job, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX) !== false;
+        @chmod("$data/outbox/$id.json", 0600);
+        if (!$queued) {
+            error_log('symplycity enquiry: could not queue the notification; it is only in the enquiries file');
+        }
+    }
 }
 if (!$stored && !$sent) {
     // Nothing was kept and nothing was sent: never say thanks.
     enq_page(500, 'We could not take your message', '<p>Please email <a href="mailto:' . ENQ_HQ_EMAIL . '">' . ENQ_HQ_EMAIL . '</a> instead.</p>');
 }
-enq_redirect('/enquiry/thanks/');
+enq_redirect($sent ? '/enquiry/thanks/' : '/enquiry/saved/');
