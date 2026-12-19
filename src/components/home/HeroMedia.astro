@@ -15,6 +15,9 @@ const sizes = split
   ? '(width < 48em) 100vw, (width < 64em) 120rem, 220vw'
   : '(width < 48em) 100vw, (width < 64em) 120rem, 100vw';
 const video = hero.video;
+// SC-HERO-42: the owner-approved 30 s cut, local dev preview only (never rendered by a build). ?hero=classic switches back to the old loop.
+const cut = import.meta.env.DEV;
+const CUT = '/dev-only/hero-cut42/';
 ---
 
 <div class="hv" data-hero-video>
@@ -25,9 +28,19 @@ const video = hero.video;
     sizes={sizes}
     priority
   />
+  {cut && (
+    <picture class="hv-cut">
+      <source media="(width < 48em)" srcset={CUT + 'phone-poster.jpg'} />
+      <img src={CUT + 'desktop-poster.jpg'} alt="" width="1920" height="1080" decoding="async" />
+    </picture>
+  )}
   {video && (
     <video
       class="hv-video"
+      data-desktop={cut ? CUT + 'desktop.mp4' : undefined}
+      data-phone={cut ? CUT + 'phone-720.mp4' : undefined}
+      data-c-mp4={cut ? video.mp4 : undefined}
+      data-c-webm={cut ? video.webm : undefined}
       muted
       loop
       playsinline
@@ -36,8 +49,8 @@ const video = hero.video;
       aria-label={video.description}
       poster={undefined}
     >
-      {video.webm && <source src={video.webm} type="video/webm" />}
-      {video.mp4 && <source src={video.mp4} type="video/mp4" />}
+      {!cut && video.webm && <source src={video.webm} type="video/webm" />}
+      {!cut && video.mp4 && <source src={video.mp4} type="video/mp4" />}
     </video>
   )}
   <div class="hv-scrim" aria-hidden="true"></div>

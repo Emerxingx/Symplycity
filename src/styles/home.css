@@ -114,6 +114,12 @@
   opacity: 1;
 }
 
+/* SC-HERO-42 (dev preview): the cut's own poster sits above the still and under the video; the video fades in over it. */
+.hv .hv-cut {
+  position: absolute;
+  inset: 0;
+}
+
 .hv-scrim {
   position: absolute;
   inset: 0;
@@ -204,6 +210,24 @@
 
 .hc-hero-split .hv-scrim {
   display: none;
+}
+
+/* SC-HERO-42 (dev preview): with the cut, the white headline is centred at about 65% of the hero over a gentle navy scrim that keeps faces legible. */
+.hc-hero-full:has(.hv-cut) .hv-scrim {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--ocean-900) 55%, transparent),
+    color-mix(in srgb, var(--ocean-900) 18%, transparent) 30%,
+    color-mix(in srgb, var(--ocean-900) 30%, transparent) 65%,
+    color-mix(in srgb, var(--ocean-900) 50%, transparent)
+  );
+}
+
+.hc-hero-full:has(.hv-cut) .hc-hero-grid {
+  align-self: start;
+  padding-block: 0;
+  margin-block-start: 65svh;
+  transform: translateY(-50%);
 }
 
 /* --- Magazine rail ---------------------------------------------------------------------------- */

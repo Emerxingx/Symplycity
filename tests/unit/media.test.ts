@@ -42,8 +42,9 @@ function parseCsv(text: string): string[][] {
     });
 }
 
-// public/editions holds the edition PDFs (A13), not web images, so it is the one folder skipped.
-const SKIP = new Set(['public/editions']);
+// public/editions holds the edition PDFs (A13), not web images; public/dev-only holds private review assets (SC-HERO-42, listed in docs/media/PREVIEW-MEDIA.md,
+// refused by the production dist audit). Those are the two folders skipped.
+const SKIP = new Set(['public/editions', 'public/dev-only']);
 
 function walk(dir: string): string[] {
   if (!existsSync(dir) || SKIP.has(dir.split(sep).join('/'))) return [];

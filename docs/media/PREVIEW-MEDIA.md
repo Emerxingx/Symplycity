@@ -37,3 +37,7 @@ previews only: a production build fails while any is in use. CC BY and CC BY-SA 
 - The open-magazine and magazine-stack photos show another publisher's pages and title: replace with our own printed magazine.
 - The cafe, market and pumpkin pictures and the river footage are not from Maple Ridge or Pitt Meadows; story cards say "Illustrative photo".
 - Magazine covers and reader pages are still placeholders: publication rights and releases for the originals are not established.
+
+## SC-HERO-42 private hero cut (dev preview only)
+
+Files in `public/dev-only/hero-cut42/` (desktop.mp4, phone-720.mp4, desktop-poster.jpg, phone-poster.jpg): the owner-authorised 30 s silent cut produced by Codex in `coordination/SC-HERO-VIDEO-REVIEW/cut42`, copied unchanged. Rendered only by `astro dev` (`import.meta.env.DEV`); `?hero=classic` shows the previous loop. Origin, licence and releases (including minors) are unverified, the cover shown is an illustration with no claim of readership or locality, and the dist audit fails any production build that contains `dev-only`. Owner review and rights clearance are required before any public use.

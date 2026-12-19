@@ -30,6 +30,21 @@
     root.classList.toggle('is-playing', playing);
   }
 
+  var d = video.dataset;
+  if (d.desktop) {
+    /* SC-HERO-42 dev preview: the 30 s cut by default, the old loop with ?hero=classic. */
+    if (/[?&]hero=classic/.test(location.search)) {
+      var c = root.querySelector('.hv-cut');
+      if (c) c.remove();
+      video.innerHTML =
+        '<source src="' +
+        d.cWebm +
+        '" type="video/webm"><source src="' +
+        d.cMp4 +
+        '" type="video/mp4">';
+    } else video.src = matchMedia('(max-width: 47.99em)').matches ? d.phone : d.desktop;
+  }
+
   video.preload = 'auto';
   video.load();
   var started = video.play();

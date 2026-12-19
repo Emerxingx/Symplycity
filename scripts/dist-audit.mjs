@@ -102,6 +102,10 @@ const noindexOnly = new Set(urls.noindex ?? []);
 // Review pages built outside production only (/design-system/): noindex, never in a production dist.
 for (const p of urls.devOnly ?? []) if (!production) noindexOnly.add(p);
 
+// SC-HERO-42: the private hero cut lives in public/dev-only and must never reach a production build.
+if (production && existsSync(join(DIST, 'dev-only')))
+  report('urls', '/dev-only/', 'private review assets (hero cut) are in a production build');
+
 for (const p of [...listed, ...noindexOnly]) {
   if (!built.has(p)) report('urls', p, 'listed in urls.json but not built');
 }
