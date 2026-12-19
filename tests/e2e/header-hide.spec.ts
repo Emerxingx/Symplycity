@@ -148,3 +148,22 @@ test('390: early scroll hides, a height-only resize keeps it hidden, a width cha
   await page.setViewportSize({ width: 800, height: 390 });
   await expect.poll(() => hidden(page)).toBe(false);
 });
+
+// SC-NAV-43-R2: after down, a small up and Home, the page must settle at exactly 0 (the compact bar growing back must not
+// leave a residual scroll offset through scroll anchoring).
+for (const [path, dy] of [
+  ['/contact/', 200],
+  ['/about/', 470],
+] as const)
+  test(`${path} at 1440: wheel +${dy}, -100, Home settles at scrollY 0`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(path);
+    await page.mouse.move(160, 370);
+    await page.mouse.wheel(0, dy);
+    await expect.poll(() => hidden(page)).toBe(true);
+    await page.mouse.wheel(0, -100);
+    await expect.poll(() => hidden(page)).toBe(false);
+    await page.keyboard.press('Home');
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  });

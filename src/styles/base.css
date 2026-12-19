@@ -145,6 +145,9 @@ html {
   color-scheme: light;
   text-size-adjust: 100%;
   scroll-padding-top: 6rem;
+
+  /* The sticky masthead changes height (77 to 61 px compact), and anchoring would turn that into a residual scroll offset at the top (SC-NAV-43-R2). */
+  overflow-anchor: none;
 }
 
 /* The masthead is sticky at every width (73 px on phones and tablets, up to 82 px on desktop), so anchors and keyboard focus must not
