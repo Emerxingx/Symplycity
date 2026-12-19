@@ -86,8 +86,15 @@ describe('quarter-only rail entries', () => {
       const e = x as Entry;
       expect(e.edition_type).toBe('annual');
       expect(e.preview).toBe(true);
-      expect(e.cover?.src).toMatch(/^dev-placeholder\/dev-ph-annual-[a-z]+-2027\.svg$/);
-      expect(e.cover?.decorative).toBe(true); // the text beside it carries the meaning, so no duplicate announcement
+      if (x.title === 'Langley') {
+        // SC-LANGLEY-16: the owner's own photograph (IMG_1400) on the approved annual layout, with a real description
+        expect(e.cover?.src).toBe('promo/langley-2027-annual-promo-cover.jpg');
+        expect(e.cover?.decorative).toBe(false);
+        expect(e.cover?.alt).toMatch(/Langley Annual City Edition 2027, coming soon/);
+      } else {
+        expect(e.cover?.src).toMatch(/^dev-placeholder\/dev-ph-annual-[a-z]+-2027\.svg$/);
+        expect(e.cover?.decorative).toBe(true); // the text beside it carries the meaning, so no duplicate announcement
+      }
     }
     const srcs = home.rail.editions.flatMap((e) => ('cover' in e && e.cover ? [e.cover.src] : []));
     expect(new Set(srcs).size).toBe(srcs.length); // distinct artwork, never a duplicated cover

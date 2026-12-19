@@ -86,10 +86,10 @@
         "edition_type": "annual",
         "preview": true,
         "cover": {
-          "src": "dev-placeholder/dev-ph-annual-langley-2027.svg",
-          "alt": "",
-          "decorative": true,
-          "focus": "centre"
+          "src": "promo/langley-2027-annual-promo-cover.jpg",
+          "alt": "Promotional cover, Langley Annual City Edition 2027, coming soon: a brick mixed-use street on a wet day",
+          "decorative": false,
+          "focus": "top"
         }
       },
       {

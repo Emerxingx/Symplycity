@@ -9,7 +9,7 @@ Every dev-only placeholder, and what replaces it. A production build fails while
 | dev-ph-hero-16x9.jpg, dev-ph-hero-4x5.jpg | homepage hero and video poster | local scene, people-free or with releases | 1920x1080 + 1080x1350 crop | IMG_9020, IMG_9393 |
 | public/media/video/dev-hero-loop.webm | hero video | approved 15-30 s footage, MP4 + WebM | 1080p, muted, under 6 MB each | none yet (see HERO-VIDEO-BRIEF.md) |
 | dev-ph-cover-maple-meadows-2701.jpg | rail: first Maple Meadows edition | the printed January 2027 cover | 1200x1600 | not yet printed |
-| dev-ph-annual-langley-2027.svg, dev-ph-annual-coquitlam-2027.svg | rail: Langley and Coquitlam Annual City Edition 2027 preview tiles (marked Preview) | approved, location-verified owner photography or final artwork; set it as the card's cover in the CMS (Homepage > Magazine rail), no template edit | 1200x1550 (17:22) | none yet |
+| dev-ph-annual-coquitlam-2027.svg | rail: Coquitlam Annual City Edition 2027 preview tile (marked Preview). Langley was replaced on Dec 18 by promo/langley-2027-annual-promo-cover.jpg (IMG_1400, SC-LANGLEY-16) | approved, location-verified owner photography or final artwork; set it as the card's cover in the CMS (Homepage > Magazine rail), no template edit | 1200x1550 (17:22) | none yet |
 | dev-ph-cover-albion-life-2611.jpg, ...-2610.jpg | rail: Albion Life archive | printed covers, with release for people on them | 1200x1600 | blocked: releases |
 | dev-ph-panel-readers/business/publishers-4x5.jpg | three audience panels | one cleared photo each | 1200x1500 | IMG_9023, IMG_9443, IMG_9440 |
 | dev-ph-feature-split-4x5.jpg | Introducing Maple Meadows | Maple Ridge or Pitt Meadows scene | 1200x1500 | IMG_9394 |

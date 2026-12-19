@@ -556,5 +556,47 @@
    "bytes": 365193
   },
   "date": "2026-12-16"
+ },
+ "langley-2027-annual-promo-cover": {
+  "source": "IMG_1400.HEIC (owner-supplied, iPhone 2026-12-18), master kept outside the repo and not edited",
+  "script": "scripts/media/annual-promo-langley.mjs",
+  "class": "landscape",
+  "steps": [
+   "none needed by measurement; resized and encoded once"
+  ],
+  "redaction": "6 licence plates and 9 readable shop signs blurred on the full-resolution decode",
+  "photoCrop": "17:22 on the photograph (top 84 px, bottom 84 px of 5712), finished cover not cropped",
+  "before": {
+   "mean": 0.524,
+   "p1": 0,
+   "p99": 230,
+   "clipLow": 0.0183,
+   "clipHigh": 0,
+   "sat": 0.125,
+   "cast": {
+    "r": 1.036,
+    "g": 0.993,
+    "b": 0.971
+   }
+  },
+  "after": {
+   "mean": 0.526,
+   "p1": 0,
+   "p99": 231,
+   "clipLow": 0.0179,
+   "clipHigh": 0,
+   "sat": 0.126,
+   "cast": {
+    "r": 1.037,
+    "g": 0.993,
+    "b": 0.971
+   }
+  },
+  "output": {
+   "width": 2000,
+   "height": 2588
+  },
+  "metadata": "none (GPS and EXIF not carried)",
+  "date": "2026-12-18"
  }
 }
