@@ -140,6 +140,7 @@ const year = now().getUTCFullYear();
 
   .cta-pair {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--gutter);
     max-width: var(--container);
     margin-inline: auto;
@@ -188,7 +189,7 @@ const year = now().getUTCFullYear();
   }
 
   .grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-5) var(--gutter);
     padding-block: var(--space-6) var(--space-5);
   }

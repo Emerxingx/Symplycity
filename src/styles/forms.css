@@ -5,6 +5,7 @@
 .sc-form {
   container-type: inline-size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--form-field-gap);
   width: 100%;
   max-width: var(--form-width);
@@ -34,6 +35,7 @@
 
 .sc-form .field {
   display: grid;
+  min-width: 0; /* a control never sets the form's width: enlarged text must not push the page sideways (SC-BRAND-41-H-R2) */
   gap: var(--form-label-gap);
   align-content: start;
 }
@@ -232,7 +234,7 @@
 
 .sc-form.is-line .cta {
   justify-self: end;
-  min-width: 12rem;
+  min-width: min(12rem, 100%);
 }
 
 @container (width < 30rem) {

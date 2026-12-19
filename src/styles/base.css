@@ -380,6 +380,7 @@ a:hover {
   align-items: center;
   justify-content: center;
   min-height: var(--target-min);
+  max-width: 100%;
   padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-md);
   background: var(--color-action);
@@ -388,7 +389,9 @@ a:hover {
   font-size: var(--text-button);
   font-weight: 600;
   line-height: 1;
+  text-align: center;
   text-decoration: none;
+  overflow-wrap: anywhere;
 
   /* Invisible normally; forced-colors mode paints it, so the button keeps its edge. */
   border: 2px solid transparent;

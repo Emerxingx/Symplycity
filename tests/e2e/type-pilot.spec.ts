@@ -326,3 +326,25 @@ for (const path of [...PILOT, '/contact/'])
           expect(r.brandRight).toBeLessThanOrEqual(r.vw);
         }
       });
+
+// SC-BRAND-41-H-R2 (whole-page reflow): with enlarged text nothing pushes the page sideways, and nothing is hidden to achieve it
+// (no overflow-x on html/body).
+for (const path of [...PILOT, '/faq/', '/contact/', '/maple-meadows/advertise/'])
+  for (const scale of [1.5, 2])
+    for (const w of [320, 390])
+      test(`${path} at ${w} with ${scale * 100}% text: the page does not scroll sideways`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: w, height: 640 });
+        await page.goto(path + '?rail=static');
+        await page.addStyleTag({ content: `html{font-size:${scale * 100}%}` });
+        await page.evaluate(() => document.fonts.ready);
+        const r = await page.evaluate(() => ({
+          over: document.documentElement.scrollWidth - innerWidth,
+          htmlX: getComputedStyle(document.documentElement).overflowX,
+          bodyX: getComputedStyle(document.body).overflowX,
+        }));
+        expect(r.over).toBeLessThanOrEqual(0);
+        expect(r.htmlX).toBe('visible');
+        expect(r.bodyX).toBe('visible');
+      });

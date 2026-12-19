@@ -3,11 +3,13 @@
    artwork, the form below. From 64em: artwork left, heading and form right. DOM order is always head, art, form. */
 .fh-grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   align-items: start;
 }
 
 .fh-head h1 {
+  overflow-wrap: break-word;
   margin-block: var(--space-2) var(--space-3);
   font-size: var(--text-h1);
   line-height: 1.1;
@@ -22,6 +24,7 @@
 
 .fh-art {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-3);
   align-items: center;
   margin: 0;
@@ -39,6 +42,8 @@
 }
 
 .fh-art figcaption {
+  min-width: 0;
+  overflow-wrap: break-word;
   color: var(--color-text-muted);
   font-size: var(--text-small);
 }
