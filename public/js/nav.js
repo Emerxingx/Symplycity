@@ -107,15 +107,20 @@
     closeMores();
     setMenu(false);
   });
-  // A press on another control must not collapse a panel under the pointer (the layout would move before the click lands).
+  // A press must not collapse a panel under the pointer (the layout would move before the click).
   var pressing = false;
   header.addEventListener('pointerdown', function () {
     pressing = true;
   });
+  // Touch moves focus after pointerup but before the click: the press lasts until the click.
+  var release = function () {
+    pressing = false;
+  };
   document.addEventListener('pointerup', function () {
-    setTimeout(function () {
-      pressing = false;
-    }, 0);
+    setTimeout(release, 400);
+  });
+  document.addEventListener('click', function () {
+    setTimeout(release, 0);
   });
   header.addEventListener('focusout', function (e) {
     var to = e.relatedTarget;

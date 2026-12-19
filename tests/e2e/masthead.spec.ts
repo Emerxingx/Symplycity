@@ -185,3 +185,29 @@ test('the tagline stays on one line in the masthead from 320 to 1920 and every Y
     expect(r.ys.length).toBe(6);
   }
 });
+
+// SC-HERO-34: the seal and name group share one centre line with the menu button (phone) or the link row (desktop).
+for (const [w, h] of [
+  [320, 640],
+  [390, 844],
+  [820, 900],
+  [1280, 800],
+  [1440, 900],
+] as const)
+  test(`seal, name and ${w < 1152 ? 'menu button' : 'links'} share a centre line at ${w}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/?rail=static');
+    const centres = await page.evaluate(
+      (menu) => {
+        const c = (s: string) => {
+          const r = document.querySelector(s)!.getBoundingClientRect();
+          return (r.top + r.bottom) / 2;
+        };
+        return [c('.site-header .lockup .seal'), c('.site-header .lockup .text'), c(menu)];
+      },
+      w < 1152 ? '[data-menu-toggle]' : '.primary-nav .pn-top',
+    );
+    for (const v of centres) expect(Math.abs(v - centres[0]!)).toBeLessThanOrEqual(1);
+  });
