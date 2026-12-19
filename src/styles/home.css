@@ -183,7 +183,7 @@
 .hc-hero-full h1 {
   max-width: 16em;
   margin-inline: auto;
-  font-size: clamp(2.25rem, 1.1rem + 2.9vw, 4.25rem);
+  font-size: clamp(2.125rem, 1.1rem + 2.9vw, 3.75rem);
   color: var(--color-text-inverse);
   text-align: center;
   text-wrap: balance;

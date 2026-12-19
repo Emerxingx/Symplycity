@@ -6,6 +6,7 @@ import '../styles/base.css';
 // page.css holds the shared page-architecture classes (pg-section, pg-wrap, pg-covers, pg-channels...). It is loaded here for
 // every page so a page never loses its layout because a component that happened to import it was removed (Dec 18 regression).
 import '../styles/page.css';
+import '../styles/type-pilot.css';
 import serifUrl from '../assets/fonts/source-serif-4-latin-wght-normal.woff2?url';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import SiteHeader from '../components/layout/SiteHeader.astro';
@@ -24,6 +25,8 @@ interface Props {
   wide?: boolean;
 }
 
+// The four routes of the SC-TYPE-39 typography pilot (src/styles/type-pilot.css); every other route keeps the D21 tokens.
+const TYPE_PILOT = new Set(['/', '/about/', '/advertise/', '/become-a-publisher/']);
 const { page, graph, noindex: alwaysNoindex = false, wide = false } = Astro.props;
 const noindex = alwaysNoindex || deployTarget() !== 'production';
 const url = canonical(page.path);
@@ -83,7 +86,7 @@ const ogUrl = canonical(og.path);
       }
     </style>
   </head>
-  <body>
+  <body data-type-pilot={TYPE_PILOT.has(page.path) ? '' : undefined}>
     <SkipLink />
     <SiteHeader path={page.path} />
     <slot name="band" />

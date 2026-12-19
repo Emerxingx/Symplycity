@@ -1,0 +1,20 @@
+/* SC-TYPE-39 (owner approved, Dec 19): typography pilot on four routes only: /, /about/, /advertise/, /become-a-publisher/.
+   Base.astro sets data-type-pilot on <body> for exactly those paths, so every other route keeps the D21 tokens untouched. Source Serif 4
+   stays for headings and editorial copy. The supporting face (navigation, UI, forms, buttons, footer) is DM Sans until a licensed local
+   Poppins file is supplied: then declare its @font-face and set --font-ui below; nothing else changes. No runtime font service. */
+body[data-type-pilot] {
+  /* Commercial and corporate H1 46-52 desktop, 32-36 phone. The Home headline keeps its own clamp in home.css (52-60 / 34-38). */
+  --text-display: clamp(2rem, 1.2rem + 2.6vw, 3.25rem);
+  --text-h1: clamp(2rem, 1.2rem + 2.6vw, 3.25rem);
+
+  /* H2 34-40 desktop, 26-30 phone. H3 24-28 desktop, 21-24 phone. */
+  --text-h2: clamp(1.625rem, 1.1rem + 1.9vw, 2.5rem);
+  --text-h3: clamp(1.3125rem, 1.05rem + 1vw, 1.75rem);
+  --text-card: clamp(1.3125rem, 1.1rem + 0.9vw, 1.5rem);
+  --text-card-featured: clamp(1.4375rem, 1.1rem + 1.2vw, 1.75rem);
+
+  /* Corporate supporting prose 16-18; navigation 15-16 medium. */
+  --text-body: clamp(1rem, 0.9375rem + 0.35vw, 1.125rem);
+  --text-nav: 1rem;
+  --nav-phone-size: 1rem;
+}

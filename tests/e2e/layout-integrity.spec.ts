@@ -89,7 +89,9 @@ for (const [route, expected] of Object.entries(ROUTES)) {
           // Forms: 280-560 px wide, nothing inside wider than the form (internal overflow), and no split child squeezed.
           for (const f of document.querySelectorAll<HTMLElement>('form.sc-form')) {
             const b = f.getBoundingClientRect();
-            if (b.width > 560.5) out.push(`form too wide ${Math.round(b.width)}`);
+            // 560 px for every form except the Contact ink panel (736 px, SC-CONTACT-37).
+            if (b.width > (f.classList.contains('is-panel') ? 736.5 : 560.5))
+              out.push(`form too wide ${Math.round(b.width)}`);
             if (b.width < Math.min(280, vw - 40)) out.push(`form squeezed ${Math.round(b.width)}`);
             if (f.scrollWidth > f.clientWidth + 1)
               out.push(`form internal overflow ${f.scrollWidth}>${f.clientWidth}`);
