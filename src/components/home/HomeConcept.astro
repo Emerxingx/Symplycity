@@ -125,11 +125,7 @@ const full = variant !== 'a';
       {key === 'featured' && (
         <section class="hc-section hc-featured" aria-labelledby="hc-feat">
           <div class="hc-wrap hc-feature-grid">
-            <BlockImage
-              class="hc-feature-img"
-              image={home.featured.image}
-              sizes="(width >= 64em) 40rem, 100vw"
-            />
+            <BlockImage class="hc-feature-img" image={home.featured.image} sizes="100vw" />
             <div class="hc-feature-text">
               <p class="kicker">{home.featured.kicker}</p>
               <h2 id="hc-feat">{home.featured.heading}</h2>
@@ -182,7 +178,6 @@ const full = variant !== 'a';
                   </a>
                   <p class="meta">
                     <time datetime={s.month}>{monthName(s.month)}</time>
-                    {isPlaceholder(s.image.src) && <span> · Illustrative photo</span>}
                   </p>
                 </article>
               ))}
