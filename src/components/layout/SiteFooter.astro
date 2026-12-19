@@ -184,6 +184,7 @@ const year = now().getUTCFullYear();
     font-family: var(--font-ui);
     font-size: 0.875rem;
     line-height: 1.4;
+    container-type: inline-size;
   }
 
   .grid,
@@ -235,6 +236,7 @@ const year = now().getUTCFullYear();
   }
 
   .main .grid nav a {
+    overflow-wrap: anywhere;
     display: inline-flex;
     align-items: center;
     min-height: 1.75rem;
@@ -260,6 +262,14 @@ const year = now().getUTCFullYear();
   .legal address {
     margin: 0;
     font-style: normal;
+  }
+
+  /* Enlarged text or a very narrow window (a 320 px phone at normal size is 20rem and is unchanged): the link columns stack, in the same
+     order, so labels never collide or split inside words (SC-TYPE-39-R2-FOOTER-320). */
+  @container (width < 17rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   @media (width >= 64em) {

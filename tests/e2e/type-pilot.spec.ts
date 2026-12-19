@@ -331,7 +331,16 @@ for (const path of [...PILOT, '/contact/'])
 
 // SC-BRAND-41-H-R2 (whole-page reflow): with enlarged text nothing pushes the page sideways, and nothing is hidden to achieve it
 // (no overflow-x on html/body).
-for (const path of [...PILOT, '/faq/', '/contact/', '/maple-meadows/advertise/'])
+for (const path of [
+  ...PILOT,
+  '/faq/',
+  '/contact/',
+  '/maple-meadows/advertise/',
+  '/maple-meadows/',
+  '/communities/',
+  '/magazines/',
+  '/read/',
+])
   for (const scale of [1.5, 2])
     for (const w of [320, 390])
       test(`${path} at ${w} with ${scale * 100}% text: the page does not scroll sideways`, async ({
@@ -567,4 +576,55 @@ for (const path of [
       expect(r.nav).toContain('Poppins');
       expect(r.ui).toContain('Poppins');
       expect(r.over).toBeLessThanOrEqual(0);
+    });
+
+// SC-TYPE-39-R2-FOOTER-320: the shared footer's link columns never collide or split a word at 150 and 200% text on a narrow phone.
+for (const path of ['/advertise/', '/maple-meadows/', '/about/'])
+  for (const [w, scale] of [
+    [320, 1],
+    [320, 1.5],
+    [320, 2],
+    [390, 2],
+  ] as const)
+    test(`${path} at ${w} with ${scale * 100}% text: footer links do not intersect or split words`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: 740 });
+      await page.goto(path + '?rail=static');
+      await page.addStyleTag({ content: `html{font-size:${scale * 100}%}` });
+      await page.evaluate(() => document.fonts.ready);
+      const r = await page.evaluate(() => {
+        const links = [...document.querySelectorAll('footer .main .grid nav a')] as HTMLElement[];
+        const boxes = links.map((a) => a.getBoundingClientRect());
+        let hits = 0;
+        for (let i = 0; i < boxes.length; i++)
+          for (let j = i + 1; j < boxes.length; j++) {
+            const a = boxes[i]!;
+            const b = boxes[j]!;
+            if (
+              a.left < b.right - 1 &&
+              b.left < a.right - 1 &&
+              a.top < b.bottom - 1 &&
+              b.top < a.bottom - 1
+            )
+              hits++;
+          }
+        let split = 0;
+        for (const a of links) {
+          if (a.querySelector('svg, img')) continue; // icon-only links carry a visually hidden label
+          const cs = getComputedStyle(a);
+          const c = document.createElement('span');
+          c.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${cs.font};letter-spacing:${cs.letterSpacing}`;
+          document.body.append(c);
+          for (const wd of a.textContent!.trim().split(/\s+/)) {
+            c.textContent = wd;
+            if (c.getBoundingClientRect().width > a.getBoundingClientRect().width + 1) split++;
+          }
+          c.remove();
+        }
+        return { hits, split, right: Math.max(...boxes.map((b) => b.right)), vw: innerWidth };
+      });
+      expect(r.hits).toBe(0);
+      expect(r.split).toBe(0);
+      expect(r.right).toBeLessThanOrEqual(r.vw);
     });

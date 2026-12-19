@@ -15,6 +15,7 @@
     var(--text-h1),
     12vw
   ); /* still enlarges with text size, but an intact word fits a narrow viewport (SC-TYPE-39-R2-REFLOW) */
+
   line-height: 1.1;
   letter-spacing: var(--tracking-display);
 }
@@ -201,6 +202,7 @@
 
 .pg-prose {
   max-width: var(--measure);
+  overflow-wrap: break-word; /* a long address or link wraps instead of pushing the page sideways; mailto links stay intact */
 }
 
 /* --- Hero --------------------------------------------------------------------------------------- */
@@ -394,6 +396,7 @@
 /* --- Split: photo and text ---------------------------------------------------------------------- */
 .pg-split {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   align-items: center;
 }
@@ -491,6 +494,7 @@
 /* --- Contact and team cards --------------------------------------------------------------------- */
 .pg-tiles {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--gutter);
   margin: var(--space-6) 0 0;
   padding: 0;
@@ -498,6 +502,7 @@
 }
 
 .pg-tile {
+  min-width: 0;
   margin: 0;
   padding: var(--space-5);
   border: var(--rule-width) solid var(--color-rule);
