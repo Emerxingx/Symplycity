@@ -46,8 +46,10 @@ const others = ALBION_LIFE.editions.filter((e) => e.month !== edition.month);
         <h2 id="s-inside">Inside this edition</h2>
         <p class="pg-prose">{edition.summary}</p>
         <ul class="pg-topics">
-          {edition.topics.map((t) => (
-            <li>{t}</li>
+          {edition.topics.map((t, i) => (
+            <li class="pg-topic" id={`topic-${i + 1}`}>
+              {t}
+            </li>
           ))}
         </ul>
       </div>

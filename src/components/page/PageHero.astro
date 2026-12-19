@@ -20,7 +20,11 @@ const has = (n: string) => Astro.slots.has(n);
 <section class:list={['ph', `ph-${layout}`]} aria-labelledby="page-title">
   {layout !== 'type' && band && (
     <div class="ph-media">
-      <BlockImage image={home.bands[band]} sizes="(width < 64em) max(100vw, 27rem), 100vw" priority />
+      <BlockImage
+        image={home.bands[band]}
+        sizes="(width < 64em) max(100vw, 27rem), 100vw"
+        priority
+      />
       <div class="ph-scrim" aria-hidden="true" />
     </div>
   )}

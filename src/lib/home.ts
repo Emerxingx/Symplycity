@@ -154,7 +154,9 @@ export const homeSchema = z
             headline: text(120),
             month,
             source: text(60),
-            href: z.string().regex(/^\/[a-z0-9/-]*$/),
+            href: z.string().regex(/^\/[a-z0-9/-]*(#[a-z0-9-]+)?$/),
+            /** Visible action when the story has no article of its own: where the reader will land (SC-STORY-20). */
+            action: text(48).optional(),
             image: imageSchema,
           })
           .strict(),

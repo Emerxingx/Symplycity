@@ -477,7 +477,14 @@ export const homeCollection = () => ({
             str('headline', 'Headline'),
             str('month', 'Month (yyyy-mm)', { pattern: ['^\\d{4}-\\d{2}$', 'like 2026-11'] }),
             str('source', 'Where it appeared'),
-            str('href', 'Link', { hint: 'A site path' }),
+            str('href', 'Link', {
+              hint: 'A site path, optionally with #anchor to a line on the page',
+            }),
+            opt(
+              str('action', 'Action line shown under the headline', {
+                hint: 'Say where the link goes when the story has no article of its own, for example In the November 2026 edition. 48 characters or fewer.',
+              }),
+            ),
             homeImage('image', 'Photo (3:2, at least 1600 x 1067)'),
           ],
         },

@@ -141,6 +141,7 @@ const full = variant !== 'a';
                   />
                   <p class="kicker">{lead!.category}</p>
                   <h3>{lead!.headline}</h3>
+                  {lead!.action && <span class="hc-action">{lead!.action}</span>}
                 </a>
                 <p class="meta">
                   <time datetime={lead!.month}>{monthName(lead!.month)}</time> · {lead!.source}
@@ -157,6 +158,7 @@ const full = variant !== 'a';
                     />
                     <p class="kicker">{s.category}</p>
                     <h3>{s.headline}</h3>
+                    {s.action && <span class="hc-action">{s.action}</span>}
                   </a>
                   <p class="meta">
                     <time datetime={s.month}>{monthName(s.month)}</time>

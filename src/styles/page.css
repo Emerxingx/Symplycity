@@ -537,6 +537,13 @@
   margin: 0;
   padding-block: var(--space-3);
   border-top: var(--rule-width) solid var(--color-rule);
+  scroll-margin-block-start: 6rem;
+}
+
+/* A story on the homepage links to its line in the edition's contents (SC-STORY-20): show which one. */
+.pg-topic:target {
+  padding-inline-start: var(--space-3);
+  box-shadow: inset 0.25rem 0 0 var(--color-brand);
 }
 
 .pg-cover {
