@@ -247,6 +247,12 @@ for (const w of [1440, 820, 390, 320])
     expect(r.qy).toEqual(['Y', 'y']);
     expect(r.hy).toEqual(['Y', 'Y']);
     expect(new Set(r.tops).size).toBe(1);
+    const dates = await page.evaluate(() =>
+      [...document.querySelectorAll('.hc-gallery-row > li:not(.is-text) .meta')].map((m) =>
+        Math.round(m.getBoundingClientRect().top),
+      ),
+    );
+    if (w >= 768) expect(new Set(dates).size).toBe(1);
   });
 
 test('The footer lockup returns to Home by click and by Enter, from an internal page and from the scrolled Home', async ({

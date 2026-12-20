@@ -399,3 +399,9 @@ body:has(.home-d) .site-footer .follow a:hover {
 .hc-gal-card.is-text time {
   color: inherit;
 }
+
+/* ALIGN-TEXT-01: on photo cards the link block takes the free height and the date row is pinned to the card's bottom, so dates share one line across wraps. */
+.hc-gal-card:not(.is-text) {
+  grid-template-rows: 1fr auto;
+  align-content: stretch;
+}
