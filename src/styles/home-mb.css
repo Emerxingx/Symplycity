@@ -50,9 +50,22 @@
   font-family: var(--font-ui);
 }
 
+.hc-faq-list summary::after {
+  flex: none;
+  inline-size: 0.75em;
+  text-align: center;
+}
+
 .hc-choose details[open] > summary::after,
 .hc-faq-list details[open] > summary::after {
   content: '\2212';
+}
+
+.hc-faq-list summary {
+  gap: var(--space-1);
+  padding-inline-end: var(
+    --space-1
+  ); /* the indicator never touches the focus outline (gallery0703) */
 }
 
 .hc-choose h3 {
@@ -416,6 +429,18 @@ body:has(.home-d) .site-footer .follow a:hover {
   align-content: stretch;
 }
 
+/* The story link fills its card and its action sits at the foot, just above the date, so actions and dates line up across a row (gallery0703). */
+.hc-gal-card:not(.is-text) .hc-card-link {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+
+.hc-gal-card:not(.is-text) .hc-action {
+  margin-block-start: auto;
+  padding-block-start: var(--space-2);
+}
+
 /* A soft navy radial behind the hero text group lifts the worst bright frames. It lives on a pseudo-element wider and taller than the group and
    fades to nothing at its own edges, so no rectangle shows and the footage is not boxed. */
 .home-d .hc-hero-full .hc-hero-grid {
@@ -464,4 +489,8 @@ body:has(.home-d) .site-footer .follow a:hover {
 
 .hc-gal-card.is-text .kicker {
   letter-spacing: 0;
+}
+
+.hc-gal-card:not(.is-text) .hc-gal-img + .kicker {
+  margin-block-start: var(--space-3);
 }

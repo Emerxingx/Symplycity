@@ -502,3 +502,54 @@ for (const [name, selector] of [
         expect(r.over).toBeLessThanOrEqual(0);
         await ctx.close();
       });
+
+// gallery0703: FAQ summaries keep their +/- indicator inside the box with no overflow (also with doubled text); photo cards in a row share the
+// action and date lines, and the category label never touches the photo.
+for (const [w, size] of [
+  [320, '200%'],
+  [390, '200%'],
+  [320, '100%'],
+  [820, '100%'],
+] as const)
+  test(`Home FAQ at ${w} px (${size} text): no summary overflows its box`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: 740 });
+    await page.goto('/');
+    await page.addStyleTag({ content: `html{font-size:${size}}` });
+    const over = await page.evaluate(() =>
+      [...document.querySelectorAll('.hc-faq-list summary')].map(
+        (s) => s.scrollWidth - s.clientWidth,
+      ),
+    );
+    expect(over.length).toBe(5);
+    expect(Math.max(...over)).toBeLessThanOrEqual(0);
+  });
+
+for (const w of [820, 1024, 1440, 1920])
+  test(`Home gallery at ${w} px: photo cards share the action and date lines; label clear of the photo`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto('/?rail=static');
+    const r = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll('.hc-gal-card:not(.is-text)')];
+      const top = (c: Element, s: string) =>
+        Math.round(c.querySelector(s)!.getBoundingClientRect().top);
+      const gap = cards.map(
+        (c) =>
+          c.querySelector('.kicker')!.getBoundingClientRect().top -
+          c.querySelector('.hc-gal-img img')!.getBoundingClientRect().bottom,
+      );
+      return {
+        n: cards.length,
+        action: cards.map((c) => top(c, '.hc-action')),
+        meta: cards.map((c) => top(c, '.meta')),
+        gap,
+        over: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    expect(r.n).toBeGreaterThanOrEqual(2);
+    expect(new Set(r.action).size).toBe(1);
+    expect(new Set(r.meta).size).toBe(1);
+    expect(Math.min(...r.gap)).toBeGreaterThanOrEqual(8);
+    expect(r.over).toBeLessThanOrEqual(0);
+  });
