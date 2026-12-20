@@ -405,3 +405,13 @@ body:has(.home-d) .site-footer .follow a:hover {
   grid-template-rows: 1fr auto;
   align-content: stretch;
 }
+
+/* Hero: the text group is centred on the viewport (equal space above and below, under the floating masthead), as in the reference. */
+.home-d .hc-hero-full:not(:has(.hv-cut)) .hc-hero-grid {
+  padding-block: calc(var(--header-reserve) + var(--space-6));
+}
+
+/* With the dev cut the group is placed at 65svh by the SC-HERO-42 rule; Home centres it on the viewport, a touch above the middle, and never closer to the masthead than half its height. */
+.home-d .hc-hero-full:has(.hv-cut) .hc-hero-grid {
+  margin-block-start: max(52svh, calc(var(--header-reserve) + 8rem));
+}

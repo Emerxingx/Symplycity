@@ -267,3 +267,34 @@ test('The footer lockup returns to Home by click and by Enter, from an internal 
   await Promise.all([page.waitForURL(/\/$/), page.keyboard.press('Enter')]);
   await expect(page.locator('h1')).toBeVisible();
 });
+
+// Hero text group is centred on the viewport (within 5 percent of its height, or 32 px on a short landscape where the masthead clearance wins) and clears the masthead, at every Home width and a short landscape.
+for (const [w, h] of [
+  [1440, 900],
+  [1024, 768],
+  [820, 1000],
+  [390, 844],
+  [320, 740],
+  [667, 375],
+] as const)
+  test(`Home hero at ${w}x${h}: text group is optically centred and clear of the masthead`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/?rail=static');
+    const g = await page.evaluate(() => {
+      const a = document.querySelector('.hc-hero h1')!.getBoundingClientRect();
+      const c = document.querySelector('.hc-hero-action')!.getBoundingClientRect();
+      const hd = document.querySelector('.site-header')!.getBoundingClientRect();
+      return {
+        centre: (a.top + c.bottom) / 2,
+        top: a.top,
+        header: hd.bottom,
+        over: document.documentElement.scrollWidth - innerWidth,
+        vh: innerHeight,
+      };
+    });
+    expect(Math.abs(g.centre - g.vh / 2)).toBeLessThanOrEqual(Math.max(g.vh * 0.05, 32));
+    expect(g.top).toBeGreaterThanOrEqual(g.header);
+    expect(g.over).toBeLessThanOrEqual(0);
+  });
