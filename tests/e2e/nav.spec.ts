@@ -486,3 +486,52 @@ test('the footer story card asks for a community on corporate pages and goes dir
     await expect(a, path).toHaveAttribute('href', href);
   }
 });
+
+// menu0418: the open phone panel is the rest of the screen under the real (possibly wrapped) brand row, and Tab and Shift+Tab bring every
+// focused item fully into view, on Home and on an interior page, with enlarged text and on a short landscape phone.
+for (const path of ['/', '/about/'])
+  for (const [w, h, size] of [
+    [320, 740, '200%'],
+    [320, 740, '100%'],
+    [390, 844, '150%'],
+    [820, 390, '100%'],
+    [667, 375, '100%'],
+  ] as const)
+    test(`phone menu on ${path} at ${w}x${h} (${size} text): every focused item is fully in view, forward and back`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await visit(page, path);
+      await page.addStyleTag({ content: `html{font-size:${size}}` });
+      await page.locator('[data-menu-toggle]').click();
+      const out: string[] = [];
+      let n = 0;
+      const check = async (dir: string) => {
+        const r = await page.evaluate(() => {
+          const a = document.activeElement as HTMLElement;
+          if (!a || !a.closest('.site-header')) return null;
+          const q = a.getBoundingClientRect();
+          return {
+            t: (a.textContent ?? '').trim().slice(0, 20),
+            top: q.top,
+            bottom: q.bottom,
+            vh: innerHeight,
+          };
+        });
+        if (r && (r.top < -1 || r.bottom > r.vh + 1)) out.push(`${dir} ${JSON.stringify(r)}`);
+        return r;
+      };
+      for (let i = 0; i < 30; i++) {
+        await page.keyboard.press('Tab');
+        await page.waitForTimeout(150);
+        if (!(await check('fwd'))) break;
+        n++;
+      }
+      for (let i = 0; i < n; i++) {
+        await page.keyboard.press('Shift+Tab');
+        await page.waitForTimeout(150);
+        await check('back');
+      }
+      expect(n).toBeGreaterThanOrEqual(12);
+      expect(out).toEqual([]);
+    });

@@ -357,10 +357,16 @@ const motionAt = entries.findIndex((e) => e.items?.length);
     display: none;
   }
 
+  /* The open phone panel is the rest of the screen under the actual brand row, however tall that is (enlarged text wraps it): nav.js
+     measures where the panel starts and sets --nav-top, so the panel scrolls inside the viewport and Tab and Shift+Tab always bring the
+     focused link fully into view. Without the measurement the fallback is the old 6rem. */
   :global(html.js) .site-header[data-menu-open] .primary-nav {
     display: block;
-    max-height: calc(100vh - 6rem);
+    max-height: calc(100vh - var(--nav-top, 6rem));
+    max-height: calc(100dvh - var(--nav-top, 6rem));
     overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: var(--space-3);
   }
 
   :global(html.js) .pn-panel:not([data-open]) {

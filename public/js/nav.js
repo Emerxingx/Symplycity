@@ -51,11 +51,21 @@
   var setMenu = function (open) {
     if (!toggle) return;
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) header.setAttribute('data-menu-open', '');
-    else {
+    if (open) {
+      header.setAttribute('data-menu-open', '');
+      measure();
+    } else {
       header.removeAttribute('data-menu-open');
       closeMores();
     }
+  };
+  // Where the open phone panel starts, measured from the top of the masthead (the brand row can wrap taller with enlarged text), plus the
+  // masthead's own bottom padding, so the panel's max-height is exactly the rest of the screen.
+  var measure = function () {
+    if (!header.hasAttribute('data-menu-open')) return;
+    var top = nav.getBoundingClientRect().top - header.getBoundingClientRect().top;
+    header.style.setProperty('--nav-top', Math.ceil(top + 16) + 'px');
+    nav.style.removeProperty('max-height');
   };
   var menuOpen = function () {
     return toggle && toggle.getAttribute('aria-expanded') === 'true';
@@ -132,7 +142,9 @@
   });
   window.addEventListener('resize', function () {
     if (toggle && getComputedStyle(toggle).display === 'none') setMenu(false);
+    else measure();
   });
+  nav.addEventListener('focusin', measure);
 })();
 (function () {
   // Desktop compact state (SC-UX-23): the sticky masthead tightens after the first screenful of scrolling, with a little hysteresis.
