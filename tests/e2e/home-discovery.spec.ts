@@ -1020,7 +1020,9 @@ for (const path of ['/contact/', '/become-a-publisher/'])
       await page.goto(path);
       const email = page.locator('input[type=email]').first();
       const err = page.locator('#e-email-error');
-      await expect(email).toHaveAttribute('aria-describedby', /e-email-error/);
+      await expect(email).toHaveAttribute('aria-errormessage', 'e-email-error');
+      // neutral otherwise: the error text is not part of the always-read description
+      expect((await email.getAttribute('aria-describedby')) ?? '').not.toContain('e-email-error');
       await expect(err).toBeHidden();
       await email.fill('not-an-email');
       await email.press('Tab');
@@ -1031,6 +1033,21 @@ for (const path of ['/contact/', '/become-a-publisher/'])
         return g.getBoundingClientRect().right;
       });
       expect(right).toBeLessThanOrEqual(w - 8);
+      // the example address breaks only at the @, never leaving a stranded last letter
+      const lastLine = await err.evaluate((e) => {
+        const n = e.firstChild as Text;
+        const t = n.data;
+        const i = t.indexOf('example.com');
+        const rects = [] as number[];
+        for (let k = i; k < i + 'example.com'.length; k++) {
+          const r = document.createRange();
+          r.setStart(n, k);
+          r.setEnd(n, k + 1);
+          rects.push(Math.round(r.getBoundingClientRect().top));
+        }
+        return new Set(rects).size;
+      });
+      expect(lastLine).toBe(1);
       await email.fill('name@example.com');
       await email.press('Tab');
       await expect(err).toBeHidden();

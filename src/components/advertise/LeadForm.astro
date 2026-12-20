@@ -88,7 +88,7 @@ const fields = [
       <div class="field">
         <label for="email">Email</label>
         <p class="field-error" id="email-error" hidden>
-          Please enter an email address like name@example.com.
+          Please enter a complete email address, such as name@&#8203;example.com.
         </p>
         <input
           id="email"
@@ -97,7 +97,7 @@ const fields = [
           autocomplete="email"
           maxlength="254"
           required
-          aria-describedby="email-error"
+          aria-errormessage="email-error"
         />
       </div>
       <div class="field">

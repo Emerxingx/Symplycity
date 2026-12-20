@@ -62,7 +62,11 @@ const fields: Field[] = given.map((f) =>
 const hasError = (f: Field) => Boolean(f.error && (f.pattern || f.type === 'email'));
 // The hint and, for pattern fields, the inline error are both announced with the control (SC-EXEC-12-TEL).
 const describedby = (f: Field) => {
-  const ids = [f.hint && `e-${f.id}-hint`, hasError(f) && `e-${f.id}-error`].filter(Boolean);
+  // An email field's error is linked with aria-errormessage, so it is read only while the field is invalid; other fields keep it in their description.
+  const ids = [
+    f.hint && `e-${f.id}-hint`,
+    hasError(f) && f.type !== 'email' && `e-${f.id}-error`,
+  ].filter(Boolean);
   return ids.length ? ids.join(' ') : undefined;
 };
 // In the line variant the optional long answers share one disclosure after the short fields.
@@ -161,6 +165,9 @@ for (let i = 0; i < main.length; i++) {
                     placeholder={f.placeholder}
                     inputmode={f.inputmode}
                     aria-describedby={describedby(f)}
+                    aria-errormessage={
+                      f.type === 'email' && hasError(f) ? `e-${f.id}-error` : undefined
+                    }
                   />
                 )}
               </div>
