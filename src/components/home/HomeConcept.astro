@@ -11,6 +11,7 @@ import { longDate, PAGES } from '../../lib/seo';
 import { site } from '../../lib/site';
 import '../../styles/home.css';
 import '../../styles/home-mb.css';
+import BrandY from '../BrandY.astro';
 import BlockImage from '../blocks/BlockImage.astro';
 import TargetLink from '../blocks/TargetLink.astro';
 import HeroMedia from './HeroMedia.astro';
@@ -142,7 +143,9 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
       {key === 'intro' && home.intro && (
         <section class="hc-intro" aria-label="About SymplyCity magazines">
           <div class="hc-wrap">
-            <p>{home.intro.text}</p>
+            <p>
+              <BrandY text={home.intro.text} />
+            </p>
             <p>
               <TargetLink target={home.intro.cta.target} class="link-editorial hc-intro-link">
                 {home.intro.cta.label}
@@ -156,7 +159,9 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
         <section class="hc-section hc-sel" aria-labelledby="hc-sel">
           <div class="hc-wrap hc-sel-grid">
             <div class="hc-sel-copy">
-              <p class="kicker">{mb.split.kicker}</p>
+              <p class="kicker">
+                <BrandY text={mb.split.kicker} />
+              </p>
               <h2 id="hc-sel">{mb.split.heading}</h2>
               <p>{mb.split.text}</p>
               <div class="hc-choose">
@@ -236,12 +241,16 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
               sizes="(width >= 64em) 40vw, 100vw"
             />
             <div>
-              <p class="kicker">{mb.about.kicker}</p>
-              <h2 id="hc-about">{mb.about.heading}</h2>
+              <p class="kicker hc-about-q">
+                <BrandY text={mb.about.kicker} capitals />
+              </p>
+              <h2 id="hc-about">
+                <BrandY text={mb.about.heading} capitals />
+              </h2>
               <p>{mb.about.text}</p>
               <p>
                 <TargetLink target={mb.about.cta.target} class="link-editorial">
-                  {mb.about.cta.label}
+                  <BrandY text={mb.about.cta.label} />
                 </TargetLink>
               </p>
             </div>

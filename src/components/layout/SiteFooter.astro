@@ -4,6 +4,7 @@ import { devOnly } from '../../lib/dev-only';
 // booking page. Links to pages that don't exist yet (standards, privacy, publisher) are added by the
 // rows that build them, so nothing here 404s.
 import { site } from '../../lib/site';
+import BrandY from '../BrandY.astro';
 import BrandLockup from '../BrandLockup.astro';
 import FollowUs from '../FollowUs.astro';
 import { cityAccounts, corporateAccounts } from '../../lib/social';
@@ -72,8 +73,10 @@ const year = now().getUTCFullYear();
   <div class="main">
     <div class="grid">
       <div class="brand">
-        <BrandLockup size="footer" />
-        <p class="attribution">{site.publisherLine}</p>
+        <BrandLockup href="/" size="footer" />
+        <p class="attribution">
+          <BrandY text={site.publisherLine} />
+        </p>
       </div>
       {FOOTER_COLUMNS.map((col) => (
         <nav aria-label={col.heading}>
@@ -90,7 +93,7 @@ const year = now().getUTCFullYear();
                         : item.href
                   }
                 >
-                  {item.label}
+                  <BrandY text={item.label} />
                 </a>
               </li>
             ))}
@@ -110,12 +113,12 @@ const year = now().getUTCFullYear();
     <div class="legal">
       {onCityPage && (
         <p>
-          {site.title} is an independent publication by EmerXing Media. It is not published by, or
-          affiliated with, the City of Maple Ridge or the City of Pitt Meadows.
+          <BrandY text={site.title} /> is an independent publication by EmerXing Media. It is not
+          published by, or affiliated with, the City of Maple Ridge or the City of Pitt Meadows.
         </p>
       )}
       <p>
-        © {year} {site.brandName}, published by EmerXing Media.{' '}
+        © {year} <BrandY text={site.brandName} />, published by EmerXing Media.{' '}
         <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
         {devOnly() && (
           <span>
@@ -139,6 +142,10 @@ const year = now().getUTCFullYear();
 </footer>
 
 <style>
+  .site-footer {
+    --brand-y: var(--accent-on-light);
+  }
+
   .cta-band {
     border-top: 1px solid var(--color-rule);
     background: var(--color-bg-alt);

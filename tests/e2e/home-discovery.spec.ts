@@ -204,3 +204,54 @@ for (const w of [1024, 1440, 820, 390]) {
     expect(Math.abs(r.gl - r.gr)).toBeLessThanOrEqual(1);
   });
 }
+
+// BRAND-LINK: the footer lockup is a Home link; every visible SymplyCity on Home accents only its first y; the About question and heading
+// accent the capital Ys; the gallery cards share one top edge.
+for (const w of [1440, 820, 390, 320])
+  test(`Home at ${w}: footer lockup links Home, one accented y per name, capital Ys, aligned gallery`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto('/?rail=static');
+    const foot = page.locator('.site-footer a.lockup');
+    await expect(foot).toHaveAttribute('href', '/');
+    await expect(foot).toContainText('home');
+    const r = await page.evaluate(() => {
+      const w = innerWidth;
+      const spans = [...document.querySelectorAll('main .brand-y, .site-footer .brand-y')].map(
+        (s) => s.textContent,
+      );
+      const tops = [...document.querySelectorAll('.hc-gallery-row > li')].map((li) =>
+        Math.round(li.getBoundingClientRect().top),
+      );
+      const q = document.querySelector('.hc-about-q')!;
+      const h = document.querySelector('#hc-about')!;
+      return {
+        spans,
+        tops: w >= 768 ? tops : [tops[0]],
+        qy: [...q.querySelectorAll('.brand-y')].map((s) => s.textContent),
+        hy: [...h.querySelectorAll('.brand-y')].map((s) => s.textContent),
+        qText: q.textContent,
+        qCase: getComputedStyle(q).textTransform,
+      };
+    });
+    expect(r.spans.every((s) => s === 'y' || s === 'Y')).toBe(true);
+    expect(r.qText).toBe('Why the Y in SymplyCity?');
+    expect(r.qCase).toBe('none');
+    expect(r.qy).toEqual(['Y', 'y']);
+    expect(r.hy).toEqual(['Y', 'Y']);
+    expect(new Set(r.tops).size).toBe(1);
+  });
+
+test('The footer lockup returns to Home by click and by Enter, from an internal page and from the scrolled Home', async ({
+  page,
+}) => {
+  await page.goto('/about/');
+  await page.locator('.site-footer a.lockup').click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const link = page.locator('.site-footer a.lockup');
+  await link.focus();
+  await Promise.all([page.waitForURL(/\/$/), page.keyboard.press('Enter')]);
+  await expect(page.locator('h1')).toBeVisible();
+});

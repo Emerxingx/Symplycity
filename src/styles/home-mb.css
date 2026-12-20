@@ -298,6 +298,9 @@
 }
 
 .hc-gal-card.is-text {
+  align-content: space-between;
+  align-self: start;
+  aspect-ratio: 4 / 3;
   padding: var(--space-5);
   border-radius: var(--radius-panel);
   background: var(--ocean-900);
@@ -340,6 +343,7 @@ body:has(.home-d) .site-footer {
   --color-focus: var(--white);
   --lockup-ink: var(--white);
   --lockup-accent: var(--accent-on-navy);
+  --brand-y: var(--accent-on-navy);
 
   background: var(--ocean-900);
   color: var(--white);
@@ -359,4 +363,21 @@ body:has(.home-d) .site-footer .follow a {
 
 body:has(.home-d) .site-footer .follow a:hover {
   color: var(--aqua-100);
+}
+
+/* BRAND-LINK: the navy footer takes the navy accent; the question above "Y for Your." keeps its capitals (no all-caps kicker). */
+.hc-about .hc-about-q {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ALIGN-TEXT-01: base.css `li + li` spacing is neutralised inside the gallery lists, so the cards and the pair line up on one top edge;
+   the grid gap is the deliberate spacing. The text card matches the photo cards' height by stretching with its row. */
+.hc-gallery-row > li,
+.hc-gallery-more > li {
+  margin-top: 0;
+}
+
+.hc-gallery-row {
+  align-items: stretch;
 }
