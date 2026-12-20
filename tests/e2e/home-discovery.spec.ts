@@ -458,42 +458,47 @@ for (const [w, h, size] of [
     }
   });
 
-// photo0633: the About photo declares its real slot (page margins, 1400 px container, 5fr/6fr grid, gap), so the browser picks the smallest
+// photo0633, faq0648: the About, selector and gallery photos declare its real slot (page margins, 1400 px container, 5fr/6fr grid, gap), so the browser picks the smallest
 // candidate that still covers the slot at the device's pixel ratio: never a much larger file, never a soft one.
-for (const dpr of [1, 2])
-  for (const w of [390, 820, 1024, 1440, 1920])
-    test(`Home About photo at ${w} px, ${dpr}x: the selected candidate covers the slot without overshooting`, async ({
-      browser,
-    }) => {
-      const ctx = await browser.newContext({
-        viewport: { width: w, height: 1000 },
-        deviceScaleFactor: dpr,
+for (const [name, selector] of [
+  ['About', '.hc-about img'],
+  ['selector', '.hc-sel-img img'],
+  ['gallery', '.hc-gal-card img'],
+] as const)
+  for (const dpr of [1, 2])
+    for (const w of [390, 820, 1024, 1440, 1920])
+      test(`Home ${name} photo at ${w} px, ${dpr}x: the selected candidate covers the slot without overshooting`, async ({
+        browser,
+      }) => {
+        const ctx = await browser.newContext({
+          viewport: { width: w, height: 1000 },
+          deviceScaleFactor: dpr,
+        });
+        const page = await ctx.newPage();
+        await page.goto('/');
+        const r = await page.evaluate((selector) => {
+          const i = document.querySelector(selector) as HTMLImageElement;
+          const slot = i.getBoundingClientRect().width;
+          const srcset =
+            i.srcset || i.parentElement?.querySelector('source')?.getAttribute('srcset') || '';
+          const cands = srcset
+            .split(',')
+            .map((c) => c.trim().split(/\s+/))
+            .map(([u, d]) => ({ u: u!, w: parseInt(d ?? '0', 10) }));
+          const sel = cands.find(
+            (c) => c.u === i.currentSrc || i.currentSrc.endsWith(c.u.split('/').pop()!),
+          );
+          return {
+            slot,
+            selected: sel?.w ?? 0,
+            smallestCovering: Math.min(
+              ...cands.filter((c) => c.w >= slot * window.devicePixelRatio).map((c) => c.w),
+            ),
+            over: document.documentElement.scrollWidth - innerWidth,
+          };
+        }, selector);
+        expect(r.selected).toBeGreaterThanOrEqual(r.slot * dpr - 1);
+        expect(r.selected).toBe(r.smallestCovering);
+        expect(r.over).toBeLessThanOrEqual(0);
+        await ctx.close();
       });
-      const page = await ctx.newPage();
-      await page.goto('/');
-      const r = await page.evaluate(() => {
-        const i = document.querySelector('.hc-about img') as HTMLImageElement;
-        const slot = i.getBoundingClientRect().width;
-        const srcset =
-          i.srcset || i.parentElement?.querySelector('source')?.getAttribute('srcset') || '';
-        const cands = srcset
-          .split(',')
-          .map((c) => c.trim().split(/\s+/))
-          .map(([u, d]) => ({ u: u!, w: parseInt(d ?? '0', 10) }));
-        const sel = cands.find(
-          (c) => c.u === i.currentSrc || i.currentSrc.endsWith(c.u.split('/').pop()!),
-        );
-        return {
-          slot,
-          selected: sel?.w ?? 0,
-          smallestCovering: Math.min(
-            ...cands.filter((c) => c.w >= slot * window.devicePixelRatio).map((c) => c.w),
-          ),
-          over: document.documentElement.scrollWidth - innerWidth,
-        };
-      });
-      expect(r.selected).toBeGreaterThanOrEqual(r.slot * dpr - 1);
-      expect(r.selected).toBe(r.smallestCovering);
-      expect(r.over).toBeLessThanOrEqual(0);
-      await ctx.close();
-    });
