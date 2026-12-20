@@ -243,6 +243,51 @@
   font-size: var(--text-small);
 }
 
+/* scope1253: one contextual text action to restart the rail after keyboard focus paused it; it is hidden whenever the rail is moving, paused globally or static. */
+.rail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) 0;
+}
+
+/* The status wrapper stays in the page (so the appearing action is announced) but takes no space while the action is hidden; on wide screens the action sits to the LEFT of View all
+   without moving it (View all stays at the right edge; the keyboard order stays link, action, list so Shift+Tab from the list reaches the action first), below that it takes its own space in the flow. */
+.rail-resume-wrap:has(.rail-resume:not([hidden])) {
+  margin-inline-start: var(--space-4);
+}
+
+@media (width >= 64em) {
+  .rail-actions {
+    position: relative;
+  }
+
+  .rail-resume-wrap {
+    position: absolute;
+    inset-inline-end: 100%;
+    inset-block-start: 0;
+    margin-inline: 0 var(--space-4);
+    white-space: nowrap;
+  }
+}
+
+.rail-resume {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-heading);
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--color-brand);
+  cursor: pointer;
+}
+
+.rail-resume[hidden] {
+  display: none;
+}
+
 .rail-track {
   position: relative; /* contains the visually-hidden spans so the track clips them */
 
@@ -898,7 +943,8 @@
   background: transparent;
 }
 
-.home-d .hc-magazines a {
+.home-d .hc-magazines a,
+.home-d .hc-magazines .rail-resume {
   color: var(--accent-on-navy);
 }
 

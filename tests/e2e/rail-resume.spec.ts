@@ -2,6 +2,7 @@
 // paused by keyboard focus (never at load, never with the header's Pause motion or reduced motion), keeps focus visible when it
 // disappears, does not restart on blur, and leaves the global pause, reduced motion and the hero video alone.
 import { expect, test, type Page } from '@playwright/test';
+import sharp from 'sharp';
 import { visit } from './support';
 
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -178,3 +179,76 @@ test('a pointer already over the rail keeps it held after Resume', async ({ page
   await page.waitForTimeout(300);
   expect(await state(page)).toBe('paused');
 });
+
+// label1353 and color1408: the visible action reads on both surfaces (navy on Home, light on /magazines/) before focus, on focus and on hover: measured from rendered pixels
+// (the text colour is the pixel furthest from the background colour), 4.5:1 minimum, and it has the shared text treatment, not a default browser button.
+const lum = (rgb: number[]) => {
+  const c = rgb.map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+async function pixelContrast(page: Page) {
+  const box = (await resume(page).boundingBox())!;
+  const png = await page.screenshot({
+    clip: { x: box.x - 2, y: box.y - 2, width: box.width + 4, height: box.height + 4 },
+    animations: 'disabled',
+  });
+  const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const px: number[][] = [];
+  for (let i = 0; i < data.length; i += info.channels) px.push([data[i], data[i + 1], data[i + 2]]);
+  const key = (p: number[]) => p.join(',');
+  const counts = new Map<string, number>();
+  px.forEach((p) => counts.set(key(p), (counts.get(key(p)) ?? 0) + 1));
+  const bg = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])[0][0]
+    .split(',')
+    .map(Number);
+  const dist = (p: number[]) =>
+    Math.abs(p[0] - bg[0]) + Math.abs(p[1] - bg[1]) + Math.abs(p[2] - bg[2]);
+  const fg = px.reduce((best, p) => (dist(p) > dist(best) ? p : best), px[0]);
+  const [a, b] = [lum(bg), lum(fg)].sort((x, y) => y - x);
+  return (a + 0.05) / (b + 0.05);
+}
+
+for (const [path, surface] of [
+  ['/', 'dark Home strip'],
+  ['/magazines/', 'light Magazines page'],
+] as const)
+  test(`Resume rail on the ${surface}: 4.5:1 or better visible, focused and hovered; shared text treatment`, async ({
+    page,
+  }) => {
+    await visit(page, path);
+    await page.locator('.hc-magazines').scrollIntoViewIfNeeded();
+    await page
+      .getByRole('link', { name: 'View all magazines' })
+      .or(page.locator('[data-rail-track]'))
+      .first()
+      .focus();
+    await page.locator('[data-rail-track]').focus();
+    await page.keyboard.press('Tab'); // into a card: the rail is paused by keyboard focus
+    await expect(resume(page)).toBeVisible();
+    const style = await resume(page).evaluate((b) => {
+      const c = getComputedStyle(b);
+      return {
+        bg: c.backgroundColor,
+        border: c.borderTopWidth,
+        deco: c.textDecorationLine,
+        size: c.fontSize,
+      };
+    });
+    expect(style.border).toBe('0px');
+    expect(style.deco).toContain('underline');
+    expect(style.bg).toBe('rgba(0, 0, 0, 0)');
+    expect(await pixelContrast(page)).toBeGreaterThanOrEqual(4.5); // visible before focus
+    await resume(page).hover();
+    await page.mouse.move(5, 5);
+    await page.keyboard.press('Shift+Tab'); // card to list
+    await page.keyboard.press('Shift+Tab'); // list to the action
+    await expect(resume(page)).toBeFocused();
+    expect(await pixelContrast(page)).toBeGreaterThanOrEqual(4.5); // focused (the ring is part of the clip)
+    const box = (await resume(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    expect(await pixelContrast(page)).toBeGreaterThanOrEqual(4.5); // hovered
+  });
