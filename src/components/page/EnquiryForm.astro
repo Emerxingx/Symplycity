@@ -161,7 +161,7 @@ for (let i = 0; i < main.length; i++) {
                     maxlength={f.max ?? 150}
                     required={f.required}
                     pattern={f.pattern}
-                    title={f.error}
+                    title={f.type === 'email' ? undefined : f.error}
                     placeholder={f.placeholder}
                     inputmode={f.inputmode}
                     aria-describedby={describedby(f)}

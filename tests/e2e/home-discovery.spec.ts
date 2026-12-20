@@ -1055,3 +1055,14 @@ for (const path of ['/contact/', '/become-a-publisher/'])
         await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
       ).toBeLessThanOrEqual(0);
     });
+
+// keys1208: no title attribute on an email field (a title with the error text is read as a description in every state).
+for (const path of ['/contact/', '/become-a-publisher/', '/advertise/'])
+  test(`${path}: email field has no title attribute and no always-on description`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const email = page.locator('input[type=email]').first();
+    await expect(email).not.toHaveAttribute('title', /.+/);
+    expect((await email.getAttribute('aria-describedby')) ?? '').not.toMatch(/error/);
+  });
