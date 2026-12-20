@@ -168,21 +168,28 @@
     var panel = held.closest('.pn-panel');
     var item = held.closest('.pn-item');
     var next = null;
-    if (panel) next = document.querySelector('[aria-controls="' + panel.id + '"]');
-    if (!shown(next) && item) next = item.querySelector('.pn-top');
-    if (!shown(next)) next = toggle;
+    if (held === toggle) {
+      // The Menu button itself disappearing at the desktop width: the first visible desktop control takes focus.
+      next = nav.querySelector('.pn-top');
+    } else {
+      if (panel) next = document.querySelector('[aria-controls="' + panel.id + '"]');
+      if (!shown(next) && item) next = item.querySelector('.pn-top');
+      if (!shown(next)) next = toggle;
+    }
     if (shown(next)) next.focus({ preventScroll: true });
   };
   // The masthead control that last had focus: the browser may already have dropped focus to the page by the time the resize is handled.
   var lastNav = null;
   document.addEventListener('focusin', function (e) {
-    lastNav = nav.contains(e.target) ? e.target : null;
+    lastNav = nav.contains(e.target) || e.target === toggle ? e.target : null;
   });
   document.addEventListener('pointerdown', function (e) {
-    if (!nav.contains(e.target)) lastNav = null;
+    if (!nav.contains(e.target) && e.target !== toggle && !(toggle && toggle.contains(e.target)))
+      lastNav = null;
   });
   window.addEventListener('resize', function () {
-    var held = nav.contains(document.activeElement) ? document.activeElement : lastNav;
+    var active = document.activeElement;
+    var held = nav.contains(active) || active === toggle ? active : lastNav;
     if (toggle && getComputedStyle(toggle).display === 'none') setMenu(false);
     else remeasure();
     // The new layout can land a few frames after the event (zoom, emulation, slow devices): try for about a third of a second.

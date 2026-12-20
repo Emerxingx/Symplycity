@@ -663,3 +663,49 @@ for (const path of ['/', '/about/']) {
     expect(await page.evaluate(() => document.activeElement?.getAttribute('href'))).toBe(href);
   });
 }
+
+// handoff0518: the Menu button (and its Close state) holding focus when the desktop width hides it hands focus to the first visible desktop control.
+for (const path of ['/', '/about/'])
+  for (const open of [false, true])
+    test(`${path}: the ${open ? 'Close' : 'Menu'} button focused at 1024 hands focus to the desktop row at 1440, no focus theft`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1024, height: 768 });
+      await visit(page, path);
+      const toggle = page.locator('[data-menu-toggle]');
+      if (open) await toggle.click();
+      await toggle.focus();
+      const y = await page.evaluate(() => scrollY);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await expect
+        .poll(() => page.evaluate(() => !!document.activeElement?.closest('.primary-nav')), {
+          timeout: 5000,
+        })
+        .toBe(true);
+      const r = await page.evaluate(() => {
+        const a = document.activeElement as HTMLElement;
+        return {
+          visible: a.getClientRects().length > 0,
+          y: scrollY,
+          top: a.classList.contains('pn-top'),
+        };
+      });
+      expect(r.visible).toBe(true);
+      expect(r.top).toBe(true);
+      expect(r.y).toBe(y);
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
+    });
+
+test('focus placed in page content before a widen is not stolen when the Menu button is hidden', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await visit(page, '/');
+  await page.locator('[data-menu-toggle]').focus();
+  await page.locator('main a').first().focus();
+  const href = await page.evaluate(() => document.activeElement?.getAttribute('href'));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => document.activeElement?.getAttribute('href'))).toBe(href);
+});
