@@ -780,3 +780,67 @@ for (const [w, h, size] of [
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     ).toBeLessThanOrEqual(0);
   });
+
+// edges0953: the feature panels' own bounds (not just the document) hold kicker, heading and action inside the panel with room for the 2 px focus outline, doubled text at 320 and 390.
+for (const [w, h, size] of [
+  [320, 740, '200%'],
+  [390, 844, '200%'],
+  [320, 740, '100%'],
+  [820, 1000, '100%'],
+  [1440, 900, '100%'],
+] as const)
+  test(`Home feature panels at ${w}x${h} (${size} text): contents inside the panel`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/');
+    await page.addStyleTag({ content: `html{font-size:${size}}` });
+    await page.waitForTimeout(400);
+    const rows = await page.evaluate(() =>
+      [...document.querySelectorAll('.hc-feat')].map((a) => {
+        const p = a.getBoundingClientRect();
+        const t = a.querySelector('.hc-feat-text')!;
+        return {
+          scroll: a.scrollWidth - a.clientWidth,
+          textScroll: t.scrollWidth - t.clientWidth,
+          parts: ['.kicker', 'h2', '.cta'].map((s) => {
+            const q = a.querySelector(s)!.getBoundingClientRect();
+            return { l: q.left - p.left, r: p.right - q.right };
+          }),
+        };
+      }),
+    );
+    expect(rows.length).toBeGreaterThan(1);
+    for (const r of rows) {
+      expect(r.scroll).toBeLessThanOrEqual(0);
+      expect(r.textScroll).toBeLessThanOrEqual(0);
+      for (const x of r.parts) {
+        expect(x.l).toBeGreaterThanOrEqual(8);
+        expect(x.r).toBeGreaterThanOrEqual(8); // room for the outline and its offset inside the viewport
+      }
+    }
+  });
+
+// edges0953: the base heading rule is not capped (a plain heading keeps enlarging with the text size); only a title that names the brand is capped by width.
+test('a plain heading enlarges with text size; the brand title is capped by width', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const plain = async (root: string) => {
+    await page.goto('/contact/');
+    await page.addStyleTag({ content: `html{font-size:${root}}` });
+    return page.evaluate(() => {
+      const h = document.createElement('h1');
+      h.textContent = 'Plain';
+      document.body.append(h);
+      return parseFloat(getComputedStyle(h).fontSize);
+    });
+  };
+  expect(await plain('200%')).toBeGreaterThan((await plain('100%')) * 1.8);
+  await page.goto('/about/');
+  await page.addStyleTag({ content: 'html{font-size:200%}' });
+  const brand = await page.evaluate(() =>
+    parseFloat(getComputedStyle(document.querySelector('main h1')!).fontSize),
+  );
+  expect(brand).toBeLessThanOrEqual(390 * 0.12 + 0.5);
+});

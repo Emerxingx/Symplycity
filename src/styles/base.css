@@ -206,8 +206,7 @@ h4 {
 }
 
 h1 {
-  /* The cap keeps one long word (SymplyCity) whole on a narrow screen under enlarged text; it never applies at normal sizes. */
-  font-size: min(var(--text-h1), 12vw);
+  font-size: var(--text-h1);
   line-height: var(--leading-h1);
 }
 

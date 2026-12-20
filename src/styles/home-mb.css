@@ -92,6 +92,11 @@
 .hc-feat {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(
+    0,
+    1fr
+  ); /* the column never grows past the panel for a long word (edges0953) */
+
   min-height: 24rem;
   overflow: hidden;
   background: var(--ocean-900);
@@ -115,8 +120,9 @@
   align-self: end;
   display: grid;
   gap: var(--space-2);
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
-  padding: var(--space-8) var(--page-margin) var(--space-6);
+  padding: var(--space-8) min(var(--page-margin), 5vw) var(--space-6);
   background: linear-gradient(to top, var(--hc-scrim-strong), var(--hc-scrim-none));
 }
 

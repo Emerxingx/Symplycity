@@ -261,16 +261,17 @@
 
 .ph h1 {
   margin: 0 0 var(--space-4);
-  font-size: min(
-    var(--text-display),
-    12vw
-  ); /* an intact word fits a narrow viewport under enlarged text (brand0908) */
-
+  font-size: var(--text-display);
   overflow-wrap: break-word;
   font-weight: 400;
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
   color: var(--color-text-inverse);
+}
+
+/* Only a title that names the brand is capped (one unbreakable word, SymplyCity, must fit a narrow column under enlarged text); other page titles keep growing. */
+.ph h1:has(.brand-y) {
+  font-size: min(var(--text-display), 12vw);
 }
 
 .ph .kicker {
