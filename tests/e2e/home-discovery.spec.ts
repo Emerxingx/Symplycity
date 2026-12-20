@@ -432,7 +432,7 @@ for (const [w, h, size] of [
       await page.waitForTimeout(900);
       const r = await clear();
       expect(r.top, `action ${i} under the masthead`).toBeGreaterThanOrEqual(r.hdr - 1);
-      expect(r.bottom).toBeLessThanOrEqual(r.vh + 1);
+      expect(r.bottom + 2, "outline inside the viewport").toBeLessThanOrEqual(r.vh + 1);
       const split = await page.evaluate((i) => {
         const details = document.querySelectorAll('.hc-sel details');
         const c = details[i]!.querySelector('.cta') as HTMLElement;

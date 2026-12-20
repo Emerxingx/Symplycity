@@ -144,9 +144,10 @@
 html {
   color-scheme: light;
   text-size-adjust: 100%;
-  scroll-padding-top: calc(
-    var(--header-h, 5rem) + 1rem
-  ); /* nav.js publishes the real masthead height (it wraps taller with enlarged text) */
+
+  /* nav.js publishes the real masthead height (it wraps taller with enlarged text); the bottom keeps a focused control's outline in view. */
+  scroll-padding-top: calc(var(--header-h, 5rem) + 1rem);
+  scroll-padding-bottom: 1rem;
 
   /* The sticky masthead changes height (77 to 61 px compact), and anchoring would turn that into a residual scroll offset at the top (SC-NAV-43-R2). */
   overflow-anchor: none;
