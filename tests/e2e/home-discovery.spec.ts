@@ -628,3 +628,51 @@ for (const [w, size] of [
     expect(Math.max(...r.spread)).toBeLessThanOrEqual(1);
     expect(r.over).toBeLessThanOrEqual(0);
   });
+
+// reflow0838: no word of five or more letters is cut across lines anywhere in Home's main content, at normal and doubled text on a narrow phone.
+for (const [w, h, size] of [
+  [320, 740, '200%'],
+  [320, 740, '100%'],
+  [375, 667, '200%'],
+  [390, 844, '100%'],
+  [740, 320, '200%'],
+  [820, 1000, '100%'],
+  [1440, 900, '100%'],
+] as const)
+  test(`Home at ${w}x${h} (${size} text): no word is split across lines`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/?rail=static');
+    await page.addStyleTag({ content: `html{font-size:${size}}` });
+    const split = await page.evaluate(() => {
+      const out: string[] = [];
+      const walker = document.createTreeWalker(
+        document.querySelector('main')!,
+        NodeFilter.SHOW_TEXT,
+      );
+      let n: Node | null;
+      while ((n = walker.nextNode())) {
+        const el = n.parentElement;
+        if (!el || ['SCRIPT', 'STYLE'].includes(el.tagName)) continue;
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        if (el.closest('details:not([open])') && !el.closest('summary')) continue;
+        if (el.closest('[aria-hidden="true"],[data-clone],.visually-hidden')) continue;
+        const text = n.textContent ?? '';
+        for (const m of text.matchAll(/\S+/g)) {
+          if (m[0].length < 5 || m[0].includes('-')) continue;
+          const r = document.createRange();
+          r.setStart(n, m.index!);
+          r.setEnd(n, m.index! + m[0].length);
+          const lines = new Set(
+            [...r.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top)),
+          );
+          if (lines.size > 1) out.push(m[0]);
+        }
+      }
+      return out;
+    });
+    expect(split).toEqual([]);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(0);
+  });

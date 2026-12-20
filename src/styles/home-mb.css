@@ -516,3 +516,22 @@ body:has(.home-d) .site-footer .follow a:hover {
 .hc-gal-card:not(.is-text) .hc-gal-img + .kicker {
   margin-block-start: var(--space-3);
 }
+
+/* reflow0838: with enlarged text on a narrow screen a heading or action word can be wider than the column. Words wrap whole first; only a word
+   that cannot fit is hyphenated by the language rules (en-CA), never cut into a stranded letter, and the actions give their words the room. */
+.home-d :is(h1, h2, h3) {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.home-d .cta {
+  padding-inline: min(var(--space-5), 5vw);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Enlarged text scales the page margin with the root; on a narrow screen it may take at most 5 percent of the width per side, so the column keeps room
+   for whole words (no change at normal text size, where 1 rem is already under 5vw from 320 px). */
+.home-d .hc-wrap {
+  padding-inline: min(var(--page-margin), 5vw);
+}
