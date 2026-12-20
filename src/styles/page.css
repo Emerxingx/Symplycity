@@ -211,6 +211,11 @@
 
   position: relative;
   display: grid;
+  grid-template-columns: minmax(
+    0,
+    1fr
+  ); /* the hero column is the page width, never the longest word (scale1008) */
+
   overflow: hidden;
   color: var(--color-text-inverse);
   background: var(--color-bg-inverse);
@@ -256,13 +261,15 @@
 }
 
 .ph-text {
-  max-width: 46rem;
+  min-width: 0; /* a flex item: without this one long enlarged word widens the column past the viewport (scale1008) */
+  max-width: min(46rem, 100%);
 }
 
 .ph h1 {
   margin: 0 0 var(--space-4);
   font-size: var(--text-display);
   overflow-wrap: break-word;
+  hyphens: auto;
   font-weight: 400;
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
@@ -308,7 +315,7 @@
 }
 
 .ph-type .ph-text {
-  min-width: min(100%, 24rem);
+  min-width: 0; /* was a 24 rem floor, wider than the column under enlarged text (scale1008) */
   overflow-wrap: normal; /* a word such as SymplyCity is never broken across lines */
 }
 

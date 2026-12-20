@@ -844,3 +844,49 @@ test('a plain heading enlarges with text size; the brand title is capped by widt
   );
   expect(brand).toBeLessThanOrEqual(390 * 0.12 + 0.5);
 });
+
+// scale1008: on every shared page head the H1's text range stays inside the viewport (and inside its column), at 16 and 32 px root on a narrow phone, and at 820 and 1440.
+for (const path of [
+  '/faq/',
+  '/communities/',
+  '/magazines/',
+  '/stories/',
+  '/about/',
+  '/contact/',
+  '/advertise/',
+  '/become-a-publisher/',
+])
+  for (const [w, h, size] of [
+    [320, 740, '200%'],
+    [390, 844, '200%'],
+    [320, 740, '100%'],
+    [820, 1000, '100%'],
+    [1440, 900, '100%'],
+  ] as const)
+    test(`${path} H1 at ${w}x${h} (${size} text): text range inside the column and viewport`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto(path);
+      await page.addStyleTag({ content: `html{font-size:${size}}` });
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(() => {
+        const h1 = document.querySelector('main h1')!;
+        const g = document.createRange();
+        g.selectNodeContents(h1);
+        const t = g.getBoundingClientRect();
+        const box = h1.getBoundingClientRect();
+        return {
+          l: t.left,
+          r: t.right,
+          bl: box.left,
+          br: box.right,
+          vw: innerWidth,
+          over: document.documentElement.scrollWidth - innerWidth,
+        };
+      });
+      expect(r.l).toBeGreaterThanOrEqual(0);
+      expect(r.r).toBeLessThanOrEqual(r.vw - 8);
+      expect(r.r).toBeLessThanOrEqual(r.br + 1);
+      expect(r.over).toBeLessThanOrEqual(0);
+    });
