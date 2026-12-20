@@ -107,3 +107,74 @@ test('after Resume the rail moves while focus stays on the list; real hover stil
   await page.keyboard.press('Tab');
   await expect(page.locator('[data-rail-track] a:focus')).toHaveCount(1);
 });
+
+// drift1338: Resume applies to the list focus only. Once focus enters a card the rail stops, the whole link and its ring stay inside the rail's clip for a long dwell, forward and reverse.
+const linkBounds = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.activeElement as HTMLElement;
+    const a = el.getBoundingClientRect();
+    const r = document.querySelector('[data-rail]')!.getBoundingClientRect();
+    return {
+      inside: a.left - 2 >= r.left - 0.5 && a.right + 2 <= r.right + 0.5,
+      left: Math.round(a.left),
+      right: Math.round(a.right),
+      railL: Math.round(r.left),
+      railR: Math.round(r.right),
+      tag: el.tagName,
+    };
+  });
+
+test('after Resume, Tab into a card stops the drift and keeps the whole link and ring inside the rail for a long dwell; forward and reverse', async ({
+  page,
+}) => {
+  await pauseByKeyboard(page);
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Space');
+  await expect.poll(() => state(page)).toBe('playing');
+  await page.waitForTimeout(1200); // let the drift carry the cards away from their first positions
+  await page.keyboard.press('Tab'); // list to the first card link
+  await expect.poll(() => state(page)).toBe('paused');
+  await expect(resume(page)).toBeVisible();
+  await page.waitForTimeout(900); // the reveal glide settles
+  const first = await linkBounds(page);
+  for (let i = 0; i < 6; i++) {
+    await page.waitForTimeout(1000);
+    const b = await linkBounds(page);
+    expect(b.inside, JSON.stringify(b)).toBe(true);
+    expect(Math.abs(b.left - first.left), 'link does not drift while focused').toBeLessThanOrEqual(
+      1,
+    );
+  }
+  for (const key of ['Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']) {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(900);
+    const b = await linkBounds(page);
+    expect(b.tag).toBe('A');
+    expect(b.inside, `${key} ${JSON.stringify(b)}`).toBe(true);
+  }
+});
+
+test('the Resume action does not move View all magazines (it stays at the right edge)', async ({
+  page,
+}) => {
+  await visit(page, '/');
+  await page.locator('.hc-magazines').scrollIntoViewIfNeeded();
+  const all = page.getByRole('link', { name: 'View all magazines' });
+  const before = (await all.boundingBox())!;
+  await pauseByKeyboard(page);
+  await expect(resume(page)).toBeVisible();
+  const after = (await all.boundingBox())!;
+  expect(Math.abs(after.x - before.x)).toBeLessThanOrEqual(1);
+  const r = (await resume(page).boundingBox())!;
+  expect(r.x + r.width).toBeLessThan(after.x); // sits to the left of View all, DOM order matches
+});
+
+test('a pointer already over the rail keeps it held after Resume', async ({ page }) => {
+  await pauseByKeyboard(page);
+  const box = (await page.locator('[data-rail]').boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  expect(await state(page)).toBe('paused');
+});

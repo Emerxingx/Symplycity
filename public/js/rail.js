@@ -195,14 +195,19 @@
         label();
         kick();
       };
+      var hovering = false; // a real pointer is over the rail
       rail.addEventListener('mouseenter', function () {
+        hovering = true;
         hint(true);
       });
       rail.addEventListener('mouseleave', function () {
+        hovering = false;
         hint(false);
       });
-      var keepRunning = false; // the visitor pressed Resume: the rail keeps moving while focus stays inside it
+      var keepRunning = false; // the visitor pressed Resume: the rail keeps moving only while focus stays on the list itself
       rail.addEventListener('focusin', function (e) {
+        // focus entering a card ends it: the card must stay still and fully visible with its ring
+        if (keepRunning && e.target !== track) keepRunning = false;
         if (!keepRunning) hint(true);
         // keyboard use stops the movement until the visitor presses Resume (WCAG 2.2.2, directive Dec 17)
         if (
@@ -222,8 +227,9 @@
         if (!li) return;
         var a = li.getBoundingClientRect();
         var b = rail.getBoundingClientRect();
-        if (a.left < b.left) pending -= b.left - a.left;
-        else if (a.right > b.right) pending += a.right - b.right;
+        var room = 8; // for the focus ring
+        if (a.left < b.left + room) pending -= b.left + room - a.left;
+        else if (a.right > b.right - room) pending += a.right - (b.right - room);
         kick();
       });
       rail.addEventListener('focusout', function (e) {
@@ -242,7 +248,7 @@
       onResume = function () {
         userPaused = false;
         keepRunning = true;
-        hold = false;
+        hold = hovering; // a pointer already over the rail still holds it
         label();
         kick();
       };
