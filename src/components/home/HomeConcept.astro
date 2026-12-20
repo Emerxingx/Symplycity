@@ -352,7 +352,11 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
                   <a class="hc-card-link" href={st.href}>
                     <span class="kicker">{st.category}</span>
                     <span class="hc-more-title">{st.headline}</span>
+                    {st.action && <span class="hc-action">{st.action}</span>}
                   </a>
+                  <p class="meta">
+                    <time datetime={st.month}>{monthName(st.month)}</time>
+                  </p>
                 </li>
               ))}
             </ul>

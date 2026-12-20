@@ -553,3 +553,43 @@ for (const w of [820, 1024, 1440, 1920])
     expect(Math.min(...r.gap)).toBeGreaterThanOrEqual(8);
     expect(r.over).toBeLessThanOrEqual(0);
   });
+
+// topics0723: the two secondary edition links show the same destination cue and month as the photo cards, aligned across the pair, reachable by keyboard.
+for (const [w, size] of [
+  [320, '200%'],
+  [390, '100%'],
+  [820, '100%'],
+  [1440, '100%'],
+] as const)
+  test(`Home secondary story links at ${w} px (${size} text): cue and month shown, aligned, focusable`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto('/?rail=static');
+    await page.addStyleTag({ content: `html{font-size:${size}}` });
+    const items = page.locator('.hc-gallery-more > li');
+    expect(await items.count()).toBe(2);
+    for (let i = 0; i < 2; i++) {
+      const li = items.nth(i);
+      await expect(li.locator('.hc-action')).toHaveText(/View issue contents/);
+      await expect(li.locator('.meta time')).toHaveText(/\w+ 20\d\d/);
+      await li.locator('a.hc-card-link').focus();
+      const ring = await li
+        .locator('a.hc-card-link')
+        .evaluate((el) => getComputedStyle(el).outlineStyle);
+      expect(ring).not.toBe('none');
+    }
+    if (w >= 768) {
+      const tops = await page.evaluate(() =>
+        ['.hc-action', '.meta'].map((s) =>
+          [...document.querySelectorAll(`.hc-gallery-more > li ${s}`)].map((e) =>
+            Math.round(e.getBoundingClientRect().top),
+          ),
+        ),
+      );
+      for (const t of tops) expect(new Set(t).size).toBe(1);
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(0);
+  });

@@ -330,6 +330,23 @@
   color: var(--white);
 }
 
+/* The two secondary edition links carry the same destination cue and month as the photo cards; their action and date lines align across the pair (topics0723). */
+.hc-gallery-more > li {
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+
+.hc-gallery-more .hc-card-link {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+
+.hc-gallery-more .hc-action {
+  margin-block-start: auto;
+  padding-block-start: var(--space-2);
+}
+
 .hc-gal-card.is-text .kicker,
 .hc-gal-card.is-text h3,
 .hc-gal-card.is-text .hc-action,
