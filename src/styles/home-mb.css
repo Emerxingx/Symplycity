@@ -1,0 +1,265 @@
+/* --- SC-HOME-MB-01 items 04 to 10 ---------------------------------------------------------------------------------- */
+
+/* 04 Light split: copy with a Read, Advertise, Publish selector (native details, one open at a time, no script) beside a large owned photograph. */
+.hc-split-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.hc-split-img img,
+.hc-about-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-panel);
+  object-fit: cover;
+}
+
+.hc-choose {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.hc-choose details {
+  border-bottom: var(--rule-width) solid var(--color-rule);
+}
+
+.hc-choose summary,
+.hc-faq-list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  cursor: pointer;
+  color: var(--color-heading);
+  font-family: var(--font-heading);
+  font-size: var(--text-card);
+  list-style: none;
+}
+
+.hc-choose summary::after,
+.hc-faq-list summary::after {
+  content: '+';
+  color: var(--color-link);
+  font-family: var(--font-ui);
+}
+
+.hc-choose details[open] > summary::after,
+.hc-faq-list details[open] > summary::after {
+  content: '\2212';
+}
+
+.hc-choose h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-card);
+}
+
+.hc-choose details > div {
+  padding-bottom: var(--space-4);
+}
+
+/* 05 Two adjoining immersive photographic panels. */
+.hc-features {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hc-feat {
+  position: relative;
+  display: grid;
+  min-height: 24rem;
+  overflow: hidden;
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+.hc-feat-img {
+  position: absolute;
+  inset: 0;
+}
+
+.hc-feat-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hc-feat-text {
+  position: relative;
+  align-self: end;
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding: var(--space-8) var(--page-margin) var(--space-6);
+  background: linear-gradient(to top, var(--hc-scrim-strong), var(--hc-scrim-none));
+}
+
+.hc-feat-text h2,
+.hc-feat-text .kicker {
+  margin: 0;
+  color: var(--white);
+}
+
+.hc-feat-text .cta {
+  background: var(--aqua-400);
+  color: var(--ocean-900);
+}
+
+/* 06 Dark standards band, then the About split. */
+.hc-band {
+  padding-block: var(--space-6);
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+.hc-band-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3) var(--gutter);
+  align-items: center;
+}
+
+.hc-band h2,
+.hc-band p {
+  margin: 0;
+  color: var(--white);
+}
+
+.hc-band ul {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.hc-band .hc-band-link {
+  color: var(--accent-on-navy);
+}
+
+.hc-about-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+}
+
+/* 07 Keyboard-accessible questions. */
+.hc-faq {
+  background: var(--color-bg-alt);
+}
+
+.hc-faq-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.hc-faq-list details {
+  border-bottom: var(--rule-width) solid var(--color-rule);
+}
+
+.hc-faq-list details p {
+  margin: 0 0 var(--space-4);
+}
+
+/* 09 Cinematic contact invitation straight into the dark footer. */
+.hc-contact {
+  position: relative;
+  display: grid;
+  min-height: 28rem;
+  overflow: hidden;
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+.hc-contact-img {
+  position: absolute;
+  inset: 0;
+}
+
+.hc-contact-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hc-contact-body {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--space-3);
+  width: 100%;
+  padding-block: var(--space-8);
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--ocean-900) 88%, transparent),
+    color-mix(in srgb, var(--ocean-900) 55%, transparent)
+  );
+}
+
+.hc-contact-body h2,
+.hc-contact-text {
+  margin: 0;
+  color: var(--white);
+}
+
+.hc-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hc-contact-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: var(--white);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+@media (width >= 48em) {
+  .hc-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hc-feat {
+    min-height: 32rem;
+  }
+
+  .hc-band-grid {
+    grid-template-columns: 1fr 1.4fr auto;
+  }
+}
+
+@media (width >= 64em) {
+  .hc-split-grid {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-7);
+  }
+
+  .hc-about-grid {
+    grid-template-columns: 5fr 6fr;
+    column-gap: var(--space-7);
+  }
+
+  .hc-faq-grid {
+    grid-template-columns: 1fr 2fr;
+    column-gap: var(--space-7);
+  }
+}

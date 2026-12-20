@@ -70,10 +70,12 @@ for (const width of [1440, 820, 390]) {
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/?rail=static');
+    await page.locator('.hc-choose summary', { hasText: 'Publish' }).click();
     const links = page.getByRole('link', { name: 'Talk to us about publishing', exact: true });
     expect(await links.count()).toBe(1);
     for (let i = 0; i < 1; i++) {
       await page.goto('/?rail=static');
+      await page.locator('.hc-choose summary', { hasText: 'Publish' }).click();
       const link = page
         .getByRole('link', { name: 'Talk to us about publishing', exact: true })
         .nth(i);
@@ -105,71 +107,82 @@ test('general Contact is still its own page with its own form', async ({ page })
   await expect(page.locator('form')).toHaveCount(1);
 });
 
-// SC-EDITORIAL-02-R2 (Home first): below the rail the order is one dominant feature, the stories, one slim row of paths, then the
-// nominate links; the three equal promotion tiles and the two callout bands are gone, and every path still reaches its page.
-test('Home below the rail: feature, stories, paths, nominate; no promotion tiles or callout bands', async ({
-  page,
-}) => {
+// SC-HOME-MB-01: after the rail the order is introduction, selector split, two photo features, standards band, about, questions,
+// stories, contact invitation. Every section keeps its destinations; nothing overflows.
+test('Home sections follow the Mediaboom order and keep their destinations', async ({ page }) => {
   await page.goto('/?rail=static');
   const order = await page.evaluate(() =>
     [...document.querySelectorAll('.home > section')].map(
-      (s) => s.className.split(' ')[1] ?? s.className,
+      (s) => s.className.split(' ').find((c) => /^hc-(?!section|hero)/.test(c)) ?? '',
     ),
   );
-  const tail = order.filter((c) =>
-    /hc-(featured|stories|paths|participate|audiences|advertise|publisher)/.test(c),
-  );
-  expect(tail).toEqual(['hc-featured', 'hc-stories', 'hc-paths', 'hc-participate']);
-  await expect(page.locator('.hc-panel')).toHaveCount(0);
-  const paths = page.locator('.hc-paths-list a');
-  await expect(paths.first()).toBeVisible();
-  const hrefs = await paths.evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  expect(order).toEqual([
+    '',
+    'hc-magazines',
+    'hc-intro',
+    'hc-split',
+    'hc-features',
+    'hc-band',
+    'hc-about',
+    'hc-faq',
+    'hc-stories',
+    'hc-contact',
+  ]);
+  const hrefs = await page
+    .locator('.hc-split a, .hc-features a, .hc-band a, .hc-about a, .hc-contact a')
+    .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   expect(hrefs).toEqual(
-    expect.arrayContaining(['/magazines/', '/advertise/', '/become-a-publisher/#enquiry']),
+    expect.arrayContaining([
+      '/magazines/',
+      '/advertise/',
+      '/become-a-publisher/#enquiry',
+      '/maple-meadows/',
+      '/albion-life/',
+      '/about/standards/',
+      '/about/',
+      '/contact/',
+    ]),
   );
+  expect(hrefs.some((h) => h?.startsWith('mailto:'))).toBe(true);
+});
+
+test('Home selector opens one choice at a time and the questions open by keyboard', async ({
+  page,
+}) => {
+  await page.goto('/?rail=static');
+  const open = () => page.locator('.hc-choose details[open]').count();
+  expect(await open()).toBe(1);
+  await page.locator('.hc-choose summary', { hasText: 'Advertise' }).click();
+  expect(await open()).toBe(1);
+  await expect(page.locator('.hc-choose details[open] h3')).toHaveText('Advertise with us');
+  const q = page.locator('.hc-faq-list summary').first();
+  await q.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.hc-faq-list details').first()).toHaveAttribute('open', '');
 });
 
 for (const w of [1440, 820, 390, 320])
-  test(`Home at ${w}: no sideways overflow and every path is a 44 px target`, async ({ page }) => {
-    await page.setViewportSize({ width: w, height: 900 });
-    await page.goto('/?rail=static');
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
-    ).toBeLessThanOrEqual(0);
-    const small = await page
-      .locator('.hc-paths-list a')
-      .evaluateAll((as) => as.filter((a) => a.getBoundingClientRect().height < 24).length);
-    expect(small).toBe(0);
-  });
-
-// HOME-FINISH-01: the feature is one edge-to-edge scene (an owned photograph, never upscaled) with readable text; the stories have no
-// card frames; the nominate links have no outlined boxes.
-for (const w of [1440, 820, 390, 320])
-  test(`Home at ${w}: immersive feature, frameless stories and links`, async ({ page }) => {
+  test(`Home at ${w}: no sideways overflow, photo panels and contact fill their width, targets are 24 px or more`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: w, height: 900 });
     await page.goto('/?rail=static');
     const r = await page.evaluate(() => {
-      const sec = document.querySelector('.hc-featured') as HTMLElement;
-      const img = sec.querySelector('img') as HTMLImageElement;
-      const text = sec.querySelector('.hc-feature-text') as HTMLElement;
-      const b = sec.getBoundingClientRect();
-      const border = (e: Element) => parseFloat(getComputedStyle(e).borderTopWidth);
+      const b = (sel: string) =>
+        (document.querySelector(sel) as HTMLElement).getBoundingClientRect();
       return {
-        full: Math.abs(b.width - innerWidth) <= 1,
-        src: img.currentSrc || img.src,
-        natural: img.naturalWidth,
-        shown: img.getBoundingClientRect().width,
-        h2: getComputedStyle(sec.querySelector('h2')!).color,
-        sizeOk: text.getBoundingClientRect().width > 0,
-        storyBorders: [...document.querySelectorAll('.hc-lead, .hc-story')].map(border),
-        engage: [...document.querySelectorAll('.hc-engage a')].map(border),
         over: document.documentElement.scrollWidth - innerWidth,
+        contact: b('.hc-contact').width,
+        feat: b('.hc-features').width,
+        small: [
+          ...document.querySelectorAll('.hc-contact-links a, .hc-feat a, .hc-split a'),
+        ].filter(
+          (a) => a.getBoundingClientRect().height > 0 && a.getBoundingClientRect().height < 24,
+        ).length,
       };
     });
-    expect(r.full).toBe(true);
-    expect(r.h2).toBe('rgb(255, 255, 255)');
-    expect(r.storyBorders.every((x) => x === 0)).toBe(true);
-    expect(r.engage.every((x) => x === 0)).toBe(true);
     expect(r.over).toBeLessThanOrEqual(0);
-    expect(r.src).toMatch(/maple-ridge-lake-reflection/);
+    expect(Math.abs(r.contact - w)).toBeLessThanOrEqual(1);
+    expect(Math.abs(r.feat - w)).toBeLessThanOrEqual(1);
+    expect(r.small).toBe(0);
   });

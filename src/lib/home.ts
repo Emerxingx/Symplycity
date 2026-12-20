@@ -107,6 +107,56 @@ export const homeSchema = z
       .object({ text: text(200), cta: ctaSchema })
       .strict()
       .optional(),
+    /** SC-HOME-MB-01 items 04 to 10: the sections between the cover strip and the footer. Text is approved copy; images are owned photographs. */
+    mb: z
+      .object({
+        split: z
+          .object({
+            kicker: text(30),
+            heading: text(80),
+            text: text(200),
+            image: imageSchema,
+            choices: z
+              .array(
+                z
+                  .object({ label: text(20), heading: text(60), text: text(220), cta: ctaSchema })
+                  .strict(),
+              )
+              .length(3),
+          })
+          .strict(),
+        features: z
+          .array(
+            z
+              .object({ kicker: text(40), heading: text(60), cta: ctaSchema, image: imageSchema })
+              .strict(),
+          )
+          .length(2),
+        band: z
+          .object({ heading: text(60), points: z.array(text(120)).min(2).max(6), cta: ctaSchema })
+          .strict(),
+        about: z
+          .object({
+            kicker: text(40),
+            heading: text(60),
+            text: text(260),
+            cta: ctaSchema,
+            image: imageSchema,
+          })
+          .strict(),
+        faq: z
+          .object({
+            heading: text(40),
+            items: z
+              .array(z.object({ q: text(120), a: text(400) }).strict())
+              .min(3)
+              .max(8),
+          })
+          .strict(),
+        contact: z.object({ heading: text(60), text: text(160), image: imageSchema }).strict(),
+      })
+      .strict()
+      .optional(),
     panels: z
       .array(
         z

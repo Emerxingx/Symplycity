@@ -1060,3 +1060,10 @@
   background: var(--aqua-100);
   color: var(--ocean-900);
 }
+
+/* Home rail on navy: the covers sit straight on the navy, with no white mat or frame in either layout (SC-HOME-MB-01). */
+.home-d .rail .issue-cover {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}

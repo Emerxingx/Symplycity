@@ -10,6 +10,7 @@ import { isPlaceholder } from '../../lib/placeholder';
 import { longDate, PAGES } from '../../lib/seo';
 import { site } from '../../lib/site';
 import '../../styles/home.css';
+import '../../styles/home-mb.css';
 import BlockImage from '../blocks/BlockImage.astro';
 import TargetLink from '../blocks/TargetLink.astro';
 import HeroMedia from './HeroMedia.astro';
@@ -29,7 +30,7 @@ const order: Record<Variant, string[]> = {
   c: ['audiences', 'featured', 'publisher', 'advertise', 'magazines', 'stories', 'participate'],
   // SC-EDITORIAL-02-R2 Home: below the rail, one dominant feature, the stories, one slim row of paths (readers, advertisers, publishers)
   // in place of three equal promotion tiles and two callout bands, then the nominate links.
-  d: ['magazines', 'intro', 'featured', 'stories', 'paths', 'participate'],
+  d: ['magazines', 'intro', 'split', 'features', 'band', 'about', 'faq', 'stories', 'contact'],
 };
 
 const monthName = (m: string) =>
@@ -43,6 +44,7 @@ const mail = (subject: string) =>
 const book = headerBookHref('/');
 const [lead, ...rest] = home.stories;
 const full = variant !== 'a';
+const mb = home.mb;
 // The last word of the headline is set in italics (SC-HOME-MB-01); the accessible name stays the whole headline.
 const words = hero.heading.split(' ');
 const heroLast = words.length > 1 ? words.pop() : '';
@@ -146,6 +148,143 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
                 {home.intro.cta.label}
               </TargetLink>
             </p>
+          </div>
+        </section>
+      )}
+
+      {key === 'split' && mb && (
+        <section class="hc-section hc-split" aria-labelledby="hc-split">
+          <div class="hc-wrap hc-split-grid">
+            <div class="hc-split-copy">
+              <p class="kicker">{mb.split.kicker}</p>
+              <h2 id="hc-split">{mb.split.heading}</h2>
+              <p>{mb.split.text}</p>
+              <div class="hc-choose">
+                {mb.split.choices.map((c, i) => (
+                  <details name="hc-choose" open={i === 0}>
+                    <summary>{c.label}</summary>
+                    <div>
+                      <h3>{c.heading}</h3>
+                      <p>{c.text}</p>
+                      <p>
+                        <TargetLink target={c.cta.target} class="cta">
+                          {c.cta.label}
+                        </TargetLink>
+                      </p>
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </div>
+            <BlockImage
+              class="hc-split-img"
+              image={mb.split.image}
+              sizes="(width >= 64em) 45vw, 100vw"
+            />
+          </div>
+        </section>
+      )}
+
+      {key === 'features' && mb && (
+        <section class="hc-features" aria-label="Featured">
+          {mb.features.map((ft) => (
+            <article class="hc-feat">
+              <BlockImage
+                class="hc-feat-img"
+                image={ft.image}
+                sizes="(width >= 48em) 50vw, 100vw"
+              />
+              <div class="hc-feat-text">
+                <p class="kicker">{ft.kicker}</p>
+                <h2>{ft.heading}</h2>
+                <TargetLink target={ft.cta.target} class="cta">
+                  {ft.cta.label}
+                </TargetLink>
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
+
+      {key === 'band' && mb && (
+        <section class="hc-band" aria-labelledby="hc-band">
+          <div class="hc-wrap hc-band-grid">
+            <h2 id="hc-band">{mb.band.heading}</h2>
+            <ul>
+              {mb.band.points.map((p) => (
+                <li>{p}</li>
+              ))}
+            </ul>
+            <p>
+              <TargetLink target={mb.band.cta.target} class="link-editorial hc-band-link">
+                {mb.band.cta.label}
+              </TargetLink>
+            </p>
+          </div>
+        </section>
+      )}
+
+      {key === 'about' && mb && (
+        <section class="hc-section hc-about" aria-labelledby="hc-about">
+          <div class="hc-wrap hc-about-grid">
+            <BlockImage
+              class="hc-about-img"
+              image={mb.about.image}
+              sizes="(width >= 64em) 40vw, 100vw"
+            />
+            <div>
+              <p class="kicker">{mb.about.kicker}</p>
+              <h2 id="hc-about">{mb.about.heading}</h2>
+              <p>{mb.about.text}</p>
+              <p>
+                <TargetLink target={mb.about.cta.target} class="link-editorial">
+                  {mb.about.cta.label}
+                </TargetLink>
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {key === 'faq' && mb && (
+        <section class="hc-section hc-faq" aria-labelledby="hc-faq">
+          <div class="hc-wrap hc-faq-grid">
+            <h2 id="hc-faq">{mb.faq.heading}</h2>
+            <div class="hc-faq-list">
+              {mb.faq.items.map((q) => (
+                <details>
+                  <summary>{q.q}</summary>
+                  <p>{q.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {key === 'contact' && mb && (
+        <section class="hc-contact" aria-labelledby="hc-contact">
+          <BlockImage class="hc-contact-img" image={mb.contact.image} sizes="100vw" />
+          <div class="hc-wrap hc-contact-body">
+            <h2 id="hc-contact">{mb.contact.heading}</h2>
+            <p class="hc-contact-text">{mb.contact.text}</p>
+            <ul class="hc-contact-links">
+              <li>
+                <a href={mail('Nominate a family')}>Nominate a family</a>
+              </li>
+              <li>
+                <a href={mail('Submit a story')}>Submit a story</a>
+              </li>
+              <li>
+                <a href={mail('Suggest a local business')}>Suggest a local business</a>
+              </li>
+              <li>
+                <a href={book}>Book a call</a>
+              </li>
+              <li>
+                <a href={PAGES.contact.path}>Contact our editorial team</a>
+              </li>
+            </ul>
           </div>
         </section>
       )}

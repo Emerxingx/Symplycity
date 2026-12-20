@@ -364,5 +364,161 @@
         "path": "/communities/"
       }
     }
+  },
+  "mb": {
+    "split": {
+      "kicker": "SymplyCity",
+      "heading": "A community magazine for every city",
+      "text": "Published by EmerXing Media. Choose where you would like to start.",
+      "image": {
+        "src": "original-photos/fraser-river-boats-bridge.jpg",
+        "alt": "Boats moored on the Fraser River below a bridge, under a bright sky",
+        "decorative": false,
+        "focus": "centre"
+      },
+      "choices": [
+        {
+          "label": "Read",
+          "heading": "Read local stories",
+          "text": "Every cover and centre story features a local family, person, business or organization, in their own words.",
+          "cta": {
+            "label": "Explore magazines",
+            "target": {
+              "kind": "internal",
+              "path": "/magazines/"
+            }
+          }
+        },
+        {
+          "label": "Advertise",
+          "heading": "Advertise with us",
+          "text": "Paid content is always labelled. Rates: Ask us.",
+          "cta": {
+            "label": "Advertise with us",
+            "target": {
+              "kind": "internal",
+              "path": "/advertise/"
+            }
+          }
+        },
+        {
+          "label": "Publish",
+          "heading": "Publish in your city",
+          "text": "A publisher brings the magazine to their own city and works with the local businesses that make a free magazine possible.",
+          "cta": {
+            "label": "Talk to us about publishing",
+            "target": {
+              "kind": "internal",
+              "path": "/become-a-publisher/#enquiry"
+            }
+          }
+        }
+      ]
+    },
+    "features": [
+      {
+        "kicker": "Our city magazine",
+        "heading": "Introducing Maple Meadows",
+        "cta": {
+          "label": "Discover Maple Meadows",
+          "target": {
+            "kind": "internal",
+            "path": "/maple-meadows/"
+          }
+        },
+        "image": {
+          "src": "original-photos/maple-ridge-lake-reflection.jpg",
+          "alt": "A calm lake reflecting clouds and forested hills in Maple Ridge",
+          "decorative": false,
+          "focus": "centre"
+        }
+      },
+      {
+        "kicker": "From the archive",
+        "heading": "Stories worth sharing",
+        "cta": {
+          "label": "Browse the archive",
+          "target": {
+            "kind": "internal",
+            "path": "/albion-life/"
+          }
+        },
+        "image": {
+          "src": "original-photos/pitt-meadows-fields-red-trees.jpg",
+          "alt": "A grass field with a row of red autumn trees and mountains beyond",
+          "decorative": false,
+          "focus": "centre"
+        }
+      }
+    ],
+    "band": {
+      "heading": "Stories before sales",
+      "points": [
+        "Paid content is always labelled.",
+        "Everyone we feature signs a story and photo release.",
+        "Children appear only with a parent’s or guardian’s consent.",
+        "We never print home addresses."
+      ],
+      "cta": {
+        "label": "Read our editorial standards",
+        "target": {
+          "kind": "internal",
+          "path": "/about/standards/"
+        }
+      }
+    },
+    "about": {
+      "kicker": "Why the y in SymplyCity?",
+      "heading": "Y for Your.",
+      "text": "It stands for Your. Every issue begins with the people, places and stories that make a city yours.",
+      "cta": {
+        "label": "About SymplyCity",
+        "target": {
+          "kind": "internal",
+          "path": "/about/"
+        }
+      },
+      "image": {
+        "src": "original-photos/pitt-meadows-autumn-trees.jpg",
+        "alt": "A tree-lined park road in autumn, yellow and red leaves, with mountains behind",
+        "decorative": false,
+        "focus": "centre"
+      }
+    },
+    "faq": {
+      "heading": "Questions",
+      "items": [
+        {
+          "q": "How do I nominate a family or a business?",
+          "a": "Use the nomination links below. We contact the person first, before anything is published."
+        },
+        {
+          "q": "Does everyone featured agree to it?",
+          "a": "Yes. Everyone we feature signs a story and photo release first. Children appear only with a parent’s or guardian’s consent."
+        },
+        {
+          "q": "Do you print home addresses?",
+          "a": "Never."
+        },
+        {
+          "q": "How much does it cost to advertise?",
+          "a": "Ask us. We go through rates with you on your call."
+        },
+        {
+          "q": "Is paid content labelled?",
+          "a": "Yes. Every paid page is labelled, and advertiser-written guides carry a “Partner content” label. Covers and centre stories are told as stories, never as display ads."
+        }
+      ]
+    },
+    "contact": {
+      "heading": "Every community has a story.",
+      "text": "Know a family, a business or a story worth telling? Start here.",
+      "image": {
+        "src": "original-photos/pitt-meadows-fields-mountains.jpg",
+        "alt": "Autumn fields below snow-dusted mountains in the Pitt Meadows area, with red maples and a low white building",
+        "decorative": false,
+        "focus": "centre"
+      }
+    }
   }
 }

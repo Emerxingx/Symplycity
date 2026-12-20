@@ -432,6 +432,99 @@ export const homeCollection = () => ({
           ],
         },
         {
+          name: 'mb',
+          label:
+            'Homepage sections (selector, photo features, standards band, about, questions, contact invitation)',
+          widget: 'object',
+          required: false,
+          fields: [
+            {
+              name: 'split',
+              label: 'Read, Advertise, Publish selector',
+              widget: 'object',
+              fields: [
+                str('kicker', 'Label'),
+                str('heading', 'Heading'),
+                str('text', 'Text'),
+                homeImage('image', 'Photo (4:3)'),
+                {
+                  name: 'choices',
+                  label: 'Three choices (Read, Advertise, Publish)',
+                  widget: 'list',
+                  min: 3,
+                  max: 3,
+                  fields: [
+                    str('label', 'Tab label'),
+                    str('heading', 'Heading'),
+                    str('text', 'Text'),
+                    cta('cta', 'Link'),
+                  ],
+                },
+              ],
+            },
+            {
+              name: 'features',
+              label: 'Two photo features',
+              widget: 'list',
+              min: 2,
+              max: 2,
+              fields: [
+                str('kicker', 'Label'),
+                str('heading', 'Heading'),
+                cta('cta', 'Link'),
+                homeImage('image', 'Photo'),
+              ],
+            },
+            {
+              name: 'band',
+              label: 'Standards band',
+              widget: 'object',
+              fields: [
+                str('heading', 'Heading'),
+                {
+                  name: 'points',
+                  label: 'Points (approved wording only)',
+                  widget: 'list',
+                  field: str('point', 'Point'),
+                },
+                cta('cta', 'Link'),
+              ],
+            },
+            {
+              name: 'about',
+              label: 'About split',
+              widget: 'object',
+              fields: [
+                str('kicker', 'Label'),
+                str('heading', 'Heading'),
+                str('text', 'Text'),
+                cta('cta', 'Link'),
+                homeImage('image', 'Photo'),
+              ],
+            },
+            {
+              name: 'faq',
+              label: 'Questions (approved answers only)',
+              widget: 'object',
+              fields: [
+                str('heading', 'Heading'),
+                {
+                  name: 'items',
+                  label: 'Questions',
+                  widget: 'list',
+                  fields: [str('q', 'Question'), str('a', 'Answer')],
+                },
+              ],
+            },
+            {
+              name: 'contact',
+              label: 'Contact invitation',
+              widget: 'object',
+              fields: [str('heading', 'Heading'), str('text', 'Text'), homeImage('image', 'Photo')],
+            },
+          ],
+        },
+        {
           name: 'intro',
           label: 'Introduction under the cover strip',
           widget: 'object',
