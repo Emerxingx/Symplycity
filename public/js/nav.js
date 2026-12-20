@@ -67,6 +67,22 @@
     header.style.setProperty('--nav-top', Math.ceil(top + 16) + 'px');
     nav.style.removeProperty('max-height');
   };
+  // After a resize or rotation the panel is re-measured; the focused item stays where it is in the tab order and the panel's own scroll
+  // moves just enough to keep it fully inside the panel (the page and the focus do not move).
+  var reveal = function () {
+    var a = document.activeElement;
+    if (!a || !nav.contains(a) || !header.hasAttribute('data-menu-open')) return;
+    var n = nav.getBoundingClientRect();
+    var q = a.getBoundingClientRect();
+    if (q.bottom > n.bottom) nav.scrollTop += q.bottom - n.bottom + 8;
+    else if (q.top < n.top) nav.scrollTop -= n.top - q.top + 8;
+  };
+  var remeasure = function () {
+    measure();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(reveal);
+    });
+  };
   var menuOpen = function () {
     return toggle && toggle.getAttribute('aria-expanded') === 'true';
   };
@@ -142,8 +158,9 @@
   });
   window.addEventListener('resize', function () {
     if (toggle && getComputedStyle(toggle).display === 'none') setMenu(false);
-    else measure();
+    else remeasure();
   });
+  window.addEventListener('orientationchange', remeasure);
   nav.addEventListener('focusin', measure);
 })();
 (function () {

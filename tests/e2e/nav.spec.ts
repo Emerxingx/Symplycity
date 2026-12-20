@@ -535,3 +535,51 @@ for (const path of ['/', '/about/'])
       expect(n).toBeGreaterThanOrEqual(12);
       expect(out).toEqual([]);
     });
+
+// rotate0448: resizing or rotating while the phone menu is open keeps the focused item where it is in the tab order and fully inside the
+// scroll panel (and the viewport), without moving focus.
+for (const path of ['/', '/about/'])
+  for (const [from, to, size, stops] of [
+    [[320, 740], [740, 320], '200%', 13],
+    [[390, 844], [844, 390], '100%', 13],
+    [[740, 320], [320, 740], '200%', 13],
+    [[390, 844], [844, 390], '100%', 5],
+  ] as const)
+    test(`phone menu on ${path}: resize ${from.join('x')} to ${to.join('x')} (${size} text) after ${stops} Tabs keeps the focused item inside the panel`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: from[0], height: from[1] });
+      await visit(page, path);
+      await page.addStyleTag({ content: `html{font-size:${size}}` });
+      await page.locator('[data-menu-toggle]').click();
+      for (let i = 0; i < stops; i++) await page.keyboard.press('Tab');
+      if (stops < 13) {
+        // open the first secondary list from its own button, then land inside it
+        await page.locator('.primary-nav [data-more]').first().focus();
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Tab');
+      }
+      const before = await page.evaluate(
+        () => (document.activeElement as HTMLElement).textContent?.trim() ?? '',
+      );
+      await page.setViewportSize({ width: to[0], height: to[1] });
+      await page.waitForTimeout(850);
+      const r = await page.evaluate(() => {
+        const a = document.activeElement as HTMLElement;
+        const q = a.getBoundingClientRect();
+        const n = document.querySelector('.primary-nav')!.getBoundingClientRect();
+        return {
+          text: a.textContent?.trim() ?? '',
+          inNav: !!a.closest('.primary-nav'),
+          q: { t: q.top, b: q.bottom },
+          n: { t: n.top, b: n.bottom },
+          vh: innerHeight,
+        };
+      });
+      expect(r.inNav).toBe(true);
+      expect(r.text).toBe(before);
+      expect(r.q.t).toBeGreaterThanOrEqual(r.n.t - 1);
+      expect(r.q.b).toBeLessThanOrEqual(r.n.b + 1);
+      expect(r.q.b).toBeLessThanOrEqual(r.vh + 1);
+      expect(r.n.b).toBeLessThanOrEqual(r.vh + 1);
+    });
