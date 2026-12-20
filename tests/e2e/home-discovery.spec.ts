@@ -694,36 +694,89 @@ for (const [w, h, size] of [
     await page.goto('/');
     await page.addStyleTag({ content: `html{font-size:${size}}` });
     await page.waitForTimeout(400);
-    const r = await page.evaluate(() => {
-      const box = (s: string) => {
-        const e = document.querySelector(s)!;
-        const g = document.createRange();
-        g.selectNodeContents(e);
-        const b = g.getBoundingClientRect();
-        return { l: b.left, t: b.top, r: b.right };
-      };
-      const hdr = document.querySelector('.site-header')!.getBoundingClientRect().bottom;
-      const parts = [box('h1'), box('.hc-hero-lede'), box('.hc-hero-action')];
-      const lines = (sel: string) => {
-        const n =
-          document.querySelector(`${sel} .lockup .name`) ?? document.querySelector(`${sel} .name`);
-        const g = document.createRange();
-        g.selectNodeContents(n!);
-        return new Set([...g.getClientRects()].map((q) => Math.round(q.top))).size;
-      };
-      return {
-        hdr,
-        top: Math.min(...parts.map((p) => p.t)),
-        left: Math.min(...parts.map((p) => p.l)),
-        right: Math.max(...parts.map((p) => p.r)),
-        vw: innerWidth,
-        headerLines: lines('.site-header'),
-        footerLines: lines('.site-footer'),
-      };
-    });
+    const measure = () =>
+      page.evaluate(() => {
+        const box = (s: string) => {
+          const e = document.querySelector(s)!;
+          const g = document.createRange();
+          g.selectNodeContents(e);
+          const b = g.getBoundingClientRect();
+          return { l: b.left, t: b.top, r: b.right };
+        };
+        const hdr = document.querySelector('.site-header')!.getBoundingClientRect().bottom;
+        const parts = [box('h1'), box('.hc-hero-lede'), box('.hc-hero-action')];
+        const lines = (sel: string) => {
+          const n =
+            document.querySelector(`${sel} .lockup .name`) ??
+            document.querySelector(`${sel} .name`);
+          const g = document.createRange();
+          g.selectNodeContents(n!);
+          return new Set([...g.getClientRects()].map((q) => Math.round(q.top))).size;
+        };
+        return {
+          hdr,
+          top: Math.min(...parts.map((p) => p.t)),
+          left: Math.min(...parts.map((p) => p.l)),
+          right: Math.max(...parts.map((p) => p.r)),
+          vw: innerWidth,
+          headerLines: lines('.site-header'),
+          footerLines: lines('.site-footer'),
+        };
+      });
+    // the masthead height is published after the enlarged text reflows; wait for it
+    await expect
+      .poll(async () => {
+        const m = await measure();
+        return m.top >= m.hdr;
+      })
+      .toBe(true);
+    const r = await measure();
     expect(r.top).toBeGreaterThanOrEqual(r.hdr);
     expect(r.left).toBeGreaterThanOrEqual(0);
     expect(r.right).toBeLessThanOrEqual(r.vw);
     expect(r.headerLines).toBe(1);
     expect(r.footerLines).toBe(1);
+  });
+
+// hero0923: the About H1 holds the brand name in coloured spans; the whole word must stay on one line (a per-text-node check cannot see a split across spans).
+for (const [w, h, size] of [
+  [320, 740, '200%'],
+  [375, 667, '200%'],
+  [390, 844, '200%'],
+  [390, 844, '100%'],
+  [1440, 900, '100%'],
+] as const)
+  test(`About H1 at ${w}x${h} (${size} text): SymplyCity stays whole`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/about/');
+    await page.addStyleTag({ content: `html{font-size:${size}}` });
+    await page.waitForTimeout(300);
+    const lines = await page.evaluate(() => {
+      const h1 = document.querySelector('main h1')!;
+      const nodes: Text[] = [];
+      const walker = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+      let n: Node | null;
+      while ((n = walker.nextNode())) nodes.push(n as Text);
+      const full = nodes.map((t) => t.data).join('');
+      const start = full.indexOf('SymplyCity');
+      if (start < 0) return -1;
+      const at = (i: number): [Text, number] => {
+        let c = 0;
+        for (const t of nodes) {
+          if (i <= c + t.length) return [t, i - c];
+          c += t.length;
+        }
+        return [nodes[nodes.length - 1], nodes[nodes.length - 1].length];
+      };
+      const r = document.createRange();
+      r.setStart(...at(start));
+      r.setEnd(...at(start + 10));
+      return new Set(
+        [...r.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top)),
+      ).size;
+    });
+    expect(lines).toBe(1);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(0);
   });

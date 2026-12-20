@@ -261,7 +261,12 @@
 
 .ph h1 {
   margin: 0 0 var(--space-4);
-  font-size: var(--text-display);
+  font-size: min(
+    var(--text-display),
+    12vw
+  ); /* an intact word fits a narrow viewport under enlarged text (brand0908) */
+
+  overflow-wrap: break-word;
   font-weight: 400;
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
