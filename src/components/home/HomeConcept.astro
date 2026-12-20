@@ -21,8 +21,10 @@ import { railMode } from '../../lib/rail-mode';
 type Variant = 'a' | 'b' | 'c' | 'd';
 interface Props {
   variant: Variant;
+  /** The live homepage (src/pages/index.astro) only: the revised full-bleed rail (HOME-FIRST-02) and the same-cover preview. The design-concepts pages keep the earlier rail. */
+  live?: boolean;
 }
-const { variant } = Astro.props;
+const { variant, live = false } = Astro.props;
 const hero = home.hero;
 
 const order: Record<Variant, string[]> = {
@@ -80,7 +82,9 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
 
   {order[variant].map((key) => (
     <>
-      {key === 'magazines' && <MagazineRail rail={home.rail} mode={railMode()} preview />}
+      {key === 'magazines' && (
+        <MagazineRail rail={home.rail} mode={railMode()} preview={live} home={live} />
+      )}
 
       {key === 'audiences' && (
         <section class="hc-section hc-audiences" aria-labelledby="hc-aud">
@@ -143,11 +147,22 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
       {key === 'intro' && home.intro && (
         <section class="hc-intro" aria-label="About SymplyCity magazines">
           <div class="hc-wrap">
-            <p>
+            {home.intro.heading && (
+              <h2 class="hc-intro-heading">
+                {home.intro.heading}
+                {home.intro.emphasis && (
+                  <>
+                    {' '}
+                    <em>{home.intro.emphasis}</em>
+                  </>
+                )}
+              </h2>
+            )}
+            <p class="hc-intro-text">
               <BrandY text={home.intro.text} />
             </p>
             <p>
-              <TargetLink target={home.intro.cta.target} class="link-editorial hc-intro-link">
+              <TargetLink target={home.intro.cta.target} class="cta hc-intro-link">
                 {home.intro.cta.label}
               </TargetLink>
             </p>

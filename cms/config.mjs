@@ -526,11 +526,15 @@ export const homeCollection = () => ({
         },
         {
           name: 'intro',
-          label: 'Introduction under the cover strip',
+          label: 'Statement under the cover strip',
           widget: 'object',
           required: false,
           fields: [
-            str('text', 'Text', {
+            opt(str('heading', 'Statement', { hint: '60 characters or fewer' })),
+            opt(
+              str('emphasis', 'Second line (set in italics)', { hint: '60 characters or fewer' }),
+            ),
+            str('text', 'Supporting copy', {
               hint: '200 characters or fewer; keep it the same for every city',
             }),
             cta('cta', 'Link'),

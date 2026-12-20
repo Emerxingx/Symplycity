@@ -14,7 +14,7 @@ async function pauseByKeyboard(page: Page) {
   await visit(page, '/');
   await page.locator('.hc-magazines').scrollIntoViewIfNeeded();
   await expect(page.locator('[data-rail]')).toHaveClass(/is-marquee/);
-  await page.getByRole('link', { name: 'View all magazines' }).focus();
+  await page.locator('.hc-hero-action').focus(); // the rail's list is the next stop (HOME-FIRST-02: no View all link)
   await page.keyboard.press('Tab'); // the hidden action is skipped, the list takes focus
   await expect(page.locator('[data-rail-track]')).toBeFocused();
   await expect.poll(() => state(page)).toBe('paused');
@@ -75,7 +75,7 @@ test('reduced motion: the rail is static and the action never appears', async ({
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await visit(page, '/');
   await page.locator('.hc-magazines').scrollIntoViewIfNeeded();
-  await page.getByRole('link', { name: 'View all magazines' }).focus();
+  await page.locator('.hc-hero-action').focus(); // the rail's list is the next stop (HOME-FIRST-02: no View all link)
   await page.keyboard.press('Tab');
   await page.waitForTimeout(300);
   await expect(resume(page)).toBeHidden();
@@ -155,19 +155,36 @@ test('after Resume, Tab into a card stops the drift and keeps the whole link and
   }
 });
 
-test('the Resume action does not move View all magazines (it stays at the right edge)', async ({
+test('the Resume action sits at the lower right of the strip, below the titles, and does not change the strip height', async ({
   page,
 }) => {
   await visit(page, '/');
   await page.locator('.hc-magazines').scrollIntoViewIfNeeded();
-  const all = page.getByRole('link', { name: 'View all magazines' });
-  const before = (await all.boundingBox())!;
+  const section = () =>
+    page.locator('.hc-magazines').evaluate((e) => Math.round(e.getBoundingClientRect().height));
+  const before = await section();
   await pauseByKeyboard(page);
   await expect(resume(page)).toBeVisible();
-  const after = (await all.boundingBox())!;
-  expect(Math.abs(after.x - before.x)).toBeLessThanOrEqual(1);
-  const r = (await resume(page).boundingBox())!;
-  expect(r.x + r.width).toBeLessThan(after.x); // sits to the left of View all, DOM order matches
+  expect(await section(), 'no row appears or grows').toBe(before);
+  const r = await page.evaluate(() => {
+    const a = document.querySelector('.rail-resume')!.getBoundingClientRect();
+    const sec = document.querySelector('.hc-magazines')!.getBoundingClientRect();
+    const titles = [
+      ...document.querySelectorAll('.rail-track > li:not([data-clone]) .hm-title'),
+    ].map((t) => t.getBoundingClientRect().bottom);
+    return {
+      right: a.right,
+      top: a.top,
+      bottom: a.bottom,
+      vw: innerWidth,
+      secBottom: sec.bottom,
+      titleBottom: Math.max(...titles),
+    };
+  });
+  expect(r.right).toBeLessThanOrEqual(r.vw - 24 + 1);
+  expect(r.right).toBeGreaterThanOrEqual(r.vw - 60);
+  expect(r.top, 'clear of the captions').toBeGreaterThanOrEqual(r.titleBottom);
+  expect(r.bottom).toBeLessThanOrEqual(r.secBottom);
 });
 
 test('a pointer already over the rail keeps it held after Resume', async ({ page }) => {
@@ -284,9 +301,7 @@ for (const [path, w] of [
       };
     });
     expect(r.right).toBeLessThanOrEqual(r.trackRight + 1);
-    expect(r.trackTop - r.bottom).toBeGreaterThanOrEqual(16);
-    if (r.viewTop !== undefined) {
-      expect(Math.abs(r.top - r.viewTop), 'same top as View all').toBeLessThanOrEqual(1);
-      expect(Math.abs(r.bottom - r.viewBottom!), 'same bottom as View all').toBeLessThanOrEqual(1);
-    }
+    if (path === '/magazines/') expect(r.trackTop - r.bottom).toBeGreaterThanOrEqual(16);
+    // Home (HOME-FIRST-02): the action sits below the captions, at the strip's lower right; its placement is tested above
+    else expect(r.bottom).toBeGreaterThan(r.trackTop);
   });

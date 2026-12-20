@@ -62,3 +62,13 @@ export function cardText(e: RailEdition): CardText {
     preview: e.preview === true,
   };
 }
+
+/** The whole item as one accessible name: nothing the Home caption no longer shows visibly is lost (community, edition, availability, preview status). */
+export function cardAccessibleDetail(e: RailEdition): string {
+  const t = cardText(e);
+  const parts = [t.label, t.edition];
+  if (t.coming) parts.push(t.coming);
+  else if (t.upcoming) parts.push('Coming soon');
+  if (t.preview) parts.push('Preview artwork');
+  return parts.join('. ');
+}

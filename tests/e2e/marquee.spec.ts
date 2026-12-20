@@ -31,7 +31,7 @@ test.describe('marquee at desktop width', () => {
     expect(speed, `px/s ${speed}`).toBeGreaterThan(11);
     expect(speed).toBeLessThan(19);
     const copies = await page.locator('[data-rail-track] > li[data-clone]').count();
-    expect(copies).toBe(6); // one aria-hidden copy of each of the six cards
+    expect(copies).toBe(12); // an aria-hidden copy of each of the six cards after them, and one before them (the page margin to the left of the first card is filled)
     const bad = await page.evaluate(() => {
       const cl = [...document.querySelectorAll('[data-clone]')];
       return {
@@ -63,14 +63,14 @@ test.describe('marquee at desktop width', () => {
     await page.waitForTimeout(1200);
     expect(await offset(page)).toBeGreaterThan(h1 + 8);
     // keyboard focus
-    await page.locator('[data-rail-track] > li:not([data-clone]) a.link-editorial').first().focus();
+    await page.locator('[data-rail-track] > li:not([data-clone]) a.hm-card').first().focus();
     await page.waitForTimeout(400);
     const f1 = await offset(page);
     await page.waitForTimeout(1000);
     expect(Math.abs((await offset(page)) - f1)).toBeLessThan(2);
     // keyboard use keeps it paused until Resume is pressed
     expect(await state(page)).toBe('paused');
-    await page.locator('[data-rail-track] > li:not([data-clone]) a.link-editorial').first().blur();
+    await page.locator('[data-rail-track] > li:not([data-clone]) a.hm-card').first().blur();
     // The utility is one shared switch: Pause then Resume brings the rail back, a second Pause is the visitor's own.
     expect(await pressMotion(page)).toBe('Resume motion');
     expect(await pressMotion(page)).toBe('Pause motion');
@@ -123,7 +123,8 @@ test.describe('marquee at desktop width', () => {
     }
     expect(Math.abs((await offset(page)) - start)).toBeLessThan(2);
     // a horizontal wheel or trackpad gesture over the row
-    await page.mouse.move(700, 450);
+    const rb = (await page.locator('[data-rail]').boundingBox())!;
+    await page.mouse.move(rb.x + rb.width / 2, rb.y + rb.height / 2); // over the rail itself (the strip is full bleed and sits straight under the hero)
     const w0 = await offset(page);
     await page.mouse.wheel(300, 0);
     await page.waitForTimeout(900);
@@ -136,13 +137,11 @@ test.describe('marquee at desktop width', () => {
     await visit(page, '/');
     await expect(page.locator('[data-rail-prev], [data-rail-next]')).toHaveCount(0);
     await expect(page.locator('.hc-magazines').getByRole('button')).toHaveCount(0);
-    const all = page.getByRole('link', { name: 'View all magazines' });
-    await expect(all).toHaveAttribute('href', '/magazines/');
-    const head = (await page.locator('.rail-head').boundingBox())!;
-    const link = (await all.boundingBox())!;
-    expect(head.x + head.width - (link.x + link.width), 'link sits at the right edge').toBeLessThan(
-      4,
-    );
+    // HOME-FIRST-02: no visible heading and no top View all link; the section name stays for assistive technology
+    await expect(page.getByRole('link', { name: 'View all magazines' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Discover our magazines' })).toBeAttached();
+    const hb = (await page.locator('#hc-mag').boundingBox())!;
+    expect(hb.width * hb.height, 'heading not visible').toBeLessThanOrEqual(4);
     expect(await pressMotion(page)).toBe('Resume motion');
     const rail = (await page.locator('[data-rail]').boundingBox())!;
     const cards = await page
@@ -150,7 +149,7 @@ test.describe('marquee at desktop width', () => {
       .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
     expect(new Set(cards).size, 'equal card widths').toBe(1);
     expect(cards.length).toBe(6);
-    expect(rail.width).toBeGreaterThan(1000);
+    expect(rail.width, 'full bleed').toBeGreaterThanOrEqual(1438);
   });
 });
 

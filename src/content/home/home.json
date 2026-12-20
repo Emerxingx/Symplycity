@@ -356,12 +356,14 @@
     }
   },
   "intro": {
-    "text": "Every SymplyCity magazine is made for one community: its local stories, people and places, free to read.",
+    "heading": "Every community has a story.",
+    "emphasis": "We bring it to life.",
+    "text": "Through beautifully crafted magazines, local journalism and digital storytelling, SymplyCity connects people, places and businesses with the communities they call home.",
     "cta": {
-      "label": "Explore our communities",
+      "label": "Explore Our Publications",
       "target": {
         "kind": "internal",
-        "path": "/communities/"
+        "path": "/magazines/"
       }
     }
   },
@@ -511,8 +513,8 @@
       ]
     },
     "contact": {
-      "heading": "Every community has a story.",
-      "text": "Know a family, a business or a story worth telling? Start here.",
+      "heading": "Know a family, a business or a story worth telling?",
+      "text": "Start here.",
       "image": {
         "src": "original-photos/pitt-meadows-fields-mountains.jpg",
         "alt": "Autumn fields below snow-dusted mountains in the Pitt Meadows area, with red maples and a low white building",

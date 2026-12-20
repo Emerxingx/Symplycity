@@ -25,15 +25,17 @@ for (const width of [1440, 820, 390]) {
     await expect(page.locator('h1')).toBeVisible();
   });
 
-  test(`Home at ${width}: View all magazines and the city-specific action stay distinct`, async ({
+  test(`Home at ${width}: Explore Our Publications (the directory) and the city-specific action stay distinct`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/?rail=static');
+    // HOME-FIRST-02: the top View all link is gone; the statement's one action opens the directory, and the cover link opens the city page
+    await expect(page.getByRole('link', { name: 'View all magazines' })).toHaveCount(0);
     await expect(
-      page.getByRole('link', { name: 'View all magazines', exact: true }),
+      page.getByRole('link', { name: 'Explore Our Publications', exact: true }),
     ).toHaveAttribute('href', '/magazines/');
-    const about = page.getByRole('link', { name: /^About the magazine/ }).first();
+    const about = page.locator('.rail-track > li:not([data-clone]) a.hm-card').first();
     await expect(about).toHaveAttribute('href', '/maple-meadows/');
     await about.focus();
     await Promise.all([page.waitForURL('**/maple-meadows/'), page.keyboard.press('Enter')]);
@@ -51,7 +53,7 @@ for (const width of [1440, 820, 390]) {
       .locator('a')
       .filter({ hasText: /^(Explore our magazines|Explore magazines|View all magazines)$/ })
       .evaluateAll((els) => els.map((e) => (e as HTMLAnchorElement).getAttribute('href')));
-    expect(hrefs.length).toBeGreaterThanOrEqual(2);
+    expect(hrefs.length).toBeGreaterThanOrEqual(1);
     expect(new Set(hrefs)).toEqual(new Set(['/magazines/']));
     const link = page.getByRole('link', { name: 'Explore magazines', exact: true });
     await link.scrollIntoViewIfNeeded();
@@ -195,7 +197,7 @@ for (const w of [1024, 1440, 820, 390]) {
     const r = await page.evaluate(() => {
       const g = (document.querySelector('.hc-sel-grid') as HTMLElement).getBoundingClientRect();
       const m = (
-        document.querySelector('.hc-magazines .hc-wrap') as HTMLElement
+        document.querySelector('.hc-intro .hc-wrap') as HTMLElement
       ).getBoundingClientRect();
       return { gl: g.left, gr: innerWidth - g.right, ml: m.left, mr: innerWidth - m.right };
     });
@@ -358,13 +360,7 @@ for (const [w, h, size] of [
     await page.addStyleTag({ content: `html{font-size:${size}}` });
     const spread = await page.evaluate(() => {
       const cards = [...document.querySelectorAll('[data-rail-track] > li:not([data-clone])')];
-      return [
-        '.issue-cover',
-        '.kicker',
-        '.issue-title',
-        '.meta',
-        '.link-editorial, .is-action',
-      ].map((sel) => {
+      return ['.hm-cover', '.hm-title'].map((sel) => {
         const tops = cards.flatMap((c) => {
           const e = c.querySelector(sel);
           return e
@@ -377,32 +373,7 @@ for (const [w, h, size] of [
     expect(spread.every((s) => s <= 1)).toBe(true);
   });
 
-// captions0348: a status note and an action are mutually exclusive on the six cards, so they share one row (no empty stagger).
-for (const [w, h, size] of [
-  [1440, 900, '100%'],
-  [820, 390, '100%'],
-  [375, 667, '100%'],
-  [320, 568, '100%'],
-  [320, 740, '200%'],
-] as const)
-  test(`Home rail at ${w}x${h} (${size} text): status note and action share one row`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: w, height: h });
-    await page.goto('/?rail=static');
-    await page.addStyleTag({ content: `html{font-size:${size}}` });
-    const tops = await page.evaluate(() =>
-      [...document.querySelectorAll('[data-rail-track] > li:not([data-clone])')].flatMap((c) => {
-        const e = c.querySelector('.is-status, .link-editorial, .is-action');
-        return e &&
-          !(c.querySelector('.is-status') && c.querySelector('.link-editorial, .is-action'))
-          ? [Math.round(e.getBoundingClientRect().top - c.getBoundingClientRect().top)]
-          : [];
-      }),
-    );
-    expect(tops.length).toBeGreaterThan(1);
-    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
-  });
+// captions0348 (status note and action sharing a row) is retired: HOME-FIRST-02 removed those lines from the Home captions; tests/e2e/home-rail-02.spec.ts asserts title-only captions.
 
 // select0548: with enlarged text the wrapped sticky masthead never covers a focused selector control, and no word of the three actions breaks.
 for (const [w, h, size] of [

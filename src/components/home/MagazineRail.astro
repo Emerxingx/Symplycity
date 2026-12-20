@@ -16,18 +16,22 @@ interface Props {
   showAll?: boolean;
   /** Paint a tiny same-cover preview behind each cover until it decodes (Home only; HOME-FIRST-01). */
   preview?: boolean;
+  /** The revised Home rail (HOME-FIRST-02): full-bleed navy strip, whole covers, title-only captions, heading kept for assistive technology only. */
+  home?: boolean;
 }
-const { rail, mode = 'static', showAll = true, preview = false } = Astro.props;
+const { rail, mode = 'static', showAll = true, preview = false, home = false } = Astro.props;
 const isStatic = mode === 'static';
 const drift = isStatic && rail.editions.length >= 6;
 ---
 
-<section class="hc-section hc-magazines" aria-labelledby="hc-mag">
-  <div class="hc-wrap">
+<section class:list={['hc-section', 'hc-magazines', { 'is-hm': home }]} aria-labelledby="hc-mag">
+  <div class={home ? 'hm-wrap' : 'hc-wrap'}>
     <div class="rail-head">
-      <h2 id="hc-mag">{rail.heading}</h2>
+      <h2 id="hc-mag" class:list={{ 'visually-hidden': home }}>
+        {rail.heading}
+      </h2>
       <div class="rail-actions">
-        {showAll && (
+        {showAll && !home && (
           <a class="link-editorial rail-all" href={PAGES.magazines.path}>
             View all magazines
           </a>
@@ -48,6 +52,7 @@ const drift = isStatic && rail.editions.length >= 6;
       data-speed={RAIL_SPEEDS[RAIL_SPEED]}
       data-rail-preview={devOnly() ? '' : undefined}
       data-rail-drift={drift ? '' : undefined}
+      data-lead={home ? '' : undefined}
     >
       <ul
         class="rail-track"
@@ -57,7 +62,13 @@ const drift = isStatic && rail.editions.length >= 6;
         aria-label="Magazine editions, newest first. Use the left and right arrow keys to browse."
       >
         {rail.editions.map((e) => (
-          <MagazineCard edition={e} eager preview={preview} />
+          <MagazineCard
+            edition={e}
+            eager
+            preview={preview}
+            home={home}
+            sizes={home ? '(width >= 64em) 18rem, (width >= 48em) 16.5rem, 15rem' : undefined}
+          />
         ))}
       </ul>
     </div>

@@ -125,7 +125,7 @@ test('Langley and Coquitlam preview tiles: distinct decoded artwork, same size a
         ...document.querySelectorAll<HTMLElement>('[data-rail] li.issue:not([data-clone])'),
       ];
       const pick = (t: string) =>
-        cards.find((c) => c.querySelector('.issue-title')?.textContent?.trim() === t)!;
+        cards.find((c) => c.querySelector('.hm-title')?.firstChild?.textContent?.trim() === t)!;
       const res: Record<string, unknown> = {};
       const srcs: string[] = [];
       for (const t of ['Langley', 'Coquitlam']) {
@@ -170,9 +170,8 @@ test('Langley and Coquitlam preview tiles: distinct decoded artwork, same size a
       expect(r.text).toContain('Coming Q1 2027');
       expect(r.text).toContain('Preview');
       expect(r.links, `${t} no dead link`).toBe(0);
-      // Langley is the owner's real photograph (SC-LANGLEY-16) and is described; Coquitlam is still a decorative preview illustration.
-      if (t === 'Langley') expect((r.alt ?? '').length, `${t} described`).toBeGreaterThan(20);
-      else expect(r.alt, `${t} decorative`).toBe('');
+      // HOME-FIRST-02: the item's text names the edition, community and status, so the picture is decorative (no double reading)
+      expect(r.alt, `${t} decorative, named by the item text`).toBe('');
       expect(r.preview).toBe(true);
     }
     expect(out.distinct, `${w}`).toBe(true);
@@ -221,7 +220,7 @@ test('Home rail covers show the real artwork before the optimised files arrive, 
   await page.waitForTimeout(600);
   const slots = await page.evaluate(() => {
     const rail = document.querySelector('[data-rail]')!.getBoundingClientRect();
-    return [...document.querySelectorAll('.rail-track > li .issue-cover picture:has(source) img')]
+    return [...document.querySelectorAll('.rail-track > li .hm-cover picture:has(source) img')]
       .map((i) => {
         const r = i.getBoundingClientRect();
         const bg = getComputedStyle(i).backgroundImage;
@@ -242,7 +241,7 @@ test('Home rail covers show the real artwork before the optimised files arrive, 
   const shot = await page.screenshot({ animations: 'disabled' });
   const sizeOf = () =>
     page.evaluate(() =>
-      [...document.querySelectorAll('.rail-track > li .issue-cover picture:has(source) img')]
+      [...document.querySelectorAll('.rail-track > li .hm-cover picture:has(source) img')]
         .slice(0, 3)
         .map((i) => {
           const r = i.getBoundingClientRect();
@@ -267,7 +266,7 @@ test('Home rail covers show the real artwork before the optimised files arrive, 
   release();
   await page.waitForFunction(
     () =>
-      [...document.querySelectorAll('.rail-track > li .issue-cover picture:has(source) img')]
+      [...document.querySelectorAll('.rail-track > li .hm-cover picture:has(source) img')]
         .slice(0, 3)
         .every((i) => (i as HTMLImageElement).naturalWidth > 0),
     null,

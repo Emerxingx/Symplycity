@@ -562,3 +562,148 @@ body:has(.home-d) .site-footer .follow a:hover {
 .home-d .hc-wrap {
   padding-inline: min(var(--page-margin), 5vw);
 }
+
+/* --- HOME-FIRST-02: the revised Home rail and the statement beneath it (the live homepage only; the Magazines page and the design concepts keep the earlier rail) --------------- */
+
+/* Straight from the hero into a full-bleed navy strip of whole covers; the heading stays for assistive technology only. */
+.hc-magazines.is-hm {
+  --hm-card: 15rem; /* one whole cover at rest on a phone: 240 px */
+  --hm-gap: 1.125rem; /* 18 px */
+
+  position: relative;
+  padding-block: var(--space-5) var(--space-6);
+}
+
+@media (width >= 48em) {
+  .hc-magazines.is-hm {
+    --hm-card: 16.5rem; /* 264 px */
+    --hm-gap: 1.375rem; /* 22 px */
+  }
+}
+
+@media (width >= 64em) {
+  .hc-magazines.is-hm {
+    --hm-card: 18rem; /* 288 px */
+  }
+}
+
+.is-hm .hm-wrap {
+  width: 100%;
+}
+
+/* The Resume action stays reachable but takes no row: it sits at the strip's lower right, only while the keyboard has paused the rail. */
+.is-hm .rail-head {
+  position: absolute;
+  inset-inline: var(--page-margin);
+  inset-block-end: var(--space-2);
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.is-hm .rail-head > * {
+  pointer-events: auto;
+}
+
+.hc-magazines.is-hm .rail .rail-track {
+  grid-auto-columns: min(var(--hm-card), calc(100vw - 2rem));
+  grid-template-rows: auto;
+  gap: 0 var(--hm-gap);
+  margin: 0;
+  padding: 0 var(--page-margin) var(--space-2);
+  scroll-padding-inline: var(--page-margin);
+}
+
+.hc-magazines.is-hm .rail .issue {
+  display: block;
+  grid-row: auto;
+  text-align: start;
+}
+
+.hm-card {
+  display: block;
+  width: 100%; /* the card is the cover's width even before the picture has loaded */
+  color: inherit;
+  text-decoration: none;
+}
+
+.hm-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(
+    --ratio-cover
+  ); /* one shared box, so every title sits on the same line even where covers differ by a pixel or two */
+}
+
+.hm-cover picture {
+  display: block;
+  width: 100%;
+}
+
+.hm-cover img {
+  display: block;
+  width: 100%;
+  height: auto; /* the whole cover at its own proportions: no crop, stretch or frame */
+  object-fit: contain;
+}
+
+.hm-title {
+  display: block;
+  margin-top: var(--space-3);
+  color: var(--white);
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+}
+
+a.hm-card:hover .hm-title {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-on-navy);
+}
+
+.hm-title .preview-tag {
+  margin-inline-start: var(--space-2);
+  padding-block: 0.0625rem;
+  font-size: 0.6875rem;
+}
+
+.hc-magazines.is-hm a.hm-card:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 4px;
+}
+
+/* The statement under the strip: centred, on the same navy, one action. */
+.hc-intro-heading {
+  max-width: 40rem;
+  margin: 0 auto var(--space-3);
+  color: var(--white);
+  font-family: var(--font-heading);
+  font-size: var(--text-h2);
+  font-weight: 700;
+  line-height: var(--leading-h2);
+}
+
+.hc-intro-heading em {
+  display: block;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.hc-intro .hc-intro-text {
+  margin-bottom: var(--space-5);
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+
+.home-d .hc-intro a.hc-intro-link {
+  background: var(--aqua-400);
+  color: var(--ocean-900);
+  font-size: var(--text-button);
+}
+
+.home-d .hc-intro a.hc-intro-link:hover {
+  background: var(--aqua-100);
+  color: var(--ocean-900);
+}

@@ -77,6 +77,7 @@
     var offset = 0;
     var pending = 0; // distance still to glide for previous/next and swipes
     var setW = 0;
+    var leadW = 0; // width of the leading copy that fills the page margin to the left of the first card (full-bleed rail)
     var userPaused = false;
     var hold = false; // hover, focus or touch
     var inView = true;
@@ -90,7 +91,7 @@
       } else scrollMove(dir);
     };
     var paint = function () {
-      track.style.transform = 'translate3d(' + -offset + 'px,0,0)';
+      track.style.transform = 'translate3d(' + -(offset + leadW) + 'px,0,0)';
     };
     var running = function () {
       return live && !userPaused && !hold && inView && !document.hidden;
@@ -121,9 +122,11 @@
       rail.setAttribute('data-state', running() ? 'playing' : 'paused');
     };
     var measure = function () {
-      var first = track.querySelector('li');
-      var c = track.querySelector('li[data-clone]');
+      var first = track.querySelector('li:not([data-clone])');
+      var c = track.querySelector('li:not([data-clone]) ~ li[data-clone]');
+      var lead = track.querySelector('li[data-lead]');
       setW = c ? c.offsetLeft - first.offsetLeft : 0;
+      leadW = lead ? first.offsetLeft - lead.offsetLeft : 0;
     };
     var start = function () {
       if (live) return;
@@ -148,7 +151,24 @@
           track.appendChild(c);
           clones.push(c);
         });
+      // One copy before the first card too, so the page margin to its left shows the end of the row and the loop is seamless edge to edge.
+      if (rail.hasAttribute('data-lead'))
+        items.forEach(function (li) {
+          var c = li.cloneNode(true);
+          c.setAttribute('aria-hidden', 'true');
+          c.setAttribute('data-clone', '');
+          c.setAttribute('data-lead', '');
+          c.querySelectorAll('[id]').forEach(function (e) {
+            e.removeAttribute('id');
+          });
+          c.querySelectorAll('a,button').forEach(function (a) {
+            a.setAttribute('tabindex', '-1');
+          });
+          track.insertBefore(c, items[0]);
+          clones.push(c);
+        });
       measure();
+      paint();
       source(true);
       label();
       kick();
@@ -166,6 +186,7 @@
       rail.classList.remove('is-marquee');
       source(false);
       offset = 0;
+      leadW = 0;
       pending = 0;
     };
     var evaluate = function () {

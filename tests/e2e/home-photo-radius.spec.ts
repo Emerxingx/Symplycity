@@ -13,7 +13,7 @@ for (const w of [390, 768, 1440]) {
       return {
         feature: radii('.hc-feature-img img'),
         story: radii('.hc-story-img img'),
-        rail: radii('.rail .issue-cover img'),
+        rail: radii('.rail .hm-cover img'),
         hero: radii('.hv img, .hv video'),
       };
     });

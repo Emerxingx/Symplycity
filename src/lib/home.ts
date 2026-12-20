@@ -104,7 +104,12 @@ export const homeSchema = z
       .strict(),
     /** SC-HOME-MB-01: the tight centred introduction under the cover strip (city-neutral) and its one Communities link. */
     intro: z
-      .object({ text: text(200), cta: ctaSchema })
+      .object({
+        heading: text(60).optional(),
+        emphasis: text(60).optional(),
+        text: text(200),
+        cta: ctaSchema,
+      })
       .strict()
       .optional(),
     /** SC-HOME-MB-01 items 04 to 10: the sections between the cover strip and the footer. Text is approved copy; images are owned photographs. */

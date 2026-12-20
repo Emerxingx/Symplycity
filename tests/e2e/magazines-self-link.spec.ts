@@ -20,8 +20,10 @@ for (const w of [320, 390, 768, 1024, 1280, 1440, 1920]) {
       true,
     );
 
+    // HOME-FIRST-02: Home no longer has a top View all link; its one action under the rail is Explore Our Publications
     await page.goto('/');
-    const all = page.getByRole('link', { name: 'View all magazines' });
+    await expect(page.getByRole('link', { name: 'View all magazines' })).toHaveCount(0);
+    const all = page.getByRole('link', { name: 'Explore Our Publications', exact: true });
     await expect(all).toHaveAttribute('href', '/magazines/');
     await all.click();
     await expect(page).toHaveURL(/\/magazines\/$/);
