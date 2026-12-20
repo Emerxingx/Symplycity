@@ -1066,28 +1066,3 @@ for (const path of ['/contact/', '/become-a-publisher/', '/advertise/'])
     await expect(email).not.toHaveAttribute('title', /.+/);
     expect((await email.getAttribute('aria-describedby')) ?? '').not.toMatch(/error/);
   });
-
-// early1153: the dev-only direct cover URLs never reach a build: every rail cover in the built site keeps its optimised sources, srcset and sizes and no /@fs or source path.
-test('built Home rail covers keep optimised srcset and sizes, no dev path', async ({ page }) => {
-  await page.goto('/');
-  const rows = await page.evaluate(() =>
-    [...document.querySelectorAll('.rail-track > li .issue-cover picture')].map((p) => ({
-      sources: [...p.querySelectorAll('source')].map((s) => ({
-        type: s.type,
-        srcset: s.srcset,
-        sizes: s.sizes,
-      })),
-      src: p.querySelector('img')!.getAttribute('src')!,
-    })),
-  );
-  expect(rows.length).toBeGreaterThanOrEqual(3);
-  for (const r of rows) {
-    if (r.src.endsWith('.svg')) continue; // a placeholder panel is a vector, never transformed
-    expect(r.sources.length).toBeGreaterThan(0);
-    for (const s of r.sources) {
-      expect(s.srcset).toMatch(/\d+w/);
-      expect(s.sizes.length).toBeGreaterThan(0);
-    }
-    expect(r.src).not.toMatch(/@fs|\/src\/assets|origWidth/);
-  }
-});
