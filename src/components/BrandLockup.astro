@@ -38,6 +38,7 @@ const Tag = href ? 'a' : 'div';
 <style>
   .lockup {
     display: inline-flex;
+    flex-wrap: wrap; /* with enlarged text the name drops below the seal instead of being cut (brand0908) */
     align-items: center;
     gap: var(--space-3);
 
@@ -73,11 +74,11 @@ const Tag = href ? 'a' : 'div';
 
   .name {
     font-family: var(--font-heading);
-    font-size: clamp(1.25rem, 1rem + 1.1vw, 1.625rem);
+    font-size: min(clamp(1.25rem, 1rem + 1.1vw, 1.625rem), 9vw);
     font-weight: 700;
     letter-spacing: -0.01em;
     line-height: 1.05;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal; /* the name is one whole word, never cut into Sympl / yCity */
   }
 
   .tag {
@@ -96,7 +97,7 @@ const Tag = href ? 'a' : 'div';
   }
 
   .is-footer .name {
-    font-size: 2rem;
+    font-size: min(2rem, 12vw);
   }
 
   .is-footer .tag {
@@ -114,7 +115,7 @@ const Tag = href ? 'a' : 'div';
     }
 
     .is-footer .name {
-      font-size: 1.5rem;
+      font-size: min(1.5rem, 12vw);
     }
 
     .is-footer .tag {

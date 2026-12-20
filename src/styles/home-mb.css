@@ -483,19 +483,40 @@ body:has(.home-d) .site-footer .follow a:hover {
 }
 
 .home-d .hc-hero-full h1 {
+  font-size: min(
+    clamp(2.125rem, 1.1rem + 2.9vw, 3.75rem),
+    14vw
+  ); /* the longest word (Communities, about 6.2 em) always fits the column, also under enlarged text */
+
   text-shadow:
     0 0 0.6rem color-mix(in srgb, var(--ocean-900) 70%, transparent),
     0 0 1.6rem color-mix(in srgb, var(--ocean-900) 70%, transparent);
 }
 
-/* Hero: the text group is centred on the viewport (equal space above and below, under the floating masthead), as in the reference. */
-.home-d .hc-hero-full:not(:has(.hv-cut)) .hc-hero-grid {
-  padding-block: calc(var(--header-reserve) + var(--space-6));
+/* Hero: the text group is centred on the viewport (equal space above and below, under the floating masthead), as in the reference. --header-full is the
+   masthead's measured height at the top of the page (nav.js; it wraps much taller under enlarged text), so the headline never starts under it. */
+.home-d .hc-hero-full {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-/* With the dev cut the group is placed at 65svh by the SC-HERO-42 rule; Home centres it on the viewport, a touch above the middle, and never closer to the masthead than half its height. */
+.home-d .hc-hero-full:not(:has(.hv-cut)) .hc-hero-grid {
+  padding-block: calc(var(--header-full, var(--header-reserve)) + var(--space-6)) var(--space-7);
+}
+
+/* With the dev cut the group is centred at 52svh of the hero but never closer to the masthead than its measured height: the top padding is the larger of
+   a 4svh offset and the clearance, the bottom padding mirrors it less 4svh, so the hero grows with enlarged text instead of sliding under the masthead. */
 .home-d .hc-hero-full:has(.hv-cut) .hc-hero-grid {
-  margin-block-start: max(52svh, calc(var(--header-reserve) + 8rem));
+  --hp-top: max(4svh, calc(var(--header-full, var(--header-reserve)) + var(--space-6)));
+  --hp-bot: max(0px, calc(var(--hp-top) - 4svh));
+
+  align-self: center;
+  margin-block-start: 0;
+  padding-block: var(--hp-top) var(--hp-bot);
+  transform: none;
+}
+
+.home-d .hc-hero-full:has(.hv-cut) .hc-hero-grid::before {
+  inset: calc(var(--hp-top) - 4rem) -12vw calc(var(--hp-bot) - 4rem);
 }
 
 .home-d .hc-hero-lede {

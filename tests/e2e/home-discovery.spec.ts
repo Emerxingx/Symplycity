@@ -676,3 +676,54 @@ for (const [w, h, size] of [
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     ).toBeLessThanOrEqual(0);
   });
+
+// brand0908: with enlarged text the hero text starts below the measured masthead and stays inside the viewport, and the header and footer brand names stay on one line.
+for (const [w, h, size] of [
+  [320, 740, '200%'],
+  [390, 844, '200%'],
+  [375, 667, '200%'],
+  [740, 320, '200%'],
+  [320, 740, '100%'],
+  [820, 1000, '100%'],
+  [1440, 900, '100%'],
+] as const)
+  test(`Home at ${w}x${h} (${size} text): hero clears the masthead, stays inside the viewport, brand whole`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/');
+    await page.addStyleTag({ content: `html{font-size:${size}}` });
+    await page.waitForTimeout(400);
+    const r = await page.evaluate(() => {
+      const box = (s: string) => {
+        const e = document.querySelector(s)!;
+        const g = document.createRange();
+        g.selectNodeContents(e);
+        const b = g.getBoundingClientRect();
+        return { l: b.left, t: b.top, r: b.right };
+      };
+      const hdr = document.querySelector('.site-header')!.getBoundingClientRect().bottom;
+      const parts = [box('h1'), box('.hc-hero-lede'), box('.hc-hero-action')];
+      const lines = (sel: string) => {
+        const n =
+          document.querySelector(`${sel} .lockup .name`) ?? document.querySelector(`${sel} .name`);
+        const g = document.createRange();
+        g.selectNodeContents(n!);
+        return new Set([...g.getClientRects()].map((q) => Math.round(q.top))).size;
+      };
+      return {
+        hdr,
+        top: Math.min(...parts.map((p) => p.t)),
+        left: Math.min(...parts.map((p) => p.l)),
+        right: Math.max(...parts.map((p) => p.r)),
+        vw: innerWidth,
+        headerLines: lines('.site-header'),
+        footerLines: lines('.site-footer'),
+      };
+    });
+    expect(r.top).toBeGreaterThanOrEqual(r.hdr);
+    expect(r.left).toBeGreaterThanOrEqual(0);
+    expect(r.right).toBeLessThanOrEqual(r.vw);
+    expect(r.headerLines).toBe(1);
+    expect(r.footerLines).toBe(1);
+  });

@@ -209,10 +209,12 @@
   var h = document.querySelector('.site-header');
   if (!h) return;
   var set = function () {
-    document.documentElement.style.setProperty(
-      '--header-h',
-      Math.ceil(h.getBoundingClientRect().height) + 'px',
-    );
+    var px = Math.ceil(h.getBoundingClientRect().height) + 'px';
+    var root = document.documentElement.style;
+    root.setProperty('--header-h', px);
+    // The full (not compact) height is what the Home hero clears; it is not updated while compact or with the menu open, so scrolling never moves the hero text.
+    if (!h.hasAttribute('data-compact') && !h.hasAttribute('data-menu-open'))
+      root.setProperty('--header-full', px);
   };
   set();
   if (window.ResizeObserver) new ResizeObserver(set).observe(h);
