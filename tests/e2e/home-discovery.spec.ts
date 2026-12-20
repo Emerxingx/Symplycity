@@ -236,6 +236,12 @@ for (const w of [1440, 820, 390, 320])
       };
     });
     expect(r.spans.every((s) => s === 'y' || s === 'Y')).toBe(true);
+    const colours = await page.evaluate(() =>
+      [...document.querySelectorAll('main .brand-y, .site-footer .brand-y')].map(
+        (e) => getComputedStyle(e).color,
+      ),
+    );
+    expect(colours.every((c) => c === 'rgb(0, 121, 137)' || c === 'rgb(89, 208, 219)')).toBe(true);
     expect(r.qText).toBe('Why the Y in SymplyCity?');
     expect(r.qCase).toBe('none');
     expect(r.qy).toEqual(['Y', 'y']);

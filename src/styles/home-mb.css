@@ -381,3 +381,21 @@ body:has(.home-d) .site-footer .follow a:hover {
 .hc-gallery-row {
   align-items: stretch;
 }
+
+/* The palette layer sets --brand-y to currentcolor on the body; Home names take the approved accent instead: teal on light grounds, light teal on navy. */
+.home-d {
+  --brand-y: var(--accent-on-light);
+}
+
+.home-d .hc-magazines,
+.home-d .hc-intro,
+.home-d .hc-band,
+.home-d .hc-gal-card.is-text,
+.home-d .hc-feat,
+.home-d .hc-contact {
+  --brand-y: var(--accent-on-navy);
+}
+
+.hc-gal-card.is-text time {
+  color: inherit;
+}
