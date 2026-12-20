@@ -58,11 +58,11 @@ const fields: Field[] = given.map((f) =>
     : f,
 );
 // Consecutive fields marked `pair` are grouped into one row that is two columns when the form is wide, one when narrow.
+// An inline error is rendered for pattern fields and for email fields (the browser's own validity decides when it shows, via :user-invalid).
+const hasError = (f: Field) => Boolean(f.error && (f.pattern || f.type === 'email'));
 // The hint and, for pattern fields, the inline error are both announced with the control (SC-EXEC-12-TEL).
 const describedby = (f: Field) => {
-  const ids = [f.hint && `e-${f.id}-hint`, f.pattern && f.error && `e-${f.id}-error`].filter(
-    Boolean,
-  );
+  const ids = [f.hint && `e-${f.id}-hint`, hasError(f) && `e-${f.id}-error`].filter(Boolean);
   return ids.length ? ids.join(' ') : undefined;
 };
 // In the line variant the optional long answers share one disclosure after the short fields.
@@ -117,7 +117,7 @@ for (let i = 0; i < main.length; i++) {
                   {f.label}
                   {f.required ? '' : ' (optional)'}
                 </label>
-                {f.pattern && f.error && (
+                {hasError(f) && (
                   <p class="field-error" id={`e-${f.id}-error`} hidden>
                     {f.error}
                   </p>

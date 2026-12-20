@@ -1001,3 +1001,40 @@ for (const path of ['/advertise/', '/maple-meadows/advertise/'])
       expect(s.clipH).toBeLessThanOrEqual(1);
       expect(s.clipW).toBeLessThanOrEqual(0);
     });
+
+// errors1123: Contact and Become a Publisher give the email field an associated inline error that is absent until the browser judges the value invalid on blur, then clears on correction (native validation kept; nothing is sent).
+for (const path of ['/contact/', '/become-a-publisher/'])
+  for (const [w, h, fs] of [
+    [320, 740, 32],
+    [390, 844, 32],
+    [1440, 900, 16],
+  ] as const)
+    test(`${path} at ${w}x${h} (${fs} px text): email error associated, not premature, cleared on correction`, async ({
+      page,
+      context,
+    }) => {
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Page.enable');
+      await cdp.send('Page.setFontSizes', { fontSizes: { standard: fs, fixed: fs } });
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto(path);
+      const email = page.locator('input[type=email]').first();
+      const err = page.locator('#e-email-error');
+      await expect(email).toHaveAttribute('aria-describedby', /e-email-error/);
+      await expect(err).toBeHidden();
+      await email.fill('not-an-email');
+      await email.press('Tab');
+      await expect(err).toBeVisible();
+      const right = await err.evaluate((e) => {
+        const g = document.createRange();
+        g.selectNodeContents(e);
+        return g.getBoundingClientRect().right;
+      });
+      expect(right).toBeLessThanOrEqual(w - 8);
+      await email.fill('name@example.com');
+      await email.press('Tab');
+      await expect(err).toBeHidden();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+      ).toBeLessThanOrEqual(0);
+    });
