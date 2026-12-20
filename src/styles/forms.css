@@ -99,6 +99,12 @@
   resize: vertical;
 }
 
+/* forms1053: a select never lets its text run under the native arrow: room for the arrow at the end and an ellipsis for an option longer than the control (the full name stays in the open list). */
+.sc-form select {
+  padding-inline-end: 1.25rem;
+  text-overflow: ellipsis;
+}
+
 .sc-form input:disabled,
 .sc-form select:disabled,
 .sc-form textarea:disabled {
@@ -209,6 +215,10 @@
 
 .sc-form.is-line input:not([type='checkbox'], [type='hidden'])[aria-invalid='true'],
 .sc-form.is-line input:not([type='checkbox'], [type='hidden']):user-invalid,
+.sc-form.is-line select {
+  padding-inline-end: 1.25rem;
+}
+
 .sc-form.is-line select[aria-invalid='true'],
 .sc-form.is-line select:user-invalid {
   border-width: 0 0 var(--form-line-w);

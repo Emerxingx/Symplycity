@@ -128,7 +128,7 @@ const fields = [
         </p>
         <select id="city" name="city" required aria-describedby="city-error">
           <option value="" selected={!city}>
-            Choose your city
+            Your city
           </option>
           {enquiryCities.map((c) => (
             <option value={c.id} selected={c.id === city}>

@@ -822,7 +822,7 @@ for (const [w, h, size] of [
   });
 
 // edges0953: the base heading rule is not capped (a plain heading keeps enlarging with the text size); only a title that names the brand is capped by width.
-test('a plain heading enlarges with text size; the brand title is capped by width', async ({
+test('a plain heading enlarges with text size; the brand title grows within its column', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -842,7 +842,8 @@ test('a plain heading enlarges with text size; the brand title is capped by widt
   const brand = await page.evaluate(() =>
     parseFloat(getComputedStyle(document.querySelector('main h1')!).fontSize),
   );
-  expect(brand).toBeLessThanOrEqual(390 * 0.12 + 0.5);
+  expect(brand).toBeGreaterThan(46.8); // grows with the text size, sized against its column (15.5cqw)
+  expect(brand).toBeLessThanOrEqual(390 * 0.155);
 });
 
 // scale1008: on every shared page head the H1's text range stays inside the viewport (and inside its column), at 16 and 32 px root on a narrow phone, and at 820 and 1440.
@@ -916,4 +917,40 @@ for (const [w, h] of [
     expect(r.excess).toBeLessThanOrEqual(0);
     expect(r.over).toBeLessThanOrEqual(0);
     expect(r.right).toBeLessThanOrEqual(r.vw - 8);
+  });
+
+// forms1053: with 32 px browser text the Advertise city select keeps room for its arrow, shows its prompt whole and ellipsises (never runs under the arrow) a longer option.
+for (const [w, h] of [
+  [320, 740],
+  [390, 844],
+] as const)
+  test(`Advertise city select at ${w}x${h} with 32 px browser text: prompt whole, room for the arrow`, async ({
+    page,
+    context,
+  }) => {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Page.enable');
+    await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 32 } });
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/advertise/');
+    const measure = (label: string) =>
+      page.evaluate((t) => {
+        const s = document.querySelector<HTMLSelectElement>('#city')!;
+        const cs = getComputedStyle(s);
+        const c = document.createElement('canvas').getContext('2d')!;
+        c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        return {
+          text: c.measureText(t).width,
+          inner: s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+          padR: parseFloat(cs.paddingRight),
+          ellipsis: cs.textOverflow,
+        };
+      }, label);
+    const prompt = await measure(await page.locator('#city option').first().innerText());
+    expect(prompt.text).toBeLessThanOrEqual(prompt.inner);
+    expect(prompt.padR).toBeGreaterThanOrEqual(16);
+    expect(prompt.ellipsis).toBe('ellipsis');
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(0);
   });
