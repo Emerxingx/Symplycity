@@ -271,6 +271,14 @@
   }
 }
 
+/* With no View all link beside it (the Magazines page) the action stays in the flow at the heading's baseline, so it keeps its distance from the covers. */
+@media (width >= 64em) {
+  .rail-actions:not(:has(.rail-all)) .rail-resume-wrap {
+    position: static;
+    margin-inline: 0;
+  }
+}
+
 .rail-resume {
   padding: 0;
   border: 0;

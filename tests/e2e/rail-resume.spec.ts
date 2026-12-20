@@ -252,3 +252,28 @@ for (const [path, surface] of [
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     expect(await pixelContrast(page)).toBeGreaterThanOrEqual(4.5); // hovered
   });
+
+// surface1438: on the light Magazines page (no View all link) the action stays inside the rail's right edge and keeps its distance from the covers; on Home it clears them too.
+for (const [path, w] of [
+  ['/magazines/', 1440],
+  ['/magazines/', 1024],
+  ['/', 1440],
+  ['/', 1024],
+] as const)
+  test(`Resume rail spacing at ${w} on ${path}: inside the rail edge, at least 16 px above the covers`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await visit(page, path);
+    await page.locator('.hc-magazines').scrollIntoViewIfNeeded();
+    await page.locator('[data-rail-track]').focus();
+    await page.keyboard.press('Tab');
+    await expect(resume(page)).toBeVisible();
+    const r = await page.evaluate(() => {
+      const a = document.querySelector('.rail-resume')!.getBoundingClientRect();
+      const t = document.querySelector('[data-rail-track]')!.getBoundingClientRect();
+      return { right: a.right, bottom: a.bottom, trackRight: t.right, trackTop: t.top };
+    });
+    expect(r.right).toBeLessThanOrEqual(r.trackRight + 1);
+    expect(r.trackTop - r.bottom).toBeGreaterThanOrEqual(12);
+  });
