@@ -403,3 +403,57 @@ for (const [w, h, size] of [
     expect(tops.length).toBeGreaterThan(1);
     expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
   });
+
+// select0548: with enlarged text the wrapped sticky masthead never covers a focused selector control, and no word of the three actions breaks.
+for (const [w, h, size] of [
+  [320, 740, '200%'],
+  [375, 667, '200%'],
+  [390, 844, '150%'],
+  [1440, 900, '100%'],
+] as const)
+  test(`Home selector at ${w}x${h} (${size} text): focus stays clear of the masthead, whole words in the actions`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/');
+    await page.addStyleTag({ content: `html{font-size:${size}}` });
+    const sums = page.locator('.hc-sel summary');
+    const clear = async () =>
+      page.evaluate(() => {
+        const a = document.activeElement as HTMLElement;
+        const hd = document.querySelector('.site-header')!.getBoundingClientRect();
+        const q = a.getBoundingClientRect();
+        return { top: q.top, bottom: q.bottom, hdr: Math.max(0, hd.bottom), vh: innerHeight };
+      });
+    for (let i = 0; i < 3; i++) {
+      await sums.nth(i).focus();
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Tab'); // the open panel's action
+      await page.waitForTimeout(900);
+      const r = await clear();
+      expect(r.top, `action ${i} under the masthead`).toBeGreaterThanOrEqual(r.hdr - 1);
+      expect(r.bottom).toBeLessThanOrEqual(r.vh + 1);
+      const split = await page.evaluate((i) => {
+        const details = document.querySelectorAll('.hc-sel details');
+        const c = details[i]!.querySelector('.cta') as HTMLElement;
+        const node = c.firstChild!;
+        const out: string[] = [];
+        let at = 0;
+        for (const word of (c.textContent ?? '').trim().split(/\s+/)) {
+          const s = (c.textContent ?? '').indexOf(word, at);
+          const range = document.createRange();
+          range.setStart(node, s);
+          range.setEnd(node, s + word.length);
+          at = s + word.length;
+          if (new Set([...range.getClientRects()].map((q) => Math.round(q.top))).size > 1)
+            out.push(word);
+        }
+        return out;
+      }, i);
+      expect(split).toEqual([]);
+      await page.keyboard.press('Shift+Tab');
+      await page.waitForTimeout(500);
+      const b = await clear();
+      expect(b.top, `summary ${i} under the masthead going back`).toBeGreaterThanOrEqual(b.hdr - 1);
+    }
+  });

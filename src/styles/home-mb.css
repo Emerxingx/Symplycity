@@ -64,6 +64,12 @@
   padding-bottom: var(--space-4);
 }
 
+/* Whole words in the three actions at any text size: narrower side padding on small screens and no break-anywhere (select0548). */
+.hc-choose .cta {
+  padding-inline: min(var(--space-5), 5vw);
+  overflow-wrap: break-word;
+}
+
 /* 05 Two adjoining immersive photographic panels. */
 .hc-features {
   display: grid;

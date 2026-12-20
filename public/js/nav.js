@@ -204,6 +204,21 @@
   nav.addEventListener('focusin', measure);
 })();
 (function () {
+  // The sticky masthead's real height, for scroll clearance: a focused or targeted element is never left under it (enlarged text wraps the
+  // masthead much taller than its nominal size).
+  var h = document.querySelector('.site-header');
+  if (!h) return;
+  var set = function () {
+    document.documentElement.style.setProperty(
+      '--header-h',
+      Math.ceil(h.getBoundingClientRect().height) + 'px',
+    );
+  };
+  set();
+  if (window.ResizeObserver) new ResizeObserver(set).observe(h);
+  window.addEventListener('resize', set);
+})();
+(function () {
   // Desktop compact state (SC-UX-23): the sticky masthead tightens after the first screenful of scrolling, with a little hysteresis.
   var h = document.querySelector('.site-header');
   if (!h) return;
