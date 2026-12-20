@@ -79,3 +79,31 @@ test('reduced motion: the rail is static and the action never appears', async ({
   await page.waitForTimeout(300);
   await expect(resume(page)).toBeHidden();
 });
+
+test('after Resume the rail moves while focus stays on the list; real hover still holds it and leaving the rail lets it run again; Tab onward works', async ({
+  page,
+}) => {
+  await pauseByKeyboard(page);
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Space');
+  const off = () =>
+    page.evaluate(
+      () =>
+        -new DOMMatrix(getComputedStyle(document.querySelector('[data-rail-track]')!).transform)
+          .m41,
+    );
+  const a = await off();
+  await page.waitForTimeout(1500);
+  const b = await off();
+  expect(b, 'moves while focus stays on the list').toBeGreaterThan(a + 8);
+  const box = (await page.locator('[data-rail]').boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect.poll(() => state(page)).toBe('paused'); // real hover holds
+  const h1 = await off();
+  await page.waitForTimeout(800);
+  expect(Math.abs((await off()) - h1)).toBeLessThan(1);
+  await page.mouse.move(box.x + box.width / 2, box.y - 120);
+  await expect.poll(() => state(page)).toBe('playing');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('[data-rail-track] a:focus')).toHaveCount(1);
+});
