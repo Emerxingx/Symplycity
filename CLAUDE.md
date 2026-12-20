@@ -15,9 +15,9 @@ OWNER-APPROVED DESIGN BASELINE (Dec 17, 2026; masthead part SUPERSEDED Dec 18, s
 layout. Read `docs/design/OWNER-APPROVED-DESIGN-BASELINE.md` before touching the header, the magazine rail or cards, and run
 `npx playwright test visual-baseline nav` after any CSS or component change. Agent design preferences never override it.
 
-OWNER DIRECTIVE SC-NAV-28 (Dec 19, supersedes SC-NAV-01, the five fixed labels, the no-hamburger rule and SC-UX-23): the masthead is one desktop row from 72em: logo (linked Home), Magazines, Communities, Advertise,
+OWNER DIRECTIVE SC-NAV-28 (Dec 19, supersedes SC-NAV-01, the five fixed labels, the no-hamburger rule and SC-UX-23): the masthead is one desktop row from 76em (moved from 72em Dec 20 so the full row fits and the mark never stacks): logo (linked Home), Magazines, Communities, Advertise,
 Publish, About, Search and one brand-red Contact action, from `src/data/navigation.json` via `primaryNav()` in `src/lib/nav.ts`. Every label is a direct link; secondary choices open from a separate adjacent
-button (`public/js/nav.js`: one open at a time, Escape with focus return, outside-click close). Below 72em a single bar (brand left, Search and Menu right, 72-84 px) opens a vertical panel with Home and Contact; no JS
+button (`public/js/nav.js`: one open at a time, Escape with focus return, outside-click close). Below 76em a single bar (brand left, Search and Menu right, 72-84 px) opens a vertical panel with Home and Contact; no JS
 leaves the panel open. Home floats the bar over the hero (scrim, light lockup backing) and turns solid and compact after scrolling; interior pages are solid and sticky. Logo, red Y, tagline, hero video/poster,
 rail and footer are unchanged. Guards: `tests/e2e/nav.spec.ts`, `tests/e2e/masthead.spec.ts`. The two old masthead/menu screenshot tests stay skipped (snapshots kept, never regenerated) until the owner approves new captures.
 
