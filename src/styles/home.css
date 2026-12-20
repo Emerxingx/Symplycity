@@ -253,6 +253,12 @@
 
 /* The status wrapper stays in the page (so the appearing action is announced) but takes no space while the action is hidden; on wide screens the action sits to the LEFT of View all
    without moving it (View all stays at the right edge; the keyboard order stays link, action, list so Shift+Tab from the list reaches the action first), below that it takes its own space in the flow. */
+.rail-resume-wrap {
+  font-size: var(
+    --text-small
+  ); /* the same size and line box as View all magazines, so both share one top and bottom edge */
+}
+
 .rail-resume-wrap:has(.rail-resume:not([hidden])) {
   margin-inline-start: var(--space-4);
 }
@@ -281,6 +287,7 @@
 
 .rail-resume {
   padding: 0;
+  line-height: inherit;
   border: 0;
   background: none;
   color: var(--color-heading);

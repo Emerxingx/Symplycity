@@ -271,9 +271,22 @@ for (const [path, w] of [
     await expect(resume(page)).toBeVisible();
     const r = await page.evaluate(() => {
       const a = document.querySelector('.rail-resume')!.getBoundingClientRect();
-      const t = document.querySelector('[data-rail-track]')!.getBoundingClientRect();
-      return { right: a.right, bottom: a.bottom, trackRight: t.right, trackTop: t.top };
+      const t = document.querySelector('[data-rail]')!.getBoundingClientRect(); // the visible rail boundary, not the translated track
+      const v = document.querySelector('.rail-all')?.getBoundingClientRect();
+      return {
+        right: a.right,
+        bottom: a.bottom,
+        top: a.top,
+        trackRight: t.right,
+        trackTop: t.top,
+        viewTop: v?.top,
+        viewBottom: v?.bottom,
+      };
     });
     expect(r.right).toBeLessThanOrEqual(r.trackRight + 1);
-    expect(r.trackTop - r.bottom).toBeGreaterThanOrEqual(12);
+    expect(r.trackTop - r.bottom).toBeGreaterThanOrEqual(16);
+    if (r.viewTop !== undefined) {
+      expect(Math.abs(r.top - r.viewTop), 'same top as View all').toBeLessThanOrEqual(1);
+      expect(Math.abs(r.bottom - r.viewBottom!), 'same bottom as View all').toBeLessThanOrEqual(1);
+    }
   });
