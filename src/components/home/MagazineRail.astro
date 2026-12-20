@@ -24,11 +24,18 @@ const drift = isStatic && rail.editions.length >= 6;
   <div class="hc-wrap">
     <div class="rail-head">
       <h2 id="hc-mag">{rail.heading}</h2>
-      {showAll && (
-        <a class="link-editorial rail-all" href={PAGES.magazines.path}>
-          View all magazines
-        </a>
-      )}
+      <div class="rail-actions">
+        {showAll && (
+          <a class="link-editorial rail-all" href={PAGES.magazines.path}>
+            View all magazines
+          </a>
+        )}
+        <span class="rail-resume-wrap" role="status">
+          <button type="button" class="rail-resume" data-rail-resume hidden>
+            Resume rail
+          </button>
+        </span>
+      </div>
     </div>
     <div
       class:list={['rail', { 'is-few': isStatic && rail.editions.length <= 4 }]}

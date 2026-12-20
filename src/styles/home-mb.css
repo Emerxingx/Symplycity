@@ -562,3 +562,33 @@ body:has(.home-d) .site-footer .follow a:hover {
 .home-d .hc-wrap {
   padding-inline: min(var(--page-margin), 5vw);
 }
+
+/* scope1253: one contextual text action to restart the rail after keyboard focus paused it; it is hidden whenever the rail is moving, paused globally or static. */
+.rail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) 0;
+}
+
+/* The status wrapper stays in the page (so the appearing action is announced) but takes no space while the action is hidden. */
+.rail-resume-wrap:has(.rail-resume:not([hidden])) {
+  margin-inline-start: var(--space-4);
+}
+
+.rail-resume {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-heading);
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--color-brand);
+  cursor: pointer;
+}
+
+.rail-resume[hidden] {
+  display: none;
+}

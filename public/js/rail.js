@@ -26,6 +26,22 @@
       document.dispatchEvent(new CustomEvent('sc:motion-source'));
     };
     if (!track) return;
+    // One text action, shown only while the rail is paused because keyboard focus entered it (not by the header's Pause motion, not by reduced motion).
+    var resumeBtn = document.querySelector('[data-rail-resume]');
+    var onResume = null;
+    var showResume = function (on) {
+      if (resumeBtn) resumeBtn.hidden = !on;
+    };
+    var resuming = false; // focus returned to the list by the action must not pause it again
+    if (resumeBtn)
+      resumeBtn.addEventListener('click', function () {
+        showResume(false);
+        if (!onResume) return;
+        resuming = true;
+        onResume();
+        track.focus({ preventScroll: true });
+        resuming = false;
+      });
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     var wide = window.matchMedia('(min-width: 64em)');
     var mode = rail.getAttribute('data-mode');
@@ -185,12 +201,21 @@
       rail.addEventListener('mouseleave', function () {
         hint(false);
       });
+      var keepRunning = false; // the visitor pressed Resume: the rail keeps moving while focus stays inside it
       rail.addEventListener('focusin', function (e) {
-        hint(true);
+        if (!keepRunning) hint(true);
         // keyboard use stops the movement until the visitor presses Resume (WCAG 2.2.2, directive Dec 17)
-        if (!userPaused && live && e.target.matches && e.target.matches(':focus-visible')) {
+        if (
+          !resuming &&
+          !keepRunning &&
+          !userPaused &&
+          live &&
+          e.target.matches &&
+          e.target.matches(':focus-visible')
+        ) {
           userPaused = true;
           label();
+          if (!paused()) showResume(true);
         }
         // overflow is clipped, so bring a tabbed-to card into view by gliding the row.
         var li = live && e.target.closest ? e.target.closest('li') : null;
@@ -202,14 +227,25 @@
         kick();
       });
       rail.addEventListener('focusout', function (e) {
-        if (!rail.contains(e.relatedTarget)) hint(false);
+        if (!rail.contains(e.relatedTarget)) {
+          keepRunning = false;
+          hint(false);
+        }
       });
       // The header's Pause motion utility is outside the rail: it sets the shared state, which this follows.
       document.addEventListener('sc:motion', function () {
         userPaused = paused();
+        showResume(false);
         label();
         kick();
       });
+      onResume = function () {
+        userPaused = false;
+        keepRunning = true;
+        hold = false;
+        label();
+        kick();
+      };
       // Touch and pen: drag the row by hand. The pointer is held while the finger is down.
       var drag = null;
       var moved = false;
@@ -288,6 +324,7 @@
       };
       var follow = function () {
         source(!reduce.matches);
+        showResume(false);
         setRun(!paused());
       };
       document.addEventListener('sc:motion', follow);
@@ -295,9 +332,16 @@
       rail.addEventListener('mouseenter', function () {
         if (going) setRun(false);
       });
-      rail.addEventListener('focusin', function () {
-        if (going) setRun(false);
+      rail.addEventListener('focusin', function (e) {
+        if (resuming) return;
+        if (going && e.target.matches && e.target.matches(':focus-visible')) {
+          setRun(false);
+          showResume(true);
+        } else if (going) setRun(false);
       });
+      onResume = function () {
+        setRun(!paused());
+      };
       follow();
     }
 
