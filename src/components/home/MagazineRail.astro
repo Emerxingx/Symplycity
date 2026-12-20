@@ -61,10 +61,10 @@ const drift = isStatic && rail.editions.length >= 6;
         role="list"
         aria-label="Magazine editions, newest first. Use the left and right arrow keys to browse."
       >
-        {rail.editions.map((e) => (
+        {rail.editions.map((e, i) => (
           <MagazineCard
             edition={e}
-            eager
+            eager={!home || i < 2}
             preview={preview}
             home={home}
             sizes={home ? '(width >= 64em) 18rem, (width >= 48em) 16.5rem, 15rem' : undefined}

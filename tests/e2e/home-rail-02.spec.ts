@@ -232,9 +232,11 @@ test('the full-bleed marquee never shows an empty page margin to the left of the
   await expect(page.locator('[data-rail]')).toHaveClass(/is-marquee/);
   const leftFilled = () =>
     page.evaluate(() => {
-      const r = document.querySelector('[data-rail]')!.getBoundingClientRect();
-      const y = r.top + 150;
-      return [4, 12].every((x) => !!document.elementFromPoint(x, y)?.closest('.rail-track > li'));
+      // a card must reach the left edge of the strip within one card gap (gaps between cards are not an empty margin)
+      const lefts = [...document.querySelectorAll('.rail-track > li')]
+        .map((l) => l.getBoundingClientRect())
+        .filter((b) => b.right > 0);
+      return lefts.length > 0 && Math.min(...lefts.map((b) => b.left)) <= 1;
     });
   expect(await leftFilled(), 'at the start the margin shows the end of the row').toBe(true);
   await page.locator('[data-rail-track]').focus();
@@ -282,11 +284,25 @@ for (const w of [390, 820, 1023, 1024, 1440]) {
       );
     const before = await snap();
     release();
-    await page.waitForFunction(() =>
-      [...document.querySelectorAll('.hm-cover picture:has(source) img')].every(
-        (i) => (i as HTMLImageElement).complete,
-      ),
-    );
+    // `complete` alone can also mean a failed load: for the covers on screen require real pixels and a successful decode
+    const onScreen = (i: Element) => {
+      const b = i.getBoundingClientRect();
+      return b.right > 0 && b.left < innerWidth && b.bottom > 0 && b.top < innerHeight;
+    };
+    await page.waitForFunction((fn) => {
+      const on = new Function('return ' + fn)();
+      return [...document.querySelectorAll<HTMLImageElement>('.hm-cover picture:has(source) img')]
+        .filter(on)
+        .every((i) => i.complete && i.naturalWidth > 0);
+    }, onScreen.toString());
+    await page.evaluate((fn) => {
+      const on = new Function('return ' + fn)();
+      return Promise.all(
+        [...document.querySelectorAll<HTMLImageElement>('.hm-cover picture:has(source) img')]
+          .filter(on)
+          .map((i) => i.decode()),
+      );
+    }, onScreen.toString());
     const after = await snap();
     before.forEach((b, i) => {
       expect(
@@ -301,3 +317,19 @@ for (const w of [390, 820, 1023, 1024, 1440]) {
     await ctx.close();
   });
 }
+
+test('Home rail delivery is visible-first: only the first two covers are eager (low priority), the rest lazy', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const st = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll<HTMLImageElement>(
+        '.rail-track > li:not([data-clone]) .hm-cover picture:has(source) img',
+      ),
+    ].map((i) => [i.loading, i.getAttribute('fetchpriority')]),
+  );
+  expect(st.length).toBeGreaterThanOrEqual(4);
+  expect(st.map((x) => x[0])).toEqual(st.map((_, k) => (k < 2 ? 'eager' : 'lazy')));
+  for (const x of st.slice(0, 2)) expect(x[1]).toBe('low');
+});
