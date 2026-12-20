@@ -96,6 +96,9 @@ export async function pressMotion(page: Page): Promise<string> {
   const toggle = page.locator('[data-menu-toggle]');
   if (await toggle.isVisible()) await toggle.click();
   const btn = page.locator('[data-motion-toggle]');
+  // The masthead hides while reading down and returns on an upward scroll (SC-NAV-28): ask for it with an upward wheel, as a visitor would, before using its utility.
+  await page.mouse.wheel(0, -400);
+  await page.waitForTimeout(400);
   if (!(await btn.isVisible())) await page.locator('.pn-more').first().click();
   await btn.click();
   const label = (await btn.innerText()).trim();
