@@ -124,7 +124,7 @@ test('no latest-edition announcement anywhere on the homepage; cards link to the
   await expect(page.locator('.hc-magazines a[href="/albion-life/"]')).toHaveCount(0);
 });
 
-// OWNER DIRECTIVE SC-NAV-28 (Dec 19): Magazines, Communities, Advertise, Publish, About, Search, Contact; Menu button below 72em.
+// OWNER DIRECTIVE SC-NAV-28 (Dec 19): Magazines, Communities, Advertise, Publish, About, Search, Contact; Menu button below 76em.
 // The full behaviour suite is tests/e2e/nav.spec.ts; this keeps a cross-page smoke check beside the other a11y tests.
 test('the primary links are present at every width with no horizontal overflow', async ({
   page,
@@ -132,7 +132,7 @@ test('the primary links are present at every width with no horizontal overflow',
   for (const width of [320, 360, 820, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await visit(page, '/');
-    if (width < 1152) await page.locator('[data-menu-toggle]').click();
+    if (width < 1216) await page.locator('[data-menu-toggle]').click();
     const labels = await page.locator('.primary-nav .pn-top:visible').allInnerTexts();
     expect(
       labels.map((l) => l.trim()).filter((l) => l !== 'Home' && l !== 'Search'),

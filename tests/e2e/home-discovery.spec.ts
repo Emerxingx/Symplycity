@@ -17,7 +17,7 @@ for (const width of [1440, 820, 390]) {
     await expect(action).toHaveCount(1);
     await expect(action).toHaveText('Explore our magazines');
     await expect(action).toHaveAttribute('href', '/magazines/');
-    if (width < 1152) await page.locator('[data-menu-toggle]').click();
+    if (width < 1216) await page.locator('[data-menu-toggle]').click();
     const link = page.locator('.primary-nav').getByRole('link', { name: 'Magazines', exact: true });
     await expect(link).toHaveAttribute('href', '/magazines/');
     await link.focus();

@@ -4,7 +4,7 @@
 // Magazines, Communities, Advertise, Publish, About, Search and one brand-red Contact action. Every label is a real link. Secondary
 // choices open from a separate adjacent button (never a dead label, never hover-only, never a control inside a control).
 // Home: the bar floats over the hero, transparent with a top scrim and a light backing for the lockup, and turns solid and compact
-// after scrolling. Interior pages: solid from the start, sticky. Phones (below 72em, so links never wrap): brand left, Search and a
+// after scrolling. Interior pages: solid from the start, sticky. Phones (below 76em, so links never wrap): brand left, Search and a
 // Menu button right, and a vertical panel. Without JavaScript the phone panel is simply open and the secondary links show inline.
 // public/js/nav.js: menu and panel state, Escape with focus return, outside-click close, compact state. No phone number.
 import BrandLockup from '../BrandLockup.astro';
@@ -378,7 +378,7 @@ const motionAt = entries.findIndex((e) => e.items?.length);
     padding-left: 0;
   }
 
-  @media (width >= 72em) {
+  @media (width >= 76em) {
     :global(html.js) .pn-menu {
       display: none;
     }
@@ -483,8 +483,8 @@ const motionAt = entries.findIndex((e) => e.items?.length);
     background: var(--color-link-hover);
   }
 
-  /* --- From 72em all links sit on one row; links never wrap, so below it the menu is used ---------------- */
-  @media (width >= 72em) {
+  /* --- From 76em all links sit on one row; links never wrap, so below it the menu is used ---------------- */
+  @media (width >= 76em) {
     .bar {
       grid-template-areas: 'brand nav';
       grid-template-columns: auto 1fr;

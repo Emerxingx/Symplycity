@@ -1,11 +1,11 @@
 // Primary navigation (owner directive SC-NAV-28, Dec 19; replaces SC-NAV-01 and SC-UX-23): Magazines, Communities, Advertise, Publish,
-// About, Search and one red Contact action. Direct links; secondary choices behind a separate adjacent button; one row from 72em,
+// About, Search and one red Contact action. Direct links; secondary choices behind a separate adjacent button; one row from 76em,
 // a Menu button and vertical panel below it. Passing here is not visual approval: render and look.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { visit } from './support';
 
-const WIDTHS = [320, 390, 768, 820, 1024, 1151, 1152, 1280, 1440, 1920];
+const WIDTHS = [320, 390, 768, 820, 1024, 1151, 1152, 1215, 1216, 1280, 1440, 1920];
 const TOP = [
   ['Magazines', '/magazines/'],
   ['Communities', '/communities/'],
@@ -38,7 +38,7 @@ const SECONDARY: Record<string, [string, string][]> = {
 const more = (page: Page, label: string) =>
   page.getByRole('button', { name: `More from ${label}`, exact: true });
 const isMenuMode = (page: Page) => page.locator('[data-menu-toggle]').isVisible();
-/** Below 72em the links live behind the Menu button. */
+/** Below 76em the links live behind the Menu button. */
 async function openMenu(page: Page) {
   if (await isMenuMode(page)) {
     const t = page.locator('[data-menu-toggle]');
@@ -53,7 +53,7 @@ test.describe('layout', () => {
     }) => {
       await page.setViewportSize({ width: w, height: 900 });
       await visit(page, '/about/');
-      const menuMode = w < 1152;
+      const menuMode = w < 1216;
       expect(await isMenuMode(page)).toBe(menuMode);
       await openMenu(page);
       const tops = page.locator('.primary-nav .pn-top:visible');
@@ -127,7 +127,7 @@ test.describe('secondary choices', () => {
         expect(got, label).toBe(href);
       }
       for (const [label, links] of Object.entries(SECONDARY)) {
-        if (label === 'Contact' && w < 1152) {
+        if (label === 'Contact' && w < 1216) {
           // On the phone Book a Call sits under the Contact button, always visible.
           await expect(
             page.locator('.primary-nav').getByRole('link', { name: 'Book a Call', exact: true }),
@@ -154,7 +154,7 @@ test.describe('secondary choices', () => {
         const box = (await panel.boundingBox())!;
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width, `${label} right edge`).toBeLessThanOrEqual(w + 0.5);
-        if (w >= 1152) {
+        if (w >= 1216) {
           const hit = await panel.evaluate((el) => {
             const r = el.getBoundingClientRect();
             const h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
@@ -301,7 +301,7 @@ test.describe('keyboard, touch and dismissal', () => {
         expect(await l.getAttribute('href')).toBeTruthy();
         expect(href).toBeTruthy();
       }
-      if (w < 1152) {
+      if (w < 1216) {
         // secondary links list inline on the phone
         await expect(
           page
@@ -434,7 +434,7 @@ test('Advertise and Book a Call are national on every corporate route at every w
           .locator('.primary-nav')
           .getByRole('link', { name: 'Advertising Enquiry', exact: true }),
       ).toHaveAttribute('href', '/advertise/#lead-form');
-      if (w >= 1152) await more(page, 'Contact').click(); // on the phone Book a Call is always listed under Contact
+      if (w >= 1216) await more(page, 'Contact').click(); // on the phone Book a Call is always listed under Contact
       await expect(
         page.locator('.primary-nav').getByRole('link', { name: 'Book a Call', exact: true }),
       ).toHaveAttribute('href', '/book/');

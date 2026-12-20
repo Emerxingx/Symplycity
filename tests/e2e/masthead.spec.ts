@@ -220,7 +220,7 @@ for (const [w, h] of [
   [1280, 800],
   [1440, 900],
 ] as const)
-  test(`seal, name and ${w < 1152 ? 'menu button' : 'links'} share a centre line at ${w}`, async ({
+  test(`seal, name and ${w < 1216 ? 'menu button' : 'links'} share a centre line at ${w}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: w, height: h });
@@ -240,7 +240,72 @@ for (const [w, h] of [
           c(menu),
         ];
       },
-      w < 1152 ? '[data-menu-toggle]' : '.primary-nav .pn-top',
+      w < 1216 ? '[data-menu-toggle]' : '.primary-nav .pn-top',
     );
     for (const v of centres) expect(Math.abs(v - centres[0]!)).toBeLessThanOrEqual(1);
   });
+
+// mast1538: no intermediate stacked masthead. The horizontal mark (seal beside name and tagline) is one row at every width, the bar height never jumps across the menu to
+// links transition (76em), and the mode flips exactly at 76em, also with browser text enlarged (the media query moves with the text size).
+async function mastheadAt(page: Page, w: number) {
+  await page.setViewportSize({ width: w, height: 900 });
+  await page.goto('/about/');
+  await page.waitForLoadState('load');
+  return page.evaluate(() => {
+    const seal = document.querySelector('.site-header .seal-light, .site-header .seal-dark')!;
+    const visibleSeal = [...document.querySelectorAll('.site-header .seal')].find(
+      (e) => e.getBoundingClientRect().width > 0,
+    )!;
+    const s = visibleSeal.getBoundingClientRect();
+    const name = document.querySelector('.site-header .lockup .name')!.getBoundingClientRect();
+    const tag = document.querySelector('.site-header .lockup .tag')!.getBoundingClientRect();
+    const menu = document.querySelector<HTMLElement>('[data-menu-toggle]')!;
+    return {
+      header: Math.round(document.querySelector('.site-header')!.getBoundingClientRect().height),
+      sealRight: Math.round(s.right),
+      sealMid: Math.round(s.top + s.height / 2),
+      nameLeft: Math.round(name.left),
+      nameTop: Math.round(name.top),
+      tagBottom: Math.round(tag.bottom),
+      menuShown: menu.getBoundingClientRect().width > 0,
+      sw: document.documentElement.scrollWidth,
+      iw: innerWidth,
+      seal: seal.tagName,
+    };
+  });
+}
+
+test('masthead is one horizontal row at every width from 1100 to 1300, with no jump in bar height beyond the menu/links switch', async ({
+  page,
+}) => {
+  let prev: Awaited<ReturnType<typeof mastheadAt>> | null = null;
+  for (const w of [1100, 1151, 1152, 1180, 1215, 1216, 1217, 1250, 1300]) {
+    const m = await mastheadAt(page, w);
+    expect(m.nameLeft, `name beside the seal at ${w}`).toBeGreaterThanOrEqual(m.sealRight);
+    expect(m.nameTop, `name not below the seal at ${w}`).toBeLessThan(m.sealMid);
+    expect(
+      m.tagBottom - m.nameTop,
+      `mark text is the two-line name/tagline block at ${w}`,
+    ).toBeLessThan(60);
+    expect(m.header, `bar height at ${w}`).toBeLessThanOrEqual(110);
+    expect(m.menuShown, `menu button iff below 76em at ${w}`).toBe(w < 1216);
+    expect(m.sw).toBeLessThanOrEqual(m.iw);
+    if (prev)
+      expect(Math.abs(m.header - prev.header), `no height jump at ${w}`).toBeLessThanOrEqual(16);
+    prev = m;
+  }
+});
+
+test('with browser text enlarged the switch still happens at 76em of the enlarged size and the mark stays one row', async ({
+  page,
+  context,
+}) => {
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Page.setFontSizes', { fontSizes: { standard: 24 } }); // 1.5x: 76em is then 1824 px
+  for (const w of [1500, 1700, 1850, 2000]) {
+    const m = await mastheadAt(page, w);
+    expect(m.nameLeft, `name beside the seal at ${w}`).toBeGreaterThanOrEqual(m.sealRight - 1);
+    expect(m.menuShown, `menu iff below 76em of 24 px at ${w}`).toBe(w < 1824);
+    expect(m.sw).toBeLessThanOrEqual(m.iw);
+  }
+});
