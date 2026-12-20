@@ -54,6 +54,7 @@
 
 .sc-form .hint,
 .sc-form .notice {
+  overflow-wrap: anywhere;
   color: var(--color-text-muted);
   font-family: var(--font-ui);
   font-size: var(--form-help);
@@ -67,6 +68,8 @@
 .sc-form .field-error,
 .sc-form .send-error {
   order: 2;
+  min-width: 0;
+  overflow-wrap: anywhere; /* a long message or an address in it wraps inside the form at any text size (city1108) */
   color: var(--color-error);
   font-family: var(--font-ui);
   font-size: var(--form-help);
@@ -209,16 +212,16 @@
   background: transparent;
 }
 
+.sc-form.is-line select {
+  padding-inline-end: 1.25rem;
+}
+
 .sc-form.is-line textarea {
   background: transparent;
 }
 
 .sc-form.is-line input:not([type='checkbox'], [type='hidden'])[aria-invalid='true'],
 .sc-form.is-line input:not([type='checkbox'], [type='hidden']):user-invalid,
-.sc-form.is-line select {
-  padding-inline-end: 1.25rem;
-}
-
 .sc-form.is-line select[aria-invalid='true'],
 .sc-form.is-line select:user-invalid {
   border-width: 0 0 var(--form-line-w);
@@ -255,4 +258,20 @@
 
 .sc-form.is-line .field {
   gap: 0;
+}
+
+/* city1108: when text is enlarged so much that the viewport is under 14 em wide, a select's closed box wraps the chosen option onto further lines (customisable select), so a long city name stays fully readable; browsers without it keep the ellipsis and the full name in the list. */
+@supports (appearance: base-select) {
+  @media (width <= 14em) {
+    .sc-form select {
+      appearance: base-select;
+      block-size: auto;
+      white-space: normal;
+      text-overflow: clip;
+    }
+
+    .sc-form select::picker(select) {
+      appearance: base-select;
+    }
+  }
 }

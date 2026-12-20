@@ -949,8 +949,55 @@ for (const [w, h] of [
     const prompt = await measure(await page.locator('#city option').first().innerText());
     expect(prompt.text).toBeLessThanOrEqual(prompt.inner);
     expect(prompt.padR).toBeGreaterThanOrEqual(16);
-    expect(prompt.ellipsis).toBe('ellipsis');
+    expect(['ellipsis', 'clip']).toContain(prompt.ellipsis); // clip when the select wraps its value (customisable select), ellipsis otherwise
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     ).toBeLessThanOrEqual(0);
   });
+
+// city1108: with 32 px browser text an invalid email shows its whole inline error inside the form (and its padding does not change), and a long chosen city wraps instead of being cut.
+for (const path of ['/advertise/', '/maple-meadows/advertise/'])
+  for (const [w, h] of [
+    [320, 740],
+    [390, 844],
+  ] as const)
+    test(`${path} at ${w}x${h} with 32 px browser text: error wraps inside, chosen city readable`, async ({
+      page,
+      context,
+    }) => {
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Page.enable');
+      await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 32 } });
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto(path);
+      const email = page.locator('input[type=email]').first();
+      const before = await email.evaluate((i) => getComputedStyle(i).paddingRight);
+      await email.fill('not-an-email');
+      await email.press('Tab');
+      const r = await email.evaluate((i) => {
+        const e = i.closest('.field')!.querySelector('.field-error')!;
+        const g = document.createRange();
+        g.selectNodeContents(e);
+        const q = g.getBoundingClientRect();
+        return {
+          right: q.right,
+          vw: innerWidth,
+          pad: getComputedStyle(i).paddingRight,
+          over: document.documentElement.scrollWidth - innerWidth,
+        };
+      });
+      expect(r.pad).toBe(before);
+      expect(r.right).toBeLessThanOrEqual(r.vw - 8);
+      expect(r.over).toBeLessThanOrEqual(0);
+      const value = await page
+        .locator('#city option', { hasText: 'Maple' })
+        .first()
+        .getAttribute('value');
+      await page.selectOption('#city', value!);
+      const s = await page.locator('#city').evaluate((el: HTMLSelectElement) => ({
+        clipH: el.scrollHeight - el.clientHeight,
+        clipW: el.scrollWidth - el.clientWidth,
+      }));
+      expect(s.clipH).toBeLessThanOrEqual(1);
+      expect(s.clipW).toBeLessThanOrEqual(0);
+    });
