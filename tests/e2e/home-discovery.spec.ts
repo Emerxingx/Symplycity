@@ -340,3 +340,39 @@ for (const [w, size] of [
     expect(r.pad).toBeLessThanOrEqual(24);
     expect(r.split).toEqual([]);
   });
+
+// reverse0333: the six rail cards share their text rows, so a one- or two-line label never shifts a neighbour's title, edition or action.
+for (const [w, h, size] of [
+  [1440, 900, '100%'],
+  [1280, 600, '100%'],
+  [820, 390, '100%'],
+  [390, 844, '100%'],
+  [320, 568, '100%'],
+  [320, 568, '200%'],
+] as const)
+  test(`Home rail at ${w}x${h} (${size} text): caption rows line up across all six cards`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/?rail=static');
+    await page.addStyleTag({ content: `html{font-size:${size}}` });
+    const spread = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll('[data-rail-track] > li:not([data-clone])')];
+      return [
+        '.issue-cover',
+        '.kicker',
+        '.issue-title',
+        '.meta',
+        '.link-editorial, .is-action',
+      ].map((sel) => {
+        const tops = cards.flatMap((c) => {
+          const e = c.querySelector(sel);
+          return e
+            ? [Math.round(e.getBoundingClientRect().top - c.getBoundingClientRect().top)]
+            : [];
+        });
+        return tops.length > 1 ? Math.max(...tops) - Math.min(...tops) : 0;
+      });
+    });
+    expect(spread.every((s) => s <= 1)).toBe(true);
+  });

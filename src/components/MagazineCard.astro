@@ -51,7 +51,7 @@ const link = e.edition_href ?? e.href;
     {t.datetime ? <time datetime={t.datetime}>{t.edition}</time> : <span>{t.edition}</span>}
   </p>
   {t.coming && (
-    <p class="soon-note">
+    <p class="soon-note is-status">
       {t.coming}
       {t.preview && <span class="preview-tag">Preview</span>}
     </p>
@@ -64,6 +64,6 @@ const link = e.edition_href ?? e.href;
       </span>
     </a>
   ) : (
-    <p class="soon-note">Coming soon</p>
+    <p class="soon-note is-action">Coming soon</p>
   )}
 </li>
