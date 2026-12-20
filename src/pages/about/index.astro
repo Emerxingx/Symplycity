@@ -40,7 +40,7 @@ const issues = home.rail.editions
       <ul class="ph-covers">
         {issues.map((e) => (
           <li>
-            <BlockImage image={e.cover!} sizes="(width < 64em) 8rem, 11rem" />
+            <BlockImage image={e.cover!} sizes="(width < 64em) 8rem, 11rem" eager />
           </li>
         ))}
       </ul>

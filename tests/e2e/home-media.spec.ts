@@ -178,3 +178,27 @@ test('Langley and Coquitlam preview tiles: distinct decoded artwork, same size a
     expect(out.overflow, `${w}`).toBe(false);
   }
 });
+
+// decode1638: the two covers in the About hero are visible on arrival, so they load now (not lazily) at low priority, keep their dimensions, and the hero image rules are untouched.
+test('About hero covers load eagerly at low priority and keep their width and height', async ({
+  page,
+}) => {
+  await page.goto('/about/');
+  const imgs = await page
+    .locator('.ph-covers img')
+    .evaluateAll((els) =>
+      els.map((i) => ({
+        loading: i.getAttribute('loading'),
+        fp: i.getAttribute('fetchpriority'),
+        w: i.getAttribute('width'),
+        h: i.getAttribute('height'),
+      })),
+    );
+  expect(imgs.length).toBeGreaterThan(0);
+  for (const i of imgs) {
+    expect(i.loading).toBe('eager');
+    expect(i.fp).toBe('low');
+    expect(Number(i.w)).toBeGreaterThan(0);
+    expect(Number(i.h)).toBeGreaterThan(0);
+  }
+});
