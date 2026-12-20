@@ -303,7 +303,9 @@
   align-content: space-between;
   align-self: start;
   aspect-ratio: 4 / 3;
-  padding: var(--space-5);
+  padding: min(var(--space-5), 4vw);
+  overflow-wrap: break-word;
+  hyphens: auto;
   border-radius: var(--radius-panel);
   background: var(--ocean-900);
   color: var(--white);
@@ -447,4 +449,13 @@ body:has(.home-d) .site-footer .follow a:hover {
   text-shadow:
     0 0 0.5rem color-mix(in srgb, var(--ocean-900) 85%, transparent),
     0 0 1.2rem color-mix(in srgb, var(--ocean-900) 80%, transparent);
+}
+
+/* reflow0248: the text card wraps by language rules (whole words first, hyphens where the language allows, never break-anywhere) and keeps readable gutters on narrow or enlarged screens. */
+.hc-gal-card.is-text h3 {
+  text-wrap: pretty;
+}
+
+.hc-gal-card.is-text .kicker {
+  letter-spacing: 0;
 }

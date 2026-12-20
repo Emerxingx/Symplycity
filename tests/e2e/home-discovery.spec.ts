@@ -298,3 +298,45 @@ for (const [w, h] of [
     expect(g.top).toBeGreaterThanOrEqual(g.header);
     expect(g.over).toBeLessThanOrEqual(0);
   });
+
+// reflow0248: with enlarged text on a narrow phone the text story card keeps readable gutters and no word of its kicker or headline is split.
+for (const [w, size] of [
+  [320, '200%'],
+  [390, '200%'],
+  [320, '150%'],
+] as const)
+  test(`Home text story card at ${w} with ${size} text: whole words, readable gutters, no overflow`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: 740 });
+    await page.goto('/?rail=static');
+    await page.addStyleTag({ content: `html{font-size:${size}}` });
+    const r = await page.evaluate(() => {
+      const c = document.querySelector('.hc-gal-card.is-text') as HTMLElement;
+      const pad = parseFloat(getComputedStyle(c).paddingLeft);
+      const split: string[] = [];
+      for (const el of c.querySelectorAll('.kicker, h3')) {
+        const words = (el.textContent ?? '').trim().split(/\s+/);
+        const range = document.createRange();
+        const text = el.firstChild!;
+        let at = 0;
+        for (const word of words) {
+          const start = (el.textContent ?? '').indexOf(word, at);
+          range.setStart(text, start);
+          range.setEnd(text, start + word.length);
+          at = start + word.length;
+          if (new Set([...range.getClientRects()].map((q) => Math.round(q.top))).size > 1)
+            split.push(word);
+        }
+      }
+      return {
+        pad,
+        inner: c.clientWidth - pad * 2,
+        split,
+        over: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    expect(r.over).toBeLessThanOrEqual(0);
+    expect(r.pad).toBeLessThanOrEqual(24);
+    expect(r.split).toEqual([]);
+  });
