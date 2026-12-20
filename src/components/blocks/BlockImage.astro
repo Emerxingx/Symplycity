@@ -16,9 +16,19 @@ interface Props {
   priority?: boolean;
   /** Load now without raising fetch priority (the first covers of the rail, so they are ready on the first scroll). */
   eager?: boolean;
+  /** Local `astro dev` only (SC-HOME-MB-01 early1153): serve the original asset file directly instead of the on-demand transform, so the first rail covers are not queued behind it. Ignored in every build. */
+  devDirect?: boolean;
   class?: string;
 }
-const { image, mobile, sizes, priority = false, eager = false, class: className } = Astro.props;
+const {
+  image,
+  mobile,
+  sizes,
+  priority = false,
+  eager = false,
+  devDirect = false,
+  class: className,
+} = Astro.props;
 const WIDTHS = [480, 800, 1200, 1600, 2000];
 
 const main = resolveImage(image.src);
@@ -30,9 +40,10 @@ async function srcset(meta: ImageMetadata, format: 'avif' | 'webp') {
   return imgs.map((img, i) => `${img.src} ${widths[i]}w`).join(', ');
 }
 
+const direct = devDirect && import.meta.env.DEV;
 const isSvg = main.format === 'svg';
 const sources: { media?: string; type: string; srcset: string }[] = [];
-if (!isSvg) {
+if (!isSvg && !direct) {
   if (mobile) {
     const m = resolveImage(mobile.src);
     for (const f of ['avif', 'webp'] as const)
@@ -41,13 +52,14 @@ if (!isSvg) {
   for (const f of ['avif', 'webp'] as const)
     sources.push({ type: `image/${f}`, srcset: await srcset(main, f) });
 }
-const fallback = isSvg
-  ? { src: main.src }
-  : await getImage({
-      src: main,
-      width: Math.min(main.width, 1200),
-      format: main.format === 'png' ? 'png' : 'jpg',
-    });
+const fallback =
+  isSvg || direct
+    ? { src: main.src }
+    : await getImage({
+        src: main,
+        width: Math.min(main.width, 1200),
+        format: main.format === 'png' ? 'png' : 'jpg',
+      });
 ---
 
 <picture class={className}>
