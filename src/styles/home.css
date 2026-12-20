@@ -375,7 +375,7 @@
 
 .issue > .link-editorial,
 .issue > .is-action {
-  grid-row: 6;
+  grid-row: 5;
   align-self: start;
 }
 
@@ -856,6 +856,12 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--target-min);
+}
+
+/* A status note and an action are usually exclusive and share one row; a card with both keeps the action on its own row below. */
+.issue:has(> .is-status) > .link-editorial,
+.issue:has(> .is-status) > .is-action {
+  grid-row: 6;
 }
 
 .hc-path-note {

@@ -376,3 +376,30 @@ for (const [w, h, size] of [
     });
     expect(spread.every((s) => s <= 1)).toBe(true);
   });
+
+// captions0348: a status note and an action are mutually exclusive on the six cards, so they share one row (no empty stagger).
+for (const [w, h, size] of [
+  [1440, 900, '100%'],
+  [820, 390, '100%'],
+  [375, 667, '100%'],
+  [320, 568, '100%'],
+  [320, 740, '200%'],
+] as const)
+  test(`Home rail at ${w}x${h} (${size} text): status note and action share one row`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/?rail=static');
+    await page.addStyleTag({ content: `html{font-size:${size}}` });
+    const tops = await page.evaluate(() =>
+      [...document.querySelectorAll('[data-rail-track] > li:not([data-clone])')].flatMap((c) => {
+        const e = c.querySelector('.is-status, .link-editorial, .is-action');
+        return e &&
+          !(c.querySelector('.is-status') && c.querySelector('.link-editorial, .is-action'))
+          ? [Math.round(e.getBoundingClientRect().top - c.getBoundingClientRect().top)]
+          : [];
+      }),
+    );
+    expect(tops.length).toBeGreaterThan(1);
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
+  });
