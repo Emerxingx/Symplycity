@@ -120,16 +120,16 @@ test('Home sections follow the Mediaboom order and keep their destinations', asy
     '',
     'hc-magazines',
     'hc-intro',
-    'hc-split',
+    'hc-sel',
     'hc-features',
     'hc-band',
     'hc-about',
     'hc-faq',
-    'hc-stories',
+    'hc-gallery',
     'hc-contact',
   ]);
   const hrefs = await page
-    .locator('.hc-split a, .hc-features a, .hc-band a, .hc-about a, .hc-contact a')
+    .locator('.hc-sel a, .hc-features a, .hc-band a, .hc-about a, .hc-contact a')
     .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   expect(hrefs).toEqual(
     expect.arrayContaining([
@@ -174,9 +174,7 @@ for (const w of [1440, 820, 390, 320])
         over: document.documentElement.scrollWidth - innerWidth,
         contact: b('.hc-contact').width,
         feat: b('.hc-features').width,
-        small: [
-          ...document.querySelectorAll('.hc-contact-links a, .hc-feat a, .hc-split a'),
-        ].filter(
+        small: [...document.querySelectorAll('.hc-contact-links a, .hc-feat a, .hc-sel a')].filter(
           (a) => a.getBoundingClientRect().height > 0 && a.getBoundingClientRect().height < 24,
         ).length,
       };
@@ -186,3 +184,23 @@ for (const w of [1440, 820, 390, 320])
     expect(Math.abs(r.feat - w)).toBeLessThanOrEqual(1);
     expect(r.small).toBe(0);
   });
+
+// FOUR FIXES (1): the selector section is the container's full width, with equal outer margins, at 1024 and 1440 (and the other widths).
+for (const w of [1024, 1440, 820, 390]) {
+  test(`Home at ${w}: the selector section spans the container with equal margins`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto('/?rail=static');
+    const r = await page.evaluate(() => {
+      const g = (document.querySelector('.hc-sel-grid') as HTMLElement).getBoundingClientRect();
+      const m = (
+        document.querySelector('.hc-magazines .hc-wrap') as HTMLElement
+      ).getBoundingClientRect();
+      return { gl: g.left, gr: innerWidth - g.right, ml: m.left, mr: innerWidth - m.right };
+    });
+    expect(Math.abs(r.gl - r.ml)).toBeLessThanOrEqual(1);
+    expect(Math.abs(r.gr - r.mr)).toBeLessThanOrEqual(1);
+    expect(Math.abs(r.gl - r.gr)).toBeLessThanOrEqual(1);
+  });
+}

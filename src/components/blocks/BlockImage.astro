@@ -61,7 +61,7 @@ const fallback = isSvg
     alt={alt}
     loading={priority || eager ? 'eager' : 'lazy'}
     decoding={priority ? 'sync' : 'async'}
-    fetchpriority={priority ? 'high' : undefined}
+    fetchpriority={priority ? 'high' : eager ? 'low' : undefined}
     style={`object-position: ${FOCUS_POSITION[image.focus]}`}
   />
 </picture>

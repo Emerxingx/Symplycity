@@ -1,7 +1,7 @@
 /* --- SC-HOME-MB-01 items 04 to 10 ---------------------------------------------------------------------------------- */
 
 /* 04 Light split: copy with a Read, Advertise, Publish selector (native details, one open at a time, no script) beside a large owned photograph. */
-.hc-split-grid {
+.hc-sel-grid {
   display: grid;
   width: 100%;
   grid-template-columns: minmax(0, 1fr);
@@ -9,7 +9,7 @@
   align-items: center;
 }
 
-.hc-split-img img,
+.hc-sel-img img,
 .hc-about-img img {
   display: block;
   width: 100%;
@@ -248,7 +248,7 @@
 }
 
 @media (width >= 64em) {
-  .hc-split-grid {
+  .hc-sel-grid {
     grid-template-columns: 1fr 1fr;
     column-gap: var(--space-7);
   }
@@ -262,4 +262,101 @@
     grid-template-columns: 1fr 2fr;
     column-gap: var(--space-7);
   }
+}
+
+/* 08 Latest stories: a three-up editorial gallery; a story with no cleared photograph is a typographic card, never a stand-in picture. */
+.hc-gallery-row,
+.hc-gallery-more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5) var(--gutter);
+  margin: var(--space-5) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hc-gal-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.hc-gal-card h3 {
+  margin: 0;
+  font-size: var(--text-card);
+  line-height: var(--leading-card);
+}
+
+.hc-gal-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-panel);
+  object-fit: cover;
+}
+
+.hc-gal-card.is-text {
+  padding: var(--space-5);
+  border-radius: var(--radius-panel);
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+.hc-gal-card.is-text .kicker,
+.hc-gal-card.is-text h3,
+.hc-gal-card.is-text .hc-action,
+.hc-gal-card.is-text .meta {
+  color: var(--white);
+}
+
+.hc-more-title {
+  display: block;
+  color: var(--color-heading);
+  font-family: var(--font-heading);
+  font-size: var(--text-card);
+}
+
+@media (width >= 48em) {
+  .hc-gallery-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hc-gallery-more {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 10 The Home footer is navy and continues the contact photograph: the footer's own tokens are re-pointed, so its structure and links are unchanged. */
+body:has(.home-d) .site-footer {
+  --color-bg: var(--ocean-900);
+  --color-bg-alt: var(--ocean-900);
+  --color-text: var(--white);
+  --color-heading: var(--white);
+  --color-text-muted: color-mix(in srgb, var(--white) 82%, transparent);
+  --color-rule: color-mix(in srgb, var(--white) 24%, transparent);
+  --color-link-hover: var(--aqua-100);
+  --color-focus: var(--white);
+  --lockup-ink: var(--white);
+  --lockup-accent: var(--accent-on-navy);
+
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+body:has(.home-d) .site-footer .seal-light {
+  display: none;
+}
+
+body:has(.home-d) .site-footer .seal-dark {
+  display: block;
+}
+
+body:has(.home-d) .site-footer .follow a {
+  color: var(--white);
+}
+
+body:has(.home-d) .site-footer .follow a:hover {
+  color: var(--aqua-100);
 }

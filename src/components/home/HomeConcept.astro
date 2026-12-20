@@ -30,7 +30,7 @@ const order: Record<Variant, string[]> = {
   c: ['audiences', 'featured', 'publisher', 'advertise', 'magazines', 'stories', 'participate'],
   // SC-EDITORIAL-02-R2 Home: below the rail, one dominant feature, the stories, one slim row of paths (readers, advertisers, publishers)
   // in place of three equal promotion tiles and two callout bands, then the nominate links.
-  d: ['magazines', 'intro', 'split', 'features', 'band', 'about', 'faq', 'stories', 'contact'],
+  d: ['magazines', 'intro', 'split', 'features', 'band', 'about', 'faq', 'gallery', 'contact'],
 };
 
 const monthName = (m: string) =>
@@ -153,11 +153,11 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
       )}
 
       {key === 'split' && mb && (
-        <section class="hc-section hc-split" aria-labelledby="hc-split">
-          <div class="hc-wrap hc-split-grid">
-            <div class="hc-split-copy">
+        <section class="hc-section hc-sel" aria-labelledby="hc-sel">
+          <div class="hc-wrap hc-sel-grid">
+            <div class="hc-sel-copy">
               <p class="kicker">{mb.split.kicker}</p>
-              <h2 id="hc-split">{mb.split.heading}</h2>
+              <h2 id="hc-sel">{mb.split.heading}</h2>
               <p>{mb.split.text}</p>
               <div class="hc-choose">
                 {mb.split.choices.map((c, i) => (
@@ -177,7 +177,8 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
               </div>
             </div>
             <BlockImage
-              class="hc-split-img"
+              eager
+              class="hc-sel-img"
               image={mb.split.image}
               sizes="(width >= 64em) 45vw, 100vw"
             />
@@ -190,6 +191,7 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
           {mb.features.map((ft) => (
             <article class="hc-feat">
               <BlockImage
+                eager
                 class="hc-feat-img"
                 image={ft.image}
                 sizes="(width >= 48em) 50vw, 100vw"
@@ -228,6 +230,7 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
         <section class="hc-section hc-about" aria-labelledby="hc-about">
           <div class="hc-wrap hc-about-grid">
             <BlockImage
+              eager
               class="hc-about-img"
               image={mb.about.image}
               sizes="(width >= 64em) 40vw, 100vw"
@@ -264,7 +267,7 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
 
       {key === 'contact' && mb && (
         <section class="hc-contact" aria-labelledby="hc-contact">
-          <BlockImage class="hc-contact-img" image={mb.contact.image} sizes="100vw" />
+          <BlockImage eager class="hc-contact-img" image={mb.contact.image} sizes="100vw" />
           <div class="hc-wrap hc-contact-body">
             <h2 id="hc-contact">{mb.contact.heading}</h2>
             <p class="hc-contact-text">{mb.contact.text}</p>
@@ -304,6 +307,51 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
                 </TargetLink>
               </p>
             </div>
+          </div>
+        </section>
+      )}
+
+      {key === 'gallery' && (
+        <section class="hc-section hc-gallery" aria-labelledby="hc-gallery">
+          <div class="hc-wrap">
+            <h2 id="hc-gallery">Latest stories</h2>
+            <ul class="hc-gallery-row">
+              {home.stories.slice(0, 3).map((st) => (
+                <li class:list={['hc-gal-card', { 'is-text': isPlaceholder(st.image.src) }]}>
+                  <a class="hc-card-link" href={st.href}>
+                    {!isPlaceholder(st.image.src) && (
+                      <BlockImage
+                        eager
+                        class="hc-gal-img"
+                        image={st.image}
+                        sizes="(width >= 48em) 33vw, 100vw"
+                      />
+                    )}
+                    <p class="kicker">{st.category}</p>
+                    <h3>{st.headline}</h3>
+                    {st.action && <span class="hc-action">{st.action}</span>}
+                  </a>
+                  <p class="meta">
+                    <time datetime={st.month}>{monthName(st.month)}</time>
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <ul class="hc-gallery-more">
+              {home.stories.slice(3).map((st) => (
+                <li>
+                  <a class="hc-card-link" href={st.href}>
+                    <span class="kicker">{st.category}</span>
+                    <span class="hc-more-title">{st.headline}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p>
+              <a class="link-editorial" href={PAGES.albionLife.path}>
+                All editions in the archive
+              </a>
+            </p>
           </div>
         </section>
       )}
