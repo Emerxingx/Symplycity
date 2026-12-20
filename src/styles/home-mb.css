@@ -406,6 +406,19 @@ body:has(.home-d) .site-footer .follow a:hover {
   align-content: stretch;
 }
 
+/* A soft navy radial behind the hero text group lifts the worst bright frames; it fades to nothing, so the footage is not boxed. */
+.home-d .hc-hero-full .hc-hero-grid {
+  background: radial-gradient(
+    ellipse 60% 100% at 50% 50%,
+    color-mix(in srgb, var(--ocean-900) 42%, transparent),
+    transparent 75%
+  );
+}
+
+.home-d .hc-hero-full h1 {
+  text-shadow: 0 0 1.5rem color-mix(in srgb, var(--ocean-900) 55%, transparent);
+}
+
 /* Hero: the text group is centred on the viewport (equal space above and below, under the floating masthead), as in the reference. */
 .home-d .hc-hero-full:not(:has(.hv-cut)) .hc-hero-grid {
   padding-block: calc(var(--header-reserve) + var(--space-6));
