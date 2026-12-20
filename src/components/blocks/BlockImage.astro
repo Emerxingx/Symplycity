@@ -6,7 +6,7 @@ import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import type { z } from 'astro/zod';
 import type { imageSchema } from '../../lib/blocks';
-import { FOCUS_POSITION, resolveImage } from '../../lib/media';
+import { FOCUS_POSITION, coverPreview, resolveImage } from '../../lib/media';
 
 type BlockImg = z.infer<typeof imageSchema>;
 interface Props {
@@ -16,9 +16,19 @@ interface Props {
   priority?: boolean;
   /** Load now without raising fetch priority (the first covers of the rail, so they are ready on the first scroll). */
   eager?: boolean;
+  /** Paint a tiny inline version of this same image behind it until the real one is decoded (the Home rail covers). */
+  preview?: boolean;
   class?: string;
 }
-const { image, mobile, sizes, priority = false, eager = false, class: className } = Astro.props;
+const {
+  image,
+  mobile,
+  sizes,
+  priority = false,
+  eager = false,
+  preview = false,
+  class: className,
+} = Astro.props;
 const WIDTHS = [480, 800, 1200, 1600, 2000];
 
 const main = resolveImage(image.src);
@@ -31,6 +41,8 @@ async function srcset(meta: ImageMetadata, format: 'avif' | 'webp') {
 }
 
 const isSvg = main.format === 'svg';
+const previewUri = preview && !isSvg ? await coverPreview(image.src) : null;
+const position = FOCUS_POSITION[image.focus];
 const sources: { media?: string; type: string; srcset: string }[] = [];
 if (!isSvg) {
   if (mobile) {
@@ -62,6 +74,10 @@ const fallback = isSvg
     loading={priority || eager ? 'eager' : 'lazy'}
     decoding={priority ? 'sync' : 'async'}
     fetchpriority={priority ? 'high' : eager ? 'low' : undefined}
-    style={`object-position: ${FOCUS_POSITION[image.focus]}`}
+    style={
+      previewUri
+        ? `object-position: ${position}; background: url(${previewUri}) ${position} / contain no-repeat`
+        : `object-position: ${position}`
+    }
   />
 </picture>

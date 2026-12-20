@@ -1,6 +1,7 @@
 // Homepage media behaviour (supplementary §04-05): hero video, magazine rail and digital reader.
 // Runs against the preview build (design-concepts exist outside production only).
 import { expect, test } from '@playwright/test';
+import sharp from 'sharp';
 import { pressMotion } from './support';
 
 const HOME = '/design-concepts/d/';
@@ -184,16 +185,14 @@ test('About hero covers load eagerly at low priority and keep their width and he
   page,
 }) => {
   await page.goto('/about/');
-  const imgs = await page
-    .locator('.ph-covers img')
-    .evaluateAll((els) =>
-      els.map((i) => ({
-        loading: i.getAttribute('loading'),
-        fp: i.getAttribute('fetchpriority'),
-        w: i.getAttribute('width'),
-        h: i.getAttribute('height'),
-      })),
-    );
+  const imgs = await page.locator('.ph-covers img').evaluateAll((els) =>
+    els.map((i) => ({
+      loading: i.getAttribute('loading'),
+      fp: i.getAttribute('fetchpriority'),
+      w: i.getAttribute('width'),
+      h: i.getAttribute('height'),
+    })),
+  );
   expect(imgs.length).toBeGreaterThan(0);
   for (const i of imgs) {
     expect(i.loading).toBe('eager');
@@ -201,4 +200,87 @@ test('About hero covers load eagerly at low priority and keep their width and he
     expect(Number(i.w)).toBeGreaterThan(0);
     expect(Number(i.h)).toBeGreaterThan(0);
   }
+});
+
+// HOME-FIRST-01 item 1: with the optimised cover files held back, the actual approved covers are already visible on the first scroll (a tiny inline version of each same cover), geometry
+// does not change when the real file arrives, and the preview is a data URI of the cover itself (small), only on Home.
+test('Home rail covers show the real artwork before the optimised files arrive, and nothing moves when they do', async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  let release!: () => void;
+  const gate = new Promise<void>((r) => (release = r));
+  await page.route(/\/_astro\/.*\.(avif|webp|jpe?g|png)(\?.*)?$/, async (route) => {
+    await gate; // hold every optimised image back
+    await route.continue();
+  });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.locator('.hc-magazines').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600);
+  const slots = await page.evaluate(() => {
+    const rail = document.querySelector('[data-rail]')!.getBoundingClientRect();
+    return [...document.querySelectorAll('.rail-track > li .issue-cover picture:has(source) img')]
+      .map((i) => {
+        const r = i.getBoundingClientRect();
+        const bg = getComputedStyle(i).backgroundImage;
+        return {
+          x: r.left,
+          y: r.top,
+          w: r.width,
+          h: r.height,
+          loaded: (i as HTMLImageElement).naturalWidth > 0,
+          bg: bg.startsWith('url("data:image/jpeg;base64,') ? bg.length : 0,
+          railL: rail.left,
+          railR: rail.right,
+        };
+      })
+      .filter((s) => Math.min(s.x + s.w, s.railR) - Math.max(s.x, s.railL) > 40);
+  });
+  expect(slots.length).toBeGreaterThanOrEqual(3);
+  const shot = await page.screenshot({ animations: 'disabled' });
+  const sizeOf = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('.rail-track > li .issue-cover picture:has(source) img')]
+        .slice(0, 3)
+        .map((i) => {
+          const r = i.getBoundingClientRect();
+          return [Math.round(r.width), Math.round(r.height)];
+        }),
+    );
+  const before = await sizeOf();
+  for (const s of slots) {
+    expect(s.loaded, 'optimised file still held back').toBe(false);
+    expect(s.bg, 'inline same-cover preview present and small').toBeGreaterThan(200);
+    expect(s.bg).toBeLessThan(4000);
+    const left = Math.round(Math.max(s.x, s.railL)) + 2;
+    const width = Math.round(Math.min(s.x + s.w, s.railR)) - left - 2;
+    const crop = await sharp(shot)
+      .extract({ left, top: Math.round(s.y) + 2, width, height: Math.round(s.h / 2) })
+      .png()
+      .toBuffer(); // materialised crop
+    const st = await sharp(crop).stats();
+    const sd = (st.channels[0].stdev + st.channels[1].stdev + st.channels[2].stdev) / 3;
+    expect(sd, `real artwork visible in slot at x${Math.round(s.x)}`).toBeGreaterThan(25);
+  }
+  release();
+  await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll('.rail-track > li .issue-cover picture:has(source) img')]
+        .slice(0, 3)
+        .every((i) => (i as HTMLImageElement).naturalWidth > 0),
+    null,
+    { timeout: 30_000 },
+  );
+  expect(await sizeOf(), 'cover boxes keep their size when the real files arrive').toEqual(before);
+  await ctx.close();
+});
+
+test('the Magazines page covers carry no inline preview (Home only)', async ({ page }) => {
+  await page.goto('/magazines/');
+  const n = await page
+    .locator('.rail-track .issue-cover img')
+    .evaluateAll((els) => els.filter((i) => getComputedStyle(i).backgroundImage !== 'none').length);
+  expect(n).toBe(0);
 });

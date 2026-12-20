@@ -80,7 +80,7 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
 
   {order[variant].map((key) => (
     <>
-      {key === 'magazines' && <MagazineRail rail={home.rail} mode={railMode()} />}
+      {key === 'magazines' && <MagazineRail rail={home.rail} mode={railMode()} preview />}
 
       {key === 'audiences' && (
         <section class="hc-section hc-audiences" aria-labelledby="hc-aud">

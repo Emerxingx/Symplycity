@@ -14,8 +14,10 @@ interface Props {
   mode?: RailMode;
   /** The View all magazines link. Off on /magazines/ itself, where it would link the page to itself (SC-DISC-12). */
   showAll?: boolean;
+  /** Paint a tiny same-cover preview behind each cover until it decodes (Home only; HOME-FIRST-01). */
+  preview?: boolean;
 }
-const { rail, mode = 'static', showAll = true } = Astro.props;
+const { rail, mode = 'static', showAll = true, preview = false } = Astro.props;
 const isStatic = mode === 'static';
 const drift = isStatic && rail.editions.length >= 6;
 ---
@@ -55,7 +57,7 @@ const drift = isStatic && rail.editions.length >= 6;
         aria-label="Magazine editions, newest first. Use the left and right arrow keys to browse."
       >
         {rail.editions.map((e) => (
-          <MagazineCard edition={e} eager />
+          <MagazineCard edition={e} eager preview={preview} />
         ))}
       </ul>
     </div>

@@ -28,3 +28,31 @@ export const FOCUS_POSITION: Record<(typeof FOCUS)[number], string> = {
   right: '100% 50%',
   attention: '50% 35%',
 };
+
+const previews = new Map<string, Promise<string>>();
+
+/**
+ * A lightweight same-cover preview: the approved cover itself, reduced to about 24 px wide and inlined as a data URI (well under 2 KB), so the
+ * real artwork is visible on the first paint while the optimised source loads. Never a generic placeholder; the full image paints over it.
+ * Built from the source file at render time (no network request, no extra file).
+ */
+export function coverPreview(src: string): Promise<string> {
+  let p = previews.get(src);
+  if (!p) {
+    p = (async () => {
+      const [{ default: sharp }, { readFile }, path] = await Promise.all([
+        import('sharp'),
+        import('node:fs/promises'),
+        import('node:path'),
+      ]);
+      const file = path.join(process.cwd(), 'src', 'assets', src);
+      const buf = await sharp(await readFile(file))
+        .resize({ width: 24, withoutEnlargement: true })
+        .jpeg({ quality: 45, mozjpeg: true })
+        .toBuffer();
+      return `data:image/jpeg;base64,${buf.toString('base64')}`;
+    })();
+    previews.set(src, p);
+  }
+  return p;
+}
