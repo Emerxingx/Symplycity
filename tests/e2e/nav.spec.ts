@@ -583,3 +583,83 @@ for (const path of ['/', '/about/'])
       expect(r.q.b).toBeLessThanOrEqual(r.vh + 1);
       expect(r.n.b).toBeLessThanOrEqual(r.vh + 1);
     });
+
+// breakpoint0503: when a breakpoint hides the focused masthead control, focus goes to the visible equivalent (never to the page body);
+// still-visible controls and content focus are left alone; no page jump.
+for (const path of ['/', '/about/']) {
+  test(`${path}: desktop to phone with the About link focused hands focus to Menu, and the next Tab is useful`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await visit(page, path);
+    await page.locator('.pn-top', { hasText: 'About' }).first().focus();
+    const y = await page.evaluate(() => scrollY);
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement?.hasAttribute('data-menu-toggle')), {
+        timeout: 5000,
+      })
+      .toBe(true);
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('.primary-nav'))).toBe(true);
+    await page.keyboard.press('Escape');
+    expect(
+      await page.evaluate(() => document.activeElement?.hasAttribute('data-menu-toggle')),
+    ).toBe(true);
+  });
+
+  test(`${path}: phone to desktop with a link inside an open list focused hands focus to its desktop disclosure`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await visit(page, path);
+    await page.locator('[data-menu-toggle]').click();
+    const more = page.locator('.primary-nav [data-more]').first();
+    await more.click();
+    const id = await more.getAttribute('aria-controls');
+    await page.locator(`#${id} a`).first().focus();
+    const y = await page.evaluate(() => scrollY);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect
+      .poll(
+        () =>
+          page.evaluate((id) => document.activeElement?.getAttribute('aria-controls') === id, id),
+        { timeout: 5000 },
+      )
+      .toBe(true);
+    const r = await page.evaluate((id) => {
+      const a = document.activeElement as HTMLElement;
+      return {
+        isButton: a.getAttribute('aria-controls') === id,
+        visible: a.getClientRects().length > 0,
+        y: scrollY,
+      };
+    }, id);
+    expect(r.isButton).toBe(true);
+    expect(r.visible).toBe(true);
+    expect(r.y).toBe(y);
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
+  });
+
+  test(`${path}: focus in the page content is left alone across the breakpoint, and Search (inside the hidden desktop row) hands focus to Menu`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await visit(page, path);
+    await page.locator('.pn-search').first().focus();
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement?.hasAttribute('data-menu-toggle')), {
+        timeout: 5000,
+      })
+      .toBe(true);
+    await page.locator('main a').first().focus();
+    const href = await page.evaluate(() => document.activeElement?.getAttribute('href'));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('href'))).toBe(href);
+  });
+}

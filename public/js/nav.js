@@ -156,9 +156,42 @@
     if (!header.contains(to) && toggle && getComputedStyle(toggle).display !== 'none')
       setMenu(false);
   });
+  // A breakpoint can hide the control that has focus (the desktop row at the phone width, the phone panel at the desktop width). Focus is
+  // then handed to the visible equivalent instead of being dropped to the page: the Menu button on the phone, the matching disclosure or
+  // top link on the desktop. A control that stays visible (Search) and focus anywhere else on the page are left alone.
+  var shown = function (el) {
+    return !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  };
+  var handoff = function (held) {
+    var now = document.activeElement;
+    if (!held || shown(held) || (now && now !== document.body && now !== held)) return;
+    var panel = held.closest('.pn-panel');
+    var item = held.closest('.pn-item');
+    var next = null;
+    if (panel) next = document.querySelector('[aria-controls="' + panel.id + '"]');
+    if (!shown(next) && item) next = item.querySelector('.pn-top');
+    if (!shown(next)) next = toggle;
+    if (shown(next)) next.focus({ preventScroll: true });
+  };
+  // The masthead control that last had focus: the browser may already have dropped focus to the page by the time the resize is handled.
+  var lastNav = null;
+  document.addEventListener('focusin', function (e) {
+    lastNav = nav.contains(e.target) ? e.target : null;
+  });
+  document.addEventListener('pointerdown', function (e) {
+    if (!nav.contains(e.target)) lastNav = null;
+  });
   window.addEventListener('resize', function () {
+    var held = nav.contains(document.activeElement) ? document.activeElement : lastNav;
     if (toggle && getComputedStyle(toggle).display === 'none') setMenu(false);
     else remeasure();
+    // The new layout can land a few frames after the event (zoom, emulation, slow devices): try for about a third of a second.
+    var tries = 0;
+    var step = function () {
+      handoff(held);
+      if (++tries < 20) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   });
   window.addEventListener('orientationchange', remeasure);
   nav.addEventListener('focusin', measure);
