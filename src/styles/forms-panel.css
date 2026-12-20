@@ -10,7 +10,11 @@
 
   max-width: var(--form-width-panel);
   margin-inline: auto;
-  padding: clamp(1.5rem, 1rem + 2.4vw, 3rem);
+  padding: min(
+    clamp(1.5rem, 1rem + 2.4vw, 3rem),
+    7.5vw
+  ); /* the vw caps equal today's value from 320 px at normal text and only bite under enlarged text (form1038) */
+
   border-color: var(--panel-edge);
   border-radius: 1.75rem;
   background: linear-gradient(
@@ -45,7 +49,7 @@
 .sc-form.is-panel input:not([type='checkbox'], [type='hidden']),
 .sc-form.is-panel select {
   min-height: 3.25rem;
-  padding-inline: var(--space-5);
+  padding-inline: min(var(--space-5), 7.5vw);
   border-color: var(--panel-line);
   border-radius: 999px;
   background-color: var(--panel-field);
@@ -54,7 +58,7 @@
 
 .sc-form.is-panel textarea {
   min-height: 8rem;
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-4) min(var(--space-5), 7.5vw);
   border-color: var(--panel-line);
   border-radius: 1.5rem;
   background-color: var(--panel-field);
@@ -112,7 +116,7 @@
   justify-self: start;
   gap: var(--space-2);
   min-height: 3.25rem;
-  padding-inline: var(--space-6);
+  padding-inline: min(var(--space-6), 7.5vw);
   border: var(--rule-width) solid var(--color-brand);
   border-radius: 999px;
   background: var(--color-brand);
@@ -133,5 +137,26 @@
 @container (width < 30rem) {
   .sc-form.is-panel .cta {
     justify-self: stretch;
+  }
+}
+
+/* form1038: when text is enlarged so much that the viewport is under 14 em wide (320 px at about 1.4 times, 390 px at about 1.7 times and more), the panel and its controls give most
+   of their side space to the text: the typed phone number with its mask must stay fully visible. Normal text sizes are unchanged. */
+@media (width <= 14em) {
+  .sc-form.is-panel {
+    padding: min(clamp(1.5rem, 1rem + 2.4vw, 3rem), 4vw);
+  }
+
+  .sc-form.is-panel input:not([type='checkbox'], [type='hidden']),
+  .sc-form.is-panel select {
+    padding-inline: min(var(--space-5), 3vw);
+  }
+
+  .sc-form.is-panel textarea {
+    padding-inline: min(var(--space-5), 3vw);
+  }
+
+  .sc-form.is-panel .cta {
+    padding-inline: min(var(--space-6), 4vw);
   }
 }

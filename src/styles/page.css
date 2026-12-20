@@ -127,7 +127,10 @@
 .pg-wrap {
   max-width: var(--container);
   margin-inline: auto;
-  padding-inline: var(--page-margin);
+  padding-inline: min(
+    var(--page-margin),
+    5vw
+  ); /* under enlarged text the side margin never exceeds 5 percent of the width (no change at normal size from 320 up) */
 }
 
 /* Cover rows: four fluid equal columns, each capped at 17.5 rem (280 px), from 56em; a balanced two-across grid below. The row is
@@ -253,6 +256,7 @@
 }
 
 .ph-grid {
+  container-type: inline-size; /* the H1 size below is measured against this column */
   position: relative;
   display: flex;
   width: 100%;
@@ -267,7 +271,7 @@
 
 .ph h1 {
   margin: 0 0 var(--space-4);
-  font-size: var(--text-display);
+  font-size: min(var(--text-display), 15.5cqw);
   overflow-wrap: break-word;
   hyphens: auto;
   font-weight: 400;
@@ -276,11 +280,7 @@
   color: var(--color-text-inverse);
 }
 
-/* Only a title that names the brand is capped (one unbreakable word, SymplyCity, must fit a narrow column under enlarged text); other page titles keep growing. */
-.ph h1:has(.brand-y) {
-  font-size: min(var(--text-display), 12vw);
-}
-
+/* A word that cannot fit its column is cut by the browser at an arbitrary letter when no hyphenation dictionary is available, so a page title never exceeds the column by more than the longest title word allows (about 6.3 em: SymplyCity, Communities). It only bites on narrow columns under enlarged text; page titles still grow with the text size up to that width. */
 .ph .kicker {
   margin: 0 0 var(--space-3);
   color: var(--color-text-inverse);

@@ -890,3 +890,30 @@ for (const path of [
       expect(r.r).toBeLessThanOrEqual(r.br + 1);
       expect(r.over).toBeLessThanOrEqual(0);
     });
+
+// form1038: with the browser's own text size at 32 px (Page.setFontSizes, which also moves em media queries) the Contact phone field shows the whole formatted number and the page does not scroll sideways.
+for (const [w, h] of [
+  [320, 740],
+  [390, 844],
+] as const)
+  test(`Contact at ${w}x${h} with 32 px browser text: phone number fully visible`, async ({
+    page,
+    context,
+  }) => {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Page.enable');
+    await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 32 } });
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/contact/');
+    const tel = page.locator('input[type=tel]').first();
+    await tel.fill('(604) 555-0123');
+    const r = await tel.evaluate((i: HTMLInputElement) => ({
+      excess: i.scrollWidth - i.clientWidth,
+      over: document.documentElement.scrollWidth - innerWidth,
+      right: i.getBoundingClientRect().right,
+      vw: innerWidth,
+    }));
+    expect(r.excess).toBeLessThanOrEqual(0);
+    expect(r.over).toBeLessThanOrEqual(0);
+    expect(r.right).toBeLessThanOrEqual(r.vw - 8);
+  });
