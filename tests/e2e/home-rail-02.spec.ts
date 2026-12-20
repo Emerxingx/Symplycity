@@ -247,3 +247,57 @@ test('the full-bleed marquee never shows an empty page margin to the left of the
   expect(copies).toBe(6);
   await ctx.close();
 });
+
+for (const w of [390, 820, 1023, 1024, 1440]) {
+  test(`with the optimised files held back at ${w}: card widths and title positions are the same before and after they arrive`, async ({
+    browser,
+  }) => {
+    test.setTimeout(90_000);
+    const ctx = await browser.newContext({
+      viewport: { width: w, height: 800 },
+      reducedMotion: 'reduce',
+    });
+    const page = await ctx.newPage();
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    await page.route(/\/_astro\/.*\.(avif|webp|jpe?g|png)(\?.*)?$/, async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.locator('.hc-magazines').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(600);
+    const snap = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('.rail-track > li:not([data-clone])')].map((li) => {
+          const card = li.querySelector('.hm-card')!.getBoundingClientRect();
+          const title = li.querySelector('.hm-title')!.getBoundingClientRect();
+          return {
+            w: card.width,
+            x: card.left,
+            titleTop: title.top,
+            liW: li.getBoundingClientRect().width,
+          };
+        }),
+      );
+    const before = await snap();
+    release();
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('.hm-cover picture:has(source) img')].every(
+        (i) => (i as HTMLImageElement).complete,
+      ),
+    );
+    const after = await snap();
+    before.forEach((b, i) => {
+      expect(
+        Math.abs(b.w - b.liW),
+        `card ${i} fills its slot before the files arrive`,
+      ).toBeLessThan(1.5);
+      expect(Math.abs(b.w - after[i]!.w), `card ${i} width`).toBeLessThanOrEqual(1);
+      expect(Math.abs(b.titleTop - after[i]!.titleTop), `title ${i} Y delta`).toBeLessThanOrEqual(
+        1,
+      );
+    });
+    await ctx.close();
+  });
+}

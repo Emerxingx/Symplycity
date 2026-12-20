@@ -25,7 +25,10 @@ function walk(dir) {
     e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : [],
   );
 }
-const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+// A minified empty attribute (`alt`, from alt="") is a present, empty value.
+const attr = (tag, name) =>
+  tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1] ??
+  (new RegExp(`\\s${name}(?=[\\s/>])`).test(tag.replace(/"[^"]*"/g, '""')) ? '' : undefined);
 const onDisk = (url) =>
   existsSync(join(DIST, decodeURIComponent(url.split('?')[0]).replace(/^\//, '')));
 const kb = (url) => Math.round(statSync(join(DIST, url.replace(/^\//, ''))).size / 1024);

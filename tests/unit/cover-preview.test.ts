@@ -48,7 +48,7 @@ describe('coverPreview cache', () => {
     await writeFile(file, await solid(200, 20, 20));
     const a = await coverPreview('promo/x.jpg');
     expect(a.startsWith('data:image/jpeg;base64,')).toBe(true);
-    expect(a.length).toBeLessThan(2000);
+    expect(a.length).toBeLessThan(3500);
     expect(await coverPreview('promo/x.jpg')).toBe(a); // cached while unchanged
     await new Promise((r) => setTimeout(r, 30));
     await writeFile(file, await solid(20, 20, 200)); // same path, new artwork (different size and time)
