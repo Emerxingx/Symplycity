@@ -309,9 +309,15 @@ export const homeCollection = () => ({
           label: 'Hero',
           widget: 'object',
           fields: [
-            str('heading', 'Headline (the only words over the video)', {
-              hint: '60 characters or fewer. Used exactly as written, for example Bringing Communities Together.',
+            str('heading', 'Headline', {
+              hint: '60 characters or fewer. Used exactly as written, for example Bringing Communities Together. The last word is set in italics.',
             }),
+            opt(
+              str('lede', 'One short sentence under the headline', {
+                hint: '120 characters or fewer',
+              }),
+            ),
+            opt(cta('cta', 'Primary action')),
             homeImage('image', 'Desktop photo (16:9, at least 1920 px wide)'),
             opt(homeImage('image_mobile', 'Phone photo (4:5, at least 1080 x 1350)')),
             {
@@ -423,6 +429,18 @@ export const homeCollection = () => ({
             str('heading', 'Heading'),
             cta('cta', 'Button'),
             homeImage('image', 'Photo (4:5)'),
+          ],
+        },
+        {
+          name: 'intro',
+          label: 'Introduction under the cover strip',
+          widget: 'object',
+          required: false,
+          fields: [
+            str('text', 'Text', {
+              hint: '200 characters or fewer; keep it the same for every city',
+            }),
+            cta('cta', 'Link'),
           ],
         },
         {

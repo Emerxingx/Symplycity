@@ -1,6 +1,14 @@
 {
   "hero": {
     "heading": "Bringing Communities Together",
+    "lede": "Discover local stories, people and places in our community magazines.",
+    "cta": {
+      "label": "Explore our magazines",
+      "target": {
+        "kind": "internal",
+        "path": "/magazines/"
+      }
+    },
     "image": {
       "src": "original-photos/pitt-meadows-fields-mountains.jpg",
       "alt": "Autumn fields below snow-dusted mountains in the Pitt Meadows area, with red maples and a low white building",
@@ -345,6 +353,16 @@
       "alt": "A fishing boat and a floating boathouse on the Fraser River with a long cable-stayed bridge behind",
       "decorative": false,
       "focus": "centre"
+    }
+  },
+  "intro": {
+    "text": "Every SymplyCity magazine is made for one community: its local stories, people and places, free to read.",
+    "cta": {
+      "label": "Explore our communities",
+      "target": {
+        "kind": "internal",
+        "path": "/communities/"
+      }
     }
   }
 }

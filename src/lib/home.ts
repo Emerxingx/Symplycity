@@ -19,6 +19,9 @@ export const homeSchema = z
       .object({
         /** The only text over the video (owner directive SC-HERO-29): one headline, nothing else. */
         heading: text(60),
+        /** SC-HOME-MB-01: one short sentence and one primary action under the headline. */
+        lede: text(120).optional(),
+        cta: ctaSchema.optional(),
         image: imageSchema,
         image_mobile: imageSchema.optional(),
         video: z
@@ -99,6 +102,11 @@ export const homeSchema = z
           .max(24),
       })
       .strict(),
+    /** SC-HOME-MB-01: the tight centred introduction under the cover strip (city-neutral) and its one Communities link. */
+    intro: z
+      .object({ text: text(200), cta: ctaSchema })
+      .strict()
+      .optional(),
     panels: z
       .array(
         z

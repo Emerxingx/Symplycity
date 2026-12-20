@@ -696,8 +696,10 @@
 }
 
 .home-d .hc-magazines {
+  padding-block: var(--space-6) var(--space-5);
   border-top: 0;
-  background: var(--color-bg-alt);
+  background: var(--ocean-900);
+  color: var(--white);
 }
 
 .home-b .hc-feature-img img {
@@ -834,6 +836,47 @@
   .hc-paths-list > li {
     padding-right: var(--space-4);
   }
+}
+
+/* 2. An edge-to-edge dark navy strip of the actual covers, then a tight centred introduction on the same navy. */
+.home-d .hc-magazines h2,
+.home-d .hc-magazines .issue,
+.home-d .hc-magazines .issue * {
+  color: var(--white);
+}
+
+.home-d .hc-magazines .issue .preview-tag {
+  border-color: var(--white);
+  background: transparent;
+}
+
+.home-d .hc-magazines a {
+  color: var(--accent-on-navy);
+}
+
+.home-d .hc-magazines .rail-track {
+  margin-top: var(--space-4);
+}
+
+.hc-intro {
+  padding-block: var(--space-5) var(--space-7);
+  background: var(--ocean-900);
+  color: var(--white);
+  text-align: center;
+}
+
+.hc-intro p {
+  max-width: 40rem;
+  margin: 0 auto var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+}
+
+.hc-intro .hc-intro-link {
+  color: var(--accent-on-navy);
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
 }
 
 /* --- Home finish (SC-EDITORIAL-02-R2 HOME-FINISH-01), concept D only ------------------------------------------------ */
@@ -985,4 +1028,35 @@
 
 .home-d .hc-engage a:hover {
   border-color: var(--color-heading);
+}
+
+/* --- Home, Mediaboom-style composition (SC-HOME-MB-01), concept D only ---------------------------------------------- */
+
+/* 1. Cinematic hero: the headline (last word italic), one short sentence and one primary action, centred over the approved video. */
+.home-d .hc-hero-full h1 em {
+  font-style: italic;
+}
+
+.home-d .hc-hero-lede {
+  max-width: 34rem;
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-inverse);
+  font-size: var(--text-lede, 1.125rem);
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 0 1rem color-mix(in srgb, var(--ocean-900) 70%, transparent);
+}
+
+.home-d .hc-hero-cta {
+  margin: var(--space-5) 0 0;
+}
+
+.home-d .hc-hero-cta a.hc-hero-action {
+  background: var(--aqua-400);
+  color: var(--ocean-900);
+}
+
+.home-d .hc-hero-cta a.hc-hero-action:hover {
+  background: var(--aqua-100);
+  color: var(--ocean-900);
 }

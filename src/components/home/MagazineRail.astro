@@ -47,8 +47,8 @@ const drift = isStatic && rail.editions.length >= 6;
         role="list"
         aria-label="Magazine editions, newest first. Use the left and right arrow keys to browse."
       >
-        {rail.editions.map((e) => (
-          <MagazineCard edition={e} />
+        {rail.editions.map((e, i) => (
+          <MagazineCard edition={e} eager={i < 4} />
         ))}
       </ul>
     </div>

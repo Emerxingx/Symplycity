@@ -11,8 +11,10 @@ interface Props {
   edition: RailEdition;
   /** The image `sizes` for the cover. */
   sizes?: string;
+  /** The first covers of the rail load at once (SC-HOME-MB-01 first-scroll readiness). */
+  eager?: boolean;
 }
-const { edition: e, sizes = '(width >= 64em) 18rem, 60vw' } = Astro.props;
+const { edition: e, sizes = '(width >= 64em) 18rem, 60vw', eager = false } = Astro.props;
 const t = cardText(e);
 // A quarter-only preview links nowhere: no dead link, no reader action.
 const link = e.edition_href ?? e.href;
@@ -22,7 +24,7 @@ const link = e.edition_href ?? e.href;
   {link ? (
     <a class="issue-cover" href={link} tabindex="-1" aria-hidden="true">
       {e.cover ? (
-        <BlockImage image={e.cover} sizes={sizes} />
+        <BlockImage image={e.cover} sizes={sizes} eager={eager} />
       ) : (
         <span class="cover-soon">
           <img src={seal.src} width="96" height="96" alt="" />
@@ -33,7 +35,7 @@ const link = e.edition_href ?? e.href;
   ) : (
     <span class="issue-cover">
       {e.cover ? (
-        <BlockImage image={e.cover} sizes={sizes} />
+        <BlockImage image={e.cover} sizes={sizes} eager={eager} />
       ) : (
         <span class="cover-soon">
           <img src={seal.src} width="96" height="96" alt="" />

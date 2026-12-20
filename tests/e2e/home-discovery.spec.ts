@@ -3,14 +3,20 @@
 import { expect, test } from '@playwright/test';
 
 for (const width of [1440, 820, 390]) {
-  test(`Home at ${width}: the hero holds only the headline; magazines are reached from the navigation and the section`, async ({
+  test(`Home at ${width}: the hero holds the headline, one sentence and one action; magazines are reached from the navigation and the section`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/?rail=static');
-    // SC-HERO-29: one headline over the video, no eyebrow, tagline, paragraph or buttons.
+    // SC-HOME-MB-01 (replaces SC-HERO-29): the headline, one short sentence and one primary action to /magazines/ over the video.
     await expect(page.locator('.hc-hero h1')).toHaveText('Bringing Communities Together');
-    await expect(page.locator('.hc-hero p, .hc-hero a, .hc-hero button')).toHaveCount(0);
+    await expect(page.locator('.hc-hero-lede')).toHaveText(
+      'Discover local stories, people and places in our community magazines.',
+    );
+    const action = page.locator('.hc-hero a');
+    await expect(action).toHaveCount(1);
+    await expect(action).toHaveText('Explore our magazines');
+    await expect(action).toHaveAttribute('href', '/magazines/');
     if (width < 1152) await page.locator('[data-menu-toggle]').click();
     const link = page.locator('.primary-nav').getByRole('link', { name: 'Magazines', exact: true });
     await expect(link).toHaveAttribute('href', '/magazines/');

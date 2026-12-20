@@ -14,9 +14,11 @@ interface Props {
   mobile?: BlockImg | undefined;
   sizes: string;
   priority?: boolean;
+  /** Load now without raising fetch priority (the first covers of the rail, so they are ready on the first scroll). */
+  eager?: boolean;
   class?: string;
 }
-const { image, mobile, sizes, priority = false, class: className } = Astro.props;
+const { image, mobile, sizes, priority = false, eager = false, class: className } = Astro.props;
 const WIDTHS = [480, 800, 1200, 1600, 2000];
 
 const main = resolveImage(image.src);
@@ -57,7 +59,7 @@ const fallback = isSvg
     width={main.width}
     height={main.height}
     alt={alt}
-    loading={priority ? 'eager' : 'lazy'}
+    loading={priority || eager ? 'eager' : 'lazy'}
     decoding={priority ? 'sync' : 'async'}
     fetchpriority={priority ? 'high' : undefined}
     style={`object-position: ${FOCUS_POSITION[image.focus]}`}

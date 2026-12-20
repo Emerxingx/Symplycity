@@ -29,7 +29,7 @@ const order: Record<Variant, string[]> = {
   c: ['audiences', 'featured', 'publisher', 'advertise', 'magazines', 'stories', 'participate'],
   // SC-EDITORIAL-02-R2 Home: below the rail, one dominant feature, the stories, one slim row of paths (readers, advertisers, publishers)
   // in place of three equal promotion tiles and two callout bands, then the nominate links.
-  d: ['magazines', 'featured', 'stories', 'paths', 'participate'],
+  d: ['magazines', 'intro', 'featured', 'stories', 'paths', 'participate'],
 };
 
 const monthName = (m: string) =>
@@ -43,6 +43,10 @@ const mail = (subject: string) =>
 const book = headerBookHref('/');
 const [lead, ...rest] = home.stories;
 const full = variant !== 'a';
+// The last word of the headline is set in italics (SC-HOME-MB-01); the accessible name stays the whole headline.
+const words = hero.heading.split(' ');
+const heroLast = words.length > 1 ? words.pop() : '';
+const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : hero.heading;
 ---
 
 <div class={`home home-${variant}`}>
@@ -55,7 +59,18 @@ const full = variant !== 'a';
     </div>
     <div class="hc-wrap hc-hero-grid">
       <div class="hc-hero-text">
-        <h1 id="hc-h1">{hero.heading}</h1>
+        <h1 id="hc-h1">
+          {heroLead}
+          {heroLast && <em>{heroLast}</em>}
+        </h1>
+        {hero.lede && <p class="hc-hero-lede">{hero.lede}</p>}
+        {hero.cta && (
+          <p class="hc-hero-cta">
+            <TargetLink target={hero.cta.target} class="cta hc-hero-action">
+              {hero.cta.label}
+            </TargetLink>
+          </p>
+        )}
       </div>
     </div>
   </section>
@@ -118,6 +133,19 @@ const full = variant !== 'a';
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+      )}
+
+      {key === 'intro' && home.intro && (
+        <section class="hc-intro" aria-label="About SymplyCity magazines">
+          <div class="hc-wrap">
+            <p>{home.intro.text}</p>
+            <p>
+              <TargetLink target={home.intro.cta.target} class="link-editorial hc-intro-link">
+                {home.intro.cta.label}
+              </TargetLink>
+            </p>
           </div>
         </section>
       )}
