@@ -593,3 +593,38 @@ for (const [w, size] of [
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     ).toBeLessThanOrEqual(0);
   });
+
+// footer0738: the contribution links on the contact photo share their row's top edge (no stray li + li margin), wrapped or not.
+for (const [w, size] of [
+  [1440, '100%'],
+  [820, '100%'],
+  [390, '100%'],
+  [320, '200%'],
+] as const)
+  test(`Home contact links at ${w} px (${size} text): items on a row share one top edge, no overflow`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto('/?rail=static');
+    await page.addStyleTag({ content: `html{font-size:${size}}` });
+    const r = await page.evaluate(() => {
+      const items = [...document.querySelectorAll('.hc-contact-links > li')];
+      const tops = items.map((l) => l.querySelector('a')!.getBoundingClientRect());
+      const rows: number[][] = [];
+      tops.forEach((q) => {
+        const row = rows.find((x) => Math.abs(x[0]! - q.top) < q.height / 2);
+        if (row) row.push(q.top);
+        else rows.push([q.top]);
+      });
+      return {
+        margins: items.map((l) => getComputedStyle(l).marginTop),
+        spread: rows.map((x) => Math.max(...x) - Math.min(...x)),
+        n: items.length,
+        over: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    expect(r.n).toBe(5);
+    expect(r.margins.every((m) => m === '0px')).toBe(true);
+    expect(Math.max(...r.spread)).toBeLessThanOrEqual(1);
+    expect(r.over).toBeLessThanOrEqual(0);
+  });

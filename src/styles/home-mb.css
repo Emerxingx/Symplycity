@@ -241,6 +241,11 @@
   list-style: none;
 }
 
+/* base.css `li + li` spacing is neutralised here: the flex gap is the only spacing, so every item shares its row's top edge (footer0738). */
+.hc-contact-links > li {
+  margin-top: 0;
+}
+
 .hc-contact-links a {
   display: inline-flex;
   align-items: center;
