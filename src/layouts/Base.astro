@@ -39,9 +39,14 @@ const TYPE_FAMILY_PREFIXES = [
   '/albion-life/',
   '/read/',
   '/maple-meadows/',
+  // Batch 3: the utility routes (search, enquiry results, advertising thanks); /faq/ and /mission-and-vision/ stay outside the pilot (guarded in type-pilot.spec.ts) (SC-1600-PAGES-01).
+  '/search/',
+  '/enquiry/',
 ];
 const inTypeFamily = (p: string) =>
-  TYPE_PILOT.has(p) || TYPE_FAMILY_PREFIXES.some((x) => p === x || p.startsWith(x));
+  TYPE_PILOT.has(p) ||
+  TYPE_FAMILY_PREFIXES.some((x) => p === x || p.startsWith(x)) ||
+  p.endsWith('/advertise/thanks/');
 const { page, graph, noindex: alwaysNoindex = false, wide = false } = Astro.props;
 const noindex = alwaysNoindex || deployTarget() !== 'production';
 const url = canonical(page.path);

@@ -18,11 +18,21 @@
         'lead-form',
         JSON.stringify(Object.fromEntries(KEEP.map((n) => [n, field(n)?.value ?? '']))),
       );
+      // Marks that this tab just sent the form; the thanks page clears the saved values only when it finds it.
+      sessionStorage.setItem('lead-form-sent', '1');
     } catch {
       /* off */
     }
   });
   const codes = (q.get('errors') ?? '').split(',').filter((c) => /^[a-z_]+(-[a-z]+)?$/.test(c));
+  if (codes.length) {
+    // The handler sent the visitor back with errors: nothing was accepted, so the saved values stay for the retry.
+    try {
+      sessionStorage.removeItem('lead-form-sent');
+    } catch {
+      /* off */
+    }
+  }
   if (!codes.length) return;
   try {
     const saved = JSON.parse(sessionStorage.getItem('lead-form') ?? '{}');

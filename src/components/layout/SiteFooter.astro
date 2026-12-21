@@ -27,7 +27,7 @@ const onCityPage = path.startsWith('/maple-meadows/');
 // The homepage and its concepts have their own nominate, advertise and publisher sections.
 const showCtaPair =
   !/^\/(design-concepts\/[a-d]\/)?$/.test(path) &&
-  !/^\/(([a-z0-9-]+\/)?(book|advertise|advertise\/thanks)|about|magazines|communities|become-a-publisher|mission-and-vision|faq|privacy|terms|read|media-credits|portal-preview(\/[a-z-]+)?)\/$/.test(
+  !/^\/(([a-z0-9-]+\/)?(book|advertise|advertise\/thanks)|about|enquiry\/(?:saved|thanks)|magazines|communities|become-a-publisher|mission-and-vision|faq|privacy|terms|read|media-credits|portal-preview(\/[a-z-]+)?)\/$/.test(
     path,
   );
 // Book a call follows the page's city, like the header (D22).
