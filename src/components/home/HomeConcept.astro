@@ -56,6 +56,19 @@ const emph =
     : hero.heading.split(' ').length > 1
       ? hero.heading.split(' ').pop()!
       : '';
+// HOME-TRUST-1544: the band text may carry **bold** and *italic* runs (CMS plain text); they render as <strong> and <em>, never as literal asterisks.
+const bandParts = mb
+  ? mb.band.text
+    .split(/(\*\*[^*]+\*\*|\*[^*]+\*)/)
+    .filter(Boolean)
+    .map((t) =>
+      t.startsWith('**')
+        ? { kind: 'b', t: t.slice(2, -2) }
+        : t.startsWith('*')
+          ? { kind: 'i', t: t.slice(1, -1) }
+          : { kind: 't', t },
+    )
+  : [];
 const heroLead = emph
   ? hero.heading.slice(0, hero.heading.length - emph.length).trimEnd()
   : hero.heading;
@@ -292,7 +305,19 @@ const arrow = ' →';
               ))}
             </h2>
             <p class="hc-band-text">
-              <BrandY text={mb.band.text} />
+              {bandParts.map((p) =>
+                p.kind === 'b' ? (
+                  <strong>
+                    <BrandY text={p.t} />
+                  </strong>
+                ) : p.kind === 'i' ? (
+                  <em>
+                    <BrandY text={p.t} />
+                  </em>
+                ) : (
+                  <BrandY text={p.t} />
+                ),
+              )}
             </p>
             <p>
               <TargetLink target={mb.band.cta.target} class="link-editorial hc-band-link">

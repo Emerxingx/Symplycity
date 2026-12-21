@@ -73,8 +73,10 @@ test('Home sections 01 to 10: exact approved copy', async ({ page }) => {
 
   expect(await text(page, '#hc-band')).toBe('Trust is at the heart of every story.');
   expect(await text(page, '.hc-band-text')).toBe(
-    'We tell local stories with care, respect the privacy of those we feature, publish with consent and clearly identify paid content.',
+    'We tell local stories with care and respect the privacy of those we feature. Your story. Our responsibility.',
   );
+  await expect(page.locator('.hc-band-text strong')).toHaveText('Your story.');
+  await expect(page.locator('.hc-band-text em')).toHaveText('Our responsibility.');
   await expect(page.locator('.hc-band a')).toHaveAttribute('href', '/about/standards/');
   expect(await text(page, '.hc-band a')).toBe('Our Editorial Standards →');
 
