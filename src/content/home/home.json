@@ -49,15 +49,6 @@
         }
       },
       {
-        "title": "Maple Meadows",
-        "community": "Albion and Kanaka Creek, Maple Ridge",
-        "month": "2026-12",
-        "status": "upcoming",
-        "href": "/maple-meadows/",
-        "action": "About the magazine",
-        "edition_type": "monthly"
-      },
-      {
         "title": "Langley",
         "community": "Langley, BC",
         "quarter": {
@@ -73,37 +64,6 @@
           "decorative": false,
           "focus": "top"
         }
-      },
-      {
-        "title": "Coquitlam",
-        "community": "Coquitlam, BC",
-        "quarter": {
-          "year": 2027,
-          "quarter": 1
-        },
-        "status": "upcoming",
-        "edition_type": "annual",
-        "preview": true
-      },
-      {
-        "title": "Albion Life",
-        "community": "Albion and Kanaka Creek, Maple Ridge",
-        "month": "2026-11",
-        "status": "archive",
-        "href": "/albion-life/",
-        "edition_href": "/albion-life/2026-11/",
-        "action": "About this edition",
-        "edition_type": "historical"
-      },
-      {
-        "title": "Albion Life",
-        "community": "Albion and Kanaka Creek, Maple Ridge",
-        "month": "2026-10",
-        "status": "archive",
-        "href": "/albion-life/",
-        "edition_href": "/albion-life/2026-10/",
-        "action": "About this edition",
-        "edition_type": "historical"
       }
     ]
   },
