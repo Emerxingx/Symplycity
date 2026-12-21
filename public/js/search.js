@@ -9,6 +9,19 @@
   var words = function (q) {
     return q.toLowerCase().split(/\s+/).filter(Boolean);
   };
+  // Text with the brand's first y accented: built from text nodes and one span (never innerHTML), so the content stays escaped and the accessible name is the plain text.
+  var brandText = function (el, text) {
+    text.split('SymplyCity').forEach(function (part, i) {
+      if (i > 0) {
+        var y = document.createElement('span');
+        y.className = 'brand-y';
+        y.textContent = 'y';
+        el.append('S', y, 'mplyCity');
+      }
+      if (part) el.append(part);
+    });
+    return el;
+  };
   var link = function (href, text) {
     var a = document.createElement('a');
     a.href = href;
@@ -70,9 +83,9 @@
       k.textContent = h.e.kind;
       var a = document.createElement('a');
       a.href = h.e.href;
-      a.textContent = h.e.title;
+      brandText(a, h.e.title);
       var p = document.createElement('p');
-      p.textContent = h.e.text || '';
+      brandText(p, h.e.text || '');
       li.append(k, a, p);
       out.append(li);
     });

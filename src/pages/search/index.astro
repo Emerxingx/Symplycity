@@ -1,6 +1,7 @@
 ---
 // /search/: searches the pages, magazines and communities of the site (src/lib/search-index.ts). Needs
 // JavaScript to filter the index; without it the page says so and links the directories. Never indexed.
+import BrandY from '../../components/BrandY.astro';
 import BlockImage from '../../components/blocks/BlockImage.astro';
 import '../../styles/magazines.css';
 import Base from '../../layouts/Base.astro';
@@ -35,7 +36,9 @@ const page: PageSeo = {
         Search
       </h2>
       <form class="search-form" role="search" action="/search/" method="get" data-search-form>
-        <label for="search-q">Search SymplyCity</label>
+        <label for="search-q">
+          Search <BrandY text="SymplyCity" />
+        </label>
         <div class="search-row">
           <input id="search-q" name="q" type="search" autocomplete="off" />
           <button type="submit" class="cta">
@@ -102,6 +105,10 @@ const page: PageSeo = {
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
+  }
+
+  .search-results :global(.brand-y) {
+    color: var(--brand-y, var(--accent-on-light));
   }
 
   .search-results :global(p) {
