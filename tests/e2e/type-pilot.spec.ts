@@ -2,7 +2,10 @@
 import { expect, test } from '@playwright/test';
 
 const PILOT = ['/', '/about/', '/advertise/', '/become-a-publisher/'];
-const OTHERS = ['/contact/', '/faq/', '/mission-and-vision/'];
+// Outside the type family: the scoped type tokens must NOT apply. /faq/ and /mission-and-vision/ moved into the family on Dec 21 (SC-1600-1459).
+const OTHERS = ['/contact/'];
+// Routes that joined the approved type family after the four-route pilot; they keep the same coverage, asserted as in-family.
+const JOINED = ['/faq/', '/mission-and-vision/', '/search/', '/enquiry/thanks/'];
 
 const sizes = (page: import('@playwright/test').Page) =>
   page.evaluate(() => {
@@ -44,6 +47,23 @@ for (const path of OTHERS)
   test(`${path}: outside the pilot, no scoped type tokens`, async ({ page }) => {
     await page.goto(path);
     expect((await sizes(page)).pilot).toBe(false);
+  });
+
+for (const path of JOINED)
+  test(`${path}: in the approved type family (Poppins body, serif headings kept)`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    expect((await sizes(page)).pilot).toBe(true);
+    const fonts = await page.evaluate(() => {
+      const f = (s: string) => {
+        const e = document.querySelector(s);
+        return e ? getComputedStyle(e).fontFamily : '';
+      };
+      return { h1: f('h1'), body: f('main p') };
+    });
+    expect(fonts.body).toContain('Poppins');
+    expect(fonts.h1).toMatch(/Source Serif/);
   });
 
 // SC-BRAND-41: the combined palette on the four pilot routes only.

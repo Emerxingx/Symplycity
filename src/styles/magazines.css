@@ -181,3 +181,16 @@
 .mag-hero-body .mv-hero-link {
   color: var(--white);
 }
+
+/* The palette layer sets --brand-y to currentcolor on the body; each surface here names the approved accent instead (computed, not just marked up):
+   teal on light grounds, the navy accent on the photograph, the navy bands and the dark sections. */
+.mag-section,
+.pg-section {
+  --brand-y: var(--accent-on-light);
+}
+
+.mag-hero,
+.mag-cta,
+.pg-dark {
+  --brand-y: var(--accent-on-navy);
+}

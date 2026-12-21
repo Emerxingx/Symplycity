@@ -39,9 +39,12 @@ const TYPE_FAMILY_PREFIXES = [
   '/albion-life/',
   '/read/',
   '/maple-meadows/',
-  // Batch 3: the utility routes (search, enquiry results, advertising thanks); /faq/ and /mission-and-vision/ stay outside the pilot (guarded in type-pilot.spec.ts) (SC-1600-PAGES-01).
+  // Batch 3: the utility routes (search, enquiry results, advertising thanks) (SC-1600-PAGES-01).
   '/search/',
   '/enquiry/',
+  // SC-1600-1459: the owner-approved typography now also covers the FAQ and Mission pages (Poppins body, serif headings kept).
+  '/faq/',
+  '/mission-and-vision/',
 ];
 const inTypeFamily = (p: string) =>
   TYPE_PILOT.has(p) ||
