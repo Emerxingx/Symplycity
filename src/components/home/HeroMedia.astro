@@ -46,7 +46,9 @@ const CUT = water ? '/dev-only/hero-p05/' : '/dev-only/hero-cut42/';
     <video
       class="hv-video"
       data-water={water ? 'true' : undefined}
-      data-desktop={cut ? CUT + (water ? 'B-web-1080.mp4' : 'Maple-Meadows-desktop.mp4') : undefined}
+      data-desktop={
+        cut ? CUT + (water ? 'B-web-1080.mp4' : 'Maple-Meadows-desktop.mp4') : undefined
+      }
       data-phone={cut ? CUT + (water ? 'B-web-1080.mp4' : 'Maple-Meadows-phone.mp4') : undefined}
       data-q-desktop={cut && !water ? CUT + 'quality/desktop-review.mp4' : undefined}
       data-q-phone={cut && !water ? CUT + 'quality/phone-review.mp4' : undefined}
@@ -57,7 +59,11 @@ const CUT = water ? '/dev-only/hero-p05/' : '/dev-only/hero-cut42/';
       playsinline
       preload="none"
       tabindex="-1"
-      aria-label={water ? 'Waterfront views, friends by the shore and a woman reading a magazine' : video.description}
+      aria-label={
+        water
+          ? 'Waterfront views, friends by the shore and a woman reading a magazine'
+          : video.description
+      }
       data-classic-label={water ? video.description : undefined}
       poster={undefined}
     >

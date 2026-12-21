@@ -32,6 +32,9 @@ export default tseslint.config(
   {
     ignores: [
       'dist/',
+      // Size-capped, minified production scripts (dist-audit caps: nav.js 6 kB, rail.js 13 kB); not hand-edited, so not linted.
+      'public/js/nav.js',
+      'public/js/rail.js',
       'dist-cms/',
       '.astro/',
       'node_modules/',

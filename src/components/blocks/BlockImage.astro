@@ -51,7 +51,10 @@ const sources: { media?: string; type: string; srcset: string }[] = [];
 // Dev server only (P04-FINAL-2206): the dev server transforms an image the first time the browser asks for it, and a 2000 px AVIF takes many seconds under load.
 // Home photos and opaque magazine covers share the lightweight responsive preview.
 // Keep SVG artwork and transparent graphics intact. Production retains AVIF and WebP.
-const devFast = import.meta.env.DEV && preview && !isSvg &&
+const devFast =
+  import.meta.env.DEV &&
+  preview &&
+  !isSvg &&
   (previewFit === 'cover' || main.format === 'jpg' || main.format === 'jpeg');
 if (!isSvg && !devFast) {
   if (mobile) {
@@ -64,10 +67,12 @@ if (!isSvg && !devFast) {
 }
 const devSet = devFast
   ? await Promise.all(
-      WIDTHS.filter((w) => w < main.width).concat(main.width).map(async (width) => {
-        const img = await getImage({ src: main, width, format: 'jpg' });
-        return `${img.src} ${width}w`;
-      }),
+      WIDTHS.filter((w) => w < main.width)
+        .concat(main.width)
+        .map(async (width) => {
+          const img = await getImage({ src: main, width, format: 'jpg' });
+          return `${img.src} ${width}w`;
+        }),
     )
   : [];
 const fallback = isSvg

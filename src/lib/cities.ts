@@ -19,13 +19,6 @@ export const takesAdvertising = (c: City): boolean => c.status === 'selling' || 
 /** Cities that take advertising now. */
 export const advertisingCities = cities.filter(takesAdvertising);
 
-/** Cities an advertiser may choose on the enquiry forms: those that take advertising, plus announced cities with
- *  explicit prelaunch enquiries (routed to Head Office). One rule for the form, the thanks pages and the route table
- *  (scripts/write-lead-routes.mjs applies the same one). */
-export const takesEnquiries = (c: City): boolean =>
-  takesAdvertising(c) || c.prelaunch_enquiries === true;
-export const enquiryCities = cities.filter(takesEnquiries);
-
 const COUNTRY = { CA: 'Canada', US: 'United States' } as const;
 const REGION: Record<string, string> = {
   AB: 'Alberta',

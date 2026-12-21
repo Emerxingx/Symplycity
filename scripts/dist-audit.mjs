@@ -264,13 +264,18 @@ for (const [path, file] of built) {
     const marked = h[2]
       .replace(/<span\b[^>]*\bclass="[^"]*\bbrand-y\b[^"]*"[^>]*>y<\/span>/g, '\u0001')
       .replace(/<[^>]+>/g, '');
+    // eslint-disable-next-line no-control-regex -- the pattern deliberately matches control characters
     const said = decode(marked.replace(/\u0001/g, 'y'));
     const names = said.split('SymplyCity').length - 1;
     if (names === 0) continue;
+    // eslint-disable-next-line no-control-regex -- the pattern deliberately matches control characters
     const good = (marked.match(/S\u0001mpl\u0001Cit\u0001|S\u0001mplyCity/g) ?? []).length;
+    // eslint-disable-next-line no-control-regex -- the pattern deliberately matches control characters
     const stray = (marked.match(/\u0001/g) ?? []).length;
     const accounted =
+      // eslint-disable-next-line no-control-regex -- the pattern deliberately matches control characters
       (marked.match(/S\u0001mpl\u0001Cit\u0001/g) ?? []).length * 3 +
+      // eslint-disable-next-line no-control-regex -- the pattern deliberately matches control characters
       (marked.match(/S\u0001mplyCity/g) ?? []).length;
     if (good < names || stray > accounted)
       report(
