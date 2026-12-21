@@ -32,8 +32,9 @@
 
   var d = video.dataset;
   if (d.desktop) {
-    /* SC-HERO-42 dev preview: the 30 s cut by default, the old loop with ?hero=classic. */
+    /* P05 dev preview: Version B by default, the previous loop with ?hero=classic. */
     if (/[?&]hero=classic/.test(location.search)) {
+      if (d.classicLabel) video.setAttribute('aria-label', d.classicLabel);
       var c = root.querySelector('.hv-cut');
       if (c) c.remove();
       video.innerHTML =
@@ -44,15 +45,21 @@
         '" type="video/mp4">';
     } else {
       var phone = matchMedia('(max-width: 47.99em)').matches;
-      /* SC-HERO-44: ?quality=high is a private local comparison only; the default request stays the light file. */
-      var high = /[?&]quality=high/.test(location.search);
-      video.src = phone ? (high ? d.qPhone : d.phone) : high ? d.qDesktop : d.desktop;
-      if (!phone) {
-        /* Art direction: in a tall or squarish window the wide file would crop the reader (8-14 s), so it is framed at 18% there. */
+      var review = phone ? d.qPhone : d.qDesktop;
+      var high = review && /[?&]quality=high/.test(location.search);
+      video.src = high ? review : phone ? d.phone : d.desktop;
+      if (d.water || !phone) {
+        // Each cut puts the reader on a different side of the frame.
         var frame = function () {
           var t = video.currentTime;
           var tall = innerWidth / innerHeight < 1.4;
-          video.style.objectPosition = tall && t >= 8 && t < 14 ? '18% 50%' : '';
+          var position = '';
+          if (tall && d.water && t >= 14.5 && t < 19.5) {
+            position = innerWidth / innerHeight < 0.6 ? '62% 50%' : '74% 50%';
+          } else if (tall && !d.water && t >= 8 && t < 14) {
+            position = '18% 50%';
+          }
+          if (video.style.objectPosition !== position) video.style.objectPosition = position;
           if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(frame);
         };
         if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(frame);

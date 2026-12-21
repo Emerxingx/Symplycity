@@ -41,3 +41,7 @@ previews only: a production build fails while any is in use. CC BY and CC BY-SA 
 ## SC-HERO-42 private hero cut (dev preview only)
 
 Files in `public/dev-only/hero-cut42/` (Maple-Meadows-desktop.mp4, Maple-Meadows-phone.mp4, desktop-poster.jpg, phone-poster.jpg): the owner-approved version B (magazine only in the reader hands) of the 30 s silent cut produced by Codex in `coordination/SC-HERO-VIDEO-REVIEW/cut42`, copied unchanged. Rendered only by `astro dev` (`import.meta.env.DEV`); `?hero=classic` shows the previous loop. Origin, licence and releases (including minors) are unverified, the cover shown is an illustration with no claim of readership or locality, and the dist audit fails any production build that contains `dev-only`. Owner review and rights clearance are required before any public use.
+
+## Home hero, Version B "By the Water" (P05-WATER-GO-0800, dev preview only)
+
+`public/dev-only/hero-p05/B-web-1080.mp4` (5,058,754 B, 1080p H.264, 24 fps, 22.5 s, silent) and `B-poster.jpg` are the light web derivative of the owner-approved Version B (reader at 14.5-19.5 s). The 131 MB master stays outside the repo and is never served. HeroMedia.astro renders it only under `import.meta.env.DEV`; `?hero=classic` shows the previous loop; the private 30 s cut in `public/dev-only/hero-cut42/` is kept as rollback. On phones and tall windows the video is framed to 74% horizontally during the reader. Footage rights are PENDING: the dist audit fails any production build that contains `public/dev-only`.
