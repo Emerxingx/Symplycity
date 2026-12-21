@@ -1,4 +1,6 @@
 ---
+// Icon revision: bump it whenever public/favicon*, apple-touch-icon or the manifest icons change, so browsers drop a cached old mark (HOME-ICON-0919).
+const ICON_REV = '2';
 // Page shell for the launch pages: head SEO (title, description, canonical, OG, JSON-LD, the
 // non-production noindex guard) and the shell (ux-spec 03 G0–G4): skip link,
 // header, <main id="main">, footer. Styles come from src/styles (tokens + base).
@@ -56,13 +58,13 @@ const ogUrl = canonical(og.path);
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <script is:inline src="/js/js-flag.js"></script>
     <title>{page.title}</title>
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#CF1F2E" />
+    <link rel="icon" href={`/favicon.ico?v=${ICON_REV}`} sizes="48x48" />
+    <link rel="icon" href={`/favicon.svg?v=${ICON_REV}`} type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href={`/favicon-32x32.png?v=${ICON_REV}`} />
+    <link rel="icon" type="image/png" sizes="16x16" href={`/favicon-16x16.png?v=${ICON_REV}`} />
+    <link rel="apple-touch-icon" sizes="180x180" href={`/apple-touch-icon.png?v=${ICON_REV}`} />
+    <link rel="manifest" href={`/site.webmanifest?v=${ICON_REV}`} />
+    <meta name="theme-color" content="#0F344C" />
     <meta name="description" content={page.description} />
     {!alwaysNoindex && <link rel="canonical" href={url} />}
     <meta property="og:type" content="website" />
