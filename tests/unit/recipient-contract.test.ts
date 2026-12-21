@@ -40,7 +40,7 @@ describe('SC-FORM-14C recipient contract', () => {
   });
   it('a stored lead whose mail failed still gets the thanks page, and nothing is stored AND unmailed only on the send-error path (so receipt copy must not claim delivery)', () => {
     expect(lead).toMatch(
-      /if \(!\$sent\) \{[\s\S]*?if \(!\$stored\) \{[\s\S]*?errors=send[\s\S]*?\}\s*\}\s*lead_redirect\(lead_thanks_path\(\$route\)\);/,
+      /if \(!\$sent\) \{[\s\S]*?if \(!\$stored\) \{[\s\S]*?errors=send[\s\S]*?\}\s*\}\s*if \(\$stored\) \{\s*lead_stored\(lead_thanks_path\(\$route\)[^;]*;\s*\}\s*lead_redirect\(lead_thanks_path\(\$route\)\);/,
     );
   });
   it('no marketing permission is stored for a lead', () => {
