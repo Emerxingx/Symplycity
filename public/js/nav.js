@@ -154,16 +154,17 @@
     // Focus leaving the open panel and its button closes it (no keyboard trap, nothing left hanging open).
     if (b && !b.closest('.pn-item').contains(to)) setMore(b, false);
     if (!header.contains(to) && toggle && getComputedStyle(toggle).display !== 'none') {
+      var wasOpen = menuOpen();
       setMenu(false);
-      // Closing the panel changes the layout after the browser has already scrolled the new focus target into view (HOME-0528-FOCUS):
-      // once it has settled, a target left outside the viewport is brought in (scroll-padding keeps it clear of the sticky masthead).
-      setTimeout(function () {
-        var el = document.activeElement;
-        if (!el || el === document.body || header.contains(el) || !el.scrollIntoView) return;
-        var r = el.getBoundingClientRect();
-        if (r.bottom > window.innerHeight || r.top < 0)
-          el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      }, 120);
+      // Home only (HOME-0543). Closing the open phone panel changes the layout after the browser has scrolled the new focus target into view, which can
+      // leave it below the fold. Once the layout has settled, that same target (if it still has focus) is brought in; ordinary focus exits do nothing.
+      if (wasOpen && document.querySelector('main .home'))
+        setTimeout(function () {
+          if (document.activeElement !== to || !to.scrollIntoView) return;
+          var r = to.getBoundingClientRect();
+          if (r.bottom > window.innerHeight || r.top < 0)
+            to.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }, 120);
     }
   });
   // A breakpoint can hide the control that has focus (the desktop row at the phone width, the phone panel at the desktop width). Focus is

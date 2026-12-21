@@ -298,9 +298,10 @@ for (const w of [320, 390])
     }
   });
 
-// HOME-0528-FOCUS: at 740x320 (and with doubled text) Tab past the last phone-menu link closes the panel and the next focus target is brought fully into view.
+// HOME-0528-FOCUS / HOME-0543: at 740x320 (and with doubled text) Tab past the last phone-menu link closes the panel, lands on the first page control
+// (Explore Our Magazines), brings it fully into view and stays there; Shift+Tab returns to the Menu button. Home only: another page is left alone.
 for (const size of ['16px', '32px'])
-  test(`Home 740x320 (${size} root): Tab out of the phone menu leaves focus visible`, async ({
+  test(`Home 740x320 (${size} root): Tab out of the phone menu leaves focus visible, reverse Tab returns`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 740, height: 320 });
@@ -309,6 +310,7 @@ for (const size of ['16px', '32px'])
     const menu = page.getByRole('button', { name: /menu/i }).first();
     await menu.focus();
     await page.keyboard.press('Enter');
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
     let left = false;
     for (let i = 0; i < 20 && !left; i++) {
       await page.keyboard.press('Tab');
@@ -316,11 +318,41 @@ for (const size of ['16px', '32px'])
       left = await page.evaluate(() => !document.activeElement?.closest('header'));
     }
     expect(left, 'focus left the masthead').toBe(true);
-    await page.waitForTimeout(400);
-    const r = await page.evaluate(() => {
-      const b = document.activeElement!.getBoundingClientRect();
-      return { top: b.top, bottom: b.bottom, vh: innerHeight };
-    });
-    expect(r.top).toBeGreaterThanOrEqual(0);
-    expect(r.bottom).toBeLessThanOrEqual(r.vh);
+    for (const wait of [300, 2000]) {
+      await page.waitForTimeout(wait);
+      const r = await page.evaluate(() => {
+        const a = document.activeElement as HTMLElement;
+        const b = a.getBoundingClientRect();
+        return {
+          name: (a.textContent ?? '').trim(),
+          top: b.top,
+          bottom: b.bottom,
+          vh: innerHeight,
+        };
+      });
+      expect(r.name).toBe('Explore Our Magazines');
+      expect(r.top).toBeGreaterThanOrEqual(0);
+      expect(r.bottom).toBeLessThanOrEqual(r.vh);
+    }
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await page.keyboard.press('Shift+Tab');
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => document.activeElement?.closest('header') !== null)).toBe(
+      true,
+    );
   });
+
+test('another page is not scrolled by the Home focus correction', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 320 });
+  await page.goto('/about/');
+  const menu = page.getByRole('button', { name: /menu/i }).first();
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  for (let i = 0; i < 20; i++) {
+    await page.keyboard.press('Tab');
+    if (await page.evaluate(() => !document.activeElement?.closest('header'))) break;
+  }
+  const y0 = await page.evaluate(() => scrollY);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => scrollY)).toBe(y0);
+});

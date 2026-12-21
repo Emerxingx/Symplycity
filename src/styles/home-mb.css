@@ -933,3 +933,11 @@ a.hm-card:hover .hm-title {
 .home-d .hc-hero h1 {
   font-size: min(var(--text-display), max(9.6cqw, 1.6rem));
 }
+
+/* HOME-S05: on narrow panels the Albion Life wetland photograph is positioned section-only (the file is untouched): trim sky, keep the island and its reflection
+   clear above the copy and bring its horizon level with the Maple Meadows shoreline. The inline focus value is overridden on purpose. */
+@media (width < 48em) {
+  .hc-feat + .hc-feat .hc-feat-img img {
+    object-position: 58% 78% !important;
+  }
+}
