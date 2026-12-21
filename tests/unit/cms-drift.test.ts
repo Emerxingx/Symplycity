@@ -3,9 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { writeFileSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-// @ts-expect-error plain .mjs without types
 import { drift, RETIRED_FIELDS } from '../../scripts/cms-drift.mjs';
-// @ts-expect-error plain .mjs without types
 import { configYaml } from '../../scripts/build-cms.mjs';
 
 describe('CMS generated config drift', () => {

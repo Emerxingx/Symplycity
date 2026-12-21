@@ -31,8 +31,8 @@ for (const path of PILOT)
       await page.goto(path + '?rail=static');
       const s = await sizes(page);
       expect(s.pilot).toBe(true);
-      expect(s.h1!).toBeGreaterThanOrEqual(h1[0] - 0.5);
-      expect(s.h1!).toBeLessThanOrEqual(h1[1] + 0.5);
+      expect(s.h1!).toBeGreaterThanOrEqual(h1[0]! - 0.5);
+      expect(s.h1!).toBeLessThanOrEqual(h1[1]! + 0.5);
       if (s.h2) {
         expect(s.h2).toBeGreaterThanOrEqual(w >= 1024 ? 33.5 : 25.5);
         expect(s.h2).toBeLessThanOrEqual(w >= 1024 ? 40.5 : 30.5);

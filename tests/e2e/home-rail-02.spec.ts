@@ -61,7 +61,7 @@ for (const w of [390, 820, 1440]) {
       expect(c.w, `cover width at ${w}`).toBeGreaterThanOrEqual(lo);
       expect(c.w).toBeLessThanOrEqual(hi);
       expect(Math.abs(c.liW - c.w), 'card is the cover width').toBeLessThanOrEqual(1);
-      expect(Math.abs(c.top ?? c.y - cards[0]!.y), 'one baseline').toBeLessThanOrEqual(1);
+      expect(Math.abs(c.y - cards[0]!.y), 'one baseline').toBeLessThanOrEqual(1);
     }
     const [glo, ghi] = GAP_RANGE[w]!;
     for (let i = 1; i < cards.length; i++) {

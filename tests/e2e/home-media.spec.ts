@@ -260,7 +260,7 @@ test('Home rail covers show the real artwork before the optimised files arrive, 
       .png()
       .toBuffer(); // materialised crop
     const st = await sharp(crop).stats();
-    const sd = (st.channels[0].stdev + st.channels[1].stdev + st.channels[2].stdev) / 3;
+    const sd = (st.channels[0]!.stdev + st.channels[1]!.stdev + st.channels[2]!.stdev) / 3;
     expect(sd, `real artwork visible in slot at x${Math.round(s.x)}`).toBeGreaterThan(25);
   }
   release();
@@ -338,7 +338,7 @@ for (const w of [1440, 1024, 390]) {
         .png()
         .toBuffer();
       const st = await sharp(crop).stats();
-      const sd = (st.channels[0].stdev + st.channels[1].stdev + st.channels[2].stdev) / 3;
+      const sd = (st.channels[0]!.stdev + st.channels[1]!.stdev + st.channels[2]!.stdev) / 3;
       expect(sd, `slot ${k + 1} shows real art while held`).toBeGreaterThan(25);
     }
     release();

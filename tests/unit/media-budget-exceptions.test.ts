@@ -1,6 +1,5 @@
 // SC-Q-BUDGET: exactly two bounded WebP-fallback exceptions, each with a growth ceiling just above the independently measured size.
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error plain .mjs without types
 import { BUDGET_EXCEPTIONS, BUDGET_KB } from '../../scripts/media/qa.mjs';
 
 describe('media budget exceptions', () => {

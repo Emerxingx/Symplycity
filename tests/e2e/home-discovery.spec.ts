@@ -584,7 +584,8 @@ for (const [w, h, size] of [
           if (i <= c + t.length) return [t, i - c];
           c += t.length;
         }
-        return [nodes[nodes.length - 1], nodes[nodes.length - 1].length];
+        const last = nodes[nodes.length - 1]!;
+        return [last, last.length];
       };
       const r = document.createRange();
       r.setStart(...at(start));

@@ -204,7 +204,7 @@ const lum = (rgb: number[]) => {
     const s = v / 255;
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   });
-  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
 };
 async function pixelContrast(page: Page) {
   const box = (await resume(page).boundingBox())!;
@@ -214,19 +214,20 @@ async function pixelContrast(page: Page) {
   });
   const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const px: number[][] = [];
-  for (let i = 0; i < data.length; i += info.channels) px.push([data[i], data[i + 1], data[i + 2]]);
+  for (let i = 0; i < data.length; i += info.channels)
+    px.push([data[i]!, data[i + 1]!, data[i + 2]!]);
   const key = (p: number[]) => p.join(',');
   const counts = new Map<string, number>();
   px.forEach((p) => counts.set(key(p), (counts.get(key(p)) ?? 0) + 1));
   const bg = [...counts.entries()]
-    .sort((a, b) => b[1] - a[1])[0][0]
+    .sort((a, b) => b[1] - a[1])[0]![0]
     .split(',')
     .map(Number);
   const dist = (p: number[]) =>
-    Math.abs(p[0] - bg[0]) + Math.abs(p[1] - bg[1]) + Math.abs(p[2] - bg[2]);
-  const fg = px.reduce((best, p) => (dist(p) > dist(best) ? p : best), px[0]);
+    Math.abs(p[0]! - bg[0]!) + Math.abs(p[1]! - bg[1]!) + Math.abs(p[2]! - bg[2]!);
+  const fg = px.reduce((best, p) => (dist(p) > dist(best) ? p : best), px[0]!);
   const [a, b] = [lum(bg), lum(fg)].sort((x, y) => y - x);
-  return (a + 0.05) / (b + 0.05);
+  return (a! + 0.05) / (b! + 0.05);
 }
 
 for (const [path, surface] of [
