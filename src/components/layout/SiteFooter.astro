@@ -317,7 +317,13 @@ const place = site.contact.mailingAddress
 
   /* Home composition (HOME-FOOTER-1541): compact linked mark, then place, email and a Follow us row; Explore, Get involved and About beside it. Four balanced
      columns from 64em where they fit, a deliberate 2 x 2 on tablets, fluid groups on phones; the legal strip keeps its own band. */
+  .is-home .main {
+    --inset: max(var(--page-margin), calc((100% - var(--container)) / 2 + var(--page-margin)));
+  }
+
   .is-home .grid {
+    max-width: none;
+    padding-inline: var(--inset);
     grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
     gap: var(--space-6) var(--gutter);
   }
@@ -359,13 +365,59 @@ const place = site.contact.mailingAddress
     text-underline-offset: 0.2em;
   }
 
+  /* The social icons take the light teal of the signature y (not link white), still 44 px targets. */
+  .main .grid .reach :global(.follow a) {
+    color: var(--accent-on-navy);
+  }
+
+  .main .grid .reach :global(.follow a:hover) {
+    color: var(--white);
+  }
+
+  /* The legal strip: its hairline is inset to the same margins as the columns instead of running edge to edge. */
   .is-home .legal {
+    position: relative;
     max-width: none;
-    padding-inline: max(
-      var(--page-margin),
-      calc((100% - var(--container)) / 2 + var(--page-margin))
-    );
+    padding-inline: var(--inset);
+    border-top: 0;
     background: var(--color-bg-alt);
+  }
+
+  .is-home .legal::before {
+    content: '';
+    position: absolute;
+    inset: 0 var(--inset) auto;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  /* Phones (HOME-0910-MOBILE): the brand is one centred linked unit with city, email and Follow us under it; Explore and Get involved take a track
+     each; About spans both with its own two-column list when the room allows, one column on very narrow or enlarged screens. Labels stay left-aligned
+     inside their columns, and the margins stay 16 px each side. */
+  @media (width < 48em) {
+    .is-home .brand,
+    .is-home .reach {
+      justify-items: center;
+      text-align: center;
+    }
+
+    .is-home .reach :global(.follow) {
+      justify-content: center;
+    }
+
+    .is-home .grid nav:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .is-home .grid nav:last-child ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+      gap: 0 var(--gutter);
+      align-items: center;
+    }
+
+    .is-home .legal {
+      text-align: center;
+    }
   }
 
   @media (width >= 48em) {
@@ -381,6 +433,14 @@ const place = site.contact.mailingAddress
   @media (width >= 64em) {
     .is-home .grid {
       grid-template-columns: 1.3fr repeat(3, 1fr);
+    }
+
+    .is-home .main {
+      --inset: max(
+        var(--page-margin),
+        6vw,
+        calc((100% - var(--container)) / 2 + var(--page-margin))
+      );
     }
   }
 
