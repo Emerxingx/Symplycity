@@ -83,7 +83,11 @@ const arrow = ' →';
           ))}
           {emph && <em class="hc-sn">{emph}</em>}
         </h1>
-        {hero.lede && <p class="hc-hero-lede">{hero.lede}</p>}
+        {hero.lede && (
+          <p class="hc-hero-lede">
+            <BrandY text={hero.lede} />
+          </p>
+        )}
         {hero.cta && (
           <p class="hc-hero-cta">
             <TargetLink target={hero.cta.target} class="cta hc-hero-action">
@@ -205,18 +209,24 @@ const arrow = ' →';
               <h2 id="hc-sel">
                 {lines(mb.split.heading).map((l) => (
                   <>
-                    <span class="ln">{l}</span>{' '}
+                    <span class="ln">
+                      <BrandY text={l} />
+                    </span>{' '}
                   </>
                 ))}
               </h2>
-              <p>{mb.split.text}</p>
+              <p>
+                <BrandY text={mb.split.text} />
+              </p>
               <div class="hc-choose">
                 {mb.split.choices.map((c, i) => (
                   <details name="hc-choose" open={i === 0}>
                     <summary>{c.label}</summary>
                     <div>
                       <h3>{c.heading}</h3>
-                      <p>{c.text}</p>
+                      <p>
+                        <BrandY text={c.text} />
+                      </p>
                       <p>
                         <TargetLink target={c.cta.target} class="cta">
                           {c.cta.label}
@@ -230,6 +240,8 @@ const arrow = ' →';
             <BlockImage
               eager
               class="hc-sel-img"
+              preview
+              previewFit="cover"
               image={mb.split.image}
               sizes="(width >= 87.5rem) 39.75rem, (width >= 64em) calc((100vw - 8rem) / 2), (width >= 48em) calc(100vw - 3rem), calc(100vw - 2rem)"
             />
@@ -265,11 +277,15 @@ const arrow = ' →';
             <h2 id="hc-band">
               {lines(mb.band.heading).map((l) => (
                 <>
-                  <span class="ln">{l}</span>{' '}
+                  <span class="ln">
+                    <BrandY text={l} />
+                  </span>{' '}
                 </>
               ))}
             </h2>
-            <p class="hc-band-text">{mb.band.text}</p>
+            <p class="hc-band-text">
+              <BrandY text={mb.band.text} />
+            </p>
             <p>
               <TargetLink target={mb.band.cta.target} class="link-editorial hc-band-link">
                 {mb.band.cta.label}
@@ -328,7 +344,9 @@ const arrow = ' →';
               <h2 id="hc-faq">
                 {lines(mb.faq.heading).map((l) => (
                   <>
-                    <span class="ln">{l}</span>{' '}
+                    <span class="ln">
+                      <BrandY text={l} />
+                    </span>{' '}
                   </>
                 ))}
               </h2>
@@ -344,8 +362,12 @@ const arrow = ' →';
             <div class="hc-faq-list">
               {mb.faq.items.map((q) => (
                 <details name="hc-faq">
-                  <summary>{q.q}</summary>
-                  <p>{q.a}</p>
+                  <summary>
+                    <BrandY text={q.q} capitals />
+                  </summary>
+                  <p>
+                    <BrandY text={q.a} />
+                  </p>
                   {q.cta && (
                     <p>
                       <TargetLink target={q.cta.target} class="link-editorial">
@@ -369,11 +391,15 @@ const arrow = ' →';
               <h2 id="hc-themes">
                 {lines(mb.themes.heading).map((l) => (
                   <>
-                    <span class="ln">{l}</span>{' '}
+                    <span class="ln">
+                      <BrandY text={l} />
+                    </span>{' '}
                   </>
                 ))}
               </h2>
-              <p>{mb.themes.text}</p>
+              <p>
+                <BrandY text={mb.themes.text} />
+              </p>
             </header>
             <ul class="hc-themes-row">
               {mb.themes.cards.map((c) => (
@@ -381,13 +407,17 @@ const arrow = ' →';
                   {c.image && (
                     <BlockImage
                       class="hc-theme-img"
+                      preview
+                      previewFit="cover"
                       image={c.image}
                       sizes="(width >= 90em) 26.2rem, (width >= 64em) calc((100vw - 8rem) / 3), (width >= 48em) calc((100vw - 5.5rem) / 3), calc(100vw - 2rem)"
                     />
                   )}
                   <div class="hc-theme-body">
                     <h3>{c.heading}</h3>
-                    <p>{c.text}</p>
+                    <p>
+                      <BrandY text={c.text} />
+                    </p>
                     <p>
                       <TargetLink target={c.cta.target} class="link-editorial">
                         {c.cta.label}
@@ -404,16 +434,27 @@ const arrow = ' →';
 
       {key === 'contact' && mb && (
         <section class="hc-contact" aria-labelledby="hc-contact">
-          <BlockImage eager class="hc-contact-img" image={mb.contact.image} sizes="100vw" />
+          <BlockImage
+            eager
+            preview
+            previewFit="cover"
+            class="hc-contact-img"
+            image={mb.contact.image}
+            sizes="100vw"
+          />
           <div class="hc-wrap hc-contact-body">
             <h2 id="hc-contact">
               {lines(mb.contact.heading).map((l) => (
                 <>
-                  <span class="ln">{l}</span>{' '}
+                  <span class="ln">
+                    <BrandY text={l} />
+                  </span>{' '}
                 </>
               ))}
             </h2>
-            <p class="hc-contact-text">{mb.contact.text}</p>
+            <p class="hc-contact-text">
+              <BrandY text={mb.contact.text} />
+            </p>
             <p class="hc-contact-actions">
               {mb.contact.cta && (
                 <TargetLink target={mb.contact.cta.target} class="cta">

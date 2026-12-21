@@ -18,6 +18,8 @@ interface Props {
   eager?: boolean;
   /** Paint a tiny inline version of this same image behind it until the real one is decoded (the Home rail covers). */
   preview?: boolean;
+  /** How the preview fills the slot: whole picture (rail covers) or cropped like the photo itself (full-width photographs). */
+  previewFit?: 'contain' | 'cover';
   class?: string;
 }
 const {
@@ -27,6 +29,7 @@ const {
   priority = false,
   eager = false,
   preview = false,
+  previewFit = 'contain',
   class: className,
 } = Astro.props;
 const WIDTHS = [480, 800, 1200, 1600, 2000];
@@ -77,7 +80,7 @@ const fallback = isSvg
     fetchpriority={priority ? 'high' : eager ? 'low' : undefined}
     style={
       previewUri
-        ? `object-position: ${position}; background: url(${previewUri}) ${position} / contain no-repeat`
+        ? `object-position: ${position}; background: url(${previewUri}) ${position} / ${previewFit} no-repeat`
         : `object-position: ${position}`
     }
   />

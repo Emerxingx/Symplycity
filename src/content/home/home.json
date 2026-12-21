@@ -380,8 +380,8 @@
       "heading": "Discover what’s possible|with SymplyCity.",
       "text": "Whether you're discovering your community, growing your business or bringing a magazine to your city, there’s a place for you here.",
       "image": {
-        "src": "original-photos/fraser-river-boats-bridge.jpg",
-        "alt": "Boats moored on the Fraser River below a bridge, under a bright sky",
+        "src": "stock-preview/stock-home-aerial-neighbourhood.jpg",
+        "alt": "An autumn neighbourhood seen from above: tree-lined streets, gardens and rooftops (preview stock)",
         "decorative": false,
         "focus": "centre"
       },
@@ -562,8 +562,8 @@
       "heading": "Be part of|your city’s story.",
       "text": "Whether you have a story to share, a business to grow or a community to champion, we’d love to hear from you.",
       "image": {
-        "src": "original-photos/pitt-meadows-fields-mountains.jpg",
-        "alt": "Autumn fields below snow-dusted mountains in the Pitt Meadows area, with red maples and a low white building",
+        "src": "stock-preview/stock-home-golden-hour-panorama.jpg",
+        "alt": "A town at golden hour, warm light across the rooftops and a wide sky (preview stock)",
         "decorative": false,
         "focus": "centre"
       },
@@ -598,8 +598,8 @@
             }
           },
           "image": {
-            "src": "stock-preview/stock-alouette-picnic.jpg",
-            "alt": "Illustrative photo: people gathered outdoors by a lake (preview stock, to be replaced)",
+            "src": "stock-preview/stock-home-makers-together.jpg",
+            "alt": "Neighbours working together around a table in a shared workspace (preview stock)",
             "decorative": false,
             "focus": "centre"
           }
@@ -615,8 +615,8 @@
             }
           },
           "image": {
-            "src": "stock-preview/stock-market-produce.jpg",
-            "alt": "Illustrative photo: a market stall with fresh produce (preview stock, to be replaced)",
+            "src": "stock-preview/stock-home-florist-at-work.jpg",
+            "alt": "A florist arranging flowers in her shop (preview stock)",
             "decorative": false,
             "focus": "centre"
           }

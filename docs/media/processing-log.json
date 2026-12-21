@@ -598,5 +598,166 @@
   },
   "metadata": "none (GPS and EXIF not carried)",
   "date": "2026-12-18"
+ },
+ "stock-home-aerial-neighbourhood": {
+  "class": "landscape",
+  "master": "owner's local folder 'Recommended photography collection' (copy kept in C:/dev/symplycity-planning/media-masters-home04, original untouched)",
+  "steps": [
+   "black point 18",
+   "saturation -5%"
+  ],
+  "sharpen": 0.5,
+  "before": {
+   "mean": 0.41,
+   "p1": 22,
+   "p99": 207,
+   "clipLow": 0.0001,
+   "clipHigh": 0.0005,
+   "sat": 0.456,
+   "cast": {
+    "r": 1.085,
+    "g": 1.147,
+    "b": 0.769
+   }
+  },
+  "after": {
+   "mean": 0.365,
+   "p1": 6,
+   "p99": 203,
+   "clipLow": 0.0057,
+   "clipHigh": 0.0004,
+   "sat": 0.52,
+   "cast": {
+    "r": 1.095,
+    "g": 1.158,
+    "b": 0.747
+   }
+  },
+  "output": {
+   "width": 2400,
+   "height": 1350,
+   "bytes": 1028412
+  },
+  "date": "2026-12-16"
+ },
+ "stock-home-golden-hour-panorama": {
+  "class": "dusk",
+  "master": "owner's local folder 'Recommended photography collection' (copy kept in C:/dev/symplycity-planning/media-masters-home04, original untouched)",
+  "steps": [
+   "black point 22"
+  ],
+  "sharpen": 0.4,
+  "before": {
+   "mean": 0.502,
+   "p1": 26,
+   "p99": 207,
+   "clipLow": 0,
+   "clipHigh": 0,
+   "sat": 0.294,
+   "cast": {
+    "r": 1.04,
+    "g": 0.991,
+    "b": 0.969
+   }
+  },
+  "after": {
+   "mean": 0.454,
+   "p1": 6,
+   "p99": 202,
+   "clipLow": 0.0073,
+   "clipHigh": 0,
+   "sat": 0.371,
+   "cast": {
+    "r": 1.047,
+    "g": 0.988,
+    "b": 0.965
+   }
+  },
+  "output": {
+   "width": 2400,
+   "height": 1800,
+   "bytes": 673584
+  },
+  "date": "2026-12-16"
+ },
+ "stock-home-florist-at-work": {
+  "class": "family-outdoor",
+  "master": "owner's local folder 'Recommended photography collection' (copy kept in C:/dev/symplycity-planning/media-masters-home04, original untouched)",
+  "steps": [
+   "black point 19"
+  ],
+  "sharpen": 0.45,
+  "before": {
+   "mean": 0.471,
+   "p1": 23,
+   "p99": 207,
+   "clipLow": 0,
+   "clipHigh": 0,
+   "sat": 0.262,
+   "cast": {
+    "r": 1.102,
+    "g": 1.031,
+    "b": 0.867
+   }
+  },
+  "after": {
+   "mean": 0.426,
+   "p1": 5,
+   "p99": 202,
+   "clipLow": 0.0067,
+   "clipHigh": 0,
+   "sat": 0.33,
+   "cast": {
+    "r": 1.122,
+    "g": 1.037,
+    "b": 0.841
+   }
+  },
+  "output": {
+   "width": 2400,
+   "height": 1600,
+   "bytes": 645988
+  },
+  "date": "2026-12-16"
+ },
+ "stock-home-makers-together": {
+  "class": "family-outdoor",
+  "master": "owner's local folder 'Recommended photography collection' (copy kept in C:/dev/symplycity-planning/media-masters-home04, original untouched)",
+  "steps": [
+   "none needed; resized and encoded once"
+  ],
+  "sharpen": 0.45,
+  "before": {
+   "mean": 0.468,
+   "p1": 3,
+   "p99": 228,
+   "clipLow": 0.0129,
+   "clipHigh": 0.0047,
+   "sat": 0.24,
+   "cast": {
+    "r": 1.092,
+    "g": 0.988,
+    "b": 0.92
+   }
+  },
+  "after": {
+   "mean": 0.467,
+   "p1": 2,
+   "p99": 228,
+   "clipLow": 0.0131,
+   "clipHigh": 0.0048,
+   "sat": 0.242,
+   "cast": {
+    "r": 1.092,
+    "g": 0.988,
+    "b": 0.92
+   }
+  },
+  "output": {
+   "width": 2400,
+   "height": 1600,
+   "bytes": 385578
+  },
+  "date": "2026-12-16"
  }
 }

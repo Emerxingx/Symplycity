@@ -188,5 +188,45 @@
     "source": "https://commons.wikimedia.org/wiki/File:Pitt_River_Valley,_British_Columbia_(2011).jpg",
     "slot": "figures.publisher",
     "local": true
+  },
+  {
+    "file": "stock-home-aerial-neighbourhood",
+    "alt": "Autumn aerial view of a residential neighbourhood with tree-lined streets",
+    "creator": "Aakash Makwana",
+    "licence": "Pexels Licence",
+    "licenceUrl": "https://www.pexels.com/license/",
+    "source": "https://www.pexels.com/photo/29300161/",
+    "slot": "split.image (Read panel)",
+    "local": true
+  },
+  {
+    "file": "stock-home-golden-hour-panorama",
+    "alt": "A town at golden hour with warm light across the rooftops and sky",
+    "creator": "CPhuyal",
+    "licence": "Pexels Licence",
+    "licenceUrl": "https://www.pexels.com/license/",
+    "source": "https://www.pexels.com/photo/15524963/",
+    "slot": "contact.image (closing invitation)",
+    "local": true
+  },
+  {
+    "file": "stock-home-florist-at-work",
+    "alt": "A florist arranging flowers in her shop",
+    "creator": "Amina Filkins",
+    "licence": "Pexels Licence",
+    "licenceUrl": "https://www.pexels.com/license/",
+    "source": "https://www.pexels.com/photo/5409764/",
+    "slot": "themes.cards[1] (Building Local Brands)",
+    "local": true
+  },
+  {
+    "file": "stock-home-makers-together",
+    "alt": "People working together around a table in a shared workspace",
+    "creator": "Cord Allman",
+    "licence": "Pexels Licence",
+    "licenceUrl": "https://www.pexels.com/license/",
+    "source": "https://www.pexels.com/photo/29249983/",
+    "slot": "themes.cards[0] (Celebrating Local Heroes, closest cleared image)",
+    "local": true
   }
 ]
