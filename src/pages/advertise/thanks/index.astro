@@ -43,9 +43,8 @@ const page = NOINDEX_PAGES.advertiseThanks;
     --brand-y: var(--accent-on-navy);
   }
 
-  /* Hover and keyboard focus put the button on the light ground (#f6f5f2): the light-ground teal there, 4.7:1 (the navy accent was 1.68:1). */
-  :global(.ph-actions .cta.secondary:hover),
-  :global(.ph-actions .cta.secondary:focus-visible) {
+  /* Hover alone puts the button on the light ground (keyboard focus alone stays transparent with white text, so it keeps the navy-ground accent) (#f6f5f2): the light-ground teal there, 4.7:1 (the navy accent was 1.68:1). */
+  :global(.ph-actions .cta.secondary:hover) {
     --brand-y: var(--accent-on-light);
   }
 
