@@ -87,6 +87,7 @@
 
   .fh-grid > form {
     grid-area: form;
+    justify-self: center; /* stacked tablet layout: equal gutters either side, not hard left */
   }
 }
 

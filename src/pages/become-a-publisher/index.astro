@@ -1,4 +1,5 @@
 ---
+import BrandY from '../../components/BrandY.astro';
 import BlockImage from '../../components/blocks/BlockImage.astro';
 import EnquiryForm from '../../components/page/EnquiryForm.astro';
 import Figure from '../../components/page/Figure.astro';
@@ -93,7 +94,9 @@ const faq = copy.faq.items;
       <div class="fh-head">
         <p class="kicker">{copy.hero.kicker}</p>
         <h1 id="page-title">{copy.hero.title}</h1>
-        <p class="lede">{copy.hero.lede}</p>
+        <p class="lede">
+          <BrandY text={copy.hero.lede} />
+        </p>
       </div>
       <figure class="fh-art">
         <BlockImage image={home.figures.advertise} sizes="(width < 64em) 18rem, 40rem" priority />
@@ -124,7 +127,9 @@ const faq = copy.faq.items;
         {copy.why.cards.map((c) => (
           <li>
             <h3>{c.title}</h3>
-            <p>{c.text}</p>
+            <p>
+              <BrandY text={c.text} />
+            </p>
           </li>
         ))}
       </ol>
@@ -140,7 +145,7 @@ const faq = copy.faq.items;
         <ul class="pub-list">
           {copy.role.items.map((i) => (
             <li>
-              <strong>{i.lead}</strong> {i.text}
+              <strong>{i.lead}</strong> <BrandY text={i.text} />
             </li>
           ))}
         </ul>
@@ -156,7 +161,9 @@ const faq = copy.faq.items;
         {channels.map(({ name, what, status }) => (
           <li>
             <h3>{name}</h3>
-            <p>{what}</p>
+            <p>
+              <BrandY text={what} />
+            </p>
             <p class="pg-status">{status}</p>
           </li>
         ))}
@@ -179,8 +186,9 @@ const faq = copy.faq.items;
         <p class="kicker">{copy.support.kicker}</p>
         <h2>{copy.support.heading}</h2>
         <p>
-          {copy.support.before_link} <a href={STANDARDS_HREF}>{copy.support.link_label}</a>
-          {copy.support.after_link}
+          <BrandY text={copy.support.before_link} />{' '}
+          <a href={STANDARDS_HREF}>{copy.support.link_label}</a>
+          <BrandY text={copy.support.after_link} />
         </p>
       </div>
     </div>
@@ -194,7 +202,9 @@ const faq = copy.faq.items;
         {copy.start.cards.map((c) => (
           <li>
             <h3>{c.title}</h3>
-            <p>{c.text}</p>
+            <p>
+              <BrandY text={c.text} />
+            </p>
           </li>
         ))}
       </ol>
@@ -229,10 +239,18 @@ const faq = copy.faq.items;
 </Base>
 
 <style>
+  /* Hierarchy: the card title is the stronger, larger element; its sentence is ordinary body text (not the same size as the heading). */
   .pg-cards-3 > li h3 {
     margin: 0 0 var(--space-2);
-    font-size: var(--text-card);
-    font-weight: 400;
+    font-size: var(--text-h3);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .pg-cards-3 > li p {
+    font-size: var(--text-body);
+    line-height: 1.55;
+    color: var(--color-text);
   }
 
   .pub-list {
