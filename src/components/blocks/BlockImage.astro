@@ -48,7 +48,10 @@ const isSvg = main.format === 'svg';
 const previewUri = preview ? await coverPreview(image.src) : null;
 const position = FOCUS_POSITION[image.focus];
 const sources: { media?: string; type: string; srcset: string }[] = [];
-if (!isSvg) {
+// Dev server only (P04-FINAL-2206): the dev server transforms an image the first time the browser asks for it, and a 2000 px AVIF takes many seconds under load.
+// Full-width Home photographs (previewFit "cover") therefore use one JPEG rendition in dev, which sharp makes in a fraction of the time. The build is unchanged.
+const devFast = import.meta.env.DEV && preview && previewFit === 'cover';
+if (!isSvg && !devFast) {
   if (mobile) {
     const m = resolveImage(mobile.src);
     for (const f of ['avif', 'webp'] as const)
@@ -57,11 +60,19 @@ if (!isSvg) {
   for (const f of ['avif', 'webp'] as const)
     sources.push({ type: `image/${f}`, srcset: await srcset(main, f) });
 }
+const devSet = devFast
+  ? await Promise.all(
+      WIDTHS.filter((w) => w < main.width).map(async (width) => {
+        const img = await getImage({ src: main, width, format: 'jpg' });
+        return `${img.src} ${width}w`;
+      }),
+    )
+  : [];
 const fallback = isSvg
   ? { src: main.src }
   : await getImage({
       src: main,
-      width: Math.min(main.width, 1200),
+      width: Math.min(main.width, devFast ? 1600 : 1200),
       format: main.format === 'png' ? 'png' : 'jpg',
     });
 ---
@@ -72,6 +83,8 @@ const fallback = isSvg
   ))}
   <img
     src={fallback.src}
+    srcset={devSet.length ? devSet.join(', ') : undefined}
+    sizes={devSet.length ? sizes : undefined}
     width={main.width}
     height={main.height}
     alt={alt}
