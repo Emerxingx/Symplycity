@@ -98,7 +98,7 @@ const place = site.contact.mailingAddress
         {home && (
           <div class="reach">
             {place.length > 0 && (
-              <address class="place">
+              <address class="mailing-address">
                 {place.map((line, i) => (
                   <>
                     {i > 0 && <br />}
@@ -336,7 +336,7 @@ const place = site.contact.mailingAddress
     justify-items: start;
   }
 
-  .is-home .place {
+  .is-home .mailing-address {
     color: var(--color-text-muted);
     font-style: normal;
   }
