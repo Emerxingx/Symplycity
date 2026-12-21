@@ -923,3 +923,13 @@ a.hm-card:hover .hm-title {
 .hc-faq .hc-faq-head h2 {
   font-size: min(var(--text-h2), 15cqw);
 }
+
+/* HOME-0149: on a narrow phone at default text size the headline scales so each sentence ("Many Communities.") stays on one line; with enlarged text the floor
+   (1.6rem) grows with the root size, so the headline still enlarges and may wrap. */
+.home-d .hc-hero-text {
+  container-type: inline-size;
+}
+
+.home-d .hc-hero h1 {
+  font-size: min(var(--text-display), max(9.6cqw, 1.6rem));
+}

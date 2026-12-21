@@ -272,3 +272,28 @@ for (const [w, size] of [
     });
     expect(plain, 'plain unaccented brand names').toEqual([]);
   });
+
+// HOME-0149: at default text size each hero sentence stays on one line on a 320 and 390 phone.
+for (const w of [320, 390])
+  test(`Home hero at ${w}: each headline sentence stays on one line at default text size`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: 700 });
+    await page.goto('/?rail=static');
+    const r = await page.evaluate(() =>
+      [...document.querySelectorAll('.hc-hero h1 .hc-sn')].map((s) => {
+        const b = s.getBoundingClientRect();
+        const lh = parseFloat(getComputedStyle(s).lineHeight);
+        return {
+          t: s.textContent,
+          lines: Math.round(b.height / lh),
+          right: b.right,
+          vw: innerWidth,
+        };
+      }),
+    );
+    for (const x of r) {
+      expect(x.lines, x.t ?? '').toBe(1);
+      expect(x.right).toBeLessThanOrEqual(x.vw);
+    }
+  });
