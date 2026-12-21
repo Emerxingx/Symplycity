@@ -356,3 +356,47 @@ test('another page is not scrolled by the Home focus correction', async ({ page 
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => scrollY)).toBe(y0);
 });
+
+// HOME-FOOTER-0613: the live homepage closing and footer are one composition: centred invitation, brand+contact+social column, three link groups, a separate
+// legal strip, the publisher named once. Every other page keeps the shared footer (Connect column, email in the legal line).
+for (const w of [1440, 820, 390, 320])
+  test(`Home footer at ${w}: grouped, publisher named once, nothing overflows`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: 800 });
+    await page.goto('/?rail=static');
+    const g = await page.evaluate(() => {
+      const f = document.querySelector('.site-footer')!;
+      const heads = [...f.querySelectorAll('nav h2, .reach h2')].map((h) => h.textContent!.trim());
+      const hrefs = [...f.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+      const c = document.querySelector('.hc-contact-body')!.getBoundingClientRect();
+      return {
+        heads,
+        hrefs,
+        pub: (f.textContent!.match(/EmerXing Media/g) ?? []).length,
+        mail: hrefs.filter((h) => h === 'mailto:info@emerxing.com').length,
+        legalHasMail: !!f.querySelector('.legal a[href^="mailto:"]'),
+        over: document.documentElement.scrollWidth - innerWidth,
+        centred: Math.abs(c.left + c.width / 2 - innerWidth / 2) < 2,
+      };
+    });
+    expect(g.heads).toEqual(['Contact', 'Explore', 'For businesses', 'About']);
+    expect(g.pub).toBe(1);
+    expect(g.mail).toBe(1);
+    expect(g.legalHasMail).toBe(false);
+    expect(g.hrefs).toEqual(
+      expect.arrayContaining(['/contact/', '/about/standards/', '/faq/', '/accessibility/']),
+    );
+    expect(g.hrefs.filter((h) => h === '/contact/').length).toBe(2); // Contact Us and Submit a story
+    expect(g.over).toBeLessThanOrEqual(0);
+    expect(g.centred).toBe(true);
+  });
+
+test('another page keeps the shared footer with its Connect column and the email in the legal line', async ({
+  page,
+}) => {
+  await page.goto('/about/');
+  const f = page.locator('.site-footer');
+  await expect(f.locator('nav h2', { hasText: 'Connect' })).toHaveCount(1);
+  await expect(f.locator('.legal a[href^="mailto:"]')).toHaveCount(1);
+});

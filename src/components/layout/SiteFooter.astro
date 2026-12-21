@@ -42,9 +42,18 @@ const cityId = path.startsWith('/maple-meadows/') ? 'maple-meadows' : undefined;
 const corporate = corporateAccounts();
 const local = cityId ? cityAccounts(cityId) : [];
 const year = now().getUTCFullYear();
+// HOME-FOOTER-0613: the live homepage composes its closing and footer as one piece (brand, contact and social first, then three link groups, then a
+// separate legal strip). Every other route keeps the shared footer unchanged.
+const home = path === '/';
+const homeColumns = FOOTER_COLUMNS.filter((c) => c.heading !== 'Connect');
+const connect = FOOTER_COLUMNS.find((c) => c.heading === 'Connect');
+// The name of the publisher appears once in the footer: the address block keeps only the place.
+const place = site.contact.mailingAddress
+  .map((l) => l.replace(/^EmerXing Media\.?\s*/, ''))
+  .filter(Boolean);
 ---
 
-<footer class="site-footer">
+<footer class:list={['site-footer', { 'is-home': home }]}>
   {showCtaPair && (
     <div class="cta-band">
       <div class="cta-pair">
@@ -74,11 +83,39 @@ const year = now().getUTCFullYear();
     <div class="grid">
       <div class="brand">
         <BrandLockup href="/" size="footer" />
-        <p class="attribution">
-          <BrandY text={site.publisherLine} />
-        </p>
+        {!home && (
+          <p class="attribution">
+            <BrandY text={site.publisherLine} />
+          </p>
+        )}
+        {home && (
+          <div class="reach">
+            <h2>Contact</h2>
+            <ul>
+              <li>
+                <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+              </li>
+              {connect?.items.map((item) => (
+                <li>
+                  <a href={item.href}>{item.label}</a>
+                </li>
+              ))}
+            </ul>
+            {place.length > 0 && (
+              <address class="place">
+                {place.map((line, i) => (
+                  <>
+                    {i > 0 && <br />}
+                    {line}
+                  </>
+                ))}
+              </address>
+            )}
+            <FollowUs accounts={corporate} heading="Follow us" />
+          </div>
+        )}
       </div>
-      {FOOTER_COLUMNS.map((col) => (
+      {(home ? homeColumns : FOOTER_COLUMNS).map((col) => (
         <nav aria-label={col.heading}>
           <h2>{col.heading}</h2>
           <ul>
@@ -98,7 +135,7 @@ const year = now().getUTCFullYear();
               </li>
             ))}
           </ul>
-          {col.heading === 'Connect' && (
+          {!home && col.heading === 'Connect' && (
             <>
               <FollowUs accounts={corporate} heading="Follow us" />
               <FollowUs
@@ -119,7 +156,7 @@ const year = now().getUTCFullYear();
       )}
       <p>
         © {year} <BrandY text={site.brandName} />, published by EmerXing Media.{' '}
-        <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+        {!home && <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>}
         {devOnly() && (
           <span>
             {' '}
@@ -127,7 +164,7 @@ const year = now().getUTCFullYear();
           </span>
         )}
       </p>
-      {site.contact.mailingAddress.length > 0 && (
+      {!home && site.contact.mailingAddress.length > 0 && (
         <address class="mailing-address">
           {site.contact.mailingAddress.map((line, i) => (
             <>
@@ -148,7 +185,6 @@ const year = now().getUTCFullYear();
 
   .cta-band {
     border-top: 1px solid var(--color-rule);
-    background: var(--color-bg-alt);
   }
 
   .cta-pair {
@@ -276,6 +312,62 @@ const year = now().getUTCFullYear();
   @container (width < 17rem) {
     .grid {
       grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Home composition: brand, contact and social in the first column, then Explore, For businesses and About; the legal strip sits on its own darker band. */
+  .is-home .reach {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .is-home .reach h2 {
+    margin: 0;
+    color: var(--color-heading);
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .main .grid .reach ul a {
+    overflow-wrap: anywhere;
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .main .grid .reach ul a:hover {
+    color: var(--color-link-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .is-home .place {
+    color: var(--color-text-muted);
+    font-style: normal;
+  }
+
+  .is-home .legal {
+    max-width: none;
+    padding-inline: max(
+      var(--page-margin),
+      calc((100% - var(--container)) / 2 + var(--page-margin))
+    );
+    background: var(--color-bg-alt);
+  }
+
+  @media (width >= 48em) {
+    .is-home .grid {
+      grid-template-columns: 1.5fr repeat(3, 1fr);
+    }
+
+    .is-home .brand {
+      grid-column: auto;
     }
   }
 

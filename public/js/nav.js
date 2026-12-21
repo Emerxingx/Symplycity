@@ -156,9 +156,9 @@
     if (!header.contains(to) && toggle && getComputedStyle(toggle).display !== 'none') {
       var wasOpen = menuOpen();
       setMenu(false);
-      // Home only (HOME-0543). Closing the open phone panel changes the layout after the browser has scrolled the new focus target into view, which can
+      // Home only (HOME-0543, the live homepage path only). Closing the open phone panel changes the layout after the browser has scrolled the new focus target into view, which can
       // leave it below the fold. Once the layout has settled, that same target (if it still has focus) is brought in; ordinary focus exits do nothing.
-      if (wasOpen && document.querySelector('main .home'))
+      if (wasOpen && location.pathname === '/')
         setTimeout(function () {
           if (document.activeElement !== to || !to.scrollIntoView) return;
           var r = to.getBoundingClientRect();

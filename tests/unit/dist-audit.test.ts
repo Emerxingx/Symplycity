@@ -218,6 +218,29 @@ describe('dist audit', { timeout: 30_000 }, () => {
     expect(r.out).toContain('0 errors');
   });
 
+  describe('heading brand accent, per occurrence and position', () => {
+    const y = '<span class="brand-y" data-astro-cid-x>y</span>';
+    const run = (tag: string, body: string) =>
+      audit(`brand-y-${tag}`, { 'index.html': page('/', { body }), ...notFound }, ['/']);
+    it('passes the first-y-only form, also twice in one heading', () => {
+      expect(run('first', `<h2>S${y}mplyCity</h2>`).out).toContain('0 errors');
+      expect(run('first2', `<h2>S${y}mplyCity and S${y}mplyCity</h2>`).out).toContain('0 errors');
+      expect(run('mixed', `<h2>S${y}mplyCity and S${y}mpl${y}Cit${y}</h2>`).out).toContain(
+        '0 errors',
+      );
+    });
+    it('fails a wrap on the wrong y', () => {
+      expect(run('wrong', `<h2>Sympl${y}City</h2>`).out).toContain('right places');
+      expect(run('wrong2', `<h2>SymplyCit${y}</h2>`).out).toContain('right places');
+    });
+    it('fails a second name left plain', () => {
+      expect(run('plain2', `<h2>S${y}mplyCity and SymplyCity</h2>`).out).toContain('right places');
+    });
+    it('fails a stray wrapped y outside the name', () => {
+      expect(run('stray', `<h2>S${y}mplyCity is simpl${y}</h2>`).out).toContain('right places');
+    });
+  });
+
   it('fails a built page missing from urls.json', () => {
     const files = { 'index.html': page('/'), 'about/index.html': page('/about/'), ...notFound };
     const r = audit('unlisted', files, ['/']);

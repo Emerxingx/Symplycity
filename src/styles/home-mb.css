@@ -68,6 +68,9 @@
 
 .hc-faq-list summary .hc-nm {
   flex: 1 1 0;
+
+  /* scales with a very narrow column so the longest word is never broken at 320 px with doubled text */
+  font-size: min(var(--text-card), max(8.4cqw, 1.1rem));
 }
 
 .hc-faq-list summary {
@@ -197,6 +200,7 @@
 }
 
 .hc-faq-list details {
+  container-type: inline-size;
   border-bottom: var(--rule-width) solid var(--color-rule);
 }
 
@@ -233,10 +237,11 @@
   z-index: 2;
   display: grid;
   align-content: center;
-  justify-items: start;
+  justify-items: center;
   gap: var(--space-3);
   width: 100%;
   padding-block: var(--space-8);
+  text-align: center;
 }
 
 /* The scrim spans the whole section, not just the centred column, so no unshaded strip shows at the page edges. */
@@ -246,14 +251,15 @@
   z-index: 1;
   inset: 0;
   background: linear-gradient(
-    to right,
-    color-mix(in srgb, var(--ocean-900) 88%, transparent),
-    color-mix(in srgb, var(--ocean-900) 55%, transparent)
+    to bottom,
+    color-mix(in srgb, var(--ocean-900) 78%, transparent),
+    color-mix(in srgb, var(--ocean-900) 90%, transparent)
   );
 }
 
 .hc-contact-body h2,
 .hc-contact-text {
+  max-inline-size: 38rem;
   margin: 0;
   color: var(--white);
 }
@@ -546,6 +552,9 @@ body:has(.home-d) .site-footer .follow a:hover {
 }
 
 .home-d .hc-hero-lede {
+  /* the first y of SymplyCity takes the light teal on the dark video, not the white of the text around it (HOME-360-0307) */
+  --brand-y: var(--accent-on-navy);
+
   text-shadow:
     0 0 0.5rem color-mix(in srgb, var(--ocean-900) 85%, transparent),
     0 0 1.2rem color-mix(in srgb, var(--ocean-900) 80%, transparent);
@@ -877,11 +886,12 @@ a.hm-card:hover .hm-title {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+  justify-content: center;
   margin: var(--space-3) 0 0;
 }
 
 .hc-contact-actions a.hc-contact-book {
-  border: 2px solid var(--white);
+  border: 1px solid color-mix(in srgb, var(--white) 70%, transparent);
   background: transparent;
   color: var(--white);
 }
@@ -904,6 +914,9 @@ a.hm-card:hover .hm-title {
 }
 
 .hc-contact-actions a.cta:not(.secondary) {
+  min-block-size: 3.25rem;
+  padding-inline: var(--space-6);
+  font-size: 1.0625rem;
   background: var(--aqua-400);
   color: var(--ocean-900);
 }
@@ -925,13 +938,13 @@ a.hm-card:hover .hm-title {
 }
 
 /* HOME-0149: on a narrow phone at default text size the headline scales so each sentence ("Many Communities.") stays on one line; with enlarged text the floor
-   (1.6rem) grows with the root size, so the headline still enlarges and may wrap. */
+   (1.3rem) grows with the root size, so the headline still enlarges and may wrap. */
 .home-d .hc-hero-text {
   container-type: inline-size;
 }
 
 .home-d .hc-hero h1 {
-  font-size: min(var(--text-display), max(9.6cqw, 1.6rem));
+  font-size: min(var(--text-display), max(9.6cqw, 1.3rem));
 }
 
 /* HOME-S05: on narrow panels the Albion Life wetland photograph is positioned section-only (the file is untouched): trim sky, keep the island and its reflection
@@ -941,3 +954,6 @@ a.hm-card:hover .hm-title {
     object-position: 58% 78% !important;
   }
 }
+
+/* FAQ questions: the type scales with the column when it is very narrow, so the longest word ("SymplyCity?") is never broken at 320 px with doubled text;
+   at normal sizes the floor keeps the card size. */

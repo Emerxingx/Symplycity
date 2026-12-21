@@ -116,7 +116,7 @@ test('no latest-edition announcement anywhere on the homepage; cards link to the
   expect(text).not.toMatch(/latest edition/i);
   expect(text).not.toMatch(/view edition/i);
   const hrefs = await page
-    .locator('.hc-magazines .rail-track a.link-editorial')
+    .locator('.hc-magazines .rail-track a.hm-card')
     .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   expect(hrefs).toContain('/albion-life/2026-11/');
   expect(hrefs).toContain('/albion-life/2026-10/');

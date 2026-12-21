@@ -258,13 +258,26 @@ for (const [path, file] of built) {
 
   // Brand (Avi, Dec 16): every "y" of SymplyCity is red in headings, so a heading that names it has
   // each of those letters wrapped by BrandText.astro, three per mention.
+  // Per occurrence and per position: every SymplyCity in a heading is either "S●mpl●Cit●" (BrandText.astro, all three ys) or "S●mplyCity" (BrandY.astro, the
+  // lockup signature: only the first y), where ● is a wrapped y. A misplaced wrap, a stray wrapped y elsewhere or a name left plain fails.
   for (const h of body.matchAll(/<(h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
-    const said = decode(h[2].replace(/<[^>]+>/g, ''));
+    const marked = h[2]
+      .replace(/<span\b[^>]*\bclass="[^"]*\bbrand-y\b[^"]*"[^>]*>y<\/span>/g, '\u0001')
+      .replace(/<[^>]+>/g, '');
+    const said = decode(marked.replace(/\u0001/g, 'y'));
     const names = said.split('SymplyCity').length - 1;
-    const wrapped = (h[2].match(/class="[^"]*\bbrand-y\b[^"]*"[^>]*>y<\/span>/g) ?? []).length;
-    // Two accepted forms: all three ys (BrandText.astro) or only the first y, the lockup signature (BrandY.astro, SC-HOME-MB-01 BRAND-LINK, Codex HOME-360-0307).
-    if (names > 0 && wrapped < names * 3 && wrapped !== names)
-      report('brand-y', path, `<${h[1]}> "${said.trim()}" without the red ys; use BrandText.astro`);
+    if (names === 0) continue;
+    const good = (marked.match(/S\u0001mpl\u0001Cit\u0001|S\u0001mplyCity/g) ?? []).length;
+    const stray = (marked.match(/\u0001/g) ?? []).length;
+    const accounted =
+      (marked.match(/S\u0001mpl\u0001Cit\u0001/g) ?? []).length * 3 +
+      (marked.match(/S\u0001mplyCity/g) ?? []).length;
+    if (good < names || stray > accounted)
+      report(
+        'brand-y',
+        path,
+        `<${h[1]}> "${said.trim()}" without the red ys in the right places; use BrandText.astro or BrandY.astro`,
+      );
   }
 
   // Owner wording rules (Dec 17): public text names British Columbia and Canada only (never the United
