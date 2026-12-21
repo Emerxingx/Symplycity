@@ -27,6 +27,23 @@ function lead_redirect(string $path): never
 }
 
 /**
+ * The lead was accepted (stored, or a duplicate of one that was): tell the thanks page so it may drop the visitor's saved form values
+ * (public/js/lead-thanks.js). A two-minute, same-site cookie the page can read; it carries no personal data. Validation errors, the
+ * honeypot and failed stores never get it, so a direct visit or a failed send never clears an unsent draft.
+ */
+function lead_accepted(string $path): never
+{
+    setcookie('lead_ok', '1', [
+        'expires' => time() + 120,
+        'path' => '/',
+        'secure' => !empty($_SERVER['HTTPS']),
+        'httponly' => false,
+        'samesite' => 'Lax',
+    ]);
+    lead_redirect($path);
+}
+
+/**
  * A SYMPLY_* test seam: read only under PHP's built-in test server (`php -S`) with SYMPLY_LEAD_TEST
  * set. Under Apache/LiteSpeed on cPanel it is always '', whatever the environment holds.
  */
@@ -155,7 +172,7 @@ $tags = lead_tags($clean, $route, $now);
 // 4. Rate limit and duplicates: answered like a success, nothing sent.
 @mkdir($data, 0700); // only once a lead has passed validation
 if (lead_throttled($data, $salt, $clean['email'], $clean['message'], $now)) {
-    lead_redirect(lead_thanks_path($route));
+    lead_accepted(lead_thanks_path($route));
 }
 
 // 5. Store first (one JSON line per lead, mode 0600, kept LEAD_KEEP_MONTHS), then mail.
@@ -187,4 +204,4 @@ if (!$sent) {
         lead_redirect($back . '?errors=send#lead-form');
     }
 }
-lead_redirect(lead_thanks_path($route));
+lead_accepted(lead_thanks_path($route));

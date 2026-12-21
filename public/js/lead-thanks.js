@@ -1,9 +1,9 @@
-// Thanks pages: clear the form's saved values (lead-form.js) only when this tab has just sent the form (the marker lead-form.js sets on submit).
-// A direct visit to a thanks page, or a retry after errors, leaves an unsent draft untouched.
+// Thanks pages: drop the form's saved values (lead-form.js) only when the handler has CONFIRMED it accepted the lead. The handler sets a two-minute
+// cookie (lead_ok) just before redirecting here; a direct visit, a bookmark, a back-and-forward or a failed send never has it, so an unsent draft stays.
 try {
-  if (sessionStorage.getItem('lead-form-sent') === '1') {
+  if (/(?:^|;\s*)lead_ok=1(?:;|$)/.test(document.cookie)) {
     sessionStorage.removeItem('lead-form');
-    sessionStorage.removeItem('lead-form-sent');
+    document.cookie = 'lead_ok=; Max-Age=0; Path=/; SameSite=Lax';
   }
 } catch {
   /* storage off: nothing saved */
