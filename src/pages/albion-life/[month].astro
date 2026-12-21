@@ -25,12 +25,11 @@ const others = ALBION_LIFE.editions.filter((e) => e.month !== edition.month);
   <PageHero band="albion_life" kicker={`Published ${monthLabel(edition.month)}`}>
     <Fragment slot="title">{edition.name}</Fragment>
     <Fragment slot="lede">
-      From the archive of {ALBION_LIFE.name}, the community magazine EmerXing Media published before{' '}
-      {site.title}.
+      {ALBION_LIFE.name} is the community magazine EmerXing Media published before {site.title}.
     </Fragment>
     <Fragment slot="actions">
       <a class="cta secondary" href={PAGES.albionLife.path}>
-        All editions
+        All {ALBION_LIFE.name} editions
       </a>
     </Fragment>
   </PageHero>
@@ -57,7 +56,7 @@ const others = ALBION_LIFE.editions.filter((e) => e.month !== edition.month);
 
     {others.length > 0 && (
       <section class="pg-section" aria-labelledby="s-more">
-        <h2 id="s-more">More from the archive</h2>
+        <h2 id="s-more">Read the other {ALBION_LIFE.name} editions</h2>
         <ul class="pg-topics">
           {others.map((e) => (
             <li>
