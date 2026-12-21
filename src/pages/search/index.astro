@@ -1,11 +1,18 @@
 ---
 // /search/: searches the pages, magazines and communities of the site (src/lib/search-index.ts). Needs
 // JavaScript to filter the index; without it the page says so and links the directories. Never indexed.
-import PageHero from '../../components/page/PageHero.astro';
+import BlockImage from '../../components/blocks/BlockImage.astro';
+import '../../styles/magazines.css';
 import Base from '../../layouts/Base.astro';
 import { organization, webPage, type PageSeo } from '../../lib/seo';
 import { site } from '../../lib/site';
 
+const hero = {
+  src: 'original-photos/kanaka-creek-wetland.jpg',
+  alt: 'A quiet creek wetland under a cloudy sky, grassy bank and trees reflected in still water',
+  decorative: false,
+  focus: 'centre',
+} as const;
 const page: PageSeo = {
   path: '/search/',
   title: `Search | ${site.brandName}`,
@@ -14,10 +21,14 @@ const page: PageSeo = {
 ---
 
 <Base page={page} graph={[organization(), webPage(page)]} noindex wide>
-  <PageHero band="about" kicker="Search">
-    <Fragment slot="title">Search the site</Fragment>
-    <Fragment slot="lede">Find a page, a magazine edition or a community.</Fragment>
-  </PageHero>
+  <section class="mag-hero is-short" aria-labelledby="search-h1">
+    <BlockImage class="mag-hero-img" image={hero} sizes="100vw" priority />
+    <div class="mag-hero-body">
+      <p class="kicker">Search</p>
+      <h1 id="search-h1">Search the site</h1>
+      <p class="mag-lede">Find a page, a magazine edition or a community.</p>
+    </div>
+  </section>
   <section class="pg-section" aria-labelledby="search-h">
     <div class="pg-wrap">
       <h2 id="search-h" class="visually-hidden">

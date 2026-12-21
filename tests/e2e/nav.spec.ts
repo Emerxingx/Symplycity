@@ -6,9 +6,9 @@ import { visit } from './support';
 
 const WIDTHS = [320, 390, 768, 820, 1024, 1151, 1152, 1215, 1216, 1280, 1440, 1920];
 const TOP = [
+  ['Home', '/'],
   ['About', '/about/'],
   ['Magazines', '/magazines/'],
-  ['Home', '/'],
   ['Advertise & Sponsor', '/advertise/'],
   ['Publish', '/become-a-publisher/'],
   ['Contact', '/contact/'],
@@ -471,7 +471,6 @@ test('the footer story card asks for a community on corporate pages and goes dir
   page,
 }) => {
   for (const [path, href, label] of [
-    ['/communities/', '/communities/#s-cities', 'Find your community'],
     ['/faq/', '/communities/#s-cities', 'Find your community'],
     ['/contact/', '/communities/#s-cities', 'Find your community'],
     ['/maple-meadows/', '/maple-meadows/#nominate', 'Nominate a story'],

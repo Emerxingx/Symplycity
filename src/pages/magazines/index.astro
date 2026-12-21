@@ -57,7 +57,10 @@ const albion = {
     </div>
   </section>
 
-  <MagazineRail rail={home.rail} mode={railMode()} showAll={false} preview home />
+  {/* The Home rail styles are scoped to .home-d (navy strip, white centred titles); the wrapper brings exactly those to this page and nothing else. */}
+  <div class="home-d">
+    <MagazineRail rail={home.rail} mode={railMode()} showAll={false} preview home />
+  </div>
 
   <section class="mag-section" aria-labelledby="mag-titles">
     <div class="mag-wrap">

@@ -162,3 +162,8 @@
   background: var(--white);
   color: var(--ocean-900);
 }
+
+/* A shorter opening for utility pages (search). */
+.mag-hero.is-short {
+  min-height: min(18rem, 40svh);
+}
