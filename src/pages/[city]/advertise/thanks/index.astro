@@ -47,3 +47,12 @@ const page = { ...NOINDEX_PAGES.advertiseThanks, path: `/${city.id}/advertise/th
   </div>
   <script is:inline src="/js/lead-thanks.js"></script>
 </Base>
+
+<style>
+  /* The outline button sits on the navy hero (transparent in every state): the brand's first y takes the navy-ground accent there, not the button text colour. */
+  :global(.ph-actions .cta.secondary),
+  :global(.ph-actions .cta.secondary:hover),
+  :global(.ph-actions .cta.secondary:focus-visible) {
+    --brand-y: var(--accent-on-navy);
+  }
+</style>
