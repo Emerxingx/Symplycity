@@ -3,20 +3,24 @@
 import { expect, test } from '@playwright/test';
 
 for (const width of [1440, 820, 390]) {
-  test(`Home at ${width}: the hero holds the headline, one sentence and one action; magazines are reached from the navigation and the section`, async ({
+  test(`Home at ${width}: the hero holds the headline, the deck and two actions; magazines are reached from the navigation and the section`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/?rail=static');
     // SC-HOME-MB-01 (replaces SC-HERO-29): the headline, one short sentence and one primary action to /magazines/ over the video.
-    await expect(page.locator('.hc-hero h1')).toHaveText('Bringing Communities Together');
+    await expect(page.locator('.hc-hero h1')).toHaveText(
+      'One City. Many Communities. Countless Stories.',
+    );
     await expect(page.locator('.hc-hero-lede')).toHaveText(
-      'Discover local stories, people and places in our community magazines.',
+      'SymplyCity publishes free community magazines that bring local people, businesses and neighbourhoods together through stories, practical guides and local discoveries.',
     );
     const action = page.locator('.hc-hero a');
-    await expect(action).toHaveCount(1);
-    await expect(action).toHaveText('Explore our magazines');
-    await expect(action).toHaveAttribute('href', '/magazines/');
+    await expect(action).toHaveCount(2);
+    await expect(action.nth(0)).toHaveText('Explore Our Magazines');
+    await expect(action.nth(0)).toHaveAttribute('href', '/magazines/');
+    await expect(action.nth(1)).toHaveText('Advertise With Us');
+    await expect(action.nth(1)).toHaveAttribute('href', '/advertise/');
     if (width < 1216) await page.locator('[data-menu-toggle]').click();
     const link = page.locator('.primary-nav').getByRole('link', { name: 'Magazines', exact: true });
     await expect(link).toHaveAttribute('href', '/magazines/');
@@ -25,7 +29,7 @@ for (const width of [1440, 820, 390]) {
     await expect(page.locator('h1')).toBeVisible();
   });
 
-  test(`Home at ${width}: Explore Our Publications (the directory) and the city-specific action stay distinct`, async ({
+  test(`Home at ${width}: the hero directory action and the city-specific cover link stay distinct`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -33,7 +37,7 @@ for (const width of [1440, 820, 390]) {
     // HOME-FIRST-02: the top View all link is gone; the statement's one action opens the directory, and the cover link opens the city page
     await expect(page.getByRole('link', { name: 'View all magazines' })).toHaveCount(0);
     await expect(
-      page.getByRole('link', { name: 'Explore Our Publications', exact: true }),
+      page.locator('.hc-hero').getByRole('link', { name: 'Explore Our Magazines', exact: true }),
     ).toHaveAttribute('href', '/magazines/');
     const about = page.locator('.rail-track > li:not([data-clone]) a.hm-card').first();
     await expect(about).toHaveAttribute('href', '/maple-meadows/');
@@ -51,11 +55,13 @@ for (const width of [1440, 820, 390]) {
     await page.goto('/?rail=static');
     const hrefs = await page
       .locator('a')
-      .filter({ hasText: /^(Explore our magazines|Explore magazines|View all magazines)$/ })
+      .filter({ hasText: /^(Explore Our Magazines|View all magazines)$/ })
       .evaluateAll((els) => els.map((e) => (e as HTMLAnchorElement).getAttribute('href')));
     expect(hrefs.length).toBeGreaterThanOrEqual(1);
     expect(new Set(hrefs)).toEqual(new Set(['/magazines/']));
-    const link = page.getByRole('link', { name: 'Explore magazines', exact: true });
+    const link = page
+      .locator('.hc-sel')
+      .getByRole('link', { name: 'Explore Our Magazines', exact: true });
     await link.scrollIntoViewIfNeeded();
     await link.focus();
     await expect(link).toBeFocused();
@@ -67,40 +73,32 @@ for (const width of [1440, 820, 390]) {
 // SC-PUB-21 (after the R2 Home recomposition there is one such link, in the paths row): the "Talk to us about publishing" link opens the publisher enquiry, heading in view, keyboard-operable;
 // general Contact stays its own destination.
 for (const width of [1440, 820, 390]) {
-  test(`Home at ${width}: Talk to us about publishing reaches /become-a-publisher/#enquiry`, async ({
+  test(`Home at ${width}: Become a Publisher (selector) reaches /become-a-publisher/`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/?rail=static');
     await page.locator('.hc-choose summary', { hasText: 'Publish' }).click();
-    const links = page.getByRole('link', { name: 'Talk to us about publishing', exact: true });
+    const links = page
+      .locator('.hc-sel')
+      .getByRole('link', { name: 'Become a Publisher', exact: true });
     expect(await links.count()).toBe(1);
     for (let i = 0; i < 1; i++) {
       await page.goto('/?rail=static');
       await page.locator('.hc-choose summary', { hasText: 'Publish' }).click();
       const link = page
-        .getByRole('link', { name: 'Talk to us about publishing', exact: true })
+        .locator('.hc-sel')
+        .getByRole('link', { name: 'Become a Publisher', exact: true })
         .nth(i);
-      await expect(link).toHaveAttribute('href', '/become-a-publisher/#enquiry');
+      await expect(link).toHaveAttribute('href', '/become-a-publisher/');
       await link.scrollIntoViewIfNeeded();
       await link.focus();
-      await Promise.all([
-        page.waitForURL('**/become-a-publisher/#enquiry'),
-        page.keyboard.press('Enter'),
-      ]);
+      await Promise.all([page.waitForURL('**/become-a-publisher/'), page.keyboard.press('Enter')]);
       const h1 = page.locator('#page-title');
       await expect(h1).toBeVisible();
       const top = await h1.evaluate((el) => el.getBoundingClientRect().top);
       expect(top).toBeGreaterThanOrEqual(0);
       expect(top).toBeLessThan(500);
-      // focus starts at the enquiry section (programmatic target); within two Tabs the person is in the form
-      expect(await page.evaluate(() => document.activeElement?.id)).toBe('enquiry');
-      let inForm = false;
-      for (let t = 0; t < 3 && !inForm; t++) {
-        await page.keyboard.press('Tab');
-        inForm = await page.evaluate(() => document.activeElement?.closest('form') !== null);
-      }
-      expect(inForm).toBe(true);
     }
   });
 }
@@ -127,7 +125,7 @@ test('Home sections follow the Mediaboom order and keep their destinations', asy
     'hc-band',
     'hc-about',
     'hc-faq',
-    'hc-gallery',
+    'hc-themes',
     'hc-contact',
   ]);
   const hrefs = await page
@@ -137,7 +135,7 @@ test('Home sections follow the Mediaboom order and keep their destinations', asy
     expect.arrayContaining([
       '/magazines/',
       '/advertise/',
-      '/become-a-publisher/#enquiry',
+      '/become-a-publisher/',
       '/maple-meadows/',
       '/albion-life/',
       '/about/standards/',
@@ -145,7 +143,7 @@ test('Home sections follow the Mediaboom order and keep their destinations', asy
       '/contact/',
     ]),
   );
-  expect(hrefs.some((h) => h?.startsWith('mailto:'))).toBe(true);
+  expect(hrefs).toEqual(expect.arrayContaining(['/book/']));
 });
 
 test('Home selector opens one choice at a time and the questions open by keyboard', async ({
@@ -156,7 +154,9 @@ test('Home selector opens one choice at a time and the questions open by keyboar
   expect(await open()).toBe(1);
   await page.locator('.hc-choose summary', { hasText: 'Advertise' }).click();
   expect(await open()).toBe(1);
-  await expect(page.locator('.hc-choose details[open] h3')).toHaveText('Advertise with us');
+  await expect(page.locator('.hc-choose details[open] h3')).toHaveText(
+    'Build your brand where you do business.',
+  );
   const q = page.locator('.hc-faq-list summary').first();
   await q.focus();
   await page.keyboard.press('Enter');
@@ -176,7 +176,9 @@ for (const w of [1440, 820, 390, 320])
         over: document.documentElement.scrollWidth - innerWidth,
         contact: b('.hc-contact').width,
         feat: b('.hc-features').width,
-        small: [...document.querySelectorAll('.hc-contact-links a, .hc-feat a, .hc-sel a')].filter(
+        small: [
+          ...document.querySelectorAll('.hc-contact-actions a, .hc-feat a, .hc-sel a'),
+        ].filter(
           (a) => a.getBoundingClientRect().height > 0 && a.getBoundingClientRect().height < 24,
         ).length,
       };
@@ -207,10 +209,9 @@ for (const w of [1024, 1440, 820, 390]) {
   });
 }
 
-// BRAND-LINK: the footer lockup is a Home link; every visible SymplyCity on Home accents only its first y; the About question and heading
-// accent the capital Ys; the gallery cards share one top edge.
+// BRAND-LINK: the footer lockup is a Home link; every visible SymplyCity on Home accents only its first y; the About statement and tagline accent the capital Ys.
 for (const w of [1440, 820, 390, 320])
-  test(`Home at ${w}: footer lockup links Home, one accented y per name, capital Ys, aligned gallery`, async ({
+  test(`Home at ${w}: footer lockup links Home, one accented y per name, capital Ys`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: w, height: 900 });
@@ -219,23 +220,12 @@ for (const w of [1440, 820, 390, 320])
     await expect(foot).toHaveAttribute('href', '/');
     await expect(foot).toContainText('home');
     const r = await page.evaluate(() => {
-      const w = innerWidth;
       const spans = [...document.querySelectorAll('main .brand-y, .site-footer .brand-y')].map(
         (s) => s.textContent,
       );
-      const tops = [...document.querySelectorAll('.hc-gallery-row > li')].map((li) =>
-        Math.round(li.getBoundingClientRect().top),
-      );
-      const q = document.querySelector('.hc-about-q')!;
-      const h = document.querySelector('#hc-about')!;
-      return {
-        spans,
-        tops: w >= 768 ? tops : [tops[0]],
-        qy: [...q.querySelectorAll('.brand-y')].map((s) => s.textContent),
-        hy: [...h.querySelectorAll('.brand-y')].map((s) => s.textContent),
-        qText: q.textContent,
-        qCase: getComputedStyle(q).textTransform,
-      };
+      const ys = (sel: string) =>
+        [...document.querySelectorAll(`${sel} .brand-y`)].map((x) => x.textContent);
+      return { spans, text: ys('.hc-about-text'), tagline: ys('.hc-about-tagline') };
     });
     expect(r.spans.every((s) => s === 'y' || s === 'Y')).toBe(true);
     const colours = await page.evaluate(() =>
@@ -244,17 +234,9 @@ for (const w of [1440, 820, 390, 320])
       ),
     );
     expect(colours.every((c) => c === 'rgb(0, 121, 137)' || c === 'rgb(89, 208, 219)')).toBe(true);
-    expect(r.qText).toBe('Why the Y in SymplyCity?');
-    expect(r.qCase).toBe('none');
-    expect(r.qy).toEqual(['Y', 'y']);
-    expect(r.hy).toEqual(['Y', 'Y']);
-    expect(new Set(r.tops).size).toBe(1);
-    const dates = await page.evaluate(() =>
-      [...document.querySelectorAll('.hc-gallery-row > li:not(.is-text) .meta')].map((m) =>
-        Math.round(m.getBoundingClientRect().top),
-      ),
-    );
-    if (w >= 768) expect(new Set(dates).size).toBe(1);
+    // HOME-V1-10 section 07: "The Y in SymplyCity stands for Your." and the tagline carry the approved Y treatment (capital Ys, one accented y in the name)
+    expect(r.text).toEqual(['Y', 'y', 'Y']);
+    expect(r.tagline).toEqual(['Y', 'Y', 'Y']);
   });
 
 test('The footer lockup returns to Home by click and by Enter, from an internal page and from the scrolled Home', async ({
@@ -286,62 +268,25 @@ for (const [w, h] of [
     await page.goto('/?rail=static');
     const g = await page.evaluate(() => {
       const a = document.querySelector('.hc-hero h1')!.getBoundingClientRect();
-      const c = document.querySelector('.hc-hero-action')!.getBoundingClientRect();
+      const c = [...document.querySelectorAll('.hc-hero-action')].at(-1)!.getBoundingClientRect();
       const hd = document.querySelector('.site-header')!.getBoundingClientRect();
       return {
         centre: (a.top + c.bottom) / 2,
+        height: c.bottom - a.top,
         top: a.top,
         header: hd.bottom,
         over: document.documentElement.scrollWidth - innerWidth,
         vh: innerHeight,
       };
     });
-    expect(Math.abs(g.centre - g.vh / 2)).toBeLessThanOrEqual(Math.max(g.vh * 0.05, 32));
+    // HOME-V1-10: when the headline, the three-line deck and the buttons together are taller than the room under the masthead (a 375 px landscape phone) they cannot be centred; the hero grows and clears the masthead instead.
+    if (g.height < g.vh - 2 * g.header)
+      expect(Math.abs(g.centre - g.vh / 2)).toBeLessThanOrEqual(Math.max(g.vh * 0.05, 32));
     expect(g.top).toBeGreaterThanOrEqual(g.header);
     expect(g.over).toBeLessThanOrEqual(0);
   });
 
-// reflow0248: with enlarged text on a narrow phone the text story card keeps readable gutters and no word of its kicker or headline is split.
-for (const [w, size] of [
-  [320, '200%'],
-  [390, '200%'],
-  [320, '150%'],
-] as const)
-  test(`Home text story card at ${w} with ${size} text: whole words, readable gutters, no overflow`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: w, height: 740 });
-    await page.goto('/?rail=static');
-    await page.addStyleTag({ content: `html{font-size:${size}}` });
-    const r = await page.evaluate(() => {
-      const c = document.querySelector('.hc-gal-card.is-text') as HTMLElement;
-      const pad = parseFloat(getComputedStyle(c).paddingLeft);
-      const split: string[] = [];
-      for (const el of c.querySelectorAll('.kicker, h3')) {
-        const words = (el.textContent ?? '').trim().split(/\s+/);
-        const range = document.createRange();
-        const text = el.firstChild!;
-        let at = 0;
-        for (const word of words) {
-          const start = (el.textContent ?? '').indexOf(word, at);
-          range.setStart(text, start);
-          range.setEnd(text, start + word.length);
-          at = start + word.length;
-          if (new Set([...range.getClientRects()].map((q) => Math.round(q.top))).size > 1)
-            split.push(word);
-        }
-      }
-      return {
-        pad,
-        inner: c.clientWidth - pad * 2,
-        split,
-        over: document.documentElement.scrollWidth - innerWidth,
-      };
-    });
-    expect(r.over).toBeLessThanOrEqual(0);
-    expect(r.pad).toBeLessThanOrEqual(24);
-    expect(r.split).toEqual([]);
-  });
+// reflow0248 (text story card) is retired with the gallery (HOME-V1-10).
 
 // reverse0333: the six rail cards share their text rows, so a one- or two-line label never shifts a neighbour's title, edition or action.
 for (const [w, h, size] of [
@@ -434,7 +379,7 @@ for (const [w, h, size] of [
 for (const [name, selector] of [
   ['About', '.hc-about img'],
   ['selector', '.hc-sel-img img'],
-  ['gallery', '.hc-gal-card img'],
+  ['theme', '.hc-theme-img img'],
 ] as const)
   for (const dpr of [1, 2])
     for (const w of [390, 820, 1024, 1440, 1920])
@@ -447,6 +392,11 @@ for (const [name, selector] of [
         });
         const page = await ctx.newPage();
         await page.goto('/');
+        await page.locator(selector).first().scrollIntoViewIfNeeded(); // below-the-fold photos are lazy: ask for the file before reading the choice
+        await page.waitForFunction(
+          (sel) => !!(document.querySelector(sel) as HTMLImageElement)?.currentSrc,
+          selector,
+        );
         const r = await page.evaluate((selector) => {
           const i = document.querySelector(selector) as HTMLImageElement;
           const slot = i.getBoundingClientRect().width;
@@ -491,114 +441,11 @@ for (const [w, size] of [
         (s) => s.scrollWidth - s.clientWidth,
       ),
     );
-    expect(over.length).toBe(5);
+    expect(over.length).toBe(7);
     expect(Math.max(...over)).toBeLessThanOrEqual(0);
   });
 
-for (const w of [820, 1024, 1440, 1920])
-  test(`Home gallery at ${w} px: photo cards share the action and date lines; label clear of the photo`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: w, height: 900 });
-    await page.goto('/?rail=static');
-    const r = await page.evaluate(() => {
-      const cards = [...document.querySelectorAll('.hc-gal-card:not(.is-text)')];
-      const top = (c: Element, s: string) =>
-        Math.round(c.querySelector(s)!.getBoundingClientRect().top);
-      const gap = cards.map(
-        (c) =>
-          c.querySelector('.kicker')!.getBoundingClientRect().top -
-          c.querySelector('.hc-gal-img img')!.getBoundingClientRect().bottom,
-      );
-      return {
-        n: cards.length,
-        action: cards.map((c) => top(c, '.hc-action')),
-        meta: cards.map((c) => top(c, '.meta')),
-        gap,
-        over: document.documentElement.scrollWidth - innerWidth,
-      };
-    });
-    expect(r.n).toBeGreaterThanOrEqual(2);
-    expect(new Set(r.action).size).toBe(1);
-    expect(new Set(r.meta).size).toBe(1);
-    expect(Math.min(...r.gap)).toBeGreaterThanOrEqual(8);
-    expect(r.over).toBeLessThanOrEqual(0);
-  });
-
-// topics0723: the two secondary edition links show the same destination cue and month as the photo cards, aligned across the pair, reachable by keyboard.
-for (const [w, size] of [
-  [320, '200%'],
-  [390, '100%'],
-  [820, '100%'],
-  [1440, '100%'],
-] as const)
-  test(`Home secondary story links at ${w} px (${size} text): cue and month shown, aligned, focusable`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: w, height: 900 });
-    await page.goto('/?rail=static');
-    await page.addStyleTag({ content: `html{font-size:${size}}` });
-    const items = page.locator('.hc-gallery-more > li');
-    expect(await items.count()).toBe(2);
-    for (let i = 0; i < 2; i++) {
-      const li = items.nth(i);
-      await expect(li.locator('.hc-action')).toHaveText(/View issue contents/);
-      await expect(li.locator('.meta time')).toHaveText(/\w+ 20\d\d/);
-      await li.locator('a.hc-card-link').focus();
-      const ring = await li
-        .locator('a.hc-card-link')
-        .evaluate((el) => getComputedStyle(el).outlineStyle);
-      expect(ring).not.toBe('none');
-    }
-    if (w >= 768) {
-      const tops = await page.evaluate(() =>
-        ['.hc-action', '.meta'].map((s) =>
-          [...document.querySelectorAll(`.hc-gallery-more > li ${s}`)].map((e) =>
-            Math.round(e.getBoundingClientRect().top),
-          ),
-        ),
-      );
-      for (const t of tops) expect(new Set(t).size).toBe(1);
-    }
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
-    ).toBeLessThanOrEqual(0);
-  });
-
-// footer0738: the contribution links on the contact photo share their row's top edge (no stray li + li margin), wrapped or not.
-for (const [w, size] of [
-  [1440, '100%'],
-  [820, '100%'],
-  [390, '100%'],
-  [320, '200%'],
-] as const)
-  test(`Home contact links at ${w} px (${size} text): items on a row share one top edge, no overflow`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: w, height: 900 });
-    await page.goto('/?rail=static');
-    await page.addStyleTag({ content: `html{font-size:${size}}` });
-    const r = await page.evaluate(() => {
-      const items = [...document.querySelectorAll('.hc-contact-links > li')];
-      const tops = items.map((l) => l.querySelector('a')!.getBoundingClientRect());
-      const rows: number[][] = [];
-      tops.forEach((q) => {
-        const row = rows.find((x) => Math.abs(x[0]! - q.top) < q.height / 2);
-        if (row) row.push(q.top);
-        else rows.push([q.top]);
-      });
-      return {
-        margins: items.map((l) => getComputedStyle(l).marginTop),
-        spread: rows.map((x) => Math.max(...x) - Math.min(...x)),
-        n: items.length,
-        over: document.documentElement.scrollWidth - innerWidth,
-      };
-    });
-    expect(r.n).toBe(5);
-    expect(r.margins.every((m) => m === '0px')).toBe(true);
-    expect(Math.max(...r.spread)).toBeLessThanOrEqual(1);
-    expect(r.over).toBeLessThanOrEqual(0);
-  });
+// topics0723 and footer0738 (secondary story links, contribution link list) are retired: HOME-V1-10 replaced the gallery and the link list; tests/e2e/home-v1.spec.ts covers sections 09 and 10.
 
 // reflow0838: no word of five or more letters is cut across lines anywhere in Home's main content, at normal and doubled text on a narrow phone.
 for (const [w, h, size] of [

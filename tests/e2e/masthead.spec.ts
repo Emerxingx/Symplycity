@@ -181,7 +181,7 @@ for (const [w, h] of [
     expect(m.seam, 'hero meets the next section').toBeLessThanOrEqual(1);
     expect(m.side, 'full bleed').toBeLessThanOrEqual(0.5);
     expect(m.overflow).toBeLessThanOrEqual(0);
-    expect(m.text.replace(/\s+/g, ' ')).toBe('Bringing Communities Together');
+    expect(m.text.replace(/\s+/g, ' ')).toBe('One City. Many Communities. Countless Stories.');
   });
 
 test('the tagline stays on one line in the masthead from 320 to 1920 and the name carries one accent y and the tagline Ys are plain', async ({

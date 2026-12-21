@@ -33,7 +33,7 @@ const order: Record<Variant, string[]> = {
   c: ['audiences', 'featured', 'publisher', 'advertise', 'magazines', 'stories', 'participate'],
   // SC-EDITORIAL-02-R2 Home: below the rail, one dominant feature, the stories, one slim row of paths (readers, advertisers, publishers)
   // in place of three equal promotion tiles and two callout bands, then the nominate links.
-  d: ['magazines', 'intro', 'split', 'features', 'band', 'about', 'faq', 'gallery', 'contact'],
+  d: ['magazines', 'intro', 'split', 'features', 'band', 'about', 'faq', 'themes', 'contact'],
 };
 
 const monthName = (m: string) =>
@@ -49,9 +49,20 @@ const [lead, ...rest] = home.stories;
 const full = variant !== 'a';
 const mb = home.mb;
 // The last word of the headline is set in italics (SC-HOME-MB-01); the accessible name stays the whole headline.
-const words = hero.heading.split(' ');
-const heroLast = words.length > 1 ? words.pop() : '';
-const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : hero.heading;
+// HOME-V1-10: the closing phrase (hero.emphasis, else the last word) is italic; each sentence of the lead stays together on one line where it fits.
+const emph =
+  hero.emphasis && hero.heading.endsWith(hero.emphasis)
+    ? hero.emphasis
+    : hero.heading.split(' ').length > 1
+      ? hero.heading.split(' ').pop()!
+      : '';
+const heroLead = emph
+  ? hero.heading.slice(0, hero.heading.length - emph.length).trimEnd()
+  : hero.heading;
+const heroSentences = heroLead.split(/(?<=\.)\s+/).filter(Boolean);
+// A heading may break onto lines at a "|" (CMS hint); a space is kept at each break so the accessible name reads as one sentence.
+const lines = (t: string) => t.split('|').map((x) => x.trim());
+const arrow = ' →';
 ---
 
 <div class={`home home-${variant}`}>
@@ -65,8 +76,12 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
     <div class="hc-wrap hc-hero-grid">
       <div class="hc-hero-text">
         <h1 id="hc-h1">
-          {heroLead}
-          {heroLast && <em>{heroLast}</em>}
+          {heroSentences.map((sn) => (
+            <>
+              <span class="hc-sn">{sn}</span>{' '}
+            </>
+          ))}
+          {emph && <em class="hc-sn">{emph}</em>}
         </h1>
         {hero.lede && <p class="hc-hero-lede">{hero.lede}</p>}
         {hero.cta && (
@@ -74,6 +89,14 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
             <TargetLink target={hero.cta.target} class="cta hc-hero-action">
               {hero.cta.label}
             </TargetLink>
+            {hero.cta2 && (
+              <TargetLink
+                target={hero.cta2.target}
+                class="cta secondary hc-hero-action hc-hero-action-2"
+              >
+                {hero.cta2.label}
+              </TargetLink>
+            )}
           </p>
         )}
       </div>
@@ -174,10 +197,18 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
         <section class="hc-section hc-sel" aria-labelledby="hc-sel">
           <div class="hc-wrap hc-sel-grid">
             <div class="hc-sel-copy">
-              <p class="kicker">
-                <BrandY text={mb.split.kicker} />
-              </p>
-              <h2 id="hc-sel">{mb.split.heading}</h2>
+              {mb.split.kicker && (
+                <p class="kicker">
+                  <BrandY text={mb.split.kicker} />
+                </p>
+              )}
+              <h2 id="hc-sel">
+                {lines(mb.split.heading).map((l) => (
+                  <>
+                    <span class="ln">{l}</span>{' '}
+                  </>
+                ))}
+              </h2>
               <p>{mb.split.text}</p>
               <div class="hc-choose">
                 {mb.split.choices.map((c, i) => (
@@ -231,15 +262,18 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
       {key === 'band' && mb && (
         <section class="hc-band" aria-labelledby="hc-band">
           <div class="hc-wrap hc-band-grid">
-            <h2 id="hc-band">{mb.band.heading}</h2>
-            <ul>
-              {mb.band.points.map((p) => (
-                <li>{p}</li>
+            <h2 id="hc-band">
+              {lines(mb.band.heading).map((l) => (
+                <>
+                  <span class="ln">{l}</span>{' '}
+                </>
               ))}
-            </ul>
+            </h2>
+            <p class="hc-band-text">{mb.band.text}</p>
             <p>
               <TargetLink target={mb.band.cta.target} class="link-editorial hc-band-link">
                 {mb.band.cta.label}
+                <span aria-hidden="true">{arrow}</span>
               </TargetLink>
             </p>
           </div>
@@ -260,12 +294,26 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
                 <BrandY text={mb.about.kicker} capitals />
               </p>
               <h2 id="hc-about">
-                <BrandY text={mb.about.heading} capitals />
+                {lines(mb.about.heading).map((l) => (
+                  <>
+                    <span class="ln">
+                      <BrandY text={l} capitals />
+                    </span>{' '}
+                  </>
+                ))}
               </h2>
-              <p>{mb.about.text}</p>
+              <p class="hc-about-text">
+                <BrandY text={mb.about.text} capitals />
+              </p>
+              {mb.about.tagline && (
+                <p class="hc-about-tagline">
+                  <BrandY text={mb.about.tagline} capitals />
+                </p>
+              )}
               <p>
                 <TargetLink target={mb.about.cta.target} class="link-editorial">
                   <BrandY text={mb.about.cta.label} />
+                  <span aria-hidden="true">{arrow}</span>
                 </TargetLink>
               </p>
             </div>
@@ -276,15 +324,80 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
       {key === 'faq' && mb && (
         <section class="hc-section hc-faq" aria-labelledby="hc-faq">
           <div class="hc-wrap hc-faq-grid">
-            <h2 id="hc-faq">{mb.faq.heading}</h2>
+            <div class="hc-faq-head">
+              <h2 id="hc-faq">
+                {lines(mb.faq.heading).map((l) => (
+                  <>
+                    <span class="ln">{l}</span>{' '}
+                  </>
+                ))}
+              </h2>
+              {mb.faq.cta && (
+                <p>
+                  <TargetLink target={mb.faq.cta.target} class="link-editorial">
+                    {mb.faq.cta.label}
+                    <span aria-hidden="true">{arrow}</span>
+                  </TargetLink>
+                </p>
+              )}
+            </div>
             <div class="hc-faq-list">
               {mb.faq.items.map((q) => (
-                <details>
+                <details name="hc-faq">
                   <summary>{q.q}</summary>
                   <p>{q.a}</p>
+                  {q.cta && (
+                    <p>
+                      <TargetLink target={q.cta.target} class="link-editorial">
+                        {q.cta.label}
+                        <span aria-hidden="true">{arrow}</span>
+                      </TargetLink>
+                    </p>
+                  )}
                 </details>
               ))}
             </div>
+          </div>
+        </section>
+      )}
+
+      {key === 'themes' && mb?.themes && (
+        <section class="hc-section hc-themes" aria-labelledby="hc-themes">
+          <div class="hc-wrap">
+            <header class="hc-themes-head">
+              <p class="kicker">{mb.themes.kicker}</p>
+              <h2 id="hc-themes">
+                {lines(mb.themes.heading).map((l) => (
+                  <>
+                    <span class="ln">{l}</span>{' '}
+                  </>
+                ))}
+              </h2>
+              <p>{mb.themes.text}</p>
+            </header>
+            <ul class="hc-themes-row">
+              {mb.themes.cards.map((c) => (
+                <li class:list={['hc-theme', { 'is-text': !c.image }]}>
+                  {c.image && (
+                    <BlockImage
+                      class="hc-theme-img"
+                      image={c.image}
+                      sizes="(width >= 90em) 26.2rem, (width >= 64em) calc((100vw - 8rem) / 3), (width >= 48em) calc((100vw - 5.5rem) / 3), calc(100vw - 2rem)"
+                    />
+                  )}
+                  <div class="hc-theme-body">
+                    <h3>{c.heading}</h3>
+                    <p>{c.text}</p>
+                    <p>
+                      <TargetLink target={c.cta.target} class="link-editorial">
+                        {c.cta.label}
+                        <span aria-hidden="true">{arrow}</span>
+                      </TargetLink>
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       )}
@@ -293,25 +406,26 @@ const heroLead = words.length ? `${words.join(' ')}${heroLast ? ' ' : ''}` : her
         <section class="hc-contact" aria-labelledby="hc-contact">
           <BlockImage eager class="hc-contact-img" image={mb.contact.image} sizes="100vw" />
           <div class="hc-wrap hc-contact-body">
-            <h2 id="hc-contact">{mb.contact.heading}</h2>
+            <h2 id="hc-contact">
+              {lines(mb.contact.heading).map((l) => (
+                <>
+                  <span class="ln">{l}</span>{' '}
+                </>
+              ))}
+            </h2>
             <p class="hc-contact-text">{mb.contact.text}</p>
-            <ul class="hc-contact-links">
-              <li>
-                <a href={mail('Nominate a family')}>Nominate a family</a>
-              </li>
-              <li>
-                <a href={mail('Submit a story')}>Submit a story</a>
-              </li>
-              <li>
-                <a href={mail('Suggest a local business')}>Suggest a local business</a>
-              </li>
-              <li>
-                <a href={book}>Book a call</a>
-              </li>
-              <li>
-                <a href={PAGES.contact.path}>Contact our editorial team</a>
-              </li>
-            </ul>
+            <p class="hc-contact-actions">
+              {mb.contact.cta && (
+                <TargetLink target={mb.contact.cta.target} class="cta">
+                  {mb.contact.cta.label}
+                </TargetLink>
+              )}
+              {mb.contact.cta2 && (
+                <TargetLink target={mb.contact.cta2.target} class="cta secondary hc-contact-book">
+                  {mb.contact.cta2.label}
+                </TargetLink>
+              )}
+            </p>
           </div>
         </section>
       )}

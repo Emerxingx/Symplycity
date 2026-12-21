@@ -1,9 +1,9 @@
 {
   "hero": {
-    "heading": "Bringing Communities Together",
-    "lede": "Discover local stories, people and places in our community magazines.",
+    "heading": "One City. Many Communities. Countless Stories.",
+    "lede": "SymplyCity publishes free community magazines that bring local people, businesses and neighbourhoods together through stories, practical guides and local discoveries.",
     "cta": {
-      "label": "Explore our magazines",
+      "label": "Explore Our Magazines",
       "target": {
         "kind": "internal",
         "path": "/magazines/"
@@ -32,6 +32,14 @@
       },
       "description": "Preview loop: autumn forest and river from the air, the Golden Ears, a market stall and a typewriter",
       "approved": false
+    },
+    "emphasis": "Countless Stories.",
+    "cta2": {
+      "label": "Advertise With Us",
+      "target": {
+        "kind": "internal",
+        "path": "/advertise/"
+      }
     }
   },
   "rail": {
@@ -356,22 +364,21 @@
     }
   },
   "intro": {
-    "heading": "Every community has a story.",
-    "emphasis": "We bring it to life.",
-    "text": "Through beautifully crafted magazines, local journalism and digital storytelling, SymplyCity connects people, places and businesses with the communities they call home.",
+    "heading": "The heart of every city",
+    "emphasis": "is its people.",
+    "text": "SymplyCity celebrates the people, places and local businesses that give every community its character, through stories told in their own words.",
     "cta": {
-      "label": "Explore Our Publications",
+      "label": "Discover SymplyCity",
       "target": {
         "kind": "internal",
-        "path": "/magazines/"
+        "path": "/about/"
       }
     }
   },
   "mb": {
     "split": {
-      "kicker": "SymplyCity",
-      "heading": "A community magazine for every city",
-      "text": "Published by EmerXing Media. Choose where you would like to start.",
+      "heading": "Discover what’s possible|with SymplyCity.",
+      "text": "Whether you're discovering your community, growing your business or bringing a magazine to your city, there’s a place for you here.",
       "image": {
         "src": "original-photos/fraser-river-boats-bridge.jpg",
         "alt": "Boats moored on the Fraser River below a bridge, under a bright sky",
@@ -381,10 +388,10 @@
       "choices": [
         {
           "label": "Read",
-          "heading": "Read local stories",
-          "text": "Every cover and centre story features a local family, person, business or organization, in their own words.",
+          "heading": "Discover the people behind your city.",
+          "text": "Meet the neighbours, explore local places and find practical advice for everyday life.",
           "cta": {
-            "label": "Explore magazines",
+            "label": "Explore Our Magazines",
             "target": {
               "kind": "internal",
               "path": "/magazines/"
@@ -393,10 +400,10 @@
         },
         {
           "label": "Advertise",
-          "heading": "Advertise with us",
-          "text": "Paid content is always labelled. Rates: Ask us.",
+          "heading": "Build your brand where you do business.",
+          "text": "Introduce your business to local readers through community magazines, storytelling and social media.",
           "cta": {
-            "label": "Advertise with us",
+            "label": "Explore Advertising",
             "target": {
               "kind": "internal",
               "path": "/advertise/"
@@ -405,13 +412,13 @@
         },
         {
           "label": "Publish",
-          "heading": "Publish in your city",
-          "text": "A publisher brings the magazine to their own city and works with the local businesses that make a free magazine possible.",
+          "heading": "Become a voice for your community.",
+          "text": "Bring SymplyCity to your city and build relationships with the people and businesses that make it unique.",
           "cta": {
-            "label": "Talk to us about publishing",
+            "label": "Become a Publisher",
             "target": {
               "kind": "internal",
-              "path": "/become-a-publisher/#enquiry"
+              "path": "/become-a-publisher/"
             }
           }
         }
@@ -419,10 +426,10 @@
     },
     "features": [
       {
-        "kicker": "Our city magazine",
-        "heading": "Introducing Maple Meadows",
+        "kicker": "Maple Ridge & Pitt Meadows",
+        "heading": "Maple Meadows",
         "cta": {
-          "label": "Discover Maple Meadows",
+          "label": "Explore the Magazine",
           "target": {
             "kind": "internal",
             "path": "/maple-meadows/"
@@ -436,10 +443,10 @@
         }
       },
       {
-        "kicker": "From the archive",
-        "heading": "Read past editions",
+        "kicker": "Where our story began",
+        "heading": "Albion Life",
         "cta": {
-          "label": "Browse the archive",
+          "label": "Explore Past Editions",
           "target": {
             "kind": "internal",
             "path": "/albion-life/"
@@ -454,15 +461,10 @@
       }
     ],
     "band": {
-      "heading": "Stories before sales",
-      "points": [
-        "Paid content is always labelled.",
-        "Everyone we feature signs a story and photo release.",
-        "Children appear only with a parent’s or guardian’s consent.",
-        "We never print home addresses."
-      ],
+      "heading": "Trust is at the heart|of every story.",
+      "text": "We tell local stories with care, respect the privacy of those we feature, publish with consent and clearly identify paid content.",
       "cta": {
-        "label": "Read our editorial standards",
+        "label": "Our Editorial Standards",
         "target": {
           "kind": "internal",
           "path": "/about/standards/"
@@ -470,11 +472,11 @@
       }
     },
     "about": {
-      "kicker": "Why the Y in SymplyCity?",
-      "heading": "Y for Your.",
-      "text": "It stands for Your. Every issue begins with the people, places and stories that make a city yours.",
+      "kicker": "The story behind our name",
+      "heading": "One letter.|An entire philosophy.",
+      "text": "The Y in SymplyCity stands for Your.",
       "cta": {
-        "label": "About SymplyCity",
+        "label": "Discover Our Story",
         "target": {
           "kind": "internal",
           "path": "/about/"
@@ -485,42 +487,152 @@
         "alt": "A tree-lined park road in autumn, yellow and red leaves, with mountains behind",
         "decorative": false,
         "focus": "centre"
-      }
+      },
+      "tagline": "Your City. Your Community. Your Story."
     },
     "faq": {
-      "heading": "Questions",
+      "heading": "Curious about|SymplyCity?",
       "items": [
         {
-          "q": "How do I nominate a family or a business?",
-          "a": "Use the nomination links below. We contact the person first, before anything is published."
+          "q": "What is SymplyCity?",
+          "a": "SymplyCity is a family of free community magazines published by EmerXing Media, celebrating the people, places and businesses that shape each community and the city."
         },
         {
-          "q": "Does everyone featured agree to it?",
-          "a": "Yes. Everyone we feature signs a story and photo release first. Children appear only with a parent’s or guardian’s consent."
+          "q": "What makes SymplyCity different?",
+          "a": "One city magazine brings multiple communities together through local stories, practical guides and neighbourhood discoveries."
         },
         {
-          "q": "Do you print home addresses?",
-          "a": "Never."
+          "q": "Is SymplyCity free to read?",
+          "a": "Yes. Local businesses support our magazines through advertising, keeping them free for residents."
         },
         {
-          "q": "How much does it cost to advertise?",
-          "a": "Ask us. We go through rates with you on your call."
+          "q": "Where can I find SymplyCity magazines?",
+          "a": "Our publications begin in British Columbia with SymplyCity: Maple Meadows, serving Maple Ridge and Pitt Meadows.",
+          "cta": {
+            "label": "Explore Our Magazines",
+            "target": {
+              "kind": "internal",
+              "path": "/magazines/"
+            }
+          }
         },
         {
-          "q": "Is paid content labelled?",
-          "a": "Yes. Every paid page is labelled, and advertiser-written guides carry a “Partner content” label. Covers and centre stories are told as stories, never as display ads."
+          "q": "How can I share a story or nominate someone?",
+          "a": "Tell us about a person, family, business or community group whose story deserves to be shared.",
+          "cta": {
+            "label": "Suggest a Story",
+            "target": {
+              "kind": "internal",
+              "path": "/contact/"
+            }
+          }
+        },
+        {
+          "q": "How can my business advertise with SymplyCity?",
+          "a": "Connect with our team to explore magazine placements and promotional opportunities for the communities you serve.",
+          "cta": {
+            "label": "Explore Advertising",
+            "target": {
+              "kind": "internal",
+              "path": "/advertise/"
+            }
+          }
+        },
+        {
+          "q": "Can I become a SymplyCity publisher?",
+          "a": "We welcome enquiries from people interested in bringing a SymplyCity magazine to their community.",
+          "cta": {
+            "label": "Become a Publisher",
+            "target": {
+              "kind": "internal",
+              "path": "/become-a-publisher/"
+            }
+          }
         }
-      ]
+      ],
+      "cta": {
+        "label": "View All FAQs",
+        "target": {
+          "kind": "internal",
+          "path": "/faq/"
+        }
+      }
     },
     "contact": {
-      "heading": "Know a family, a business or a story worth telling?",
-      "text": "Start here.",
+      "heading": "Be part of|your city’s story.",
+      "text": "Whether you have a story to share, a business to grow or a community to champion, we’d love to hear from you.",
       "image": {
         "src": "original-photos/pitt-meadows-fields-mountains.jpg",
         "alt": "Autumn fields below snow-dusted mountains in the Pitt Meadows area, with red maples and a low white building",
         "decorative": false,
         "focus": "centre"
+      },
+      "cta": {
+        "label": "Get in Touch",
+        "target": {
+          "kind": "internal",
+          "path": "/contact/"
+        }
+      },
+      "cta2": {
+        "label": "Book a Meeting",
+        "target": {
+          "kind": "internal",
+          "path": "/book/"
+        }
       }
+    },
+    "themes": {
+      "kicker": "The SymplyCity difference",
+      "heading": "The power of|local storytelling.",
+      "text": "Every community has people worth recognising, businesses worth discovering and stories worth sharing.",
+      "cards": [
+        {
+          "heading": "Celebrating Local Heroes",
+          "text": "Recognising the everyday heroes who make a difference in their communities.",
+          "cta": {
+            "label": "Nominate a Local Hero",
+            "target": {
+              "kind": "internal",
+              "path": "/contact/"
+            }
+          },
+          "image": {
+            "src": "stock-preview/stock-alouette-picnic.jpg",
+            "alt": "Illustrative photo: people gathered outdoors by a lake (preview stock, to be replaced)",
+            "decorative": false,
+            "focus": "centre"
+          }
+        },
+        {
+          "heading": "Building Local Brands",
+          "text": "Helping local businesses become known, recognised and trusted by the people they serve.",
+          "cta": {
+            "label": "Explore Advertising",
+            "target": {
+              "kind": "internal",
+              "path": "/advertise/"
+            }
+          },
+          "image": {
+            "src": "stock-preview/stock-market-produce.jpg",
+            "alt": "Illustrative photo: a market stall with fresh produce (preview stock, to be replaced)",
+            "decorative": false,
+            "focus": "centre"
+          }
+        },
+        {
+          "heading": "Connecting Communities",
+          "text": "Bringing people, businesses and organisations together through meaningful stories.",
+          "cta": {
+            "label": "Discover Our Mission",
+            "target": {
+              "kind": "internal",
+              "path": "/mission-and-vision/"
+            }
+          }
+        }
+      ]
     }
   }
 }

@@ -310,14 +310,20 @@ export const homeCollection = () => ({
           widget: 'object',
           fields: [
             str('heading', 'Headline', {
-              hint: '60 characters or fewer. Used exactly as written, for example Bringing Communities Together. The last word is set in italics.',
+              hint: '60 characters or fewer, used exactly as written, for example One City. Many Communities. Countless Stories.',
             }),
             opt(
+              str('emphasis', 'Closing phrase set in italics', {
+                hint: 'The last words of the headline, for example Countless Stories.',
+              }),
+            ),
+            opt(
               str('lede', 'One short sentence under the headline', {
-                hint: '120 characters or fewer',
+                hint: '200 characters or fewer',
               }),
             ),
             opt(cta('cta', 'Primary action')),
+            opt(cta('cta2', 'Second action')),
             homeImage('image', 'Desktop photo (16:9, at least 1920 px wide)'),
             opt(homeImage('image_mobile', 'Phone photo (4:5, at least 1080 x 1350)')),
             {
@@ -443,8 +449,10 @@ export const homeCollection = () => ({
               label: 'Read, Advertise, Publish selector',
               widget: 'object',
               fields: [
-                str('kicker', 'Label'),
-                str('heading', 'Heading'),
+                opt(str('kicker', 'Label (optional)')),
+                str('heading', 'Heading', {
+                  hint: 'Type | where the heading breaks onto a new line.',
+                }),
                 str('text', 'Text'),
                 homeImage('image', 'Photo (4:3)'),
                 {
@@ -480,13 +488,10 @@ export const homeCollection = () => ({
               label: 'Standards band',
               widget: 'object',
               fields: [
-                str('heading', 'Heading'),
-                {
-                  name: 'points',
-                  label: 'Points (approved wording only)',
-                  widget: 'list',
-                  field: str('point', 'Point'),
-                },
+                str('heading', 'Heading', {
+                  hint: 'Type | where the heading breaks onto a new line.',
+                }),
+                str('text', 'Statement (approved wording only)'),
                 cta('cta', 'Link'),
               ],
             },
@@ -496,8 +501,11 @@ export const homeCollection = () => ({
               widget: 'object',
               fields: [
                 str('kicker', 'Label'),
-                str('heading', 'Heading'),
+                str('heading', 'Heading', {
+                  hint: 'Type | where the heading breaks onto a new line.',
+                }),
                 str('text', 'Text'),
+                opt(str('tagline', 'Signature line')),
                 cta('cta', 'Link'),
                 homeImage('image', 'Photo'),
               ],
@@ -512,15 +520,54 @@ export const homeCollection = () => ({
                   name: 'items',
                   label: 'Questions',
                   widget: 'list',
-                  fields: [str('q', 'Question'), str('a', 'Answer')],
+                  fields: [
+                    str('q', 'Question'),
+                    str('a', 'Answer'),
+                    opt(cta('cta', 'Link inside the answer')),
+                  ],
                 },
+                opt(cta('cta', 'View all link')),
               ],
             },
             {
               name: 'contact',
               label: 'Contact invitation',
               widget: 'object',
-              fields: [str('heading', 'Heading'), str('text', 'Text'), homeImage('image', 'Photo')],
+              fields: [
+                str('heading', 'Heading', {
+                  hint: 'Type | where the heading breaks onto a new line.',
+                }),
+                str('text', 'Text'),
+                homeImage('image', 'Photo'),
+                opt(cta('cta', 'Primary button')),
+                opt(cta('cta2', 'Second button')),
+              ],
+            },
+            {
+              name: 'themes',
+              label: 'Storytelling themes (two photo cards, then a text card)',
+              widget: 'object',
+              required: false,
+              fields: [
+                str('kicker', 'Label'),
+                str('heading', 'Heading', {
+                  hint: 'Type | where the heading breaks onto a new line.',
+                }),
+                str('text', 'Text'),
+                {
+                  name: 'cards',
+                  label: 'Three cards',
+                  widget: 'list',
+                  min: 3,
+                  max: 3,
+                  fields: [
+                    str('heading', 'Heading'),
+                    str('text', 'Text'),
+                    cta('cta', 'Link'),
+                    opt(homeImage('image', 'Photo (leave empty for the navy text card)')),
+                  ],
+                },
+              ],
             },
           ],
         },

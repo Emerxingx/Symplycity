@@ -45,6 +45,6 @@ export default defineConfig({
     url: `${OWN_ORIGIN}/`,
     // Never reuse: a stray server on the port would answer instead of this build.
     reuseExistingServer: false,
-    timeout: 60_000,
+    timeout: Number(process.env.PW_SERVER_TIMEOUT_MS ?? 60_000), // raise on a loaded machine (the preview can take 90 s to come up)
   },
 });

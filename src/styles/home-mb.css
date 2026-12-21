@@ -219,12 +219,21 @@
 
 .hc-contact-body {
   position: relative;
+  z-index: 2;
   display: grid;
   align-content: center;
   justify-items: start;
   gap: var(--space-3);
   width: 100%;
   padding-block: var(--space-8);
+}
+
+/* The scrim spans the whole section, not just the centred column, so no unshaded strip shows at the page edges. */
+.hc-contact::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
   background: linear-gradient(
     to right,
     color-mix(in srgb, var(--ocean-900) 88%, transparent),
@@ -706,4 +715,195 @@ a.hm-card:hover .hm-title {
 .home-d .hc-intro a.hc-intro-link:hover {
   background: var(--aqua-100);
   color: var(--ocean-900);
+}
+
+/* HOME-V1-10: approved homepage composition (Home only). */
+
+/* Line breaks marked with "|" in the CMS: each part is its own line, a space is kept between them for the accessible name. */
+.home-d .ln {
+  display: block;
+}
+
+/* 01 Hero: the three sentences keep together where they fit, the last is italic; two actions, stacked on phones. */
+.home-d .hc-hero h1 .hc-sn {
+  display: inline-block;
+}
+
+.home-d .hc-hero h1 em.hc-sn {
+  font-style: italic;
+}
+
+.home-d .hc-hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: center;
+}
+
+.home-d .hc-hero-cta a.hc-hero-action-2 {
+  border: 2px solid var(--white);
+  background: transparent;
+  color: var(--white);
+}
+
+.home-d .hc-hero-cta a.hc-hero-action-2:hover {
+  background: var(--white);
+  color: var(--ocean-900);
+}
+
+@media (width < 30em) {
+  .home-d .hc-hero-cta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .home-d .hc-hero-cta a.hc-hero-action {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* 06 Standards band: heading, statement and link side by side on wide screens. */
+.hc-band .hc-band-text {
+  max-width: 36rem;
+}
+
+/* 07 About: the signature line under the explanation. */
+.hc-about-tagline {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-h3);
+  font-style: italic;
+}
+
+/* 08 Questions: heading and "View All FAQs" in the left column; one open answer at a time. */
+.hc-faq .hc-faq-head p {
+  margin: var(--space-3) 0 0;
+}
+
+/* 09 Three permanent themes: two photographic cards, then a navy text card. */
+.hc-themes-head {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 40rem;
+  margin-bottom: var(--space-5);
+}
+
+.hc-themes .hc-themes-head h2,
+.hc-themes .hc-themes-head p {
+  margin: 0;
+}
+
+.hc-themes-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4) var(--gutter);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hc-theme {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+}
+
+.hc-theme-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-panel);
+  object-fit: cover;
+}
+
+.hc-themes .hc-theme h3,
+.hc-themes .hc-theme p {
+  margin: 0;
+}
+
+.hc-theme-body {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.hc-theme.is-text {
+  align-content: center;
+  padding: min(var(--space-5), 4vw);
+  overflow-wrap: break-word;
+  hyphens: auto;
+  border-radius: var(--radius-panel);
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+.hc-theme.is-text h3,
+.hc-theme.is-text p {
+  color: var(--white);
+}
+
+.hc-theme.is-text .link-editorial {
+  color: var(--accent-on-navy);
+}
+
+@media (width >= 48em) {
+  .hc-themes-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* 10 Closing invitation: a solid and an outlined button, stacked on phones. */
+.hc-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+}
+
+.hc-contact-actions a.hc-contact-book {
+  border: 2px solid var(--white);
+  background: transparent;
+  color: var(--white);
+}
+
+.hc-contact-actions a.hc-contact-book:hover {
+  background: var(--white);
+  color: var(--ocean-900);
+}
+
+@media (width < 30em) {
+  .hc-contact-actions {
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .hc-contact-actions a {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+.hc-contact-actions a.cta:not(.secondary) {
+  background: var(--aqua-400);
+  color: var(--ocean-900);
+}
+
+.hc-contact-actions a.cta:not(.secondary):hover {
+  background: var(--aqua-100);
+  color: var(--ocean-900);
+}
+
+/* Headings that carry the long brand word are capped by their column (as the page titles are), so the word never breaks at 320 px with doubled text. */
+.hc-sel-copy,
+.hc-faq-head {
+  container-type: inline-size;
+}
+
+.hc-sel .hc-sel-copy h2,
+.hc-faq .hc-faq-head h2 {
+  font-size: min(var(--text-h2), 15cqw);
 }

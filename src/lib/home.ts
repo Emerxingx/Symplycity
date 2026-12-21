@@ -20,8 +20,12 @@ export const homeSchema = z
         /** The only text over the video (owner directive SC-HERO-29): one headline, nothing else. */
         heading: text(60),
         /** SC-HOME-MB-01: one short sentence and one primary action under the headline. */
-        lede: text(120).optional(),
+        lede: text(200).optional(),
         cta: ctaSchema.optional(),
+        /** HOME-V1-10: the second, contrasting action beside the primary one. */
+        cta2: ctaSchema.optional(),
+        /** The closing phrase of the headline that is set in italics (it must end the heading). */
+        emphasis: text(60).optional(),
         image: imageSchema,
         image_mobile: imageSchema.optional(),
         video: z
@@ -117,7 +121,7 @@ export const homeSchema = z
       .object({
         split: z
           .object({
-            kicker: text(30),
+            kicker: text(30).optional(),
             heading: text(80),
             text: text(200),
             image: imageSchema,
@@ -137,14 +141,14 @@ export const homeSchema = z
               .strict(),
           )
           .length(2),
-        band: z
-          .object({ heading: text(60), points: z.array(text(120)).min(2).max(6), cta: ctaSchema })
-          .strict(),
+        band: z.object({ heading: text(60), text: text(220), cta: ctaSchema }).strict(),
         about: z
           .object({
             kicker: text(40),
             heading: text(60),
             text: text(260),
+            /** HOME-V1-10: the signature line under the explanation. */
+            tagline: text(60).optional(),
             cta: ctaSchema,
             image: imageSchema,
           })
@@ -153,12 +157,52 @@ export const homeSchema = z
           .object({
             heading: text(40),
             items: z
-              .array(z.object({ q: text(120), a: text(400) }).strict())
+              .array(
+                z
+                  .object({
+                    q: text(120),
+                    a: text(400),
+                    /** An internal link inside the expanded answer. */
+                    cta: ctaSchema.optional(),
+                  })
+                  .strict(),
+              )
               .min(3)
               .max(8),
+            /** "View All FAQs" beside the questions. */
+            cta: ctaSchema.optional(),
           })
           .strict(),
-        contact: z.object({ heading: text(60), text: text(160), image: imageSchema }).strict(),
+        /** HOME-V1-10 section 09: three permanent themes (two photographic cards, then a text card). */
+        themes: z
+          .object({
+            kicker: text(40),
+            heading: text(60),
+            text: text(200),
+            cards: z
+              .array(
+                z
+                  .object({
+                    heading: text(40),
+                    text: text(160),
+                    cta: ctaSchema,
+                    image: imageSchema.optional(),
+                  })
+                  .strict(),
+              )
+              .length(3),
+          })
+          .strict()
+          .optional(),
+        contact: z
+          .object({
+            heading: text(60),
+            text: text(200),
+            image: imageSchema,
+            cta: ctaSchema.optional(),
+            cta2: ctaSchema.optional(),
+          })
+          .strict(),
       })
       .strict()
       .optional(),
@@ -233,6 +277,7 @@ const used: string[] = [
   home.hero.image.src,
   home.hero.image_mobile?.src,
   home.hero.video?.poster.src,
+  ...(home.mb?.themes?.cards.flatMap((c) => (c.image ? [c.image.src] : [])) ?? []),
   ...home.rail.editions.flatMap((e) => (e.cover ? [e.cover.src] : [])),
   ...home.panels.map((p) => p.image.src),
   home.featured.image.src,
