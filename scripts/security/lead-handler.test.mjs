@@ -153,7 +153,11 @@ const freePort = () =>
   });
 
 /** Starts the handler under `php -S` in its own temp tree; returns helpers. */
-async function startHandler(table, rateLimit = 5, { salt = 'test-salt-0123456789' } = {}) {
+async function startHandler(
+  table,
+  rateLimit = 5,
+  { salt = 'test-salt-0123456789', brokenMail = false } = {},
+) {
   const root = mkdtempSync(join(tmpdir(), 'lead-'));
   const web = join(root, 'web');
   const priv = join(root, 'private');
@@ -163,7 +167,8 @@ async function startHandler(table, rateLimit = 5, { salt = 'test-salt-0123456789
   for (const f of ['lead.php', '_lead_lib.php'])
     copyFileSync(join(REPO, 'public', 'api', f), join(web, 'api', f));
   writeFileSync(join(web, 'api', '_routes.php'), routesPhp(table));
-  const spool = join(root, 'mail.jsonl');
+  // brokenMail: the spool path is a directory, so the spooled mail write fails exactly like a refused mail() would.
+  const spool = brokenMail ? root : join(root, 'mail.jsonl');
   const port = await freePort();
   const child = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', web], {
     env: {
@@ -507,5 +512,116 @@ describe('lead.php limits', { skip }, () => {
     const r = await h.post(lead());
     assert.equal(r.status, 303);
     assert.equal(h.mails().length, 5); // 1 + 1 (dupe dropped) + 3 (the 4th is over the limit) = 5
+  });
+});
+
+// SC-1600-1358 / 1413: the lead_ok cookie. It echoes the random per-submission token the form posts ("sub"), and ONLY when the lead was STORED. Never on
+// throttled or duplicate answers, the honeypot, validation errors, or a lead that was mailed but not stored. Needs php; fails in CI, skips locally.
+describe('lead.php lead_ok cookie', { skip }, () => {
+  const TOKEN = 'a1b2c3d4e5f60718293a4b5c';
+  const cookie = (r) => r.headers.getSetCookie().filter((c) => c.startsWith('lead_ok='));
+  const tbl = () => overlapTable('production');
+
+  test('a stored lead echoes this submission token, SameSite=Lax, about two minutes, and nothing else', async () => {
+    const h = await startHandler(tbl(), 100);
+    try {
+      const r = await h.post(lead({ sub: TOKEN }));
+      assert.equal(r.status, 303);
+      const c = cookie(r);
+      assert.equal(c.length, 1);
+      assert.match(c[0], new RegExp(`^lead_ok=${TOKEN};`));
+      assert.match(c[0], /SameSite=Lax/i);
+      assert.match(c[0], /Path=\//);
+      assert.doesNotMatch(c[0], /HttpOnly/i); // the thanks page reads it
+      assert.doesNotMatch(c[0], /qa@example\.com|QA Test|604/); // no personal data
+      assert.equal(h.leads().length, 1);
+    } finally {
+      h.stop();
+    }
+  });
+  test('no token, or a badly shaped one, sets no cookie (the lead is still stored)', async () => {
+    const h = await startHandler(tbl(), 100);
+    try {
+      for (const sub of [
+        undefined,
+        '',
+        '1',
+        'ZZZZZZZZZZZZZZZZZZZZZZZZ',
+        TOKEN.toUpperCase(),
+        'a'.repeat(33),
+      ]) {
+        const r = await h.post(lead(sub === undefined ? {} : { sub }));
+        assert.equal(r.status, 303);
+        assert.deepEqual(cookie(r), [], String(sub));
+      }
+      assert.equal(h.leads().length, 6);
+    } finally {
+      h.stop();
+    }
+  });
+  test('the honeypot and validation errors set no cookie', async () => {
+    const h = await startHandler(tbl(), 100);
+    try {
+      assert.deepEqual(
+        cookie(await h.post(lead({ sub: TOKEN, company_website: 'http://spam.example' }))),
+        [],
+      );
+      const bad = await h.post(lead({ sub: TOKEN, email: 'not-an-email' }));
+      assert.match(bad.headers.get('location'), /errors=/);
+      assert.deepEqual(cookie(bad), []);
+      assert.equal(h.leads().length, 0);
+    } finally {
+      h.stop();
+    }
+  });
+  test('a duplicate and an over-the-limit lead are answered like a success but set no cookie', async () => {
+    const h = await startHandler(tbl(), 2);
+    try {
+      const same = lead({ sub: TOKEN });
+      assert.equal(cookie(await h.post(same)).length, 1); // stored
+      assert.deepEqual(cookie(await h.post({ ...same, sub: 'b'.repeat(24) })), []); // duplicate
+      assert.equal(cookie(await h.post(lead({ sub: 'c'.repeat(24) }))).length, 1); // 2nd, still within the limit
+      assert.deepEqual(cookie(await h.post(lead({ sub: 'd'.repeat(24) }))), []); // over the limit: nothing stored
+      assert.equal(h.leads().length, 2);
+      assert.equal(h.mails().length, 2);
+    } finally {
+      h.stop();
+    }
+  });
+  test('storage works but mail fails: the lead is stored, so the cookie is set', async () => {
+    const h = await startHandler(tbl(), 100, { brokenMail: true });
+    try {
+      const r = await h.post(lead({ sub: TOKEN }));
+      assert.equal(r.status, 303);
+      assert.match(r.headers.get('location'), /advertise\/thanks\/$/);
+      assert.equal(cookie(r).length, 1);
+      assert.equal(h.leads().length, 1);
+    } finally {
+      h.stop();
+    }
+  });
+  test('mail works but storage fails: no cookie, so the visitor keeps the draft', async () => {
+    const h = await startHandler(tbl(), 100);
+    try {
+      writeFileSync(join(h.priv, 'leads'), 'a file where the leads folder should be');
+      const r = await h.post(lead({ sub: TOKEN }));
+      assert.equal(r.status, 303);
+      assert.equal(h.mails().length, 1);
+      assert.equal(h.leads().length, 0);
+      assert.deepEqual(cookie(r), []);
+    } finally {
+      h.stop();
+    }
+  });
+  test('neither storage nor mail works: the form shows the error card and no cookie is set', async () => {
+    const h = await startHandler(tbl(), 100, { brokenMail: true });
+    try {
+      writeFileSync(join(h.priv, 'leads'), 'a file where the leads folder should be');
+      const r = await h.post(lead({ sub: TOKEN }));
+      assert.match(r.headers.get('location'), /errors=send/);
+      assert.deepEqual(cookie(r), []);
+    } finally {
+      h.stop();
+    }
   });
 });

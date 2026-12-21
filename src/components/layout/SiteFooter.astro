@@ -188,6 +188,41 @@ const place = site.contact.mailingAddress
     --brand-y: var(--accent-on-light);
   }
 
+  /* The Home footer is navy on EVERY page that renders it (Home, Magazines, Communities, publisher, Mission, FAQ, enquiry results), not only where
+     .home-d is present: the same re-pointed tokens as home-mb.css section 10, keyed on this component's own is-home class. */
+  :global(.site-footer.is-home) {
+    --color-bg: var(--ocean-900);
+    --color-bg-alt: var(--ocean-900);
+    --color-text: var(--white);
+    --color-heading: var(--white);
+    --color-text-muted: color-mix(in srgb, var(--white) 82%, transparent);
+    --color-rule: color-mix(in srgb, var(--white) 24%, transparent);
+    --color-link-hover: var(--aqua-100);
+    --color-focus: var(--white);
+    --lockup-ink: var(--white);
+    --lockup-accent: var(--accent-on-navy);
+    --brand-y: var(--accent-on-navy);
+
+    background: var(--ocean-900);
+    color: var(--white);
+  }
+
+  :global(.site-footer.is-home .seal-light) {
+    display: none;
+  }
+
+  :global(.site-footer.is-home .seal-dark) {
+    display: block;
+  }
+
+  :global(.site-footer.is-home .follow a) {
+    color: var(--white);
+  }
+
+  :global(.site-footer.is-home .follow a:hover) {
+    color: var(--aqua-100);
+  }
+
   .cta-band {
     border-top: 1px solid var(--color-rule);
   }
