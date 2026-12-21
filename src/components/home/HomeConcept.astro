@@ -190,7 +190,9 @@ const arrow = ' →';
             </p>
             <p>
               <TargetLink target={home.intro.cta.target} class="cta hc-intro-link">
-                {home.intro.cta.label}
+                <span class="hc-nm">
+                  <BrandY text={home.intro.cta.label} />
+                </span>
               </TargetLink>
             </p>
           </div>
@@ -328,7 +330,9 @@ const arrow = ' →';
               )}
               <p>
                 <TargetLink target={mb.about.cta.target} class="link-editorial">
-                  <BrandY text={mb.about.cta.label} />
+                  <span class="hc-nm">
+                    <BrandY text={mb.about.cta.label} />
+                  </span>
                   <span aria-hidden="true">{arrow}</span>
                 </TargetLink>
               </p>
@@ -363,7 +367,9 @@ const arrow = ' →';
               {mb.faq.items.map((q) => (
                 <details name="hc-faq">
                   <summary>
-                    <BrandY text={q.q} capitals />
+                    <span class="hc-nm">
+                      <BrandY text={q.q} capitals />
+                    </span>
                   </summary>
                   <p>
                     <BrandY text={q.a} />
@@ -387,7 +393,9 @@ const arrow = ' →';
         <section class="hc-section hc-themes" aria-labelledby="hc-themes">
           <div class="hc-wrap">
             <header class="hc-themes-head">
-              <p class="kicker">{mb.themes.kicker}</p>
+              <p class="kicker">
+                <BrandY text={mb.themes.kicker} />
+              </p>
               <h2 id="hc-themes">
                 {lines(mb.themes.heading).map((l) => (
                   <>

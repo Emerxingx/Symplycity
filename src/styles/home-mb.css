@@ -61,6 +61,15 @@
   content: '\2212';
 }
 
+.hc-nm {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.hc-faq-list summary .hc-nm {
+  flex: 1 1 0;
+}
+
 .hc-faq-list summary {
   gap: var(--space-1);
   padding-inline-end: var(
@@ -192,7 +201,9 @@
 }
 
 .hc-faq-list details p {
+  min-inline-size: 0;
   margin: 0 0 var(--space-4);
+  overflow-wrap: anywhere;
 }
 
 /* 09 Cinematic contact invitation straight into the dark footer. */

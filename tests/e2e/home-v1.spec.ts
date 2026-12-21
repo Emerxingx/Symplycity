@@ -219,3 +219,56 @@ for (const w of [1440, 820, 390, 320])
       0,
     );
   });
+
+// HOME-FAQ-0355 / HOME-0433-REFLOW: a question is one wrapping text child (the brand letters never become separate flex items), the toggle stays
+// visible, and the last answer open at doubled text never widens the page.
+for (const [w, size] of [
+  [1440, '16px'],
+  [820, '16px'],
+  [390, '16px'],
+  [320, '16px'],
+  [320, '32px'],
+] as const)
+  test(`Home FAQ at ${w} px (${size} root): whole question text, open answers inside the page`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: w, height: 740 });
+    await page.goto('/?rail=static');
+    await page.addStyleTag({ content: `html{font-size:${size}}` });
+    const qs = page.locator('.hc-faq-list details');
+    const n = await qs.count();
+    for (const i of [0, 1, n - 1]) {
+      await qs.nth(i).locator('summary').click();
+      const g = await qs.nth(i).evaluate((d) => {
+        const s = d.querySelector('summary')!;
+        const kids = [...s.children].map((c) => c.className);
+        const r = s.getBoundingClientRect();
+        const t = s.querySelector('.hc-nm')!.getBoundingClientRect();
+        return {
+          kids,
+          textRight: t.right,
+          summaryRight: r.right,
+          over: document.documentElement.scrollWidth - innerWidth,
+          ys: s.querySelectorAll('.brand-y').length,
+        };
+      });
+      expect(g.kids, 'one text child').toEqual(['hc-nm']);
+      expect(g.textRight).toBeLessThanOrEqual(g.summaryRight + 0.5);
+      expect(g.over).toBeLessThanOrEqual(0);
+    }
+    // every visible plain "SymplyCity" in the main content carries its first-y accent
+    const plain = await page.evaluate(() => {
+      const out: string[] = [];
+      const w = document.createTreeWalker(document.querySelector('main')!, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        const el = n.parentElement!;
+        if (
+          /SymplyCity/.test(n.textContent ?? '') &&
+          !el.closest('script,style,[hidden],[aria-hidden="true"]')
+        )
+          out.push(`${el.tagName}.${el.className}: ${n.textContent!.trim().slice(0, 50)}`);
+      }
+      return out;
+    });
+    expect(plain, 'plain unaccented brand names').toEqual([]);
+  });
