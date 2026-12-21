@@ -1,0 +1,28 @@
+# Round 1 conflicts and orchestrator's leans (for the PM and QA/Reviewer)
+
+Round-1 files: /home/claude/symplycity-plan/round1/{researcher,architect,security,growth,seo}.md
+
+Facts verified in round 1 that change the baseline:
+- Netlify team is on the **Free** plan (not nf_team_dev); password protection is Pro-only; Free pauses all 5 projects when credits run out. Upgrade to Pro ($20/mo).
+- GitHub repo Emerxingx/Symplycity is **private and user-owned**: no branch protection without GitHub Pro ($4/mo); no CodeQL or GitHub secret scanning on any personal plan.
+- Connected Calendly is calendly.com/tyagi-avinash with one active event "Advertiser conversation" (phone, description says "Hometown Expert"). Neither published link (calendly.com/emerxing, calendly.com/emerxingmedia/30min) is on that account.
+- Connected PandaDoc has **no templates** (no Founders' agreement, no release templates).
+- maplemeadows.emerxingmedia.com is printed on launch material and **dead**.
+- symplycity.com is not live; the registrar is unknown.
+
+| # | Conflict | Positions | Orchestrator's lean (PM may overturn with reasons) |
+|---|---|---|---|
+| C1 | Where the security gate runs vs Avi's step order | Security: static checks must run before any deploy because a preview is on the internet (reorder). Architect: local security at step 3, CI security on the PR, deployed probes at step 5. | No reorder of Avi's steps. Security runs twice: static checks inside step 3 (before anything is deployed) and live-site probes at step 5. |
+| C2 | e2e utwebqdev: separate Netlify project vs branch deploy of the production project | Security: separate project `symplycity-e2e`, own secrets, test keys only, synthetic data only. Architect: branch deploy `utwebqdev` of the same project, at utwebqdev.symplycity.com, production-like content. | Same project as a branch deploy (tests the exact production config; no config drift), with Security's conditions: env vars scoped to the `utwebqdev` branch context holding test keys only; form submissions flagged and dropped; password plus an edge Basic-Auth guard for automation; noindex. Fall back to a separate project if context scoping or branch-deploy password protection fails verification in the Netlify setup task. "Synthetic data only" applies to form data and keys, not to page content that already has signed releases. |
+| C3 | CMS admin location | Security: own origin cms.symplycity.com (the git CMS keeps a repo-write token in browser storage; an XSS bug on any public page could steal it). Architect: /admin on the site. | Own origin: a tiny separate Netlify project at cms.symplycity.com. Cheap, removes a real risk. |
+| C4 | Spam fallback | Architect: Netlify's reCAPTCHA 2 per form if spam gets through. Security: never reCAPTCHA; Cloudflare Turnstile verified server-side if needed. | Security's: no reCAPTCHA. |
+| C5 | Photo uploads on the nomination form | Architect: allowed when the submitter is the subject, EXIF stripped in the browser. Security and Growth: no uploads on public forms in phase 1; photos after the release, via a private channel. | No uploads in phase 1. |
+| C6 | Paid labels | Brief/Growth/SEO: "Partner content" (advertiser-written), SEO "Sponsored feature" (paid package we write). Security: "Paid partner content" (plain "Partner content" is ambiguous) and "Paid feature" visible on paid covers even when told as a story. | Avi decision with a recommendation for "Paid partner content" and "Paid feature", pending counsel; the label is one component, so wording is a one-line change. |
+| C7 | Root vs city-scoped campaign URLs | Growth: /founders, /book, /nominate at root. SEO: /{title}/advertise/, /{title}/nominate/. | Settled: city-scoped canonical pages; root short paths are registered vanity 301s; /book/ is series-level. |
+| C8 | Directory scope | SEO: free basic listings plus paid prominence (helps SEO and residents). Growth: "Meet the Founders" becomes the directory (advertisers only). Brief: directory listings are a paid Annual City Edition product. | Avi decision. |
+| C9 | QR counting | Architect: Edge Function logs scans to Netlify Blobs (no IP) and 302s; static _redirects fallback. Security: static reviewed map; counting via landing-page analytics; a counting function acceptable only if reviewed, no query-string destinations, append-only registry. | Architect's edge function under Security's constraints (allow-list, append-only registry, no query-string destinations, rate limit, endpoint inventory, weekly destination check). |
+| C10 | CSP delivery | Security: HTTP header from host config, external scripts. Architect mentioned Astro 6 stable CSP. | Header (Security). |
+| C11 | Calendly embed | Security: plain iframe, no widget.js, origin-checked message listener. Growth/Architect: inline embed with UTM pass-through and calendly.event_scheduled events. | Plain iframe with UTM query params and an origin-checked postMessage listener; verify Calendly posts events to an iframe without widget.js. |
+| C12 | Required approvals | Security: none while Avi is sole maintainer. Architect: bot account for agents so Avi can approve agent PRs; CODEOWNERS. | Architect's bot account: agent PRs need Avi's approval; Avi's own PRs use a documented admin bypass. |
+| C13 | Edition model and rates | Quarterly 6,000+ (Nov brief, prototype, rate card) vs monthly rotating (Dec 13 vision brief). | Avi decision B1, needed by Dec 21; the site keeps cadence and rates as data. |
+| C14 | Name style | Vision brief: SYMPLY CITY (two words). Dec 13 launch kit, prototype, Growth: SYMPLYCITY logo / SymplyCity text. | Avi decision B5, needed by Dec 21; one config value. |
