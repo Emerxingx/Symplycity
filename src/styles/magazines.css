@@ -119,6 +119,7 @@
   text-align: center;
 }
 
+.mag-cta .kicker,
 .mag-cta h2,
 .mag-cta p {
   color: var(--white);
