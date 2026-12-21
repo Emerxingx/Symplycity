@@ -32,7 +32,14 @@ const isStatic = mode === 'static';
 const drift = isStatic && rail.editions.length >= 6;
 ---
 
-<section class:list={['hc-section', 'hc-magazines', { 'is-hm': home }]} aria-labelledby="hc-mag">
+<section
+  class:list={[
+    'hc-section',
+    'hc-magazines',
+    { 'is-hm': home, 'is-pair': home && rail.editions.length <= 2 },
+  ]}
+  aria-labelledby="hc-mag"
+>
   <div class={home ? 'hm-wrap' : 'hc-wrap'}>
     <div class="rail-head">
       <h2 id="hc-mag" class:list={{ 'visually-hidden': home }}>

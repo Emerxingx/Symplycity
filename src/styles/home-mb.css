@@ -660,6 +660,19 @@ body:has(.home-d) .site-footer .follow a:hover {
   text-align: start;
 }
 
+/* HOME-0922-PAIR: two covers are shown at the normal rail cover size, centred as a group (never stretched to fill the strip). */
+.hc-magazines.is-hm.is-pair .rail .rail-track {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-5) var(--hm-gap);
+}
+
+.hc-magazines.is-hm.is-pair .rail .issue {
+  flex: 0 0 min(var(--hm-card), calc(100vw - 2rem));
+  width: min(var(--hm-card), calc(100vw - 2rem));
+}
+
 .hm-card {
   display: block;
   width: 100%; /* the card is the cover's width even before the picture has loaded */
