@@ -150,13 +150,13 @@ for (const route of ['/advertise/thanks/', '/maple-meadows/advertise/thanks/', '
       'went to',
       'the publisher of',
       'publisher team',
-      'Book a call with',
+      'Book a Meeting with',
     ])
       expect(text, gone).not.toContain(gone);
     if (route.startsWith('/maple-meadows')) {
       expect(text).toContain('Maple Meadows');
       await expect(
-        page.locator('main').getByRole('link', { name: 'Book a call', exact: true }),
+        page.locator('main').getByRole('link', { name: 'Book a Meeting', exact: true }),
       ).toHaveCount(1);
       await expect(page.locator('main a[href^="mailto:"]')).toHaveAttribute(
         'href',

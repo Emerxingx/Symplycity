@@ -15,9 +15,9 @@ const graph = [organization(), website(), webPage(page)];
 ---
 
 <Base page={page} graph={graph} wide>
-  <PageHero band="about" kicker="Book a call">
+  <PageHero band="about" kicker="Book a Meeting">
     <Fragment slot="title">
-      Book a call with <BrandText text={site.name} />
+      Book a Meeting with <BrandText text={site.name} />
     </Fragment>
     <Fragment slot="lede">
       Choose a time to talk about advertising or publishing in your city.
@@ -28,7 +28,7 @@ const graph = [organization(), website(), webPage(page)];
     <div class="pg-wrap pg-split is-flip">
       <div>
         <h2 id="s-pick">Pick a time</h2>
-        <BookingFrame url={site.booking.url} title="Book a call with SymplyCity" />
+        <BookingFrame url={site.booking.url} title="Book a Meeting with SymplyCity" />
         <p class="fallback">
           Prefer a new tab?{' '}
           <a href={site.booking.url} target="_blank" rel="noopener">

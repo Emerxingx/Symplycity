@@ -1,18 +1,32 @@
 {
   "primary": [
     {
-      "label": "Home",
-      "href": "/",
-      "mobile_only": true
+      "label": "About",
+      "href": "/about/",
+      "items": [
+        {
+          "label": "Mission and Vision",
+          "href": "/mission-and-vision/"
+        },
+        {
+          "label": "Editorial Standards",
+          "href": "/about/standards/"
+        },
+        {
+          "label": "FAQs",
+          "href": "/#hc-faq"
+        },
+        {
+          "label": "Media credits",
+          "href": "/media-credits/",
+          "dev_only": true
+        }
+      ]
     },
     {
       "label": "Magazines",
       "href": "/magazines/",
       "items": [
-        {
-          "label": "Magazine Archive",
-          "href": "/albion-life/"
-        },
         {
           "label": "Stories & Lifestyle",
           "href": "/stories/",
@@ -21,11 +35,11 @@
       ]
     },
     {
-      "label": "Communities",
-      "href": "/communities/"
+      "label": "Home",
+      "href": "/"
     },
     {
-      "label": "Advertise",
+      "label": "Advertise & Sponsor",
       "href": "/advertise/",
       "items": [
         {
@@ -65,30 +79,12 @@
       ]
     },
     {
-      "label": "About",
-      "href": "/about/",
-      "items": [
-        {
-          "label": "Mission and Vision",
-          "href": "/mission-and-vision/"
-        },
-        {
-          "label": "Editorial Standards",
-          "href": "/about/standards/"
-        },
-        {
-          "label": "FAQs",
-          "href": "/faq/"
-        }
-      ]
-    },
-    {
       "label": "Contact",
       "href": "/contact/",
       "action": true,
       "items": [
         {
-          "label": "Book a Call",
+          "label": "Book a Meeting",
           "href": "/book/"
         }
       ]
@@ -103,7 +99,7 @@
           "href": "/"
         },
         {
-          "label": "Our Communities",
+          "label": "Communities",
           "href": "/communities/"
         },
         {
@@ -114,10 +110,6 @@
           "label": "Stories & Lifestyle",
           "href": "/stories/",
           "dev_only": true
-        },
-        {
-          "label": "Magazine archive",
-          "href": "/albion-life/"
         }
       ]
     },
@@ -125,7 +117,7 @@
       "heading": "For businesses",
       "items": [
         {
-          "label": "Advertise With Us",
+          "label": "Advertise & Sponsor",
           "href": "/advertise/"
         },
         {
@@ -133,7 +125,7 @@
           "href": "/become-a-publisher/"
         },
         {
-          "label": "Book a call",
+          "label": "Book a Meeting",
           "href": "/book/"
         }
       ]
@@ -155,7 +147,7 @@
         },
         {
           "label": "FAQs",
-          "href": "/faq/"
+          "href": "/#hc-faq"
         },
         {
           "label": "Accessibility",

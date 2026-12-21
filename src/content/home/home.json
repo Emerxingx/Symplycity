@@ -35,7 +35,7 @@
     },
     "emphasis": "Countless Stories.",
     "cta2": {
-      "label": "Advertise With Us",
+      "label": "Advertise & Sponsor",
       "target": {
         "kind": "internal",
         "path": "/advertise/"
@@ -165,7 +165,7 @@
       "audience": "For businesses",
       "heading": "Become a familiar name in your neighbourhood.",
       "cta": {
-        "label": "Advertise with us",
+        "label": "Advertise & Sponsor",
         "target": {
           "kind": "internal",
           "path": "/advertise/"
@@ -436,8 +436,8 @@
           }
         },
         "image": {
-          "src": "original-photos/maple-ridge-lake-reflection.jpg",
-          "alt": "A calm lake reflecting clouds and forested hills in Maple Ridge",
+          "src": "original-photos/pitt-meadows-fields-mountains.jpg",
+          "alt": "Sunlit autumn fields below snow-dusted mountains in the Pitt Meadows area, with red maples",
           "decorative": false,
           "focus": "centre"
         }
@@ -453,8 +453,8 @@
           }
         },
         "image": {
-          "src": "original-photos/kanaka-creek-wetland.jpg",
-          "alt": "A grassy island and its reflection in the calm wetland channel of Kanaka Creek under a cloudy sky",
+          "src": "original-photos/fraser-river-boats-bridge.jpg",
+          "alt": "A fishing boat and a floating boathouse on the Fraser River with a long cable-stayed bridge behind",
           "decorative": false,
           "focus": "centre"
         }

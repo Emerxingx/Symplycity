@@ -137,7 +137,7 @@ test('the primary links are present at every width with no horizontal overflow',
     expect(
       labels.map((l) => l.trim()).filter((l) => l !== 'Home' && l !== 'Search'),
       `labels at ${width}`,
-    ).toEqual(['Magazines', 'Communities', 'Advertise', 'Publish', 'About', 'Contact']);
+    ).toEqual(['About', 'Magazines', 'Home', 'Advertise & Sponsor', 'Publish', 'Contact']);
     await expect(
       page.locator('.primary-nav').getByRole('link', { name: 'Search', exact: true }),
     ).toBeVisible();

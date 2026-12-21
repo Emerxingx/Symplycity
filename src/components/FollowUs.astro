@@ -9,8 +9,12 @@ interface Props {
   heading?: string;
   /** One row: the label, then the icons (the Home footer, HOME-FOOTER-1541). */
   inline?: boolean;
+  corporateIcons?: boolean;
 }
-const { accounts, heading = 'Follow us', inline = false } = Astro.props;
+const { accounts, heading = 'Follow us', inline = false, corporateIcons = false } = Astro.props;
+const upcoming = (['linkedin', 'instagram', 'x', 'whatsapp'] as const).filter(
+  (platform) => corporateIcons && !accounts.some((a) => a.platform === platform),
+);
 ---
 
 {accounts.length > 0 && (
@@ -30,6 +34,15 @@ const { accounts, heading = 'Follow us', inline = false } = Astro.props;
             </svg>
             <span class="visually-hidden">{PLATFORMS[a.platform].label}</span>
           </a>
+        </li>
+      ))}
+      {upcoming.map((platform) => (
+        <li>
+          <span class="upcoming" role="img" aria-label={`${PLATFORMS[platform].label} unavailable`}>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              <path d={iconPath(platform)} fill="currentColor" />
+            </svg>
+          </span>
         </li>
       ))}
     </ul>
@@ -54,7 +67,7 @@ const { accounts, heading = 'Follow us', inline = false } = Astro.props;
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: 0;
     margin: 0 0 0 calc(var(--space-2) * -1);
     padding: 0;
     list-style: none;
@@ -64,13 +77,19 @@ const { accounts, heading = 'Follow us', inline = false } = Astro.props;
     margin: 0;
   }
 
-  a {
+  a,
+  .upcoming {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 2.75rem;
     height: 2.75rem;
-    color: var(--black);
+    color: var(--accent-on-navy);
+  }
+
+  .upcoming {
+    color: var(--color-text-muted);
+    opacity: 0.72;
   }
 
   a:hover {
@@ -79,8 +98,9 @@ const { accounts, heading = 'Follow us', inline = false } = Astro.props;
 
   .is-inline {
     display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     flex-wrap: wrap;
-    align-items: center;
     gap: var(--space-1) var(--space-2);
     margin-top: var(--space-3);
   }
@@ -93,7 +113,18 @@ const { accounts, heading = 'Follow us', inline = false } = Astro.props;
   }
 
   .is-inline ul {
-    margin: 0;
+    margin-inline-start: calc(var(--space-2) * -1);
+  }
+
+  @media (width < 48em) {
+    .is-inline {
+      align-items: center;
+    }
+
+    .is-inline ul {
+      margin: 0;
+      justify-content: center;
+    }
   }
 
   .is-inline a {

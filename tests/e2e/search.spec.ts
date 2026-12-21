@@ -44,7 +44,11 @@ test('the primary navigation does not offer Advertiser or Publisher login until 
 }) => {
   await visit(page, '/');
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const b of await page.locator('.pn-more').all()) await b.click();
+  // desktop has no visible arrow: the keyboard reaches each disclosure button
+  for (const b of await page.locator('.pn-more').all()) {
+    await b.focus();
+    await page.keyboard.press('Enter');
+  }
   await expect(page.getByRole('link', { name: /login/i })).toHaveCount(0);
 });
 
@@ -67,7 +71,8 @@ test('search and login pages have no serious accessibility violations, with a dr
   }
   await visit(page, '/');
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.locator('.pn-more').first().click();
+  await page.locator('.pn-more').first().focus();
+  await page.keyboard.press('Enter');
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
 });

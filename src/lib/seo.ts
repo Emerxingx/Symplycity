@@ -41,7 +41,7 @@ const BASE_PAGES = {
   advertise: {
     path: '/maple-meadows/advertise/',
     title: `Advertise in Maple Ridge & Pitt Meadows | ${site.brandName}`,
-    description: `Become a Founding Partner of ${site.title}, one business per category. Book a call and ask us about rates for your business.`,
+    description: `Become a Founding Partner of ${site.title}, one business per category. Book a Meeting and ask us about rates for your business.`,
   },
   about: {
     path: '/about/',
@@ -57,9 +57,9 @@ const BASE_PAGES = {
   },
   book: {
     path: '/book/',
-    title: `Book a Call: Advertising or Publishing | ${site.brandName}`,
+    title: `Book a Meeting: Advertising or Publishing | ${site.brandName}`,
     description:
-      'Book a call with the SymplyCity team: plan your place as a Founding Partner advertiser, or talk about publishing SymplyCity in your own city.',
+      'Book a Meeting with the SymplyCity team: plan your place as a Founding Partner advertiser, or talk about publishing SymplyCity in your own city.',
   },
   contact: {
     path: '/contact/',
@@ -161,7 +161,7 @@ export const PAGES = Object.fromEntries(
 export function cityBookPage(city: City): PageSeo {
   // Names are not length-bound in the schema: past the limits, the copy-deck v4.1 fallbacks.
   const publisher = city.publisher?.display_name ?? site.name;
-  const title = `Book a Call in ${city.title_name} | ${site.brandName}`;
+  const title = `Book a Meeting in ${city.title_name} | ${site.brandName}`;
   const description = `Book a Founding Partner call with ${publisher} to check that your category is open and go through rates and key dates.`;
   return {
     path: `/${city.id}/book/`,

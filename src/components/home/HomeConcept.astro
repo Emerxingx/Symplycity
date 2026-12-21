@@ -173,7 +173,7 @@ const arrow = ' →';
                       Founding Partner bookings open {longDate(site.sales.booking_opens)}. Rates:
                       Ask us.{' '}
                       <a class="hc-path-link" href={book}>
-                        Book a call
+                        Book a Meeting
                       </a>
                     </p>
                   )}
@@ -334,6 +334,8 @@ const arrow = ' →';
           <div class="hc-wrap hc-about-grid">
             <BlockImage
               eager
+              preview={live}
+              previewFit="cover"
               class="hc-about-img"
               image={mb.about.image}
               sizes="(width >= 87.5rem) 36.2rem, (width >= 64em) calc((100vw - 8rem) * 5 / 11), (width >= 48em) calc(100vw - 3rem), calc(100vw - 2rem)"
@@ -646,7 +648,7 @@ const arrow = ' →';
                   Explore advertising opportunities
                 </a>
                 <a class="hc-link-inverse" href={book}>
-                  Book a call
+                  Book a Meeting
                 </a>
               </p>
             </div>

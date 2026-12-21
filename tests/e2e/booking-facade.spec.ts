@@ -70,7 +70,7 @@ test.describe('D24: the booking calendar loads only on click', () => {
     await expect(frame).toHaveCount(1);
     await expect(page.locator('iframe')).toHaveCount(1);
     await expect(frame).toHaveAttribute('src', src ?? '');
-    await expect(frame).toHaveAttribute('title', 'Book a call with SymplyCity');
+    await expect(frame).toHaveAttribute('title', 'Book a Meeting with SymplyCity');
     await expect(frame).toBeFocused();
     await expect(box).toHaveCount(0);
     await expect.poll(() => requested).toEqual([src]);
@@ -208,6 +208,6 @@ test('/book/ keyboard: Tab reaches Show the calendar, Enter creates the titled f
   await page.keyboard.press('Enter');
   await expect(page.locator('iframe.booking-iframe')).toHaveAttribute(
     'title',
-    'Book a call with SymplyCity',
+    'Book a Meeting with SymplyCity',
   );
 });

@@ -184,7 +184,7 @@ for (const row of urls.pages) {
   });
 }
 
-test('book a call is one click away on every page', async ({ page }) => {
+test('book a meeting is one click away on every page', async ({ page }) => {
   for (const row of urls.pages) {
     await visit(page, row.path);
     // The desktop masthead has no Book a call (corporate nav, Dec 16); the menu panel and the footer carry it.

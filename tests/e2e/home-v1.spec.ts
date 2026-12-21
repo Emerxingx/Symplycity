@@ -387,7 +387,7 @@ for (const w of [1440, 820, 390, 320])
     expect(g.mail).toBe(1);
     expect(g.legalHasMail).toBe(false);
     expect(g.hrefs).toEqual(
-      expect.arrayContaining(['/contact/', '/about/standards/', '/faq/', '/accessibility/']),
+      expect.arrayContaining(['/contact/', '/about/standards/', '/#hc-faq', '/accessibility/']),
     );
     expect(g.hrefs.filter((h) => h === '/contact/').length).toBe(2); // Contact Us and Submit a story
     expect(g.over).toBeLessThanOrEqual(0);

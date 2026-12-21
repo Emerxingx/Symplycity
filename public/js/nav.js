@@ -107,20 +107,67 @@
   });
   // Choosing any link closes the phone menu, so a same-page anchor is not left under an open panel.
   nav.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('a')) setMenu(false);
+    if (!e.defaultPrevented && e.target.closest && e.target.closest('a')) setMenu(false);
   });
   var openMore = function () {
     return mores.filter(function (b) {
       return b.getAttribute('aria-expanded') === 'true';
     })[0];
   };
+  // Wide screens (HOME-1411-MIXED, HOME-1354-TOUCH): a panel also opens when a mouse or pen rests on its item, and from a first tap on its label on a touch
+  // screen (the second tap follows the label's own link). It is the same single panel state as the keyboard button: one open at a time, aria-expanded kept in
+  // step, Escape closes it, and a hover-opened panel closes when the pointer leaves (a keyboard- or tap-opened one stays until Escape, a tap elsewhere or focus leaves).
+  var wide = window.matchMedia('(min-width: 76em)');
+  var leaveTimer = 0;
+  var by = function (b, how) {
+    if (how) b.setAttribute('data-by', how);
+    else b.removeAttribute('data-by');
+  };
+  var lastPointer = '';
+  mores.forEach(function (b) {
+    var item = b.closest('.pn-item');
+    item.addEventListener('pointerenter', function (e) {
+      if (!wide.matches || e.pointerType === 'touch') return;
+      clearTimeout(leaveTimer);
+      if (b.getAttribute('aria-expanded') === 'true') return;
+      closeMores(b);
+      setMore(b, true);
+      by(b, 'hover');
+    });
+    item.addEventListener('pointerleave', function (e) {
+      if (e.pointerType === 'touch' || b.getAttribute('data-by') !== 'hover') return;
+      leaveTimer = setTimeout(function () {
+        if (b.getAttribute('data-by') === 'hover') {
+          setMore(b, false);
+          by(b, '');
+        }
+      }, 140);
+    });
+    var top = item.querySelector('.pn-top');
+    top.addEventListener('pointerdown', function (e) {
+      lastPointer = e.pointerType;
+    });
+    top.addEventListener('click', function (e) {
+      if (!wide.matches || lastPointer !== 'touch') return;
+      lastPointer = '';
+      if (b.getAttribute('aria-expanded') === 'true') return; // second tap: follow the link
+      e.preventDefault();
+      closeMores(b);
+      setMore(b, true);
+      by(b, 'tap');
+    });
+    b.addEventListener('click', function () {
+      by(b, 'key');
+    });
+  });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     var b = openMore();
     if (b) {
       e.preventDefault();
       setMore(b, false);
-      b.focus();
+      /* one Escape closes the one open panel (opened by keyboard, pointer or touch); focus goes back to its button only when it was inside that item */
+      if (b.closest('.pn-item').contains(document.activeElement)) b.focus();
     } else if (menuOpen()) {
       e.preventDefault();
       setMenu(false);

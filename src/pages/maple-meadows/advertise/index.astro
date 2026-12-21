@@ -31,7 +31,7 @@ const open = bookingOpen(booking_deadline, today(city.timezone));
 
 const lede =
   city.advertise_intro ??
-  `Local businesses advertise in ${title}, the free community magazine for Maple Ridge and Pitt Meadows, as Founding Partners. Your business appears beside the stories of local people, in a magazine residents never pay for. Book a call to plan your place.`;
+  `Local businesses advertise in ${title}, the free community magazine for Maple Ridge and Pitt Meadows, as Founding Partners. Your business appears beside the stories of local people, in a magazine residents never pay for. Book a Meeting to plan your place.`;
 
 const questions = [
   [
@@ -123,7 +123,7 @@ const faq = open ? questions : questions.slice(0, 2);
       <p class="ask-us">Ask us.</p>
       <p>
         <a class="cta" href={bookHref}>
-          Book a call
+          Book a Meeting
         </a>
       </p>
     </div>
@@ -149,7 +149,7 @@ const faq = open ? questions : questions.slice(0, 2);
       style: 'numbered',
       cards: [
         {
-          title: 'Book a call.',
+          title: 'Book a Meeting.',
           text: 'Pick a time that suits you.',
         },
         {
@@ -214,7 +214,7 @@ const faq = open ? questions : questions.slice(0, 2);
       <p>
         Your {title} publisher: {contact.name}. Email{' '}
         <a href={`mailto:${contact.email}`}>{contact.email}</a> or{' '}
-        <a href={bookHref}>book a call</a>.
+        <a href={bookHref}>book a meeting</a>.
       </p>
     </div>
   </section>
@@ -223,7 +223,7 @@ const faq = open ? questions : questions.slice(0, 2);
     block={{
       type: 'cta-band',
       heading: 'Ready to talk?',
-      text: `Book a call, or email us at ${contact.email}. Advertising in another city? Find your city's magazine.`,
+      text: `Book a Meeting, or email us at ${contact.email}. Advertising in another city? Find your city's magazine.`,
       cta: { label: 'Book a Founding Partner call', target: { kind: 'book' } },
       cta_secondary: {
         label: "Find your city's magazine",

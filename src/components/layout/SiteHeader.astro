@@ -64,7 +64,7 @@ const motionAt = entries.findIndex((e) => e.items?.length);
             >
               {e.label}
             </a>
-            {e.items && (
+            {e.items && e.items.length > 0 && (
               <>
                 <button
                   class="pn-more"
@@ -74,6 +74,9 @@ const motionAt = entries.findIndex((e) => e.items?.length);
                   data-more
                 >
                   <Icon name="chevron" class="pn-chevron" />
+                  <span class="pn-vis" aria-hidden="true">
+                    More
+                  </span>
                   <span class="pn-sr">More from {e.label}</span>
                 </button>
                 <ul class="pn-panel" id={`pn-panel-${n}`}>
@@ -254,6 +257,10 @@ const motionAt = entries.findIndex((e) => e.items?.length);
     text-decoration-color: var(--color-brand);
     text-decoration-thickness: 0.1875rem;
     text-underline-offset: 0.35em;
+  }
+
+  .pn-vis {
+    display: none;
   }
 
   .pn-more {
@@ -517,7 +524,9 @@ const motionAt = entries.findIndex((e) => e.items?.length);
     .pn-list {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: space-between;
+      max-width: 54rem;
+      margin-inline-start: auto;
       gap: var(--space-1);
     }
 
@@ -537,9 +546,42 @@ const motionAt = entries.findIndex((e) => e.items?.length);
       font-size: 0.9375rem;
     }
 
+    /* HOME-NAV-1051: no visible arrows. A panel opens when the pointer rests on its item (Escape dismisses it, nav.js) and from its own
+       button, which has no footprint until the keyboard reaches it and then shows as a labelled "More" chip with a focus ring: never an
+       invisible focus target. */
     .pn-more {
-      width: 1.75rem;
-      margin-inline-start: -0.5rem;
+      width: 0;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    .pn-more :global(.pn-chevron) {
+      display: none;
+    }
+
+    .pn-more:focus-visible,
+    .pn-more[data-by='key'][aria-expanded='true'] {
+      width: auto;
+      margin-inline-start: var(--space-1);
+      padding-inline: var(--space-2);
+      border: var(--rule-width) solid currentcolor;
+      border-radius: var(--radius-control);
+    }
+
+    .pn-more:focus-visible .pn-vis,
+    .pn-more[data-by='key'][aria-expanded='true'] .pn-vis {
+      display: inline;
+      font-family: var(--font-ui);
+      font-size: 0.8125rem;
+      white-space: nowrap;
+    }
+
+    /* a bridge over the gap so the pointer can travel from the label to the panel */
+    .pn-panel::before {
+      content: '';
+      position: absolute;
+      inset: calc(-1 * var(--space-2)) 0 auto;
+      height: var(--space-2);
     }
 
     .pn-search-item {
@@ -578,18 +620,12 @@ const motionAt = entries.findIndex((e) => e.items?.length);
     /* One red action: the label and its chevron are a single split button, so the caret is never detached (SC-HERO-34). */
     .pn-item[data-action] .pn-top {
       min-height: 2.5rem;
-      padding-inline: var(--space-4) var(--space-2);
-      border-start-end-radius: 0;
-      border-end-end-radius: 0;
+      padding-inline: var(--space-4);
     }
 
     .pn-item[data-action] .pn-more {
       display: inline-flex;
-      width: 2.25rem;
       height: 2.5rem;
-      margin-inline-start: 0;
-      border-start-end-radius: var(--radius-control);
-      border-end-end-radius: var(--radius-control);
       background: var(--contact-bg, var(--color-brand));
       color: var(--contact-ink, var(--white));
     }

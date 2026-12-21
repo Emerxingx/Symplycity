@@ -56,15 +56,13 @@ for (const w of [390, 820]) {
     expect((await clear(page, '#enquiry')).gap).toBeGreaterThanOrEqual(0);
     expect(await page.evaluate(() => document.activeElement?.id)).toBe('enquiry');
     await page.goto('/?rail=static');
-    const l2 = page.getByRole('link', { name: 'Talk to us about publishing', exact: true }).first();
+    // the homepage no longer has the publisher link here (HOME-V1-10); its in-page FAQ anchor takes the same keyboard path
+    const l2 = page.locator('.site-footer a[href="/#hc-faq"]').first();
     await l2.scrollIntoViewIfNeeded();
     await l2.focus();
-    await Promise.all([
-      page.waitForURL('**/become-a-publisher/#enquiry'),
-      page.keyboard.press('Enter'),
-    ]);
+    await Promise.all([page.waitForURL('**/#hc-faq'), page.keyboard.press('Enter')]);
     await page.waitForTimeout(300);
-    expect((await clear(page, '#enquiry')).gap).toBeGreaterThanOrEqual(0);
+    expect((await clear(page, '#hc-faq')).gap).toBeGreaterThanOrEqual(0);
   });
 
   test(`phone menu link to an in-page anchor closes the menu and clears the bar at ${w}`, async ({
@@ -73,7 +71,9 @@ for (const w of [390, 820]) {
     await page.setViewportSize({ width: w, height: 900 });
     await page.goto('/advertise/');
     await page.locator('[data-menu-toggle]').click();
-    await page.getByRole('button', { name: 'More from Advertise', exact: true }).click();
+    await page
+      .getByRole('button', { name: 'More from Advertise & Sponsor', exact: true })
+      .press('Enter');
     await page
       .locator('.primary-nav')
       .getByRole('link', { name: 'Advertising FAQs', exact: true })

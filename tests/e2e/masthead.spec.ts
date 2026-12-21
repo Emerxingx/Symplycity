@@ -79,7 +79,7 @@ test('opening the phone menu over the hero makes the bar solid and readable', as
   await page.locator('[data-menu-toggle]').click();
   expect(await bg(page)).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
   const colour = await page
-    .locator('.primary-nav .pn-top', { hasText: 'Communities' })
+    .locator('.primary-nav .pn-top', { hasText: 'Home' })
     .evaluate((el) => getComputedStyle(el).color);
   // Readable means contrast against the now-solid bar (the pilot Home bar is navy with white links), not "not white".
   const lum = (c: string) => {

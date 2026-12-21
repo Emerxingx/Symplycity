@@ -23,7 +23,7 @@
     {
       "type": "cta-band",
       "heading": "Become a publisher",
-      "text": "Start with a short form, or book a call.",
+      "text": "Start with a short form, or book a meeting.",
       "cta": {
         "label": "Become a publisher",
         "target": {
@@ -32,7 +32,7 @@
         }
       },
       "cta_secondary": {
-        "label": "Book a call",
+        "label": "Book a Meeting",
         "target": {
           "kind": "internal",
           "path": "/book/"

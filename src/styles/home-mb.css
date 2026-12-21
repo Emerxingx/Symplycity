@@ -299,11 +299,23 @@
   }
 
   .hc-band-grid {
-    grid-template-columns: 1fr 1.4fr auto;
+    grid-template-columns: 1fr 1.2fr;
+  }
+
+  .hc-band-grid > p:last-child {
+    grid-column: 2;
   }
 }
 
 @media (width >= 64em) {
+  .hc-band-grid {
+    grid-template-columns: 1fr 1.4fr auto;
+  }
+
+  .hc-band-grid > p:last-child {
+    grid-column: auto;
+  }
+
   .hc-sel-grid {
     grid-template-columns: 1fr 1fr;
     column-gap: var(--space-7);
@@ -726,8 +738,11 @@ a.hm-card:hover .hm-title {
   line-height: 1.6;
 }
 
+/* HOME-1309-CONTRAST: the signature y was light teal on the aqua button (1.27:1). The action sits on white instead, where the y takes the deep teal (5.3:1) and the text stays navy. */
 .home-d .hc-intro a.hc-intro-link {
-  background: var(--aqua-400);
+  --brand-y: var(--accent-on-light);
+
+  background: var(--white);
   color: var(--ocean-900);
   font-size: var(--text-button);
 }
@@ -947,11 +962,11 @@ a.hm-card:hover .hm-title {
   font-size: min(var(--text-display), max(9.6cqw, 1.3rem));
 }
 
-/* HOME-S05: on narrow panels the Albion Life wetland photograph is positioned section-only (the file is untouched): trim sky, keep the island and its reflection
-   clear above the copy and bring its horizon level with the Maple Meadows shoreline. The inline focus value is overridden on purpose. */
+/* HOME-PHOTO-1051: on narrow panels the Fraser River photograph is positioned section-only (the file is untouched) so the boat and the bridge both stay in the
+   frame above the copy. The inline focus value is overridden on purpose. */
 @media (width < 48em) {
   .hc-feat + .hc-feat .hc-feat-img img {
-    object-position: 58% 78% !important;
+    object-position: 34% 62% !important;
   }
 }
 

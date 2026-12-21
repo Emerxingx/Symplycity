@@ -286,7 +286,12 @@ describe('menu and footer data', () => {
       '/book/',
     ]);
     for (const e of nav.primary)
-      for (const i of e.items ?? [e]) expect(known, i.href).toContain(i.href.split('#')[0]);
+      for (const i of [e, ...(e.items ?? [])]) {
+        if (i.href === '/media-credits/') {
+          expect(i.dev_only).toBe(true);
+          expect(readFileSync('src/pages/media-credits.astro', 'utf8')).toBeTruthy();
+        } else expect(known, i.href).toContain(i.href.split('#')[0]);
+      }
     for (const g of nav.footer)
       for (const i of g.items) expect(known, i.href).toContain(i.href.split('#')[0]);
     const config = cmsConfig({ cityIds: ['maple-meadows'] });

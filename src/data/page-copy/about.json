@@ -3,7 +3,7 @@
   "brand_story": {
     "kicker": "Our name",
     "heading": "Y for Your.",
-    "question": "Why the y in SymplyCity?",
+    "question": "Why the Y in SymplyCity?",
     "text": "It stands for Your. Every issue begins with the people, places and stories that make a city yours."
   },
   "who": {
@@ -44,7 +44,7 @@
     "heading": "Take part",
     "text": "Tell us a story from your community, advertise to your neighbours, or ask about publishing in your own city.",
     "story_label": "Share a story",
-    "advertise_label": "Advertise with us",
+    "advertise_label": "Advertise & Sponsor",
     "publisher_label": "Become a publisher"
   }
 }

@@ -63,7 +63,9 @@ test('desktop: an open secondary panel keeps the header, Escape returns focus', 
 }) => {
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.goto('/about/');
-  await page.locator('.pn-item .pn-more').first().click();
+  // no visible arrow on desktop (HOME-NAV-1051): the keyboard reaches the button, which then shows as a labelled chip
+  await page.locator('.pn-item .pn-more').first().focus();
+  await page.keyboard.press('Enter');
   await scrollBy(page, 500);
   await scrollBy(page, 60);
   expect(await hidden(page)).toBe(false);

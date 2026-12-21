@@ -19,7 +19,7 @@ for (const width of [1440, 820, 390]) {
     await expect(action).toHaveCount(2);
     await expect(action.nth(0)).toHaveText('Explore Our Magazines');
     await expect(action.nth(0)).toHaveAttribute('href', '/magazines/');
-    await expect(action.nth(1)).toHaveText('Advertise With Us');
+    await expect(action.nth(1)).toHaveText('Advertise & Sponsor');
     await expect(action.nth(1)).toHaveAttribute('href', '/advertise/');
     if (width < 1216) await page.locator('[data-menu-toggle]').click();
     const link = page.locator('.primary-nav').getByRole('link', { name: 'Magazines', exact: true });

@@ -85,7 +85,7 @@ describe('two cities (architect, ux-spec 07): the header follows the page city',
   });
 });
 
-describe('Book a call with a publisher calendar (D22)', () => {
+describe('Book a Meeting with a publisher calendar (D22)', () => {
   it('the header and menu use the city booking page in city context only', () => {
     for (const path of ['/maple-meadows/', '/maple-meadows/advertise/', '/albion-life/'])
       expect(headerBookHref(path, fixture), path).toBe(cityBook);
@@ -107,7 +107,7 @@ describe('Book a call with a publisher calendar (D22)', () => {
 
   it('keeps the city booking title and description within limits, with the v4.1 fallbacks', () => {
     const page = cityBookPage(withCalendar);
-    expect(page.title).toBe('Book a Call in Maple Meadows | SymplyCity');
+    expect(page.title).toBe('Book a Meeting in Maple Meadows | SymplyCity');
     expect(page.description).toContain('Test Publisher Media');
     const long = citySchema.parse({
       ...withCalendar,

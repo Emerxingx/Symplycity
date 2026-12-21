@@ -237,7 +237,7 @@ test('Home after scrolling is solid navy, and the phone drawer is navy with whit
     .toBe(0);
   await page.locator('[data-menu-toggle]').click();
   const link = await page
-    .locator('.primary-nav .pn-top', { hasText: 'Communities' })
+    .locator('.primary-nav .pn-top', { hasText: 'Home' })
     .evaluate((e) => getComputedStyle(e).color);
   expect(link).toBe('rgb(255, 255, 255)');
 });
@@ -475,7 +475,7 @@ test('About carries the approved Y for Your. brand story', async ({ page }) => {
   await page.goto('/about/?rail=static');
   const s = page.locator('section[aria-labelledby="s-y"]');
   await expect(s.getByRole('heading', { level: 2, name: 'Y for Your.' })).toBeVisible();
-  await expect(s).toContainText('Why the y in SymplyCity?');
+  await expect(s).toContainText('Why the Y in SymplyCity?');
   await expect(s).toContainText(
     'It stands for Your. Every issue begins with the people, places and stories that make a city yours.',
   );

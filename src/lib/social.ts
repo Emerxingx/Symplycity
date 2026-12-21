@@ -7,6 +7,8 @@ import raw from '../data/social.json';
 import { ICON_PATHS } from './social-icons';
 
 export const PLATFORMS = {
+  x: { label: 'X', hosts: ['x.com', 'www.x.com'] },
+  whatsapp: { label: 'WhatsApp', hosts: ['wa.me', 'www.whatsapp.com', 'whatsapp.com'] },
   facebook: { label: 'Facebook', hosts: ['www.facebook.com', 'facebook.com'] },
   instagram: { label: 'Instagram', hosts: ['www.instagram.com', 'instagram.com'] },
   linkedin: { label: 'LinkedIn', hosts: ['www.linkedin.com', 'linkedin.com'] },

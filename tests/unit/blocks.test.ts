@@ -57,7 +57,7 @@ describe('page blocks', () => {
         { title: 'Pick a seat', text: 'One business per category.' },
       ],
     });
-    expect(blockSchema.safeParse(grid('Book a call')).success).toBe(true);
+    expect(blockSchema.safeParse(grid('Book a Meeting')).success).toBe(true);
     expect(blockSchema.safeParse(grid('one two three four five six seven')).success).toBe(false);
   });
   it('needs exactly one hero, first', () => {
@@ -80,7 +80,7 @@ describe('page blocks', () => {
       type: 'cta-band',
       heading: 'Book',
       text: 'Talk to us.',
-      cta: { label: 'Book a call', target },
+      cta: { label: 'Book a Meeting', target },
     });
     expect(ok(page([hero, band({ kind: 'book' })]))).toBe(true);
     expect(ok(page([hero, band({ kind: 'internal', path: '/maple-meadows/advertise/' })]))).toBe(

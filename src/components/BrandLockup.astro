@@ -117,7 +117,9 @@ const Tag = href ? 'a' : 'div';
      the mark and name share the first row and the tagline takes a full row of its own under them, so it still fits at 320 px. */
   .is-footer-compact .tag {
     font-size: min(0.8125rem, 3.4vw);
-    white-space: nowrap;
+    white-space: normal;
+    text-wrap: balance;
+    min-width: 0;
   }
 
   @media (width < 24em) {

@@ -1,5 +1,5 @@
 ---
-import BrandText from '../../components/BrandText.astro';
+import BrandY from '../../components/BrandY.astro';
 import TaglineText from '../../components/TaglineText.astro';
 import { getCollection } from 'astro:content';
 import Figure from '../../components/page/Figure.astro';
@@ -25,7 +25,7 @@ const issues = home.rail.editions
 <Base page={page} graph={graph} wide>
   <PageHero kicker={c.hero.kicker} layout="type">
     <Fragment slot="title">
-      About <BrandText text={site.name} />
+      About <BrandY text={site.name} />
     </Fragment>
     <Fragment slot="lede">
       <TaglineText />
@@ -51,9 +51,9 @@ const issues = home.rail.editions
     <div class="pg-wrap">
       <div class="pg-prose">
         <p class="kicker">{c.brand_story.kicker}</p>
-        <h2 id="s-y">{c.brand_story.heading}</h2>
+        <h2 id="s-y"><BrandY text={c.brand_story.heading} capitals /></h2>
         <p>
-          <strong>{c.brand_story.question}</strong> {c.brand_story.text}
+          <strong><BrandY text={c.brand_story.question} capitals /></strong> <BrandY text={c.brand_story.text} capitals />
         </p>
       </div>
     </div>
@@ -65,7 +65,7 @@ const issues = home.rail.editions
         <p class="kicker">{c.who.kicker}</p>
         <h2 id="s-what">{c.who.heading}</h2>
         <p>
-          <BrandText text={site.name} /> is a family of free community magazines published by
+          <BrandY text={site.name} /> is a family of free community magazines published by
           EmerXing Media. Each city has its own title, built around the people who live and work
           there.
         </p>

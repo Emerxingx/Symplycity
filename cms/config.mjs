@@ -663,6 +663,8 @@ const PLATFORM_IDS = [
   'tiktok',
   'threads',
   'pinterest',
+  'x',
+  'whatsapp',
 ];
 const navGroups = (name, label) => ({
   name,
@@ -890,7 +892,7 @@ const siteDataCollection = () => ({
         },
         {
           name: 'brand_story',
-          label: 'Why the y in SymplyCity (the approved brand story; keep the wording as approved)',
+          label: 'Why the Y in SymplyCity (the approved brand story; keep the wording as approved)',
           widget: 'object',
           fields: [
             str('kicker', 'Small line'),
