@@ -690,6 +690,7 @@ body:has(.home-d) .site-footer .follow a:hover {
 .hm-title {
   display: block;
   margin-top: var(--space-3);
+  text-align: center; /* each title sits centred directly beneath its own cover (HOME-RAIL-CENTER-0903) */
   color: var(--white);
   font-family: var(--font-ui);
   font-size: var(--text-small);
@@ -704,7 +705,9 @@ a.hm-card:hover .hm-title {
 }
 
 .hm-title .preview-tag {
-  margin-inline-start: var(--space-2);
+  display: block;
+  width: fit-content;
+  margin: var(--space-1) auto 0; /* the status sits on its own line, so it never shifts the title's centre */
   padding-block: 0.0625rem;
   font-size: 0.6875rem;
 }
