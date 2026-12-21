@@ -45,8 +45,16 @@ const year = now().getUTCFullYear();
 // HOME-FOOTER-0613: the live homepage composes its closing and footer as one piece (brand, contact and social first, then three link groups, then a
 // separate legal strip). Every other route keeps the shared footer unchanged.
 const home = path === '/';
-const homeColumns = FOOTER_COLUMNS.filter((c) => c.heading !== 'Connect');
-const connect = FOOTER_COLUMNS.find((c) => c.heading === 'Connect');
+// "Get involved" = the business actions plus Contact Us and Submit a story, in that order; the labels and links still come from the navigation data.
+const colBy = (h: string) => FOOTER_COLUMNS.find((c) => c.heading === h);
+const homeColumns = [
+  colBy('Explore'),
+  {
+    heading: 'Get involved',
+    items: [...(colBy('For businesses')?.items ?? []), ...(colBy('Connect')?.items ?? [])],
+  },
+  colBy('About'),
+].filter((c): c is NonNullable<typeof c> => Boolean(c));
 // The name of the publisher appears once in the footer: the address block keeps only the place.
 const place = site.contact.mailingAddress
   .map((l) => l.replace(/^EmerXing Media\.?\s*/, ''))
@@ -82,7 +90,7 @@ const place = site.contact.mailingAddress
   <div class="main">
     <div class="grid">
       <div class="brand">
-        <BrandLockup href="/" size="footer" />
+        <BrandLockup href="/" size={home ? 'footer-compact' : 'footer'} />
         {!home && (
           <p class="attribution">
             <BrandY text={site.publisherLine} />
@@ -90,17 +98,6 @@ const place = site.contact.mailingAddress
         )}
         {home && (
           <div class="reach">
-            <h2>Contact</h2>
-            <ul>
-              <li>
-                <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
-              </li>
-              {connect?.items.map((item) => (
-                <li>
-                  <a href={item.href}>{item.label}</a>
-                </li>
-              ))}
-            </ul>
             {place.length > 0 && (
               <address class="place">
                 {place.map((line, i) => (
@@ -111,7 +108,10 @@ const place = site.contact.mailingAddress
                 ))}
               </address>
             )}
-            <FollowUs accounts={corporate} heading="Follow us" />
+            <a class="mail" href={`mailto:${site.contact.email}`}>
+              {site.contact.email}
+            </a>
+            <FollowUs accounts={corporate} heading="Follow us" inline />
           </div>
         )}
       </div>
@@ -315,24 +315,36 @@ const place = site.contact.mailingAddress
     }
   }
 
-  /* Home composition: brand, contact and social in the first column, then Explore, For businesses and About; the legal strip sits on its own darker band. */
+  /* Home composition (HOME-FOOTER-1541): compact linked mark, then place, email and a Follow us row; Explore, Get involved and About beside it. Four balanced
+     columns from 64em where they fit, a deliberate 2 x 2 on tablets, fluid groups on phones; the legal strip keeps its own band. */
+  .is-home .grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+    gap: var(--space-6) var(--gutter);
+  }
+
+  .is-home .brand {
+    grid-column: 1 / -1;
+    gap: var(--space-3);
+  }
+
   .is-home .reach {
     display: grid;
     gap: var(--space-2);
-    margin-top: var(--space-2);
+    justify-items: start;
   }
 
-  .is-home .reach h2 {
-    margin: 0;
-    color: var(--color-heading);
-    font-family: var(--font-ui);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+  .is-home .place {
+    color: var(--color-text-muted);
+    font-style: normal;
   }
 
-  .main .grid .reach ul a {
+  .is-home .grid nav h2 {
+    font-size: 1rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .main .grid .reach a.mail {
     overflow-wrap: anywhere;
     display: inline-flex;
     align-items: center;
@@ -341,15 +353,10 @@ const place = site.contact.mailingAddress
     text-decoration: none;
   }
 
-  .main .grid .reach ul a:hover {
+  .main .grid .reach a.mail:hover {
     color: var(--color-link-hover);
     text-decoration: underline;
     text-underline-offset: 0.2em;
-  }
-
-  .is-home .place {
-    color: var(--color-text-muted);
-    font-style: normal;
   }
 
   .is-home .legal {
@@ -363,11 +370,17 @@ const place = site.contact.mailingAddress
 
   @media (width >= 48em) {
     .is-home .grid {
-      grid-template-columns: 1.5fr repeat(3, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .is-home .brand {
       grid-column: auto;
+    }
+  }
+
+  @media (width >= 64em) {
+    .is-home .grid {
+      grid-template-columns: 1.3fr repeat(3, 1fr);
     }
   }
 

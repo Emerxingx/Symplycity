@@ -13,7 +13,7 @@ import { site } from '../lib/site';
 
 interface Props {
   /** 'header' is the compact masthead; 'footer' is a little larger. */
-  size?: 'header' | 'footer';
+  size?: 'header' | 'footer' | 'footer-compact';
   /** Wrap in a link to the homepage (the masthead). */
   href?: string;
 }
@@ -89,6 +89,31 @@ const Tag = href ? 'a' : 'div';
     letter-spacing: 0.02em;
     line-height: 1.2;
     white-space: nowrap;
+  }
+
+  /* The Home footer (HOME-FOOTER-1541): seal and name side by side at every width, the tagline wraps under the name instead of the seal dropping away. */
+  .is-footer-compact {
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+    max-width: 100%;
+  }
+
+  .is-footer-compact .seal {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .is-footer-compact .text {
+    min-width: 0;
+  }
+
+  .is-footer-compact .name {
+    font-size: min(1.625rem, 9vw);
+  }
+
+  .is-footer-compact .tag {
+    font-size: 0.8125rem;
+    white-space: normal;
   }
 
   .is-footer .seal {

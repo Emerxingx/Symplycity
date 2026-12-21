@@ -380,7 +380,7 @@ for (const w of [1440, 820, 390, 320])
         centred: Math.abs(c.left + c.width / 2 - innerWidth / 2) < 2,
       };
     });
-    expect(g.heads).toEqual(['Contact', 'Explore', 'For businesses', 'About']);
+    expect(g.heads).toEqual(['Explore', 'Get involved', 'About']);
     expect(g.pub).toBe(1);
     expect(g.mail).toBe(1);
     expect(g.legalHasMail).toBe(false);

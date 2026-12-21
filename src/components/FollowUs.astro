@@ -7,12 +7,14 @@ interface Props {
   accounts: SocialAccount[];
   /** Visible heading, e.g. "Follow us" or "Follow Maple Meadows". */
   heading?: string;
+  /** One row: the label, then the icons (the Home footer, HOME-FOOTER-1541). */
+  inline?: boolean;
 }
-const { accounts, heading = 'Follow us' } = Astro.props;
+const { accounts, heading = 'Follow us', inline = false } = Astro.props;
 ---
 
 {accounts.length > 0 && (
-  <div class="follow">
+  <div class:list={['follow', { 'is-inline': inline }]}>
     <h3>{heading}</h3>
     <ul>
       {accounts.map((a) => (
@@ -73,5 +75,32 @@ const { accounts, heading = 'Follow us' } = Astro.props;
 
   a:hover {
     color: var(--color-brand);
+  }
+
+  .is-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .is-inline h3 {
+    margin: 0;
+    font-size: 0.9375rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .is-inline ul {
+    margin: 0;
+  }
+
+  .is-inline a {
+    color: var(--accent-on-navy);
+  }
+
+  .is-inline a:hover {
+    color: var(--white);
   }
 </style>
