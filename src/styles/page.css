@@ -573,7 +573,11 @@
 }
 
 .pg-cover {
+  /* Whole publication, never taller than the screen: at most 22rem wide and, at the cover's 3:4 ratio, 75 percent of the viewport height
+     (a stacked tablet slot was 770 x 1027 on a 900 px screen). Centred when it is narrower than the column. */
+  max-inline-size: min(100%, 22rem, calc(75svh * 3 / 4));
   margin: 0;
+  margin-inline: auto;
 }
 
 .pg-cover img {

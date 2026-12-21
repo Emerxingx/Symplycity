@@ -68,7 +68,9 @@ const groups = [
     ],
   },
 ] as const;
-const md = (s: string) => s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+// Plain brand names in questions and answers carry the teal first y (the strings are static and written here, so set:html is safe).
+const brand = (s: string) => s.replace(/SymplyCity/g, 'S<span class="brand-y">y</span>mplyCity');
+const md = (s: string) => brand(s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>'));
 ---
 
 <Base page={page} graph={graph} wide>
@@ -94,7 +96,7 @@ const md = (s: string) => s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1
         <h2>{g.heading}</h2>
         {g.items.map(([q, a]) => (
           <details name="faq">
-            <summary>{q}</summary>
+            <summary set:html={brand(q)} />
             <p set:html={md(a)} />
           </details>
         ))}

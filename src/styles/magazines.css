@@ -194,3 +194,8 @@
 .pg-dark {
   --brand-y: var(--accent-on-navy);
 }
+
+/* Brand names written into static strings (the FAQ questions and answers) carry the same accent as the BrandY component. */
+.brand-y {
+  color: var(--brand-y, var(--accent-on-light));
+}

@@ -38,7 +38,7 @@ const others = ALBION_LIFE.editions.filter((e) => e.month !== edition.month);
     <section class="pg-edition" aria-labelledby="s-inside">
       {cover && (
         <figure class="pg-cover">
-          <BlockImage image={cover} sizes="(width >= 64em) 22rem, 100vw" />
+          <BlockImage image={cover} sizes="(width >= 64em) 22rem, min(100vw, 22rem)" />
         </figure>
       )}
       <div>
