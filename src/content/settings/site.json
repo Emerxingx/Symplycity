@@ -8,11 +8,10 @@
   "publisher_line": "A SymplyCity publication by EmerXing Media.",
   "contact": {
     "email": "info@emerxing.com",
-    "phone_display": "778-887-8465",
-    "phone_href": "tel:+17788878465",
     "mailing_address": "Vancouver, BC, Canada"
   },
-  "booking": { "calendly_url": "https://calendly.com/emerxing" },
-  "social": {},
+  "booking": {
+    "calendly_url": "https://calendly.com/emerxing"
+  },
   "legal_entity": "EmerXing Media"
 }

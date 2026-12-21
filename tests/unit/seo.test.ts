@@ -67,7 +67,7 @@ describe('sitemap and JSON-LD', () => {
   it('describes the organization without a street address', () => {
     const org = organization();
     expect(org['@id']).toBe('https://www.symplycity.com/#org');
-    expect(org.telephone).toBe('+17788878465');
+    expect(org).not.toHaveProperty('telephone');
     expect(JSON.stringify(org)).not.toMatch(/address/i);
   });
 
@@ -77,12 +77,12 @@ describe('sitemap and JSON-LD', () => {
 });
 
 describe('brand name (D21)', () => {
-  it('is "SymplyCity.com" in every title and in the schema names; prose keeps the noun', () => {
-    expect(site.brandName).toBe('SymplyCity.com');
+  it('is "SymplyCity" in every title and in the schema names; prose keeps the noun', () => {
+    expect(site.brandName).toBe('SymplyCity');
     expect(site.brandNoun).toBe('SymplyCity');
-    for (const page of Object.values(PAGES)) expect(page.title).toContain('SymplyCity.com');
-    expect(organization().name).toBe('SymplyCity.com');
-    expect(website().name).toBe('SymplyCity.com');
+    for (const page of Object.values(PAGES)) expect(page.title).toContain('SymplyCity');
+    expect(organization().name).toBe('SymplyCity');
+    expect(website().name).toBe('SymplyCity');
     expect(organization().alternateName).toBe('SymplyCity');
     expect(website().alternateName).toBe('SymplyCity');
   });

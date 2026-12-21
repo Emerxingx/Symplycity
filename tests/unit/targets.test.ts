@@ -21,7 +21,6 @@ describe('block link targets', () => {
   it('internal paths, booking, phone and email come from the site, not the page', () => {
     expect(targetHref({ kind: 'internal', path: '/about/' }, [])).toBe('/about/');
     expect(targetHref({ kind: 'book' }, [])).toBe(BOOK_HREF);
-    expect(targetHref({ kind: 'phone' }, [])).toBe(site.contact.phoneHref);
     expect(targetHref({ kind: 'email' }, [])).toBe(`mailto:${site.contact.email}`);
   });
 

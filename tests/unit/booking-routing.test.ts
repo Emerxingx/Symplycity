@@ -54,20 +54,22 @@ describe('two cities (architect, ux-spec 07): the header follows the page city',
     }
   });
 
-  it('Home names a city only while exactly one city is launched (P13)', () => {
-    expect(headerCity('/', two)).toBeUndefined();
-    expect(headerBookHref('/', two)).toBe(BOOK_HREF);
-    expect(headerCity('/', fixture)).toBe('Maple Meadows');
-    expect(headerBookHref('/', fixture)).toBe(cityBook);
-    const planned = citySchema.parse({ ...cityB, status: 'planned' });
-    expect(headerCity('/', [withCalendar, planned])).toBe('Maple Meadows');
+  it('Home is corporate and never names a city, even with one city launched (SC-NAV-28-A)', () => {
+    for (const list of [
+      two,
+      fixture,
+      [withCalendar, citySchema.parse({ ...cityB, status: 'planned' })],
+    ]) {
+      expect(headerCity('/', list)).toBeUndefined();
+      expect(headerBookHref('/', list)).toBe(BOOK_HREF);
+    }
   });
 
   it('Advertise in the nav follows the page city where it has a page (D7-03, DEF-ARCH-6)', () => {
     const mm = '/maple-meadows/advertise/';
     for (const path of ['/maple-meadows/', '/maple-meadows/book/', '/albion-life/'])
       expect(navAdvertiseHref(path, two), path).toBe(mm);
-    expect(navAdvertiseHref('/', fixture)).toBe(mm);
+    expect(navAdvertiseHref('/', fixture)).toBe(ADVERTISE_HREF); // corporate Home stays national
     expect(navAdvertiseHref('/', two)).toBe(ADVERTISE_HREF);
     for (const path of ['/about/', '/contact/', '/book/', '/advertise/'])
       expect(navAdvertiseHref(path, two), path).toBe(ADVERTISE_HREF);
@@ -83,11 +85,11 @@ describe('two cities (architect, ux-spec 07): the header follows the page city',
   });
 });
 
-describe('Book a call with a publisher calendar (D22)', () => {
+describe('Book a Meeting with a publisher calendar (D22)', () => {
   it('the header and menu use the city booking page in city context only', () => {
-    for (const path of ['/', '/maple-meadows/', '/maple-meadows/advertise/', '/albion-life/'])
+    for (const path of ['/maple-meadows/', '/maple-meadows/advertise/', '/albion-life/'])
       expect(headerBookHref(path, fixture), path).toBe(cityBook);
-    for (const path of ['/advertise/', '/about/', '/contact/', '/book/'])
+    for (const path of ['/', '/advertise/', '/about/', '/contact/', '/book/'])
       expect(headerBookHref(path, fixture), path).toBe(BOOK_HREF);
   });
 
@@ -105,10 +107,8 @@ describe('Book a call with a publisher calendar (D22)', () => {
 
   it('keeps the city booking title and description within limits, with the v4.1 fallbacks', () => {
     const page = cityBookPage(withCalendar);
-    expect(page.title).toBe('Book a Meeting in Maple Meadows | SymplyCity.com');
-    expect(page.description).toContain('Maple Meadows');
-    // No publisher is named before the portals launch (Avi, Dec 18).
-    expect(page.description).not.toContain('Test Publisher Media');
+    expect(page.title).toBe('Book a Meeting in Maple Meadows | SymplyCity');
+    expect(page.description).toContain('Test Publisher Media');
     const long = citySchema.parse({
       ...withCalendar,
       title_name: 'T'.repeat(40),
@@ -117,7 +117,9 @@ describe('Book a call with a publisher calendar (D22)', () => {
     const fallback = cityBookPage(long);
     expect(fallback.title).toBe(PAGES.book.title);
     expect(fallback.title.length).toBeLessThanOrEqual(TITLE_MAX);
-    expect(fallback.description).not.toContain('PPPP');
+    expect(fallback.description).toMatch(
+      /^Book a Founding Partner call with your local SymplyCity/,
+    );
     expect(fallback.description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
   });
 

@@ -8,6 +8,7 @@ export const SITE_URL = 'https://staging.symplycity.com';
 
 // --- field helpers --------------------------------------------------------------------------------
 const str = (name, label, o = {}) => ({ name, label, widget: 'string', ...o });
+const date = (name, label, o = {}) => ({ name, label, widget: 'datetime', type: 'date', ...o });
 const opt = (f) => ({ ...f, required: false });
 const select = (name, label, options, o = {}) => ({ name, label, widget: 'select', options, ...o });
 const md = (name, label, o = {}) => ({
@@ -29,7 +30,6 @@ const md = (name, label, o = {}) => ({
   ...o,
 });
 const bool = (name, label, o = {}) => ({ name, label, widget: 'boolean', default: false, ...o });
-const date = (name, label, o = {}) => ({ name, label, widget: 'datetime', type: 'date', ...o });
 const slugField = (name, label, hint) =>
   str(name, label, {
     pattern: ['^[a-z0-9]+(?:-[a-z0-9]+)*$', 'lowercase letters, digits, dashes'],
@@ -61,7 +61,7 @@ export const image = (name = 'image', label = 'Image') => ({
   ],
 });
 
-export const TARGET_KINDS = ['internal', 'book', 'phone', 'email', 'link'];
+export const TARGET_KINDS = ['internal', 'book', 'email', 'link'];
 export const target = (name = 'target', label = 'Link to') => ({
   name,
   label,
@@ -70,7 +70,6 @@ export const target = (name = 'target', label = 'Link to') => ({
     select('kind', 'Kind', [
       { label: 'A page on this site', value: 'internal' },
       { label: 'Book a call (from Settings)', value: 'book' },
-      { label: 'Phone (from Settings)', value: 'phone' },
       { label: 'Email (from Settings)', value: 'email' },
       { label: 'A registered link code', value: 'link' },
     ]),
@@ -241,7 +240,12 @@ function pagesCollection(city) {
     fields: [
       str('title', 'Name in the CMS'),
       { name: 'city', label: 'City', widget: 'hidden', default: city },
-      select('status', 'Status', ['draft', 'published'], { default: 'draft' }),
+      select('status', 'Status', ['draft', 'scheduled', 'published'], { default: 'draft' }),
+      opt(
+        date('publish_on', 'Publish on (for Scheduled)', {
+          hint: 'The page is included in the first site build on or after this day (Vancouver time).',
+        }),
+      ),
       seo,
       bool('noindex', 'Hide from search engines', {
         required: false,
