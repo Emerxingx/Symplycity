@@ -155,15 +155,18 @@ const place = site.contact.mailingAddress
         </p>
       )}
       <p>
-        © {year} <BrandY text={site.brandName} />, published by EmerXing Media.{' '}
-        {!home && <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>}
-        {devOnly() && (
-          <span>
-            {' '}
-            · <a href="/media-credits/">Preview media credits</a>
-          </span>
-        )}
+        © {year} <BrandY text={site.brandName} />, is a trademark of EmerXing Media.
       </p>
+      {!home && (
+        <p>
+          <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+        </p>
+      )}
+      {devOnly() && (
+        <p>
+          <a href="/media-credits/">Preview media credits</a>
+        </p>
+      )}
       {!home && site.contact.mailingAddress.length > 0 && (
         <address class="mailing-address">
           {site.contact.mailingAddress.map((line, i) => (

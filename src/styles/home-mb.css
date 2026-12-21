@@ -957,3 +957,7 @@ a.hm-card:hover .hm-title {
 
 /* FAQ questions: the type scales with the column when it is very narrow, so the longest word ("SymplyCity?") is never broken at 320 px with doubled text;
    at normal sizes the floor keeps the card size. */
+
+.hc-theme.is-text :is(h3, p) {
+  hyphens: manual;
+}

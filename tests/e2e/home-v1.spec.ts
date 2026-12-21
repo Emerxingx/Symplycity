@@ -172,7 +172,7 @@ test('Home section 09: three themes in order, two photos then a navy card, only 
     {
       photo: false,
       h: 'Connecting Communities',
-      t: 'Bringing people, businesses and organisations together through meaningful stories.',
+      t: 'Bringing people, businesses and communities together through meaningful stories.',
       a: [['Discover Our Mission →', '/mission-and-vision/']],
     },
   ]);
