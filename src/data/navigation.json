@@ -1,6 +1,10 @@
 {
   "primary": [
     {
+      "label": "Home",
+      "href": "/"
+    },
+    {
       "label": "About",
       "href": "/about/",
       "items": [
@@ -33,10 +37,6 @@
           "dev_only": true
         }
       ]
-    },
-    {
-      "label": "Home",
-      "href": "/"
     },
     {
       "label": "Advertise & Sponsor",
