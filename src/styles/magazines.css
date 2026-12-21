@@ -25,8 +25,12 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, var(--ocean-900), transparent 70%);
-  opacity: 0.85;
+  background: linear-gradient(
+    to top,
+    var(--ocean-900),
+    color-mix(in srgb, var(--ocean-900) 55%, transparent)
+  );
+  opacity: 0.9;
 }
 
 .mag-hero-body {
@@ -166,4 +170,14 @@
 /* A shorter opening for utility pages (search). */
 .mag-hero.is-short {
   min-height: min(18rem, 40svh);
+}
+
+/* Actions that sit at the start of a hero rather than centred in a band. */
+.mag-cta-actions.is-start {
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.mag-hero-body .mv-hero-link {
+  color: var(--white);
 }

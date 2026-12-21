@@ -2,31 +2,40 @@
 // /mission-and-vision/: corporate storytelling page (owner directive Dec 17). Text is the Brief's vision,
 // mission and promise, public wording only: British Columbia and Canada, no unresolved decisions.
 import Figure from '../../components/page/Figure.astro';
-import PageHero from '../../components/page/PageHero.astro';
+import BlockImage from '../../components/blocks/BlockImage.astro';
+import '../../styles/magazines.css';
 import Base from '../../layouts/Base.astro';
 import { PAGES, organization, webPage } from '../../lib/seo';
-import mark from '../../assets/brand/symplycity-seal-white.svg';
 import { STANDARDS_HREF } from '../../lib/nav';
 import { missionCopy } from '../../lib/page-copy';
 
 const page = PAGES.mission;
 const c = missionCopy;
+const hero = {
+  src: 'original-photos/pitt-meadows-fields-red-trees.jpg',
+  alt: 'Fields with red trees below the mountains in the Pitt Meadows area',
+  decorative: false,
+  focus: 'centre',
+} as const;
 ---
 
 <Base page={page} graph={[organization(), webPage(page)]} wide>
-  <PageHero kicker={c.hero.kicker} layout="type">
-    <Fragment slot="title">{c.hero.title}</Fragment>
-    <Fragment slot="lede">{c.hero.lede}</Fragment>
-    <Fragment slot="actions">
-      <a class="cta" href={PAGES.magazines.path}>
-        {c.hero.cta_label}
-      </a>
-      <a href={STANDARDS_HREF}>Our editorial standards</a>
-    </Fragment>
-    <Fragment slot="aside">
-      <img class="ph-mark" src={mark.src} width="224" height="224" alt="" />
-    </Fragment>
-  </PageHero>
+  <section class="mag-hero" aria-labelledby="mv-h1">
+    <BlockImage class="mag-hero-img" image={hero} sizes="100vw" priority />
+    <div class="mag-hero-body">
+      <p class="kicker">{c.hero.kicker}</p>
+      <h1 id="mv-h1">{c.hero.title}</h1>
+      <p class="mag-lede">{c.hero.lede}</p>
+      <p class="mag-cta-actions is-start">
+        <a class="cta" href={PAGES.magazines.path}>
+          {c.hero.cta_label}
+        </a>
+        <a class="mv-hero-link" href={STANDARDS_HREF}>
+          Our editorial standards
+        </a>
+      </p>
+    </div>
+  </section>
 
   <section class="pg-section" aria-labelledby="s-vm">
     <div class="pg-wrap mv-grid">
@@ -72,6 +81,14 @@ const c = missionCopy;
         <p>
           <a href={STANDARDS_HREF}>{c.how.standards_label}</a>
         </p>
+        <p class="mv-actions">
+          <a class="cta" href={PAGES.magazines.path}>
+            Our magazines
+          </a>
+          <a class="cta secondary" href={PAGES.communities.path}>
+            Find your community
+          </a>
+        </p>
       </div>
       <Figure name="community" ratio="3x2" />
     </div>
@@ -82,6 +99,24 @@ const c = missionCopy;
   .mv-grid {
     display: grid;
     gap: var(--space-6);
+  }
+
+  .mv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+
+  .mv-actions .cta {
+    background: var(--white);
+    color: var(--ocean-900);
+  }
+
+  .mv-actions .cta.secondary {
+    border: 1px solid var(--white);
+    background: transparent;
+    color: var(--white);
   }
 
   .mv-list {
