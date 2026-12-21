@@ -67,8 +67,8 @@ test('Home sections 01 to 10: exact approved copy', async ({ page }) => {
       ]),
     );
   expect(feats).toEqual([
-    ['Maple Ridge & Pitt Meadows', 'Maple Meadows', 'Explore the Magazine', '/maple-meadows/'],
-    ['Where our story began', 'Albion Life', 'Explore Past Editions', '/albion-life/'],
+    ['Maple Ridge & Pitt Meadows', 'Maple Meadows', 'Discover More', '/maple-meadows/'],
+    ['Where our story began', 'Albion Life', 'Discover More', '/albion-life/'],
   ]);
 
   expect(await text(page, '#hc-band')).toBe('Trust is at the heart of every story.');

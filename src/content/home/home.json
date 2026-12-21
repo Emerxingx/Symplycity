@@ -429,7 +429,7 @@
         "kicker": "Maple Ridge & Pitt Meadows",
         "heading": "Maple Meadows",
         "cta": {
-          "label": "Explore the Magazine",
+          "label": "Discover More",
           "target": {
             "kind": "internal",
             "path": "/maple-meadows/"
@@ -446,7 +446,7 @@
         "kicker": "Where our story began",
         "heading": "Albion Life",
         "cta": {
-          "label": "Explore Past Editions",
+          "label": "Discover More",
           "target": {
             "kind": "internal",
             "path": "/albion-life/"

@@ -266,7 +266,11 @@ const arrow = ' →';
               <div class="hc-feat-text">
                 <p class="kicker">{ft.kicker}</p>
                 <h2>{ft.heading}</h2>
-                <TargetLink target={ft.cta.target} class="cta">
+                <TargetLink
+                  target={ft.cta.target}
+                  class="cta"
+                  ariaLabel={`${ft.cta.label}: ${ft.heading}`}
+                >
                   {ft.cta.label}
                 </TargetLink>
               </div>
