@@ -283,3 +283,101 @@ test('the Magazines page covers carry no inline preview (Home only)', async ({ p
     .evaluateAll((els) => els.filter((i) => getComputedStyle(i).backgroundImage !== 'none').length);
   expect(n).toBe(0);
 });
+
+for (const w of [1440, 1024, 390]) {
+  test(`Home rail at ${w}: with every cover file held back (SVG included) each visible slot already shows its own art, and after release it decodes with the captions in place`, async ({
+    browser,
+  }) => {
+    test.setTimeout(120_000);
+    const ctx = await browser.newContext({
+      viewport: { width: w, height: 900 },
+      reducedMotion: 'reduce',
+    });
+    const page = await ctx.newPage();
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    await page.route(/\/_astro\/.*\.(avif|webp|jpe?g|png|svg)(\?.*)?$/, async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.locator('.hc-magazines').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(700);
+    const read = () =>
+      page.evaluate(() => {
+        const rail = document.querySelector('[data-rail]')!.getBoundingClientRect();
+        return [...document.querySelectorAll('.rail-track > li:not([data-clone])')]
+          .map((li) => {
+            const i = li.querySelector('.hm-cover img') as HTMLImageElement;
+            const r = i.getBoundingClientRect();
+            const t = li.querySelector('.hm-title')!.getBoundingClientRect();
+            return {
+              x: r.left,
+              y: r.top,
+              w: r.width,
+              h: r.height,
+              titleTop: t.top,
+              ok: i.complete && i.naturalWidth > 0,
+              bg: getComputedStyle(i).backgroundImage.startsWith('url("data:image/jpeg;base64,'),
+              railL: rail.left,
+              railR: rail.right,
+            };
+          })
+          .filter((s) => Math.min(s.x + s.w, s.railR) - Math.max(s.x, s.railL) > 40);
+      });
+    const held = await read();
+    expect(held.length).toBeGreaterThanOrEqual(w === 390 ? 2 : 3);
+    const shot = await page.screenshot({ animations: 'disabled' });
+    for (const [k, s] of held.entries()) {
+      expect(s.ok, `slot ${k + 1} file still held`).toBe(false);
+      expect(s.bg, `slot ${k + 1} has an inline same-art raster preview`).toBe(true);
+      const left = Math.round(Math.max(s.x, s.railL)) + 2;
+      const width = Math.round(Math.min(s.x + s.w, s.railR)) - left - 2;
+      const crop = await sharp(shot)
+        .extract({ left, top: Math.round(s.y) + 2, width, height: Math.round(s.h / 2) })
+        .png()
+        .toBuffer();
+      const st = await sharp(crop).stats();
+      const sd = (st.channels[0].stdev + st.channels[1].stdev + st.channels[2].stdev) / 3;
+      expect(sd, `slot ${k + 1} shows real art while held`).toBeGreaterThan(25);
+    }
+    release();
+    await page.waitForFunction(
+      () =>
+        [
+          ...document.querySelectorAll<HTMLImageElement>(
+            '.rail-track > li:not([data-clone]) .hm-cover img',
+          ),
+        ]
+          .filter((i) => {
+            const b = i.getBoundingClientRect();
+            return b.right > 0 && b.left < innerWidth;
+          })
+          .every((i) => i.complete && i.naturalWidth > 0),
+      undefined,
+      { timeout: 60_000 },
+    );
+    const fails = await page.evaluate(async () => {
+      const ims = [
+        ...document.querySelectorAll<HTMLImageElement>(
+          '.rail-track > li:not([data-clone]) .hm-cover img',
+        ),
+      ].filter((i) => {
+        const b = i.getBoundingClientRect();
+        return b.right > 0 && b.left < innerWidth;
+      });
+      const r = await Promise.allSettled(ims.map((i) => i.decode()));
+      return r.filter((x) => x.status === 'rejected').length;
+    });
+    expect(fails, 'every visible cover decodes').toBe(0);
+    const after = await read();
+    held.forEach((s, k) => {
+      expect(
+        Math.abs(s.titleTop - after[k]!.titleTop),
+        `caption ${k + 1} stays put`,
+      ).toBeLessThanOrEqual(1);
+      expect(Math.abs(s.w - after[k]!.w)).toBeLessThanOrEqual(1);
+    });
+    await ctx.close();
+  });
+}

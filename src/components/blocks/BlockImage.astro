@@ -41,7 +41,8 @@ async function srcset(meta: ImageMetadata, format: 'avif' | 'webp') {
 }
 
 const isSvg = main.format === 'svg';
-const previewUri = preview && !isSvg ? await coverPreview(image.src) : null;
+// A same-art raster preview also covers the local SVG covers (rendered by sharp: no markup is inlined).
+const previewUri = preview ? await coverPreview(image.src) : null;
 const position = FOCUS_POSITION[image.focus];
 const sources: { media?: string; type: string; srcset: string }[] = [];
 if (!isSvg) {
