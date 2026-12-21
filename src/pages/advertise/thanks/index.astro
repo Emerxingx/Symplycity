@@ -38,11 +38,15 @@ const page = NOINDEX_PAGES.advertiseThanks;
 </Base>
 
 <style>
-  /* The outline button sits on the navy hero (transparent in every state): the brand's first y takes the navy-ground accent there, not the button text colour. */
-  :global(.ph-actions .cta.secondary),
+  /* The outline button sits on the navy hero (transparent at rest): the brand's first y takes the navy-ground accent there, not the button text colour. */
+  :global(.ph-actions .cta.secondary) {
+    --brand-y: var(--accent-on-navy);
+  }
+
+  /* Hover and keyboard focus put the button on the light ground (#f6f5f2): the light-ground teal there, 4.7:1 (the navy accent was 1.68:1). */
   :global(.ph-actions .cta.secondary:hover),
   :global(.ph-actions .cta.secondary:focus-visible) {
-    --brand-y: var(--accent-on-navy);
+    --brand-y: var(--accent-on-light);
   }
 
   .cta-row {

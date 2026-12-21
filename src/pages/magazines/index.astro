@@ -16,6 +16,10 @@ import { organization, PAGES, webPage } from '../../lib/seo';
 import { site } from '../../lib/site';
 
 const page = PAGES.magazines;
+// On a corporate page the nomination link first asks which community (the same journey as the footer story card), so the label says exactly that;
+// it only reads Nominate a story where the link goes straight to a city's nomination form.
+const nominate = nominateHref(page.path);
+const nominateLabel = nominate.includes('#nominate') ? 'Nominate a story' : 'Find your community';
 const graph = [organization(), webPage(page, 'CollectionPage')];
 const hero = {
   src: 'original-photos/pitt-meadows-fields-mountains.jpg',
@@ -115,8 +119,8 @@ const albion = {
       <h2 id="mag-cta-h">Be part of your city's story.</h2>
       <p>Tell us about someone worth knowing, or put your business in front of the neighbours.</p>
       <p class="mag-cta-actions">
-        <a class="cta" href={nominateHref(page.path)}>
-          Nominate a story
+        <a class="cta" href={nominate}>
+          {nominateLabel}
         </a>
         <a class="cta secondary" href={navAdvertiseHref(page.path)}>
           Advertise &amp; Sponsor
