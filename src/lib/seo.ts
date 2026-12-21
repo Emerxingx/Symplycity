@@ -177,19 +177,20 @@ export function cityBookPage(city: City): PageSeo {
 export const NOINDEX_PAGES = {
   advertiseThanks: {
     path: '/advertise/thanks/',
-    title: `Thanks for Your Enquiry | ${site.brandName}`,
-    description: 'Your enquiry about advertising in SymplyCity reached our team.',
+    title: `Advertising Enquiry | ${site.brandName}`,
+    description: 'What to expect after sending the advertising form, and how to reach us by email.',
   },
   enquirySaved: {
     path: '/enquiry/saved/',
-    title: `Message Saved | ${site.brandName}`,
+    title: `Enquiry Status | ${site.brandName}`,
     description:
-      'Your message to SymplyCity is saved and the notification to our team will be retried.',
+      'What to do if your message may not have reached our team, and how to reach us by email.',
   },
   enquiryThanks: {
     path: '/enquiry/thanks/',
-    title: `Thanks for Your Message | ${site.brandName}`,
-    description: 'Your message to SymplyCity reached our team.',
+    title: `Enquiry Status | ${site.brandName}`,
+    description:
+      'What to expect after sending a message from our form, and how to reach us by email.',
   },
 } as const satisfies Record<string, PageSeo>;
 
