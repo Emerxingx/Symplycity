@@ -49,7 +49,9 @@ const home =
   path === '/communities/' ||
   path === '/become-a-publisher/' ||
   path === '/mission-and-vision/' ||
-  path === '/faq/';
+  path === '/faq/' ||
+  path.startsWith('/enquiry/') ||
+  path.endsWith('/advertise/thanks/');
 // "Get involved" = the business actions plus Contact Us and Submit a story, in that order; the labels and links still come from the navigation data.
 const colBy = (h: string) => FOOTER_COLUMNS.find((c) => c.heading === h);
 const homeColumns = [

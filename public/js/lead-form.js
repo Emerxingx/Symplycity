@@ -13,7 +13,13 @@
     set(`utm_${k}`, (q.get(`utm_${k}`) ?? '').slice(0, 100));
   const KEEP = ['name', 'business', 'email', 'phone', 'postal', 'city', 'message'];
   form.addEventListener('submit', () => {
+    // A random token for THIS submission: sent to the handler, kept in this tab; the thanks page clears the draft only when the handler echoes it back.
+    const sub = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) =>
+      b.toString(16).padStart(2, '0'),
+    ).join('');
+    set('sub', sub);
     try {
+      sessionStorage.setItem('lead-form-sub', sub);
       sessionStorage.setItem(
         'lead-form',
         JSON.stringify(Object.fromEntries(KEEP.map((n) => [n, field(n)?.value ?? '']))),

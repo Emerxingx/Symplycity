@@ -50,12 +50,19 @@ function lead_fields(): array
         'consent_v' => [20, false],
         'company_website' => [200, false],
         't' => [20, false],
+        'sub' => [40, false], // this submission's random token (lead-form.js); echoed in the lead_ok cookie only when the lead is stored
         'return' => [80, false],
         'utm_source' => [100, false],
         'utm_medium' => [100, false],
         'utm_campaign' => [100, false],
         'utm_content' => [100, false],
     ];
+}
+
+/** The submission token: 16 to 32 lower-case hex characters, else '' (never echoed unless it has exactly that shape). */
+function lead_submission_token(string $raw): string
+{
+    return preg_match('/^[a-f0-9]{16,32}$/', $raw) === 1 ? $raw : '';
 }
 
 /** Unknown field names in a POST body (the handler answers 400). */

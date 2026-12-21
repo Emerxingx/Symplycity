@@ -27,19 +27,22 @@ function lead_redirect(string $path): never
 }
 
 /**
- * The lead was accepted (stored, or a duplicate of one that was): tell the thanks page so it may drop the visitor's saved form values
- * (public/js/lead-thanks.js). A two-minute, same-site cookie the page can read; it carries no personal data. Validation errors, the
- * honeypot and failed stores never get it, so a direct visit or a failed send never clears an unsent draft.
+ * The lead was STORED: tell the thanks page, for this one submission only, so it may drop the visitor's saved form values (public/js/lead-thanks.js).
+ * The cookie carries the random token this very form sent (field "sub"), never a constant, so another tab's or an earlier cookie cannot match
+ * a different draft. A two-minute same-site cookie, no personal data. Never set for throttled or duplicate answers, the honeypot,
+ * validation errors, or a lead that was only mailed and not stored.
  */
-function lead_accepted(string $path): never
+function lead_stored(string $path, string $token): never
 {
-    setcookie('lead_ok', '1', [
-        'expires' => time() + 120,
-        'path' => '/',
-        'secure' => !empty($_SERVER['HTTPS']),
-        'httponly' => false,
-        'samesite' => 'Lax',
-    ]);
+    if ($token !== '') {
+        setcookie('lead_ok', $token, [
+            'expires' => time() + 120,
+            'path' => '/',
+            'secure' => !empty($_SERVER['HTTPS']),
+            'httponly' => false,
+            'samesite' => 'Lax',
+        ]);
+    }
     lead_redirect($path);
 }
 
@@ -172,7 +175,7 @@ $tags = lead_tags($clean, $route, $now);
 // 4. Rate limit and duplicates: answered like a success, nothing sent.
 @mkdir($data, 0700); // only once a lead has passed validation
 if (lead_throttled($data, $salt, $clean['email'], $clean['message'], $now)) {
-    lead_accepted(lead_thanks_path($route));
+    lead_redirect(lead_thanks_path($route));
 }
 
 // 5. Store first (one JSON line per lead, mode 0600, kept LEAD_KEEP_MONTHS), then mail.
@@ -204,4 +207,7 @@ if (!$sent) {
         lead_redirect($back . '?errors=send#lead-form');
     }
 }
-lead_accepted(lead_thanks_path($route));
+if ($stored) {
+    lead_stored(lead_thanks_path($route), lead_submission_token((string) ($_POST['sub'] ?? '')));
+}
+lead_redirect(lead_thanks_path($route));
