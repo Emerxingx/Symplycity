@@ -1,0 +1,994 @@
+/* --- SC-HOME-MB-01 items 04 to 10 ---------------------------------------------------------------------------------- */
+
+/* 04 Light split: copy with a Read, Advertise, Publish selector (native details, one open at a time, no script) beside a large owned photograph. */
+.hc-sel-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.hc-sel-img img,
+.hc-about-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-panel);
+  object-fit: cover;
+}
+
+.hc-choose {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.hc-choose details {
+  border-bottom: var(--rule-width) solid var(--color-rule);
+}
+
+.hc-choose summary,
+.hc-faq-list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  cursor: pointer;
+  color: var(--color-heading);
+  font-family: var(--font-heading);
+  font-size: var(--text-card);
+  list-style: none;
+}
+
+.hc-choose summary::after,
+.hc-faq-list summary::after {
+  content: '+';
+  color: var(--color-link);
+  font-family: var(--font-ui);
+}
+
+.hc-faq-list summary::after {
+  flex: none;
+  inline-size: 0.75em;
+  text-align: center;
+}
+
+.hc-choose details[open] > summary::after,
+.hc-faq-list details[open] > summary::after {
+  content: '\2212';
+}
+
+.hc-nm {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.hc-faq-list summary .hc-nm {
+  flex: 1 1 0;
+
+  /* scales with a very narrow column so the longest word is never broken at 320 px with doubled text */
+  font-size: min(var(--text-card), max(8.4cqw, 1.1rem));
+}
+
+.hc-faq-list summary {
+  gap: var(--space-1);
+  padding-inline-end: var(
+    --space-1
+  ); /* the indicator never touches the focus outline (gallery0703) */
+}
+
+.hc-choose h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-card);
+}
+
+.hc-choose details > div {
+  padding-bottom: var(--space-4);
+}
+
+/* Whole words in the three actions at any text size: narrower side padding on small screens and no break-anywhere (select0548). */
+.hc-choose .cta {
+  padding-inline: min(var(--space-5), 5vw);
+  overflow-wrap: break-word;
+}
+
+/* 05 Two adjoining immersive photographic panels. */
+.hc-features {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hc-feat {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(
+    0,
+    1fr
+  ); /* the column never grows past the panel for a long word (edges0953) */
+
+  min-height: 24rem;
+  overflow: hidden;
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+.hc-feat-img {
+  position: absolute;
+  inset: 0;
+}
+
+.hc-feat-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hc-feat-text {
+  position: relative;
+  align-self: end;
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  padding: var(--space-8) min(var(--page-margin), 5vw) var(--space-6);
+  background: linear-gradient(to top, var(--hc-scrim-strong), var(--hc-scrim-none));
+}
+
+.hc-feat-text h2,
+.hc-feat-text .kicker {
+  margin: 0;
+  color: var(--white);
+}
+
+.hc-feat-text .cta {
+  background: var(--aqua-400);
+  color: var(--ocean-900);
+}
+
+/* 06 Dark standards band, then the About split. */
+.hc-band {
+  padding-block: var(--space-6);
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+.hc-band-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3) var(--gutter);
+  align-items: center;
+}
+
+.hc-band h2,
+.hc-band p {
+  margin: 0;
+  color: var(--white);
+}
+
+.hc-band ul {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.hc-band .hc-band-link {
+  color: var(--accent-on-navy);
+}
+
+.hc-about-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+}
+
+/* 07 Keyboard-accessible questions. */
+.hc-faq {
+  background: var(--color-bg-alt);
+}
+
+.hc-faq-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.hc-faq-list details {
+  container-type: inline-size;
+  border-bottom: var(--rule-width) solid var(--color-rule);
+}
+
+.hc-faq-list details p {
+  min-inline-size: 0;
+  margin: 0 0 var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+/* 09 Cinematic contact invitation straight into the dark footer. */
+.hc-contact {
+  position: relative;
+  display: grid;
+  min-height: 28rem;
+  overflow: hidden;
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+.hc-contact-img {
+  position: absolute;
+  inset: 0;
+}
+
+.hc-contact-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hc-contact-body {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding-block: var(--space-8);
+  text-align: center;
+}
+
+/* The scrim spans the whole section, not just the centred column, so no unshaded strip shows at the page edges. */
+.hc-contact::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--ocean-900) 78%, transparent),
+    color-mix(in srgb, var(--ocean-900) 90%, transparent)
+  );
+}
+
+.hc-contact-body h2,
+.hc-contact-text {
+  max-inline-size: 38rem;
+  margin: 0;
+  color: var(--white);
+}
+
+.hc-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* base.css `li + li` spacing is neutralised here: the flex gap is the only spacing, so every item shares its row's top edge (footer0738). */
+.hc-contact-links > li {
+  margin-top: 0;
+}
+
+.hc-contact-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: var(--white);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+@media (width >= 48em) {
+  .hc-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hc-feat {
+    min-height: 32rem;
+  }
+
+  .hc-band-grid {
+    grid-template-columns: 1fr 1.2fr;
+  }
+
+  .hc-band-grid > p:last-child {
+    grid-column: 2;
+  }
+}
+
+@media (width >= 64em) {
+  .hc-band-grid {
+    grid-template-columns: 1fr 1.4fr auto;
+  }
+
+  .hc-band-grid > p:last-child {
+    grid-column: auto;
+  }
+
+  .hc-sel-grid {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-7);
+  }
+
+  .hc-about-grid {
+    grid-template-columns: 5fr 6fr;
+    column-gap: var(--space-7);
+  }
+
+  .hc-faq-grid {
+    grid-template-columns: 1fr 2fr;
+    column-gap: var(--space-7);
+  }
+}
+
+/* 08 Latest stories: a three-up editorial gallery; a story with no cleared photograph is a typographic card, never a stand-in picture. */
+.hc-gallery-row,
+.hc-gallery-more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5) var(--gutter);
+  margin: var(--space-5) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hc-gal-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: break-word;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.hc-gal-card h3 {
+  margin: 0;
+  font-size: var(--text-card);
+  line-height: var(--leading-card);
+}
+
+.hc-gal-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-panel);
+  object-fit: cover;
+}
+
+.hc-gal-card.is-text {
+  align-content: space-between;
+  align-self: start;
+  aspect-ratio: 4 / 3;
+  padding: min(var(--space-5), 4vw);
+  overflow-wrap: break-word;
+  hyphens: auto;
+  border-radius: var(--radius-panel);
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+/* The two secondary edition links carry the same destination cue and month as the photo cards; their action and date lines align across the pair (topics0723). */
+.hc-gallery-more > li {
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+
+.hc-gallery-more .hc-card-link {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+
+.hc-gallery-more .hc-action {
+  margin-block-start: auto;
+  padding-block-start: var(--space-2);
+}
+
+.hc-gal-card.is-text .kicker,
+.hc-gal-card.is-text h3,
+.hc-gal-card.is-text .hc-action,
+.hc-gal-card.is-text .meta {
+  color: var(--white);
+}
+
+.hc-more-title {
+  display: block;
+  color: var(--color-heading);
+  font-family: var(--font-heading);
+  font-size: var(--text-card);
+}
+
+@media (width >= 48em) {
+  .hc-gallery-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hc-gallery-more {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 10 The Home footer is navy and continues the contact photograph: the footer's own tokens are re-pointed, so its structure and links are unchanged. */
+body:has(.home-d) .site-footer {
+  --color-bg: var(--ocean-900);
+  --color-bg-alt: var(--ocean-900);
+  --color-text: var(--white);
+  --color-heading: var(--white);
+  --color-text-muted: color-mix(in srgb, var(--white) 82%, transparent);
+  --color-rule: color-mix(in srgb, var(--white) 24%, transparent);
+  --color-link-hover: var(--aqua-100);
+  --color-focus: var(--white);
+  --lockup-ink: var(--white);
+  --lockup-accent: var(--accent-on-navy);
+  --brand-y: var(--accent-on-navy);
+
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+body:has(.home-d) .site-footer .seal-light {
+  display: none;
+}
+
+body:has(.home-d) .site-footer .seal-dark {
+  display: block;
+}
+
+body:has(.home-d) .site-footer .follow a {
+  color: var(--white);
+}
+
+body:has(.home-d) .site-footer .follow a:hover {
+  color: var(--aqua-100);
+}
+
+/* BRAND-LINK: the navy footer takes the navy accent; the question above "Y for Your." keeps its capitals (no all-caps kicker). */
+.hc-about .hc-about-q {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ALIGN-TEXT-01: base.css `li + li` spacing is neutralised inside the gallery lists, so the cards and the pair line up on one top edge;
+   the grid gap is the deliberate spacing. The text card matches the photo cards' height by stretching with its row. */
+.hc-gallery-row > li,
+.hc-gallery-more > li {
+  margin-top: 0;
+}
+
+.hc-gallery-row {
+  align-items: stretch;
+}
+
+/* The palette layer sets --brand-y to currentcolor on the body; Home names take the approved accent instead: teal on light grounds, light teal on navy. */
+.home-d {
+  --brand-y: var(--accent-on-light);
+}
+
+.home-d .hc-magazines,
+.home-d .hc-intro,
+.home-d .hc-band,
+.home-d .hc-gal-card.is-text,
+.home-d .hc-feat,
+.home-d .hc-contact {
+  --brand-y: var(--accent-on-navy);
+}
+
+.hc-gal-card.is-text time {
+  color: inherit;
+}
+
+/* ALIGN-TEXT-01: on photo cards the link block takes the free height and the date row is pinned to the card's bottom, so dates share one line across wraps. */
+.hc-gal-card:not(.is-text) {
+  grid-template-rows: 1fr auto;
+  align-content: stretch;
+}
+
+/* The story link fills its card and its action sits at the foot, just above the date, so actions and dates line up across a row (gallery0703). */
+.hc-gal-card:not(.is-text) .hc-card-link {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+
+.hc-gal-card:not(.is-text) .hc-action {
+  margin-block-start: auto;
+  padding-block-start: var(--space-2);
+}
+
+/* A soft navy radial behind the hero text group lifts the worst bright frames. It lives on a pseudo-element wider and taller than the group and
+   fades to nothing at its own edges, so no rectangle shows and the footage is not boxed. */
+.home-d .hc-hero-full .hc-hero-grid {
+  isolation: isolate;
+}
+
+.home-d .hc-hero-full .hc-hero-grid::before {
+  content: '';
+  position: absolute;
+  inset: -4rem -12vw;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    color-mix(in srgb, var(--ocean-900) 76%, transparent) 55%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.home-d .hc-hero-full h1 {
+  font-size: min(
+    clamp(2.125rem, 1.1rem + 2.9vw, 3.75rem),
+    14vw
+  ); /* the longest word (Communities, about 6.2 em) always fits the column, also under enlarged text */
+
+  text-shadow:
+    0 0 0.6rem color-mix(in srgb, var(--ocean-900) 70%, transparent),
+    0 0 1.6rem color-mix(in srgb, var(--ocean-900) 70%, transparent);
+}
+
+/* Hero: the text group is centred on the viewport (equal space above and below, under the floating masthead), as in the reference. --header-full is the
+   masthead's measured height at the top of the page (nav.js; it wraps much taller under enlarged text), so the headline never starts under it. */
+.home-d .hc-hero-full {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.home-d .hc-hero-full:not(:has(.hv-cut)) .hc-hero-grid {
+  padding-block: calc(var(--header-full, var(--header-reserve)) + var(--space-6)) var(--space-7);
+}
+
+/* With the dev cut the group is centred at 52svh of the hero but never closer to the masthead than its measured height: the top padding is the larger of
+   a 4svh offset and the clearance, the bottom padding mirrors it less 4svh, so the hero grows with enlarged text instead of sliding under the masthead. */
+.home-d .hc-hero-full:has(.hv-cut) .hc-hero-grid {
+  --hp-top: max(4svh, calc(var(--header-full, var(--header-reserve)) + var(--space-6)));
+  --hp-bot: max(0px, calc(var(--hp-top) - 4svh));
+
+  align-self: center;
+  margin-block-start: 0;
+  padding-block: var(--hp-top) var(--hp-bot);
+  transform: none;
+}
+
+.home-d .hc-hero-full:has(.hv-cut) .hc-hero-grid::before {
+  inset: calc(var(--hp-top) - 4rem) -12vw calc(var(--hp-bot) - 4rem);
+}
+
+.home-d .hc-hero-lede {
+  /* the first y of SymplyCity takes the light teal on the dark video, not the white of the text around it (HOME-360-0307) */
+  --brand-y: var(--accent-on-navy);
+
+  text-shadow:
+    0 0 0.5rem color-mix(in srgb, var(--ocean-900) 85%, transparent),
+    0 0 1.2rem color-mix(in srgb, var(--ocean-900) 80%, transparent);
+}
+
+/* reflow0248: the text card wraps by language rules (whole words first, hyphens where the language allows, never break-anywhere) and keeps readable gutters on narrow or enlarged screens. */
+.hc-gal-card.is-text h3 {
+  text-wrap: pretty;
+}
+
+.hc-gal-card.is-text .kicker {
+  letter-spacing: 0;
+}
+
+.hc-gal-card:not(.is-text) .hc-gal-img + .kicker {
+  margin-block-start: var(--space-3);
+}
+
+/* reflow0838: with enlarged text on a narrow screen a heading or action word can be wider than the column. Words wrap whole first; only a word
+   that cannot fit is hyphenated by the language rules (en-CA), never cut into a stranded letter, and the actions give their words the room. */
+.home-d :is(h1, h2, h3) {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.home-d .cta {
+  padding-inline: min(var(--space-5), 5vw);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Enlarged text scales the page margin with the root; on a narrow screen it may take at most 5 percent of the width per side, so the column keeps room
+   for whole words (no change at normal text size, where 1 rem is already under 5vw from 320 px). */
+.home-d .hc-wrap {
+  padding-inline: min(var(--page-margin), 5vw);
+}
+
+/* --- HOME-FIRST-02: the revised Home rail and the statement beneath it (the live homepage only; the Magazines page and the design concepts keep the earlier rail) --------------- */
+
+/* Straight from the hero into a full-bleed navy strip of whole covers; the heading stays for assistive technology only. */
+.hc-magazines.is-hm {
+  --hm-card: 15rem; /* one whole cover at rest on a phone: 240 px */
+  --hm-gap: 1.125rem; /* 18 px */
+
+  position: relative;
+  padding-block: var(--space-5) var(--space-6);
+}
+
+@media (width >= 48em) {
+  .hc-magazines.is-hm {
+    --hm-card: 16.5rem; /* 264 px */
+    --hm-gap: 1.375rem; /* 22 px */
+  }
+}
+
+@media (width >= 64em) {
+  .hc-magazines.is-hm {
+    --hm-card: 18rem; /* 288 px */
+  }
+}
+
+.is-hm .hm-wrap {
+  width: 100%;
+}
+
+/* The Resume action stays reachable but takes no row: it sits at the strip's lower right, only while the keyboard has paused the rail. */
+.is-hm .rail-head {
+  position: absolute;
+  inset-inline: var(--page-margin);
+  inset-block-end: var(--space-2);
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.is-hm .rail-head > * {
+  pointer-events: auto;
+}
+
+.hc-magazines.is-hm .rail .rail-track {
+  grid-auto-columns: min(var(--hm-card), calc(100vw - 2rem));
+  grid-template-rows: auto;
+  gap: 0 var(--hm-gap);
+  margin: 0;
+  padding: 0 var(--page-margin) var(--space-2);
+  scroll-padding-inline: var(--page-margin);
+}
+
+.hc-magazines.is-hm .rail .issue {
+  display: block;
+  grid-row: auto;
+  text-align: start;
+}
+
+/* HOME-0922-PAIR: two covers are shown at the normal rail cover size, centred as a group (never stretched to fill the strip). */
+.hc-magazines.is-hm.is-pair .rail .rail-track {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-5) var(--hm-gap);
+}
+
+.hc-magazines.is-hm.is-pair .rail .issue {
+  flex: 0 0 min(var(--hm-card), calc(100vw - 2rem));
+  width: min(var(--hm-card), calc(100vw - 2rem));
+}
+
+.hm-card {
+  display: block;
+  width: 100%; /* the card is the cover's width even before the picture has loaded */
+  color: inherit;
+  text-decoration: none;
+}
+
+.hm-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(
+    --ratio-cover
+  ); /* one shared box, so every title sits on the same line even where covers differ by a pixel or two */
+}
+
+.hm-cover picture {
+  display: block;
+  width: 100%;
+}
+
+.hm-cover img {
+  display: block;
+  width: 100%;
+  height: auto; /* the whole cover at its own proportions: no crop, stretch or frame */
+  object-fit: contain;
+}
+
+.hm-title {
+  display: block;
+  margin-top: var(--space-3);
+  text-align: center; /* each title sits centred directly beneath its own cover (HOME-RAIL-CENTER-0903) */
+  color: var(--white);
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+}
+
+a.hm-card:hover .hm-title {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-on-navy);
+}
+
+.hm-title .preview-tag {
+  display: block;
+  width: fit-content;
+  margin: var(--space-1) auto 0; /* the status sits on its own line, so it never shifts the title's centre */
+  padding-block: 0.0625rem;
+  font-size: 0.6875rem;
+}
+
+.hc-magazines.is-hm a.hm-card:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 4px;
+}
+
+/* The statement under the strip: centred, on the same navy, one action. */
+.hc-intro-heading {
+  max-width: 40rem;
+  margin: 0 auto var(--space-3);
+  color: var(--white);
+  font-family: var(--font-heading);
+  font-size: var(--text-h2);
+  font-weight: 700;
+  line-height: var(--leading-h2);
+}
+
+.hc-intro-heading em {
+  display: block;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.hc-intro .hc-intro-text {
+  margin-bottom: var(--space-5);
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+
+/* HOME-1309-CONTRAST: the signature y was light teal on the aqua button (1.27:1). The action sits on white instead, where the y takes the deep teal (5.3:1) and the text stays navy. */
+.home-d .hc-intro a.hc-intro-link {
+  --brand-y: var(--accent-on-light);
+
+  background: var(--white);
+  color: var(--ocean-900);
+  font-size: var(--text-button);
+}
+
+.home-d .hc-intro a.hc-intro-link:hover {
+  background: var(--aqua-100);
+  color: var(--ocean-900);
+}
+
+/* HOME-V1-10: approved homepage composition (Home only). */
+
+/* Line breaks marked with "|" in the CMS: each part is its own line, a space is kept between them for the accessible name. */
+.home-d .ln {
+  display: block;
+}
+
+/* 01 Hero: the three sentences keep together where they fit, the last is italic; two actions, stacked on phones. */
+.home-d .hc-hero h1 .hc-sn {
+  display: inline-block;
+}
+
+.home-d .hc-hero h1 em.hc-sn {
+  font-style: italic;
+}
+
+.home-d .hc-hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: center;
+}
+
+.home-d .hc-hero-cta a.hc-hero-action-2 {
+  border: 2px solid var(--white);
+  background: transparent;
+  color: var(--white);
+}
+
+.home-d .hc-hero-cta a.hc-hero-action-2:hover {
+  background: var(--white);
+  color: var(--ocean-900);
+}
+
+@media (width < 30em) {
+  .home-d .hc-hero-cta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .home-d .hc-hero-cta a.hc-hero-action {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* 06 Standards band: heading, statement and link side by side on wide screens. */
+.hc-band .hc-band-text {
+  max-width: 36rem;
+}
+
+/* 07 About: the signature line under the explanation. */
+.hc-about-tagline {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-h3);
+  font-style: italic;
+}
+
+/* 08 Questions: heading and "View All FAQs" in the left column; one open answer at a time. */
+.hc-faq .hc-faq-head p {
+  margin: var(--space-3) 0 0;
+}
+
+/* 09 Three permanent themes: two photographic cards, then a navy text card. */
+.hc-themes-head {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 40rem;
+  margin-bottom: var(--space-5);
+}
+
+.hc-themes .hc-themes-head h2,
+.hc-themes .hc-themes-head p {
+  margin: 0;
+}
+
+.hc-themes-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4) var(--gutter);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hc-theme {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+}
+
+.hc-theme-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-panel);
+  object-fit: cover;
+}
+
+.hc-themes .hc-theme h3,
+.hc-themes .hc-theme p {
+  margin: 0;
+}
+
+.hc-theme-body {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-2);
+}
+
+.hc-theme:not(.is-text) {
+  grid-template-rows: auto 1fr;
+}
+
+.hc-theme.is-text {
+  align-content: center;
+  padding: min(var(--space-5), 4vw);
+  overflow-wrap: break-word;
+  hyphens: auto;
+  border-radius: var(--radius-panel);
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+.hc-theme.is-text h3,
+.hc-theme.is-text p {
+  color: var(--white);
+}
+
+.hc-theme.is-text .link-editorial {
+  color: var(--accent-on-navy);
+}
+
+@media (width >= 48em) {
+  .hc-themes-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* 10 Closing invitation: a solid and an outlined button, stacked on phones. */
+.hc-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: center;
+  margin: var(--space-3) 0 0;
+}
+
+.hc-contact-actions a.hc-contact-book {
+  border: 1px solid color-mix(in srgb, var(--white) 70%, transparent);
+  background: transparent;
+  color: var(--white);
+}
+
+.hc-contact-actions a.hc-contact-book:hover {
+  background: var(--white);
+  color: var(--ocean-900);
+}
+
+@media (width < 30em) {
+  .hc-contact-actions {
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .hc-contact-actions a {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+.hc-contact-actions a.cta:not(.secondary) {
+  min-block-size: 3.25rem;
+  padding-inline: var(--space-6);
+  font-size: 1.0625rem;
+  background: var(--aqua-400);
+  color: var(--ocean-900);
+}
+
+.hc-contact-actions a.cta:not(.secondary):hover {
+  background: var(--aqua-100);
+  color: var(--ocean-900);
+}
+
+/* Headings that carry the long brand word are capped by their column (as the page titles are), so the word never breaks at 320 px with doubled text. */
+.hc-sel-copy,
+.hc-faq-head {
+  container-type: inline-size;
+}
+
+.hc-sel .hc-sel-copy h2,
+.hc-faq .hc-faq-head h2 {
+  font-size: min(var(--text-h2), 15cqw);
+}
+
+/* HOME-0149: on a narrow phone at default text size the headline scales so each sentence ("Many Communities.") stays on one line; with enlarged text the floor
+   (1.3rem) grows with the root size, so the headline still enlarges and may wrap. */
+.home-d .hc-hero-text {
+  container-type: inline-size;
+}
+
+.home-d .hc-hero h1 {
+  font-size: min(var(--text-display), max(9.6cqw, 1.3rem));
+}
+
+/* HOME-PHOTO-1051: on narrow panels the Fraser River photograph is positioned section-only (the file is untouched) so the boat and the bridge both stay in the
+   frame above the copy. The inline focus value is overridden on purpose. */
+@media (width < 48em) {
+  .hc-feat + .hc-feat .hc-feat-img img {
+    object-position: 34% 62% !important;
+  }
+}
+
+/* FAQ questions: the type scales with the column when it is very narrow, so the longest word ("SymplyCity?") is never broken at 320 px with doubled text;
+   at normal sizes the floor keeps the card size. */
+
+.hc-theme.is-text :is(h3, p) {
+  hyphens: manual;
+}

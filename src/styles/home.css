@@ -1,0 +1,1178 @@
+/* Homepage and concepts A-D (directive §09; supplementary §03-05). Tokens only, regular-weight
+   Broadsheet-style headings. Cascade order: base components first, then layout, then variants. */
+.home {
+  --hc-scrim-strong: color-mix(in srgb, var(--black) 82%, transparent);
+  --hc-scrim-mid: color-mix(in srgb, var(--black) 55%, transparent);
+  --hc-scrim-soft: color-mix(in srgb, var(--black) 20%, transparent);
+  --hc-scrim-none: color-mix(in srgb, var(--black) 0%, transparent);
+}
+
+.hc-wrap {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--page-margin);
+}
+
+.hc-section {
+  padding-block: var(--section-y);
+  border-top: var(--rule-width) solid var(--color-rule);
+}
+
+.home h1,
+.home h2,
+.home h3 {
+  font-weight: 400;
+  letter-spacing: var(--tracking-heading);
+}
+
+.home h2 {
+  margin-top: 0;
+}
+
+/* A section's first heading never adds its own top margin: the section padding owns that space. */
+.rail-head h2 {
+  margin-block: 0;
+}
+
+.home h3 {
+  margin-top: var(--space-3);
+  font-size: var(--text-card);
+  line-height: var(--leading-card);
+}
+
+.home .kicker {
+  margin: 0 0 var(--space-3);
+}
+
+.hc-y {
+  color: var(--color-brand);
+}
+
+.hc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.hc-dek {
+  font-size: var(--text-dek);
+  line-height: var(--leading-dek);
+  color: var(--color-heading);
+}
+
+.hc-split {
+  display: grid;
+  gap: var(--space-6);
+}
+
+/* Buttons and links on the dark bands */
+.cta.cta-inverse {
+  background: var(--color-action-inverse);
+  color: var(--color-on-action-inverse);
+}
+
+.cta.cta-inverse:hover {
+  background: var(--color-action-inverse-hover);
+  color: var(--color-on-action-inverse);
+}
+
+.hc-link-inverse,
+.hc-link-inverse:hover {
+  color: var(--color-text-inverse);
+}
+
+/* --- Hero media (HeroMedia.astro): still, optional video, scrim, pause control ---------------- */
+.hv {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--color-bg-inverse);
+}
+
+.hv picture,
+.hv-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hv img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hv-video {
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease);
+}
+
+.hv.is-playing .hv-video {
+  opacity: 1;
+}
+
+/* SC-HERO-42 (dev preview): the cut's own poster sits above the still and under the video; the video fades in over it. */
+.hv .hv-cut {
+  position: absolute;
+  inset: 0;
+}
+
+.hv-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    var(--hc-scrim-strong),
+    var(--hc-scrim-mid) 45%,
+    var(--hc-scrim-soft)
+  );
+}
+
+/* --- Hero text and layout ---------------------------------------------------------------------- */
+.hc-hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.hc-hero-media {
+  position: relative;
+}
+
+.hc-hero-grid {
+  display: grid;
+  gap: var(--space-7);
+  padding-block: var(--section-y);
+}
+
+.hc-hero h1 {
+  max-width: 14em;
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+/* Full-bleed (B, C, D): media behind, scrim, white text bottom-left. */
+.hc-hero-full {
+  /* A red letter disappears on a darkened photo, as on the black bands. */
+  --brand-y: currentcolor;
+
+  display: grid;
+
+  /* A full first viewport, including under the overlay header; 100vh is the fallback and the hero still grows under zoom. */
+  min-height: 100vh;
+  min-height: 100svh;
+  color: var(--color-text-inverse);
+}
+
+.hc-hero-full > * {
+  grid-area: 1 / 1;
+}
+
+/* The only text over the video is the headline (SC-HERO-29): centred in the clear area below the floating header. The header is out of flow, so
+   the top padding reserves its height plus breathing room; the hero grows if the window is short, so the two never meet. */
+.hc-hero-full .hc-hero-grid {
+  position: relative;
+  align-self: center;
+  width: 100%;
+  padding-block: calc(var(--header-reserve) + var(--space-6)) var(--space-7);
+}
+
+.hc-hero-full .hc-hero-text {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+}
+
+.hc-hero-full h1 {
+  max-width: 16em;
+  margin-inline: auto;
+  font-size: clamp(2.125rem, 1.1rem + 2.9vw, 3.75rem);
+  color: var(--color-text-inverse);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Split (A): image above the text on small screens, beside it on desktop. */
+.hc-hero-split {
+  display: grid;
+}
+
+.hc-hero-split .hc-hero-grid {
+  width: 100%;
+}
+
+.hc-hero-split .hc-hero-media {
+  aspect-ratio: 4 / 3;
+}
+
+.hc-hero-split .hv-scrim {
+  display: none;
+}
+
+/* SC-HERO-42 (dev preview): with the cut, the white headline is centred at about 65% of the hero over a gentle navy scrim that keeps faces legible. */
+.hc-hero-full:has(.hv-cut) .hv-scrim {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--ocean-900) 55%, transparent),
+    color-mix(in srgb, var(--ocean-900) 18%, transparent) 30%,
+    color-mix(in srgb, var(--ocean-900) 30%, transparent) 65%,
+    color-mix(in srgb, var(--ocean-900) 50%, transparent)
+  );
+}
+
+.hc-hero-full:has(.hv-cut) .hc-hero-grid {
+  align-self: start;
+  padding-block: 0;
+  margin-block-start: 65svh;
+  transform: translateY(-50%);
+}
+
+/* --- Magazine rail ---------------------------------------------------------------------------- */
+.rail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.rail-all {
+  font-size: var(--text-small);
+}
+
+/* scope1253: one contextual text action to restart the rail after keyboard focus paused it; it is hidden whenever the rail is moving, paused globally or static. */
+.rail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) 0;
+}
+
+/* The status wrapper stays in the page (so the appearing action is announced) but takes no space while the action is hidden; on wide screens the action sits to the LEFT of View all
+   without moving it (View all stays at the right edge; the keyboard order stays link, action, list so Shift+Tab from the list reaches the action first), below that it takes its own space in the flow. */
+.rail-resume-wrap {
+  font-size: var(
+    --text-small
+  ); /* the same size and line box as View all magazines, so both share one top and bottom edge */
+}
+
+.rail-resume-wrap:has(.rail-resume:not([hidden])) {
+  margin-inline-start: var(--space-4);
+}
+
+@media (width >= 64em) {
+  .rail-actions {
+    position: relative;
+  }
+
+  .rail-resume-wrap {
+    position: absolute;
+    inset-inline-end: 100%;
+    inset-block-start: 0;
+    margin-inline: 0 var(--space-4);
+    white-space: nowrap;
+  }
+}
+
+/* With no View all link beside it (the Magazines page) the action stays in the flow at the heading's baseline, so it keeps its distance from the covers. */
+@media (width >= 64em) {
+  .rail-actions:not(:has(.rail-all)) .rail-resume-wrap {
+    position: static;
+    margin-inline: 0;
+  }
+}
+
+.rail-resume {
+  padding: 0;
+  line-height: inherit;
+  border: 0;
+  background: none;
+  color: var(--color-heading);
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--color-brand);
+  cursor: pointer;
+}
+
+.rail-resume[hidden] {
+  display: none;
+}
+
+.rail-track {
+  position: relative; /* contains the visually-hidden spans so the track clips them */
+
+  /* One grid for every width: the cards share six text rows (cover, label, title, edition, status, action), so one- and two-line labels
+     never shift the neighbouring titles (reverse0333). */
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(15rem, 62vw);
+  grid-auto-columns: round(
+    down,
+    min(15rem, 62vw),
+    1px
+  ); /* whole pixels: a fractional column width makes mandatory snapping settle one card early after Shift+Tab */
+
+  grid-template-rows: repeat(6, auto);
+  column-gap: var(--space-5);
+  margin: var(--space-6) 0 var(--space-4);
+  padding: 0 var(--space-2) var(--space-3) 0; /* end room: the last card's focus ring is not cut (SC-RAIL-FOCUS-01) */
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--space-2); /* room for a focused card's ring (SC-RAIL-FOCUS-01) */
+  scrollbar-width: thin;
+}
+
+.issue {
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  margin: 0;
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+.issue-cover {
+  position: relative;
+  display: block;
+  text-decoration: none;
+  margin-bottom: var(--space-3);
+  border: 1px solid var(--color-rule);
+}
+
+/* A provisional stand-in picture is marked in text, never only by colour (SC-POLISH-01B). It sits in the card's text, outside the
+   artwork, so a cover's own lockup is never covered (SC-VR-05-BRAND). */
+.preview-tag {
+  display: inline-block;
+  margin-inline-start: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: var(--rule-width) solid var(--color-rule);
+  border-radius: var(--radius-field);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.issue-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--ratio-cover);
+  object-fit: contain;
+}
+
+.cover-soon {
+  display: grid;
+  gap: var(--space-3);
+  place-content: center;
+  justify-items: center;
+  aspect-ratio: var(--ratio-cover);
+  background: var(--color-bg-alt);
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cover-soon img {
+  width: 4.5rem;
+  height: 4.5rem;
+  opacity: 0.85;
+}
+
+.issue-geo,
+.issue .meta time {
+  display: block;
+}
+
+.soon-note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.issue-title {
+  margin: 0;
+  font-size: var(--text-card);
+  line-height: var(--leading-card);
+  color: var(--color-heading);
+}
+
+/* Fixed rows by role, so a card without a status note or an action keeps the others' rows. */
+.issue > .issue-cover {
+  grid-row: 1;
+}
+
+.issue > .kicker {
+  grid-row: 2;
+}
+
+.issue > .issue-title {
+  grid-row: 3;
+}
+
+.issue > .meta {
+  grid-row: 4;
+}
+
+.issue > .is-status {
+  grid-row: 5;
+}
+
+.issue > .link-editorial,
+.issue > .is-action {
+  grid-row: 5;
+  align-self: start;
+}
+
+/* --- Audience panels (image-led) --------------------------------------------------------------- */
+.hc-panels {
+  display: grid;
+  gap: var(--gutter);
+}
+
+.hc-panel {
+  position: relative;
+  width: 100%;
+  min-height: 20rem;
+  aspect-ratio: var(--ratio-panel);
+  overflow: hidden;
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+}
+
+.hc-panel-img,
+.hc-panel-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hc-panel-text {
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--space-9) var(--space-5) var(--space-5);
+  background: linear-gradient(to top, var(--hc-scrim-strong), var(--hc-scrim-none));
+}
+
+.hc-panel h3,
+.hc-panel .kicker {
+  color: var(--color-text-inverse);
+}
+
+.hc-panel h3 {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+}
+
+/* --- Featured publication and stories ---------------------------------------------------------- */
+.hc-feature-grid {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+/* The six inset editorial photographs below the hero take the panel radius (SC-Q-HOME-FINISH); not the hero, rail or covers. */
+.hc-feature-img img,
+.hc-story-img img {
+  border-radius: var(--radius-panel);
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.hc-feature-img img {
+  aspect-ratio: var(--ratio-panel);
+}
+
+.hc-story-img img {
+  aspect-ratio: var(--ratio-editorial);
+}
+
+.hc-grid {
+  display: grid;
+  gap: var(--space-6) var(--gutter);
+  margin-block: var(--space-5);
+}
+
+.hc-lead h3 {
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+}
+
+.hc-lead,
+.hc-story {
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: var(--rule-width) solid var(--color-rule);
+}
+
+.hc-story .kicker,
+.hc-lead .kicker {
+  margin-top: var(--space-3);
+}
+
+.hc-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.hc-card-link:hover h3 {
+  color: var(--color-link-hover);
+}
+
+/* Where a story without its own article lands: its edition (SC-STORY-20). */
+.hc-action {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--color-link);
+  font-family: var(--font-ui);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* --- Advertising band and participation -------------------------------------------------------- */
+.hc-advertise.tone {
+  padding-block: var(--space-section-feature);
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+}
+
+.hc-advertise.tone h2,
+.hc-advertise.tone .kicker {
+  color: var(--color-text-inverse);
+}
+
+.hc-participate {
+  padding-block: var(--space-section-compact);
+}
+
+.hc-part-grid {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.hc-participate .hc-part-grid h2 {
+  margin-bottom: var(--space-2);
+}
+
+.hc-part-grid p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.hc-engage {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hc-engage li {
+  margin: 0;
+}
+
+.hc-engage a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-4);
+  border: var(--rule-width) solid var(--color-rule);
+  background: var(--color-bg);
+  color: var(--color-heading);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.hc-engage a:hover {
+  border-color: var(--color-brand);
+  color: var(--color-link-hover);
+}
+
+.hc-engage a span {
+  color: var(--color-brand);
+  transition: transform 0.15s ease;
+}
+
+.hc-engage a:hover span {
+  transform: translateX(0.25rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hc-engage a span {
+    transition: none;
+  }
+
+  .hc-engage a:hover span {
+    transform: none;
+  }
+}
+
+/* --- Breakpoints ------------------------------------------------------------------------------- */
+@media (width >= 48em) {
+  .hc-feature-grid {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: var(--gutter);
+  }
+
+  .hc-engage {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .issue {
+    flex-basis: 17rem;
+  }
+
+  .rail.is-few .rail-track {
+    display: grid;
+    grid-template-columns: repeat(var(--issues), minmax(0, 1fr));
+    grid-template-rows: repeat(6, auto);
+    gap: 0 var(--gutter);
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .rail.is-few .issue {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .rail.is-few .issue-cover {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-bottom: var(--space-4);
+    padding: var(--space-5);
+    background: var(--color-bg);
+  }
+
+  .rail.is-few + .meta {
+    text-align: center;
+  }
+
+  .rail.is-few .issue-cover picture,
+  .rail.is-few .cover-soon {
+    width: min(100%, 15rem);
+  }
+}
+
+@media (width >= 64em) {
+  .hc-part-grid {
+    grid-template-columns: 1fr 1.4fr;
+    column-gap: var(--space-7);
+  }
+
+  .hc-panels {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .hc-hero-grid {
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: var(--gutter);
+  }
+
+  .hc-hero-text {
+    grid-column: 1 / span 8;
+  }
+
+  /* Full-bleed hero: the headline spans the whole grid and is centred (SC-HERO-29). */
+  .hc-hero-full .hc-hero-text {
+    grid-column: 1 / -1;
+  }
+
+  .hc-hero-split {
+    grid-template-columns: 5fr 7fr;
+  }
+
+  .hc-hero-split .hc-hero-media {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 36rem;
+    aspect-ratio: auto;
+  }
+
+  .hc-hero-split .hc-hero-grid {
+    grid-column: 1;
+    grid-row: 1;
+    grid-template-columns: 1fr;
+    align-content: center;
+
+    /* The split column still starts on the page grid's left edge. */
+    padding-left: max(
+      var(--page-margin),
+      calc((100vw - var(--container)) / 2 + var(--page-margin))
+    );
+    max-width: none;
+  }
+
+  .hc-hero-split .hc-hero-text {
+    grid-column: 1;
+  }
+
+  .hc-split {
+    align-items: center;
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: var(--gutter);
+  }
+
+  .hc-split > :first-child {
+    grid-column: 1 / span 5;
+  }
+
+  .hc-split > :last-child {
+    grid-column: 7 / span 6;
+  }
+
+  .hc-feature-grid {
+    grid-template-columns: 7fr 5fr;
+  }
+
+  .hc-grid {
+    grid-template-columns: repeat(12, 1fr);
+  }
+
+  /* The lead fills both rows: its photo takes the height the two supporting cards set. */
+  .hc-lead {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1 / span 6;
+    grid-row: span 2;
+  }
+
+  .hc-lead .hc-card-link {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .hc-lead .hc-story-img {
+    position: relative;
+    flex: 1;
+    min-height: 16rem;
+  }
+
+  .hc-lead .hc-story-img img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .hc-story {
+    grid-column: span 3;
+  }
+}
+
+/* --- Variants (after the base so they win without extra specificity) --------------------------- */
+.home-a .hc-hero {
+  border-bottom: 0.25rem solid var(--color-heading);
+}
+
+.home-d .hc-magazines {
+  padding-block: var(--space-6) var(--space-5);
+  border-top: 0;
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+.home-b .hc-feature-img img {
+  aspect-ratio: 3 / 2;
+}
+
+/* --- Magazine showcase: MODES B and C (owner experiment, Dec 17, 2026) -------------------------------
+   Mode A (the approved static grid) is the .is-few rules above and is untouched. Modes B (marquee) and C
+   (carousel) use the same card, laid out as one row of four on a wide screen; below 64em they are the plain
+   swipeable row. The marquee only moves when rail.js adds .is-marquee (motion welcome, 64em and up). */
+@media (width >= 64em) {
+  .rail[data-layout='row'] .rail-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 3 * var(--gutter)) / 4);
+    grid-template-rows: repeat(6, auto);
+    gap: 0 var(--gutter);
+    padding-bottom: 0;
+  }
+
+  .rail[data-layout='row'] .issue {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .rail[data-layout='row'] .issue-cover {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-bottom: var(--space-4);
+    padding: var(--space-5);
+    background: var(--color-bg);
+  }
+
+  .rail[data-layout='row'] .issue-cover picture,
+  .rail[data-layout='row'] .cover-soon {
+    width: min(100%, 15rem);
+  }
+
+  .rail[data-layout='row'] + .meta {
+    text-align: center;
+  }
+
+  /* The marquee: the row clips at the section edge, nothing else moves. */
+  .rail.is-marquee {
+    overflow: clip;
+    touch-action: pan-y;
+  }
+
+  .rail.is-marquee .rail-track {
+    overflow: visible;
+    scroll-snap-type: none;
+    will-change: transform;
+  }
+
+  .rail.is-marquee a:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+/* --- Below the rail, SC-EDITORIAL-02-R2 (Home first) -------------------------------------------------- */
+
+/* One dominant feature: the image leads and takes most of the width from 64em, on the warm editorial ground. */
+.hc-featured {
+  background: var(--color-bg-alt);
+}
+
+/* Ways to take part: one slim ruled row of three short paths, so the advertiser and publisher routes stay distinct and quiet. */
+.hc-paths-title {
+  margin-block: 0 var(--space-5);
+  font-size: var(--text-h3);
+}
+
+.hc-paths-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hc-paths-list > li {
+  padding-block: var(--space-5);
+  border-top: var(--rule-width) solid var(--color-rule);
+}
+
+.hc-path-kicker {
+  margin: 0 0 var(--space-2);
+  color: var(--color-link);
+  font-family: var(--font-ui);
+  font-size: var(--text-kicker);
+  font-weight: 700;
+  letter-spacing: var(--tracking-kicker);
+  line-height: var(--leading-ui);
+  text-transform: uppercase;
+}
+
+.hc-path-text {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-card);
+  line-height: var(--leading-card);
+  color: var(--color-heading);
+}
+
+.hc-paths-list .link-editorial,
+.hc-paths-list .hc-path-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+
+/* A status note and an action are usually exclusive and share one row; a card with both keeps the action on its own row below. */
+.issue:has(> .is-status) > .link-editorial,
+.issue:has(> .is-status) > .is-action {
+  grid-row: 6;
+}
+
+.hc-path-note {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+@media (width >= 64em) {
+  .hc-featured .hc-feature-grid {
+    grid-template-columns: 1.6fr 1fr;
+    column-gap: var(--space-7);
+  }
+
+  .hc-paths-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+
+  .hc-paths-list > li {
+    padding-right: var(--space-4);
+  }
+}
+
+/* 2. An edge-to-edge dark navy strip of the actual covers, then a tight centred introduction on the same navy. */
+.home-d .hc-magazines h2,
+.home-d .hc-magazines .issue,
+.home-d .hc-magazines .issue * {
+  color: var(--white);
+}
+
+.home-d .hc-magazines .issue .preview-tag {
+  border-color: var(--white);
+  background: transparent;
+}
+
+.home-d .hc-magazines a,
+.home-d .hc-magazines .rail-resume {
+  color: var(--accent-on-navy);
+}
+
+.home-d .hc-magazines .rail-track {
+  margin-top: var(--space-4);
+}
+
+.hc-intro {
+  padding-block: var(--space-5) var(--space-7);
+  background: var(--ocean-900);
+  color: var(--white);
+  text-align: center;
+}
+
+.hc-intro p {
+  max-width: 40rem;
+  margin: 0 auto var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+}
+
+.hc-intro .hc-intro-link {
+  color: var(--accent-on-navy);
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+}
+
+/* --- Home finish (SC-EDITORIAL-02-R2 HOME-FINISH-01), concept D only ------------------------------------------------ */
+
+/* 1. One immersive, edge-to-edge scene straight after the rail (the owner's own Maple Ridge lake photograph, 2400 px wide, never
+   upscaled). The reading area is an unboxed navy-shaded zone on the left, so the text clears 4.5:1 over the sky and water. Below 64em
+   the picture is a plain band and the text flows underneath it on navy. */
+.home-d .hc-featured {
+  padding-block: 0;
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+.home-d .hc-featured .hc-wrap {
+  max-width: none;
+  padding-inline: 0;
+}
+
+.home-d .hc-feature-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+}
+
+.home-d .hc-feature-img {
+  display: block;
+}
+
+.home-d .hc-feature-img img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+.home-d .hc-feature-text {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-6) var(--page-margin) var(--space-7);
+}
+
+.home-d .hc-feature-text h2,
+.home-d .hc-feature-text .kicker,
+.home-d .hc-feature-text .hc-dek,
+.home-d .hc-feature-text p {
+  margin: 0;
+  color: var(--white);
+}
+
+.home-d .hc-feature-text .cta {
+  background: var(--aqua-400);
+  color: var(--ocean-900);
+}
+
+.home-d .hc-feature-text .cta:hover {
+  background: var(--aqua-100);
+  color: var(--ocean-900);
+}
+
+@media (width >= 64em) {
+  .home-d .hc-feature-grid > * {
+    grid-area: 1 / 1;
+  }
+
+  .home-d .hc-feature-img img {
+    height: clamp(28rem, 62vh, 40rem);
+    aspect-ratio: auto;
+  }
+
+  .home-d .hc-feature-grid::after {
+    content: '';
+    grid-area: 1 / 1;
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--ocean-900) 90%, transparent) 0,
+      color-mix(in srgb, var(--ocean-900) 76%, transparent) 38%,
+      transparent 72%
+    );
+    pointer-events: none;
+  }
+
+  .home-d .hc-feature-text {
+    z-index: 2;
+    align-content: end;
+    max-width: 36rem;
+    padding: var(--space-8) var(--space-6) var(--space-8) 0;
+    margin-inline-start: max(
+      var(--page-margin),
+      calc((100% - var(--container)) / 2 + var(--page-margin))
+    );
+  }
+}
+
+/* 2. Stories: one strong lead, then a quiet typographic sequence. No card frames, rules or uniform thumbnails; a photograph appears
+   only where an owned, cleared one exists. */
+.home-d .hc-lead,
+.home-d .hc-story {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.home-d .hc-story .kicker,
+.home-d .hc-lead .kicker {
+  margin-top: var(--space-3);
+}
+
+.home-d .hc-story h3 {
+  font-size: var(--text-card);
+  line-height: var(--leading-card);
+}
+
+.home-d .hc-story .hc-story-img {
+  max-width: 16rem;
+  margin-bottom: var(--space-2);
+}
+
+@media (width >= 64em) {
+  .home-d .hc-lead {
+    grid-column: 1 / span 7;
+    grid-row: span 6;
+  }
+
+  .home-d .hc-story {
+    grid-column: 9 / span 4;
+  }
+}
+
+/* 3. One open invitation: the nominate links are plain lines with an arrow, and the paths row has no ruled cells. */
+.home-d .hc-paths-list > li {
+  border-top: 0;
+  padding-block: var(--space-4);
+}
+
+.home-d .hc-engage {
+  gap: 0 var(--gutter);
+}
+
+.home-d .hc-engage a {
+  padding-inline: 0;
+  border: 0;
+  border-bottom: var(--rule-width) solid transparent;
+  background: transparent;
+}
+
+.home-d .hc-engage a:hover {
+  border-color: var(--color-heading);
+}
+
+/* --- Home, Mediaboom-style composition (SC-HOME-MB-01), concept D only ---------------------------------------------- */
+
+/* 1. Cinematic hero: the headline (last word italic), one short sentence and one primary action, centred over the approved video. */
+.home-d .hc-hero-full h1 em {
+  font-style: italic;
+}
+
+.home-d .hc-hero-lede {
+  max-width: 34rem;
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-inverse);
+  font-size: var(--text-lede, 1.125rem);
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 0 1rem color-mix(in srgb, var(--ocean-900) 70%, transparent);
+}
+
+.home-d .hc-hero-cta {
+  margin: var(--space-5) 0 0;
+}
+
+.home-d .hc-hero-cta a.hc-hero-action {
+  background: var(--aqua-400);
+  color: var(--ocean-900);
+}
+
+.home-d .hc-hero-cta a.hc-hero-action:hover {
+  background: var(--aqua-100);
+  color: var(--ocean-900);
+}
+
+/* Home rail on navy: the covers sit straight on the navy, with no white mat or frame in either layout (SC-HOME-MB-01). */
+.home-d .rail .issue-cover {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}

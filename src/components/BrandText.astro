@@ -9,9 +9,11 @@ import { brandParts } from '../lib/brand-text';
 
 interface Props {
   text: string;
+  /** Accent only the first lowercase y (the lockup signature, SC-IDENTITY-01-A). */
+  firstOnly?: boolean;
 }
 
-const parts = brandParts(Astro.props.text);
+const parts = brandParts(Astro.props.text, Astro.props.firstOnly);
 ---
 
 {parts.map((p) => (p.y ? <span class="brand-y">{p.text}</span> : p.text))}

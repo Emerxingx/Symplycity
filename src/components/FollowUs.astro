@@ -1,0 +1,137 @@
+---
+// "Follow us": the verified official accounts, as icon links (owner directive Dec 17). Static SVG, no script,
+// no third-party request. Renders nothing when there is no verified account, never a placeholder.
+import { iconPath, PLATFORMS, type SocialAccount } from '../lib/social';
+
+interface Props {
+  accounts: SocialAccount[];
+  /** Visible heading, e.g. "Follow us" or "Follow Maple Meadows". */
+  heading?: string;
+  /** One row: the label, then the icons (the Home footer, HOME-FOOTER-1541). */
+  inline?: boolean;
+  corporateIcons?: boolean;
+}
+const { accounts, heading = 'Follow us', inline = false, corporateIcons = false } = Astro.props;
+const upcoming = (['linkedin', 'instagram', 'x', 'whatsapp'] as const).filter(
+  (platform) => corporateIcons && !accounts.some((a) => a.platform === platform),
+);
+---
+
+{accounts.length > 0 && (
+  <div class:list={['follow', { 'is-inline': inline }]}>
+    <h3>{heading}</h3>
+    <ul>
+      {accounts.map((a) => (
+        <li>
+          <a
+            href={a.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${a.name} (opens in a new tab)`}
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              <path d={iconPath(a.platform)} fill="currentColor" />
+            </svg>
+            <span class="visually-hidden">{PLATFORMS[a.platform].label}</span>
+          </a>
+        </li>
+      ))}
+      {upcoming.map((platform) => (
+        <li>
+          <span class="upcoming" role="img" aria-label={`${PLATFORMS[platform].label} unavailable`}>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              <path d={iconPath(platform)} fill="currentColor" />
+            </svg>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+
+<style>
+  .follow {
+    margin-top: var(--space-4);
+  }
+
+  .follow h3 {
+    margin: 0 0 var(--space-1);
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-heading);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 0 0 0 calc(var(--space-2) * -1);
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    margin: 0;
+  }
+
+  a,
+  .upcoming {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--accent-on-navy);
+  }
+
+  .upcoming {
+    color: var(--color-text-muted);
+    opacity: 0.72;
+  }
+
+  a:hover {
+    color: var(--color-brand);
+  }
+
+  .is-inline {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .is-inline h3 {
+    margin: 0;
+    font-size: 0.9375rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .is-inline ul {
+    margin-inline-start: calc(var(--space-2) * -1);
+  }
+
+  @media (width < 48em) {
+    .is-inline {
+      align-items: center;
+    }
+
+    .is-inline ul {
+      margin: 0;
+      justify-content: center;
+    }
+  }
+
+  .is-inline a {
+    color: var(--accent-on-navy);
+  }
+
+  .is-inline a:hover {
+    color: var(--white);
+  }
+</style>

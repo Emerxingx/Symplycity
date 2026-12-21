@@ -139,7 +139,7 @@ const faq = open ? questions : questions.slice(0, 2);
       cards: [
         {
           title: 'Book a meeting.',
-          text: `Pick a time that suits you, or call ${site.contact.phoneDisplay}.`,
+          text: `Pick a time that suits you.`,
         },
         {
           title: 'Plan your place.',
@@ -210,7 +210,7 @@ const faq = open ? questions : questions.slice(0, 2);
     block={{
       type: 'cta-band',
       heading: 'Ready to talk?',
-      text: `Book a meeting, or reach us at ${site.contact.phoneDisplay} or ${contact.email}. Advertising in another city? Find your city's magazine.`,
+      text: `Book a meeting, or reach us at ${contact.email}. Advertising in another city? Find your city's magazine.`,
       cta: { label: 'Book a meeting', target: { kind: 'book' } },
       cta_secondary: {
         label: "Find your city's magazine",

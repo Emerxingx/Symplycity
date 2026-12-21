@@ -1,10 +1,15 @@
 ---
+// Icon revision: bump it whenever public/favicon*, apple-touch-icon or the manifest icons change, so browsers drop a cached old mark (HOME-ICON-0919).
+const ICON_REV = '2';
 // Page shell for the launch pages: head SEO (title, description, canonical, OG, JSON-LD, the
-// non-production noindex guard) and the shell (ux-spec 03 G0–G4): skip link, running banner,
+// non-production noindex guard) and the shell (ux-spec 03 G0–G4): skip link,
 // header, <main id="main">, footer. Styles come from src/styles (tokens + base).
 import '../styles/base.css';
+// page.css holds the shared page-architecture classes (pg-section, pg-wrap, pg-covers, pg-channels...). It is loaded here for
+// every page so a page never loses its layout because a component that happened to import it was removed (Dec 18 regression).
+import '../styles/page.css';
+import '../styles/type-pilot.css';
 import serifUrl from '../assets/fonts/source-serif-4-latin-wght-normal.woff2?url';
-import EditionTicker from '../components/EditionTicker.astro';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import SiteHeader from '../components/layout/SiteHeader.astro';
 import SkipLink from '../components/layout/SkipLink.astro';
@@ -22,6 +27,21 @@ interface Props {
   wide?: boolean;
 }
 
+// The four routes of the SC-TYPE-39 typography pilot (src/styles/type-pilot.css); every other route keeps the D21 tokens.
+// Type and palette family (SC-TYPE-39-R2 / SC-IDENTITY-01-A): the four study routes, now with the Stories route family as the first
+// staged batch (index, topic pages and articles).
+const TYPE_PILOT = new Set(['/', '/about/', '/advertise/', '/become-a-publisher/']);
+// Batch 2: magazine, community, archive, reader and the city family, so their navigation and UI are Poppins too.
+const TYPE_FAMILY_PREFIXES = [
+  '/stories/',
+  '/magazines/',
+  '/communities/',
+  '/albion-life/',
+  '/read/',
+  '/maple-meadows/',
+];
+const inTypeFamily = (p: string) =>
+  TYPE_PILOT.has(p) || TYPE_FAMILY_PREFIXES.some((x) => p === x || p.startsWith(x));
 const { page, graph, noindex: alwaysNoindex = false, wide = false } = Astro.props;
 const noindex = alwaysNoindex || deployTarget() !== 'production';
 const url = canonical(page.path);
@@ -36,7 +56,15 @@ const ogUrl = canonical(og.path);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <script is:inline src="/js/js-flag.js"></script>
     <title>{page.title}</title>
+    <link rel="icon" href={`/favicon.ico?v=${ICON_REV}`} sizes="48x48" />
+    <link rel="icon" href={`/favicon.svg?v=${ICON_REV}`} type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href={`/favicon-32x32.png?v=${ICON_REV}`} />
+    <link rel="icon" type="image/png" sizes="16x16" href={`/favicon-16x16.png?v=${ICON_REV}`} />
+    <link rel="apple-touch-icon" sizes="180x180" href={`/apple-touch-icon.png?v=${ICON_REV}`} />
+    <link rel="manifest" href={`/site.webmanifest?v=${ICON_REV}`} />
+    <meta name="theme-color" content="#0F344C" />
     <meta name="description" content={page.description} />
     {!alwaysNoindex && <link rel="canonical" href={url} />}
     <meta property="og:type" content="website" />
@@ -73,10 +101,10 @@ const ogUrl = canonical(og.path);
       }
     </style>
   </head>
-  <body>
+  <body data-palette data-type-pilot={inTypeFamily(page.path) ? '' : undefined}>
     <SkipLink />
-    <EditionTicker />
     <SiteHeader path={page.path} />
+    <slot name="band" />
     <main id="main" tabindex="-1" class:list={[{ wide }]}>
       <slot />
     </main>
