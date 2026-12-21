@@ -19,7 +19,15 @@ interface Props {
   /** The revised Home rail (HOME-FIRST-02): full-bleed navy strip, whole covers, title-only captions, heading kept for assistive technology only. */
   home?: boolean;
 }
-const { rail, mode = 'static', showAll = true, preview = false, home = false } = Astro.props;
+const {
+  rail,
+  mode: wanted = 'static',
+  showAll = true,
+  preview = false,
+  home = false,
+} = Astro.props;
+// Two covers or fewer are shown once, side by side and centred (HOME-0906-EVIDENCE): nothing to scroll, nothing duplicated to fake inventory.
+const mode: RailMode = rail.editions.length <= 2 ? 'static' : wanted;
 const isStatic = mode === 'static';
 const drift = isStatic && rail.editions.length >= 6;
 ---
