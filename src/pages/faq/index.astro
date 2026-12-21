@@ -1,13 +1,21 @@
 ---
 // /faq/: answers that already appear on the live pages (advertise, Maple Meadows, standards), gathered
 // in one place. No new commercial claims: rates are "Ask us".
-import PageHero from '../../components/page/PageHero.astro';
+import BrandY from '../../components/BrandY.astro';
+import BlockImage from '../../components/blocks/BlockImage.astro';
+import '../../styles/magazines.css';
 import Base from '../../layouts/Base.astro';
 import { BOOK_HREF, NOMINATE_HREF, STANDARDS_HREF } from '../../lib/nav';
 import { organization, PAGES, webPage } from '../../lib/seo';
 import { site } from '../../lib/site';
 
 const page = PAGES.faq;
+const hero = {
+  src: 'original-photos/maple-ridge-lake-reflection.jpg',
+  alt: 'A calm lake reflecting clouds and forested hills in Maple Ridge',
+  decorative: false,
+  focus: 'centre',
+} as const;
 const graph = [organization(), webPage(page)];
 const groups = [
   {
@@ -42,7 +50,7 @@ const groups = [
       ],
       [
         'Who will I work with?',
-        `The publisher of your city's magazine. Where a city has no local publisher yet, the ${site.name} team at EmerXing Media works with you directly.`,
+        `Our team replies to your enquiry and goes through your city and your options with you.`,
       ],
     ],
   },
@@ -64,12 +72,21 @@ const md = (s: string) => s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1
 ---
 
 <Base page={page} graph={graph} wide>
-  <PageHero band="about" kicker="FAQs">
-    <Fragment slot="title">Questions and answers</Fragment>
-    <Fragment slot="lede">
-      How stories are chosen, what paid pages look like and how to get in touch.
-    </Fragment>
-  </PageHero>
+  <section class="mag-hero is-short" aria-labelledby="faq-h1">
+    <BlockImage class="mag-hero-img" image={hero} sizes="100vw" priority />
+    <div class="mag-hero-body">
+      <p class="kicker">FAQs</p>
+      <h1 id="faq-h1">
+        Curious about{' '}
+        <span class="ln">
+          <BrandY text={site.name} />?
+        </span>
+      </h1>
+      <p class="mag-lede">
+        How stories are chosen, what paid pages look like and how to get in touch.
+      </p>
+    </div>
+  </section>
 
   <div class="pg-wrap">
     {groups.map((g) => (
