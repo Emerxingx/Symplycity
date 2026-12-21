@@ -21,18 +21,6 @@
       "decorative": false,
       "focus": "centre"
     },
-    "video": {
-      "mp4": "/media/video/stock-preview-hero.mp4",
-      "webm": "/media/video/stock-preview-hero.webm",
-      "poster": {
-        "src": "original-photos/pitt-meadows-fields-mountains.jpg",
-        "alt": "Autumn fields below snow-dusted mountains in the Pitt Meadows area, with red maples and a low white building",
-        "decorative": false,
-        "focus": "centre"
-      },
-      "description": "Preview loop: autumn forest and river from the air, the Golden Ears, a market stall and a typewriter",
-      "approved": false
-    },
     "emphasis": "Countless Stories.",
     "cta2": {
       "label": "Advertise & Sponsor",
@@ -65,12 +53,6 @@
         "community": "Albion and Kanaka Creek, Maple Ridge",
         "month": "2026-12",
         "status": "upcoming",
-        "cover": {
-          "src": "magazine-preview/maple-meadows-2026-12-cover.jpg",
-          "alt": "Cover of Maple Meadows, December 2026: The Smile Makers, the team of Maple Ridge Ortho in an autumn park",
-          "decorative": false,
-          "focus": "top"
-        },
         "href": "/maple-meadows/",
         "action": "About the magazine",
         "edition_type": "monthly"
@@ -101,25 +83,13 @@
         },
         "status": "upcoming",
         "edition_type": "annual",
-        "preview": true,
-        "cover": {
-          "src": "dev-placeholder/dev-ph-annual-coquitlam-2027.svg",
-          "alt": "",
-          "decorative": true,
-          "focus": "centre"
-        }
+        "preview": true
       },
       {
         "title": "Albion Life",
         "community": "Albion and Kanaka Creek, Maple Ridge",
         "month": "2026-11",
         "status": "archive",
-        "cover": {
-          "src": "magazine-preview/albion-life-2026-11-cover.jpg",
-          "alt": "Cover of Albion Life, November 2026: volunteers of the Bell-Irving Hatchery on the fish fence bridge",
-          "decorative": false,
-          "focus": "top"
-        },
         "href": "/albion-life/",
         "edition_href": "/albion-life/2026-11/",
         "action": "About this edition",
@@ -130,12 +100,6 @@
         "community": "Albion and Kanaka Creek, Maple Ridge",
         "month": "2026-10",
         "status": "archive",
-        "cover": {
-          "src": "magazine-preview/albion-life-2026-10-cover.jpg",
-          "alt": "Cover of Albion Life, launch edition, October 2026: families gathered on a farm in Albion",
-          "decorative": false,
-          "focus": "top"
-        },
         "href": "/albion-life/",
         "edition_href": "/albion-life/2026-10/",
         "action": "About this edition",
@@ -155,8 +119,8 @@
         }
       },
       "image": {
-        "src": "stock-preview/stock-coffee-on-table.jpg",
-        "alt": "A latte on a tray on a wooden cafe table",
+        "src": "original-photos/kanaka-creek-wetland.jpg",
+        "alt": "A grassy island and its reflection in the calm wetland channel of Kanaka Creek under a cloudy sky",
         "decorative": false,
         "focus": "centre"
       }
@@ -172,8 +136,8 @@
         }
       },
       "image": {
-        "src": "stock-preview/stock-market-produce.jpg",
-        "alt": "Vegetables on a farmers market stall",
+        "src": "original-photos/maple-ridge-lake-reflection.jpg",
+        "alt": "A calm lake reflecting clouds and forested hills in Maple Ridge",
         "decorative": false,
         "focus": "centre"
       }
@@ -189,8 +153,8 @@
         }
       },
       "image": {
-        "src": "stock-preview/stock-typewriter-desk.jpg",
-        "alt": "Hands typing on an old typewriter at a wooden desk",
+        "src": "original-photos/pitt-meadows-autumn-trees.jpg",
+        "alt": "Autumn trees in Pitt Meadows",
         "decorative": false,
         "focus": "centre"
       }
@@ -252,8 +216,8 @@
       "href": "/albion-life/2026-11/#topic-3",
       "action": "View issue contents",
       "image": {
-        "src": "stock-preview/stock-pumpkin-field.jpg",
-        "alt": "Pumpkins in a farm field in autumn",
+        "src": "original-photos/pitt-meadows-fields-red-trees.jpg",
+        "alt": "Autumn fields with red trees in the Pitt Meadows area",
         "decorative": false,
         "focus": "centre"
       }
@@ -266,8 +230,8 @@
       "href": "/albion-life/2026-10/#topic-1",
       "action": "View issue contents",
       "image": {
-        "src": "stock-preview/stock-pumpkin-rows.jpg",
-        "alt": "Rows of pumpkins set out at a farm",
+        "src": "original-photos/fraser-river-boats-bridge.jpg",
+        "alt": "A fishing boat and a floating boathouse on the Fraser River with a long cable-stayed bridge behind",
         "decorative": false,
         "focus": "centre"
       }
@@ -280,8 +244,8 @@
       "href": "/albion-life/2026-10/#topic-2",
       "action": "View issue contents",
       "image": {
-        "src": "stock-preview/stock-albion-ferry.jpg",
-        "alt": "An Albion ferry moored on the Fraser River",
+        "src": "original-photos/kanaka-creek-wetland.jpg",
+        "alt": "A grassy island and its reflection in the calm wetland channel of Kanaka Creek under a cloudy sky",
         "decorative": false,
         "focus": "centre"
       }
@@ -301,14 +265,14 @@
       "focus": "centre"
     },
     "advertise": {
-      "src": "stock-preview/stock-bread-loaves.jpg",
-      "alt": "Fresh artisan loaves on a bakery table",
+      "src": "original-photos/maple-ridge-lake-reflection.jpg",
+      "alt": "A calm lake reflecting clouds and forested hills in Maple Ridge",
       "decorative": false,
       "focus": "centre"
     },
     "contact": {
-      "src": "stock-preview/stock-golden-ears-bridge-dusk.jpg",
-      "alt": "The Golden Ears Bridge over the Fraser River at dusk",
+      "src": "original-photos/pitt-meadows-autumn-trees.jpg",
+      "alt": "Autumn trees in Pitt Meadows",
       "decorative": false,
       "focus": "centre"
     },
@@ -327,14 +291,14 @@
       "focus": "centre"
     },
     "process": {
-      "src": "stock-preview/stock-pitt-lake-docks.jpg",
-      "alt": "A boardwalk and docks on Pitt Lake",
+      "src": "original-photos/pitt-meadows-fields-red-trees.jpg",
+      "alt": "Autumn fields with red trees in the Pitt Meadows area",
       "decorative": false,
       "focus": "centre"
     },
     "team": {
-      "src": "stock-preview/stock-writing-notes.jpg",
-      "alt": "A hand writing notes in a notebook",
+      "src": "original-photos/fraser-river-boats-bridge.jpg",
+      "alt": "A fishing boat and a floating boathouse on the Fraser River with a long cable-stayed bridge behind",
       "decorative": false,
       "focus": "centre"
     },
@@ -345,14 +309,14 @@
       "focus": "centre"
     },
     "advertise": {
-      "src": "magazine-preview/mockup-three-covers.jpg",
-      "alt": "Three SymplyCity and Albion Life magazine covers: Maple Meadows December 2026, Albion Life October and November 2026",
+      "src": "original-photos/maple-ridge-lake-reflection.jpg",
+      "alt": "A calm lake reflecting clouds and forested hills in Maple Ridge",
       "decorative": false,
       "focus": "centre"
     },
     "publisher": {
-      "src": "stock-preview/stock-pitt-river-valley.jpg",
-      "alt": "The forested Pitt River valley and mountains",
+      "src": "original-photos/kanaka-creek-wetland.jpg",
+      "alt": "A grassy island and its reflection in the calm wetland channel of Kanaka Creek under a cloudy sky",
       "decorative": false,
       "focus": "centre"
     },
@@ -380,8 +344,8 @@
       "heading": "Discover what’s possible|with SymplyCity.",
       "text": "Whether you're discovering your community, growing your business or bringing a magazine to your city, there’s a place for you here.",
       "image": {
-        "src": "stock-preview/stock-home-aerial-neighbourhood.jpg",
-        "alt": "An autumn neighbourhood seen from above: tree-lined streets, gardens and rooftops (preview stock)",
+        "src": "original-photos/maple-ridge-lake-reflection.jpg",
+        "alt": "A calm lake reflecting clouds and forested hills in Maple Ridge",
         "decorative": false,
         "focus": "centre"
       },
@@ -562,8 +526,8 @@
       "heading": "Be part of|your city’s story.",
       "text": "Whether you have a story to share, a business to grow or a community to champion, we’d love to hear from you.",
       "image": {
-        "src": "stock-preview/stock-home-golden-hour-panorama.jpg",
-        "alt": "A town at golden hour, warm light across the rooftops and a wide sky (preview stock)",
+        "src": "original-photos/pitt-meadows-autumn-trees.jpg",
+        "alt": "Autumn trees in Pitt Meadows",
         "decorative": false,
         "focus": "centre"
       },
@@ -598,8 +562,8 @@
             }
           },
           "image": {
-            "src": "stock-preview/stock-home-makers-together.jpg",
-            "alt": "Neighbours working together around a table in a shared workspace (preview stock)",
+            "src": "original-photos/pitt-meadows-fields-red-trees.jpg",
+            "alt": "Autumn fields with red trees in the Pitt Meadows area",
             "decorative": false,
             "focus": "centre"
           }
@@ -615,8 +579,8 @@
             }
           },
           "image": {
-            "src": "stock-preview/stock-home-florist-at-work.jpg",
-            "alt": "A florist arranging flowers in her shop (preview stock)",
+            "src": "original-photos/fraser-river-boats-bridge.jpg",
+            "alt": "A fishing boat and a floating boathouse on the Fraser River with a long cable-stayed bridge behind",
             "decorative": false,
             "focus": "centre"
           }
