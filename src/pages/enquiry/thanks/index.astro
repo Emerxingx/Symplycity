@@ -10,8 +10,11 @@ const page = NOINDEX_PAGES.enquiryThanks;
 
 <Base page={page} graph={[]} noindex wide>
   <PageHero band="contact" kicker="Thank you">
-    <Fragment slot="title">Thank you. Your message was received.</Fragment>
-    <Fragment slot="lede">Thank you for writing to {site.name}.</Fragment>
+    <Fragment slot="title">Thank you for getting in touch.</Fragment>
+    <Fragment slot="lede">
+      If you sent a message from our form, we will reply by email or phone. If you do not hear back,
+      please write to <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
+    </Fragment>
     <Fragment slot="actions">
       <a class="cta" href={PAGES.magazines.path}>
         See our magazines

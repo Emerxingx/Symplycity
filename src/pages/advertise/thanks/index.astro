@@ -13,8 +13,11 @@ const page = NOINDEX_PAGES.advertiseThanks;
 
 <Base page={page} graph={[]} noindex wide>
   <PageHero band="advertise" kicker="Advertise">
-    <Fragment slot="title">Thanks. We've got your details.</Fragment>
-    <Fragment slot="lede">We'll reply by email or phone.</Fragment>
+    <Fragment slot="title">Thanks for your interest.</Fragment>
+    <Fragment slot="lede">
+      If you sent the form, we will reply by email or phone. If you do not hear back, write to{' '}
+      <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
+    </Fragment>
     <Fragment slot="actions">
       <a class="cta" href={BOOK_HREF}>
         Book a Meeting

@@ -21,10 +21,11 @@ const page = { ...NOINDEX_PAGES.advertiseThanks, path: `/${city.id}/advertise/th
 
 <Base page={page} graph={[]} noindex wide>
   <PageHero band="advertise" kicker="Advertise">
-    <Fragment slot="title">Thanks. We've got your details.</Fragment>
+    <Fragment slot="title">Thanks for your interest.</Fragment>
     <Fragment slot="lede">
-      Your enquiry about advertising in {city.title_name}, {city.region} is in. We'll reply by email
-      or phone.
+      If you sent the form about advertising in {city.title_name}, {city.region}, we will reply by
+      email or phone. If you do not hear back, write to{' '}
+      <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
     </Fragment>
     <Fragment slot="actions">
       <a class="cta" href={contact.bookingUrl}>
