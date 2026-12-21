@@ -10,6 +10,7 @@ import { POSTAL_ERROR, POSTAL_EXAMPLE, POSTAL_PATTERN } from '../../lib/postal';
 import { STANDARDS_HREF } from '../../lib/nav';
 import { organization, ORG_ID, PAGES, webPage } from '../../lib/seo';
 import '../../styles/blocks.css';
+import '../../styles/magazines.css';
 import { publisherCopy as copy } from '../../lib/page-copy';
 
 // Page architecture: publisher opportunity page (owner directive Dec 17). Only approved content: the Brief's
@@ -97,7 +98,8 @@ const faq = copy.faq.items;
       <figure class="fh-art">
         <BlockImage image={home.figures.advertise} sizes="(width < 64em) 18rem, 40rem" priority />
         <figcaption>
-          What a city title looks like: Albion Life (archive) and Maple Meadows (upcoming).
+          What a city title looks like: Albion Life, where it began, and Maple Meadows, the next
+          title.
           <a class="fh-link" href={PAGES.magazines.path}>
             See our magazines
           </a>
@@ -208,6 +210,20 @@ const faq = copy.faq.items;
           <p>{a}</p>
         </details>
       ))}
+    </div>
+  </section>
+  <section class="mag-cta" aria-labelledby="pub-cta-h">
+    <div class="mag-wrap">
+      <h2 id="pub-cta-h">Ready to talk about your city?</h2>
+      <p>Send the short form and we will write back by email.</p>
+      <p class="mag-cta-actions">
+        <a class="cta" href="#enquiry">
+          Express your interest
+        </a>
+        <a class="cta secondary" href={PAGES.magazines.path}>
+          See our magazines
+        </a>
+      </p>
     </div>
   </section>
 </Base>
