@@ -27,7 +27,7 @@ const onCityPage = path.startsWith('/maple-meadows/');
 // The homepage and its concepts have their own nominate, advertise and publisher sections.
 const showCtaPair =
   !/^\/(design-concepts\/[a-d]\/)?$/.test(path) &&
-  !/^\/(([a-z0-9-]+\/)?(book|advertise|advertise\/thanks)|about|privacy|terms|read|media-credits|portal-preview(\/[a-z-]+)?)\/$/.test(
+  !/^\/(([a-z0-9-]+\/)?(book|advertise|advertise\/thanks)|about|magazines|privacy|terms|read|media-credits|portal-preview(\/[a-z-]+)?)\/$/.test(
     path,
   );
 // Book a call follows the page's city, like the header (D22).
@@ -43,7 +43,7 @@ const local = cityId ? cityAccounts(cityId) : [];
 const year = now().getUTCFullYear();
 // HOME-FOOTER-0613: the live homepage composes its closing and footer as one piece (brand, contact and social first, then three link groups, then a
 // separate legal strip). Every other route keeps the shared footer unchanged.
-const home = path === '/';
+const home = path === '/' || path === '/magazines/';
 // "Get involved" = the business actions plus Contact Us and Submit a story, in that order; the labels and links still come from the navigation data.
 const colBy = (h: string) => FOOTER_COLUMNS.find((c) => c.heading === h);
 const homeColumns = [

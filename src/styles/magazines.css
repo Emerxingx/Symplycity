@@ -1,0 +1,163 @@
+/* /magazines/ (SC-1600-MAG-REVIEW): full-width opening, editorial title rows, one navy closing band. Tokens only. */
+.mag-hero {
+  position: relative;
+  display: grid;
+  min-height: min(34rem, 70svh);
+  align-items: end;
+  overflow: hidden;
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+.mag-hero .mag-hero-img {
+  position: absolute;
+  inset: 0;
+}
+
+.mag-hero .mag-hero-img :is(picture, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mag-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--ocean-900), transparent 70%);
+  opacity: 0.85;
+}
+
+.mag-hero-body {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 2 * var(--page-margin), 72rem);
+  margin: 0 auto;
+  padding-block: var(--space-7) var(--space-6);
+}
+
+.mag-hero-body .kicker,
+.mag-hero-body h1,
+.mag-hero-body p {
+  color: var(--white);
+}
+
+.mag-hero-body h1 {
+  max-width: 18ch;
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-h1);
+  line-height: var(--leading-h1);
+}
+
+.mag-hero-body h1 .ln {
+  display: block;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.mag-hero-body .mag-lede {
+  max-width: 36rem;
+  margin: 0 0 var(--space-4);
+}
+
+.mag-section {
+  padding-block: var(--space-7);
+}
+
+.mag-wrap {
+  width: min(100% - 2 * var(--page-margin), 72rem);
+  margin-inline: auto;
+}
+
+.mag-title {
+  display: grid;
+  align-items: center;
+  gap: var(--space-5);
+  margin-bottom: var(--space-7);
+}
+
+.mag-title:last-child {
+  margin-bottom: 0;
+}
+
+.mag-title .mag-title-img :is(picture, img) {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.mag-title-text h3 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+}
+
+.mag-title-text p {
+  max-width: 34rem;
+}
+
+@media (width >= 48em) {
+  .mag-title {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-7);
+  }
+
+  .mag-title.is-reverse .mag-title-img {
+    order: 2;
+  }
+}
+
+.mag-cta {
+  padding-block: var(--space-7);
+  background: var(--ocean-900);
+  color: var(--white);
+  text-align: center;
+}
+
+.mag-cta h2,
+.mag-cta p {
+  color: var(--white);
+}
+
+.mag-cta h2 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+}
+
+.mag-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+/* Buttons on navy and on the photograph: white fill for the primary action, white outline for the second. */
+.mag-cta .cta,
+.mag-hero .cta {
+  background: var(--white);
+  color: var(--ocean-900);
+}
+
+.mag-cta .cta:hover,
+.mag-hero .cta:hover {
+  background: var(--color-bg-alt);
+  color: var(--ocean-900);
+}
+
+.mag-cta .cta.secondary {
+  border: 1px solid color-mix(in srgb, var(--white) 70%, transparent);
+  background: transparent;
+  color: var(--white);
+}
+
+.mag-cta .cta.secondary:hover {
+  background: var(--white);
+  color: var(--ocean-900);
+}

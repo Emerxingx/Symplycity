@@ -1,85 +1,124 @@
 ---
-// /magazines/: the titles SymplyCity publishes and the archive that led to them. Facts only: one live
-// title (selling, bookings open 4 January 2027) and the Albion Life archive.
-import BrandText from '../../components/BrandText.astro';
-import PageHero from '../../components/page/PageHero.astro';
+// /magazines/ (SC-1600-MAG-REVIEW): the Home hierarchy for the titles. A full-width cleared landscape opens the page, the editions appear ONCE in the
+// navy strip (the same rail as Home, titles centred beneath their covers), each title has its own editorial row, and one navy band carries the two
+// closing actions. Facts only: no rates, circulation or dates beyond what the editions themselves state.
+import BrandY from '../../components/BrandY.astro';
 import BlockImage from '../../components/blocks/BlockImage.astro';
 import MagazineRail from '../../components/home/MagazineRail.astro';
 import '../../styles/home.css';
+import '../../styles/home-mb.css';
+import '../../styles/magazines.css';
 import Base from '../../layouts/Base.astro';
 import { home } from '../../lib/home';
-import { ALBION_LIFE } from '../../lib/past-editions';
+import { railMode } from '../../lib/rail-mode';
+import { navAdvertiseHref, nominateHref } from '../../lib/nav';
 import { organization, PAGES, webPage } from '../../lib/seo';
 import { site } from '../../lib/site';
 
 const page = PAGES.magazines;
 const graph = [organization(), webPage(page, 'CollectionPage')];
-// Publication-led opening (SC-EXEC-12 row 06): the real covers lead; Communities keeps the local-geography photograph.
-const covers = home.rail.editions
-  .filter((e) => e.cover && !e.preview && e.edition_type !== 'annual')
-  .slice(0, 3);
-const titles = [
-  {
-    name: site.title,
-    where: 'Maple Ridge and Pitt Meadows, BC',
-    text: 'Two communities. One shared story. The free community magazine for Maple Ridge and Pitt Meadows.',
-    href: PAGES.city.path,
-    action: 'About the magazine',
-  },
-  {
-    name: ALBION_LIFE.name,
-    where: 'Albion and Kanaka Creek, Maple Ridge',
-    text: `The archive. ${ALBION_LIFE.name} is the community magazine EmerXing Media published before SymplyCity.`,
-    href: PAGES.albionLife.path,
-    action: 'Browse the archive',
-  },
-];
+const hero = {
+  src: 'original-photos/pitt-meadows-fields-mountains.jpg',
+  alt: 'Sunlit autumn fields below snow-dusted mountains in the Pitt Meadows area, with red maples',
+  decorative: false,
+  focus: 'centre',
+} as const;
+const mapleRidge = {
+  src: 'original-photos/maple-ridge-lake-reflection.jpg',
+  alt: 'A calm lake reflecting clouds and forested hills in Maple Ridge',
+  decorative: false,
+  focus: 'centre',
+} as const;
+const albion = {
+  src: 'original-photos/kanaka-creek-wetland.jpg',
+  alt: 'A quiet creek wetland under a cloudy sky, grassy bank and trees reflected in still water',
+  decorative: false,
+  focus: 'centre',
+} as const;
 ---
 
 <Base page={page} graph={graph} wide>
-  <PageHero kicker="Our magazines" layout="type">
-    <Fragment slot="title">One magazine for each city</Fragment>
-    <Fragment slot="lede">
-      Written with the people who live there. Open a city's magazine below, or find your community.
-    </Fragment>
-    <Fragment slot="actions">
-      <a class="cta" href={PAGES.communities.path}>
-        Find your community
-      </a>
-    </Fragment>
-    <Fragment slot="aside">
-      <ul class="ph-covers">
-        {covers.map((e) => (
-          <li>
-            <BlockImage
-              image={e.cover!}
-              sizes="(width < 48em) min(8rem, (100vw - 3.5rem) / 3), (width < 64em) 8rem, 11rem"
-            />
-          </li>
-        ))}
-      </ul>
-    </Fragment>
-  </PageHero>
-
-  <section class="pg-section" aria-labelledby="s-titles">
-    <div class="pg-wrap">
-      <h2 id="s-titles">Our titles</h2>
-      <ul class="pg-tiles is-two">
-        {titles.map((t) => (
-          <li class="pg-tile">
-            <p class="kicker">{t.where}</p>
-            <h3>
-              <BrandText text={t.name} />
-            </h3>
-            <p>{t.text}</p>
-            <a class="cta secondary" href={t.href}>
-              {t.action}
-            </a>
-          </li>
-        ))}
-      </ul>
+  <section class="mag-hero" aria-labelledby="mag-h1">
+    <BlockImage class="mag-hero-img" image={hero} sizes="100vw" priority />
+    <div class="mag-hero-body">
+      <p class="kicker">Our magazines</p>
+      <h1 id="mag-h1">
+        One magazine <span class="ln">for each city.</span>
+      </h1>
+      <p class="mag-lede">
+        Written with the people who live there. Open a city's magazine below, or find your
+        community.
+      </p>
+      <p class="mag-lede">
+        <a class="cta" href={PAGES.communities.path}>
+          Find your community
+        </a>
+      </p>
     </div>
   </section>
 
-  <MagazineRail rail={home.rail} showAll={false} />
+  <MagazineRail rail={home.rail} mode={railMode()} showAll={false} preview home />
+
+  <section class="mag-section" aria-labelledby="mag-titles">
+    <div class="mag-wrap">
+      <h2 id="mag-titles" class="visually-hidden">
+        Our titles
+      </h2>
+
+      <article class="mag-title">
+        <BlockImage class="mag-title-img" image={mapleRidge} sizes="(width < 48em) 100vw, 50vw" />
+        <div class="mag-title-text">
+          <p class="kicker">Maple Ridge and Pitt Meadows, BC</p>
+          <h3>
+            <BrandY text={site.title} />
+          </h3>
+          <p>
+            Two communities. One shared story. The free community magazine for Maple Ridge and Pitt
+            Meadows.
+          </p>
+          <a
+            class="cta secondary"
+            href={PAGES.city.path}
+            aria-label={`Discover More: ${site.title}`}
+          >
+            Discover More
+          </a>
+        </div>
+      </article>
+
+      <article class="mag-title is-reverse">
+        <BlockImage class="mag-title-img" image={albion} sizes="(width < 48em) 100vw, 50vw" />
+        <div class="mag-title-text">
+          <p class="kicker">Albion and Kanaka Creek, Maple Ridge</p>
+          <h3>Albion Life</h3>
+          <p>
+            Where it began. Albion Life put the people and places of Albion and Kanaka Creek on the
+            page, and its October and November 2026 editions led to <BrandY text="SymplyCity" />.
+          </p>
+          <a
+            class="cta secondary"
+            href={PAGES.albionLife.path}
+            aria-label="Discover More: Albion Life"
+          >
+            Discover More
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="mag-cta" aria-labelledby="mag-cta-h">
+    <div class="mag-wrap">
+      <h2 id="mag-cta-h">Be part of your city's story.</h2>
+      <p>Tell us about someone worth knowing, or put your business in front of the neighbours.</p>
+      <p class="mag-cta-actions">
+        <a class="cta" href={nominateHref(page.path)}>
+          Nominate a story
+        </a>
+        <a class="cta secondary" href={navAdvertiseHref(page.path)}>
+          Advertise &amp; Sponsor
+        </a>
+      </p>
+    </div>
+  </section>
 </Base>
