@@ -1,6 +1,7 @@
 ---
 // /<city>/advertise/thanks/: where the lead handler sends a lead routed to a city's publisher
 // (copy-deck v3.1). One page per city that takes advertising; noindex everywhere, no sitemap entry.
+import BrandY from '../../../../components/BrandY.astro';
 import PageHero from '../../../../components/page/PageHero.astro';
 import Base from '../../../../layouts/Base.astro';
 import { cityContact, enquiryCities, takesAdvertising } from '../../../../lib/cities';
@@ -32,7 +33,9 @@ const page = { ...NOINDEX_PAGES.advertiseThanks, path: `/${city.id}/advertise/th
         Book a Meeting
       </a>
       <a class="cta secondary" href={prelaunch ? '/advertise/' : `/${city.id}/advertise/`}>
-        {prelaunch ? 'Advertising with SymplyCity' : `Advertising in ${city.display_title}`}
+        <BrandY
+          text={prelaunch ? 'Advertising with SymplyCity' : `Advertising in ${city.display_title}`}
+        />
       </a>
     </Fragment>
   </PageHero>

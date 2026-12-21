@@ -1,5 +1,6 @@
 ---
 import BrandText from '../../components/BrandText.astro';
+import BrandY from '../../components/BrandY.astro';
 import BlockImage from '../../components/blocks/BlockImage.astro';
 import Figure from '../../components/page/Figure.astro';
 import PageHero from '../../components/page/PageHero.astro';
@@ -30,15 +31,16 @@ const showing = [
   <PageHero band="albion_life" kicker="Albion Life">
     <Fragment slot="title">Albion Life: the magazines we have already published</Fragment>
     <Fragment slot="lede">
-      Before {site.title}, EmerXing Media published {ALBION_LIFE.name}, a community magazine for
+      Before <BrandY text={site.title} />, EmerXing Media published {ALBION_LIFE.name}, a community
+      magazine for
       {ALBION_LIFE.area}.
     </Fragment>
   </PageHero>
 
   <div class="pg-wrap">
     <p class="pg-prose" style="padding-block: var(--space-6) 0">
-      {site.title} grows out of it. These are the editions in print so far, so you can see the kind
-      of magazine your business would be part of.
+      <BrandY text={site.title} /> grows out of it. These are the editions in print so far, so you
+      can see the kind of magazine your business would be part of.
     </p>
 
     {ALBION_LIFE.editions.map((edition) => {
@@ -47,7 +49,7 @@ const showing = [
         <section class="pg-edition" id={edition.month} aria-labelledby={`h-${edition.month}`}>
           {cover && (
             <figure class="pg-cover">
-              <BlockImage image={cover} sizes="(width >= 64em) 22rem, min(100vw, 22rem)" />
+              <BlockImage image={cover} sizes="(width >= 64em) 22rem, min(100vw, 22rem, 58svh)" />
             </figure>
           )}
           <div>
@@ -101,3 +103,14 @@ const showing = [
     </div>
   </section>
 </Base>
+
+<style>
+  /* The palette layer makes --brand-y the text colour; name the approved accent per surface on this page (navy hero, light body). */
+  :global(.ph) {
+    --brand-y: var(--accent-on-navy);
+  }
+
+  :global(.pg-wrap) {
+    --brand-y: var(--accent-on-light);
+  }
+</style>

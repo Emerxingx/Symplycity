@@ -2,6 +2,7 @@
 // /advertise/thanks/: where the lead handler sends leads routed to HQ (a city with no publisher yet,
 // city "Other", or a postal code outside every city). noindex everywhere, outside the sitemap
 // (copy-deck v3.4). True for every lead HQ receives; no timing promise.
+import BrandY from '../../../components/BrandY.astro';
 import PageHero from '../../../components/page/PageHero.astro';
 import Base from '../../../layouts/Base.astro';
 import { BOOK_HREF } from '../../../lib/nav';
@@ -29,7 +30,8 @@ const page = NOINDEX_PAGES.advertiseThanks;
   </PageHero>
   <div class="pg-wrap pg-section">
     <p class="pg-prose">
-      Want to talk sooner? Book a Meeting, or find the {site.name} magazine for your city.
+      Want to talk sooner? Book a Meeting, or find the <BrandY text={site.name} /> magazine for your
+      city.
     </p>
   </div>
   <script is:inline src="/js/lead-thanks.js"></script>

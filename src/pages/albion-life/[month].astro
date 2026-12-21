@@ -1,6 +1,7 @@
 ---
 import ShareBar from '../../components/ShareBar.astro';
 // /albion-life/2026-11/ and /albion-life/2026-10/: one page per archive edition, from past-editions.ts.
+import BrandY from '../../components/BrandY.astro';
 import BlockImage from '../../components/blocks/BlockImage.astro';
 import PageHero from '../../components/page/PageHero.astro';
 import Base from '../../layouts/Base.astro';
@@ -25,7 +26,8 @@ const others = ALBION_LIFE.editions.filter((e) => e.month !== edition.month);
   <PageHero band="albion_life" kicker={`Published ${monthLabel(edition.month)}`}>
     <Fragment slot="title">{edition.name}</Fragment>
     <Fragment slot="lede">
-      {ALBION_LIFE.name} is the community magazine EmerXing Media published before {site.title}.
+      {ALBION_LIFE.name} is the community magazine EmerXing Media published before{' '}
+      <BrandY text={site.title} />.
     </Fragment>
     <Fragment slot="actions">
       <a class="cta secondary" href={PAGES.albionLife.path}>
@@ -38,7 +40,7 @@ const others = ALBION_LIFE.editions.filter((e) => e.month !== edition.month);
     <section class="pg-edition" aria-labelledby="s-inside">
       {cover && (
         <figure class="pg-cover">
-          <BlockImage image={cover} sizes="(width >= 64em) 22rem, min(100vw, 22rem)" />
+          <BlockImage image={cover} sizes="(width >= 64em) 22rem, min(100vw, 22rem, 58svh)" />
         </figure>
       )}
       <div>
@@ -69,3 +71,14 @@ const others = ALBION_LIFE.editions.filter((e) => e.month !== edition.month);
   </div>
   <ShareBar what="this edition" path={page.path} title={page.title} />
 </Base>
+
+<style>
+  /* The palette layer makes --brand-y the text colour; name the approved accent per surface on this page (navy hero, light body). */
+  :global(.ph) {
+    --brand-y: var(--accent-on-navy);
+  }
+
+  :global(.pg-wrap) {
+    --brand-y: var(--accent-on-light);
+  }
+</style>
