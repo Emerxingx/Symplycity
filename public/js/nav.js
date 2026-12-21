@@ -153,8 +153,18 @@
     var b = openMore();
     // Focus leaving the open panel and its button closes it (no keyboard trap, nothing left hanging open).
     if (b && !b.closest('.pn-item').contains(to)) setMore(b, false);
-    if (!header.contains(to) && toggle && getComputedStyle(toggle).display !== 'none')
+    if (!header.contains(to) && toggle && getComputedStyle(toggle).display !== 'none') {
       setMenu(false);
+      // Closing the panel changes the layout after the browser has already scrolled the new focus target into view (HOME-0528-FOCUS):
+      // once it has settled, a target left outside the viewport is brought in (scroll-padding keeps it clear of the sticky masthead).
+      setTimeout(function () {
+        var el = document.activeElement;
+        if (!el || el === document.body || header.contains(el) || !el.scrollIntoView) return;
+        var r = el.getBoundingClientRect();
+        if (r.bottom > window.innerHeight || r.top < 0)
+          el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }, 120);
+    }
   });
   // A breakpoint can hide the control that has focus (the desktop row at the phone width, the phone panel at the desktop width). Focus is
   // then handed to the visible equivalent instead of being dropped to the page: the Menu button on the phone, the matching disclosure or

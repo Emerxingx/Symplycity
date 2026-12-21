@@ -297,3 +297,30 @@ for (const w of [320, 390])
       expect(x.right).toBeLessThanOrEqual(x.vw);
     }
   });
+
+// HOME-0528-FOCUS: at 740x320 (and with doubled text) Tab past the last phone-menu link closes the panel and the next focus target is brought fully into view.
+for (const size of ['16px', '32px'])
+  test(`Home 740x320 (${size} root): Tab out of the phone menu leaves focus visible`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 740, height: 320 });
+    await page.goto('/');
+    await page.addStyleTag({ content: `html{font-size:${size}}` });
+    const menu = page.getByRole('button', { name: /menu/i }).first();
+    await menu.focus();
+    await page.keyboard.press('Enter');
+    let left = false;
+    for (let i = 0; i < 20 && !left; i++) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(250);
+      left = await page.evaluate(() => !document.activeElement?.closest('header'));
+    }
+    expect(left, 'focus left the masthead').toBe(true);
+    await page.waitForTimeout(400);
+    const r = await page.evaluate(() => {
+      const b = document.activeElement!.getBoundingClientRect();
+      return { top: b.top, bottom: b.bottom, vh: innerHeight };
+    });
+    expect(r.top).toBeGreaterThanOrEqual(0);
+    expect(r.bottom).toBeLessThanOrEqual(r.vh);
+  });

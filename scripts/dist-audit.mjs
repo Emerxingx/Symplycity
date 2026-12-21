@@ -262,7 +262,8 @@ for (const [path, file] of built) {
     const said = decode(h[2].replace(/<[^>]+>/g, ''));
     const names = said.split('SymplyCity').length - 1;
     const wrapped = (h[2].match(/class="[^"]*\bbrand-y\b[^"]*"[^>]*>y<\/span>/g) ?? []).length;
-    if (names > 0 && wrapped < names * 3)
+    // Two accepted forms: all three ys (BrandText.astro) or only the first y, the lockup signature (BrandY.astro, SC-HOME-MB-01 BRAND-LINK, Codex HOME-360-0307).
+    if (names > 0 && wrapped < names * 3 && wrapped !== names)
       report('brand-y', path, `<${h[1]}> "${said.trim()}" without the red ys; use BrandText.astro`);
   }
 
