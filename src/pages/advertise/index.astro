@@ -29,7 +29,7 @@ const faq = [
   ],
   [
     'Who will I work with?',
-    `The publisher of your city's magazine. Where a city has no local publisher yet, the ${brand} team at EmerXing Media works with you directly.`,
+    `Our team replies to your enquiry and goes through your city and your options with you.`,
   ],
   [
     'Is paid content labelled?',
@@ -56,10 +56,7 @@ const faq = [
           <a href="#find">Find your {brand} magazine</a>
         </p>
       </div>
-      <LeadForm
-        returnPath={page.path}
-        intro={`Your details go to the publisher for your city, or to our head office if ${brand} isn't there yet.`}
-      />
+      <LeadForm returnPath={page.path} />
     </div>
   </section>
 
