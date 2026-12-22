@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { loadUrlList, smokeLive } from '../smoke-live.mjs';
+import { isBranded404, loadReleaseScope, loadUrlList, smokeLive } from '../smoke-live.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const expected = JSON.parse(readFileSync(join(REPO, 'security/expected-headers.json'), 'utf8'));
@@ -64,8 +64,9 @@ function site() {
   return { pages, redirects, certs, headers: { ...HEADERS }, notFound: page('/404/'), lead };
 }
 
-async function run(s, opts = {}) {
-  const fetchImpl = async (url, init = {}) => {
+const fakeFetch =
+  (s) =>
+  async (url, init = {}) => {
     if (url === `${WWW}/api/lead.php` && s.lead) return s.lead(init);
     if (s.redirects[url] !== undefined) {
       const to = s.redirects[url];
@@ -81,19 +82,26 @@ async function run(s, opts = {}) {
       headers: { ...s.headers, ...p.headers },
     });
   };
+
+/** Every result of a smoke run against the fake site s. */
+function results(s, opts = {}) {
   const certImpl = async (host) => {
     if (!s.certs[host]) throw new Error(`${host}: unable to verify the first certificate`);
     return s.certs[host];
   };
-  const results = await smokeLive({
+  return smokeLive({
     origin: WWW,
     sha: SHA,
     expected,
-    fetchImpl,
+    fetchImpl: fakeFetch(s),
     certImpl,
     ...opts,
   });
-  return results.filter((r) => !r.ok).map((r) => r.id);
+}
+
+/** The ids of the failed checks. */
+async function run(s, opts = {}) {
+  return (await results(s, opts)).filter((r) => !r.ok).map((r) => r.id);
 }
 
 describe('smoke-live', () => {
@@ -168,6 +176,16 @@ describe('smoke-live', () => {
           '<html><h1>Not Found</h1><p>The requested URL was not found on this server.</p>'),
       'L8 404 page',
     ],
+    // SC-LIVE-92: what GoDaddy production answered for missing URLs despite ErrorDocument.
+    'bare 13-byte 404': [(s) => (s.notFound = '404 Not Found'), 'L8 404 page'],
+    'missing asset answers 200': [
+      (s) => (s.pages['/_astro/zz-smoke-missing.js'] = { body: page('/') }),
+      'L8 404 /_astro/zz-smoke-missing.js',
+    ],
+    'missing api script answers 200': [
+      (s) => (s.pages['/api/zz-smoke-missing.php'] = { body: '' }),
+      'L8 404 /api/zz-smoke-missing.php',
+    ],
     'expiring cert': [(s) => (s.certs['symplycity.com'].days = 3), 'L9 cert symplycity.com expiry'],
     'no apex cert': [(s) => delete s.certs['symplycity.com'], 'L9 cert symplycity.com'],
   };
@@ -180,5 +198,111 @@ describe('smoke-live', () => {
   }
   test('refuses a plain-http origin', async () => {
     await assert.rejects(smokeLive({ origin: 'http://www.symplycity.com', expected }), /https/);
+  });
+});
+
+// SC-LIVE-92: a limited release leaves its unbuilt PAGES out of the sitemap; they must be true
+// branded 404s, and every sitemap URL must still answer 200.
+describe('smoke-live release scope', () => {
+  /** A limited release: /faq/ and /magazines/ have no page and are not in the sitemap. */
+  const limited = () => site();
+  /** The sitemap wrongly advertises the deferred pages. */
+  function advertised() {
+    const s = site();
+    s.pages['/sitemap.xml'].body = s.pages['/sitemap.xml'].body.replace(
+      '</urlset>',
+      `<url><loc>${WWW}/faq/</loc></url><url><loc>${WWW}/magazines/</loc></url></urlset>`,
+    );
+    return s;
+  }
+  const deferred = ['/faq/', '/magazines/'];
+
+  test('a limited release passes when its deferred pages are branded 404s', async () => {
+    assert.deepEqual(await run(limited(), { deferred }), []);
+  });
+  test('a deferred page in the sitemap fails, and its 404 still fails the sitemap 200', async () => {
+    const failed = await run(advertised(), { deferred });
+    for (const id of [
+      'L12 sitemap lists deferred /faq/',
+      'L12 sitemap lists deferred /magazines/',
+      'L7 /faq/',
+      'L7 /magazines/',
+    ])
+      assert.ok(failed.includes(id), `expected ${id} in ${failed}`);
+  });
+  test('a deferred page in the sitemap fails even if it answers 200', async () => {
+    const s = advertised();
+    s.pages['/faq/'] = { body: page('/faq/') };
+    s.pages['/magazines/'] = { body: page('/magazines/') };
+    const failed = await run(s, { deferred });
+    assert.ok(failed.includes('L12 sitemap lists deferred /faq/'), String(failed));
+    assert.ok(failed.includes('L12 deferred /faq/'), String(failed));
+  });
+  test('deferred pages are checked as 404s outside the sitemap', async () => {
+    const s = site();
+    s.pages['/faq/'] = { body: page('/faq/') };
+    assert.deepEqual(await run(s, { deferred: ['/faq/'] }), ['L12 deferred /faq/']);
+  });
+  test('a full release (no deferred pages) wants every sitemap URL to be 200', async () => {
+    const failed = await run(advertised());
+    assert.ok(failed.includes('L7 /faq/') && failed.includes('L7 /magazines/'), String(failed));
+  });
+  test('a shipped page left in deferred fails, naming the manifest', async () => {
+    const s = limited();
+    s.pages['/faq/'] = { body: page('/faq/') };
+    const bad = (await results(s, { deferred })).filter((r) => !r.ok);
+    assert.deepEqual(
+      bad.map((r) => r.id),
+      ['L12 deferred /faq/'],
+    );
+    assert.match(bad[0].detail, /release-scope\.json/);
+  });
+  test('a bare 404 on a deferred page fails', async () => {
+    const s = limited();
+    s.notFound = '404 Not Found';
+    const failed = await run(s, { deferred });
+    for (const id of ['L8 404 page', 'L12 deferred /faq/ page', 'L12 deferred /magazines/ page'])
+      assert.ok(failed.includes(id), `expected ${id} in ${failed}`);
+  });
+  test('a non-deferred sitemap URL that 404s still fails in a limited release', async () => {
+    const s = limited();
+    delete s.pages['/about/'];
+    assert.deepEqual(await run(s, { deferred }), ['L7 /about/']);
+  });
+  test('a urls.json row that wants a deferred page live contradicts the release', async () => {
+    const urls = loadUrlList(JSON.stringify({ pages: [{ path: '/faq/' }] }));
+    const failed = await run(limited(), { deferred, urls });
+    assert.deepEqual(failed, ['L12 release scope /faq/']);
+  });
+
+  test('loadReleaseScope accepts limited and full manifests', () => {
+    assert.deepEqual(loadReleaseScope('{"scope":"full","deferred":[]}'), {
+      scope: 'full',
+      deferred: [],
+    });
+    assert.deepEqual(loadReleaseScope('{"scope":"limited","deferred":["/faq/"]}').deferred, [
+      '/faq/',
+    ]);
+  });
+  test('loadReleaseScope refuses a manifest that would change what is checked', () => {
+    for (const bad of [
+      '{"deferred":["/faq/"]}',
+      '{"scope":"partial","deferred":["/faq/"]}',
+      '{"scope":"full","deferred":["/faq/"]}',
+      '{"scope":"limited","deferred":[]}',
+      '{"scope":"limited","deferred":["/faq"]}',
+      '{"scope":"limited","deferred":["https://www.symplycity.com/faq/"]}',
+      '{"scope":"limited","deferred":["/faq/","/faq/"]}',
+    ])
+      assert.throws(() => loadReleaseScope(bad), Error, bad);
+  });
+  test('the committed manifest is valid', () => {
+    const text = readFileSync(join(REPO, 'security/release-scope.json'), 'utf8');
+    assert.doesNotThrow(() => loadReleaseScope(text));
+  });
+  test('isBranded404 tells the site page from bare and Apache default bodies', () => {
+    assert.equal(isBranded404(page('/404/')), true);
+    assert.equal(isBranded404('404 Not Found'), false);
+    assert.equal(isBranded404('<html><address>Apache Server</address></html>'), false);
   });
 });

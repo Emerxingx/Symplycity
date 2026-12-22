@@ -4,6 +4,7 @@
 // fail today, and it turns red the day the gap is fixed, so whoever fixes it removes the marker.
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import releaseScope from '../../security/release-scope.json' with { type: 'json' };
 import { expected } from './expected';
 import { allowedOrigins, urls, visit, type PageRow } from './support';
 
@@ -209,6 +210,10 @@ test('robots.txt and sitemap match the deploy target', async ({ request }) => {
     const xml = await sitemap.text();
     for (const row of urls.pages.filter((p) => p.indexable)) {
       expect(xml).toContain(`<loc>${canonical(row.path)}</loc>`);
+    }
+    // SC-LIVE-92: a limited release never advertises its deferred pages.
+    for (const path of releaseScope.deferred) {
+      expect(xml, path).not.toContain(`<loc>${canonical(path)}</loc>`);
     }
   } else {
     expect(robots).toBe('User-agent: *\nDisallow: /\n');

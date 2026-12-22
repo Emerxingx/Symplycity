@@ -4,3 +4,6 @@
 # 4a1406a (feat/114-cms-github-login): the PUBLIC GitHub App client ID (an identifier, not a secret; the client secret is never in Git), once in the library constant and once in the test that asserts it.
 4a1406ab743a0b57a911d781f52ef52739b406fd:tests/unit/cms-auth.test.ts:generic-api-key:136
 4a1406ab743a0b57a911d781f52ef52739b406fd:cms/auth/_lib.php:generic-api-key:15
+# 034d663 and 4c7638e: a synthetic 24-character lead_ok browser cookie value used only as a test fixture; not a credential.
+034d663c25de1f90b2663a2929ac24aa8ecd5394:scripts/security/lead-handler.test.mjs:generic-api-key:521
+4c7638e01b379ea9242000752663a33f402ba729:tests/unit/lead-thanks.test.ts:generic-api-key:7
