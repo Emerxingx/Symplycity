@@ -282,15 +282,11 @@ describe('menu and footer data', () => {
     const known = new Set<string>([
       ...urls.pages.map((p: any) => p.path),
       ...urls.noindex,
-      '/stories/',
       '/book/',
     ]);
     for (const e of nav.primary)
       for (const i of [e, ...(e.items ?? [])]) {
-        if (i.href === '/media-credits/') {
-          expect(i.dev_only).toBe(true);
-          expect(readFileSync('src/pages/media-credits.astro', 'utf8')).toBeTruthy();
-        } else expect(known, i.href).toContain(i.href.split('#')[0]);
+        expect(known, i.href).toContain(i.href.split('#')[0]);
       }
     for (const g of nav.footer)
       for (const i of g.items) expect(known, i.href).toContain(i.href.split('#')[0]);

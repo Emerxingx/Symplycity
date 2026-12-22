@@ -3,12 +3,7 @@
 import { expect, test } from '@playwright/test';
 
 const WIDTHS = [320, 390, 768, 1440];
-const ROUTES = [
-  '/stories/',
-  '/stories/category/people/',
-  '/stories/dev-layout-sample/',
-  '/stories/dev-layout-sample-2/',
-];
+const ROUTES = ['/stories/dev-layout-sample/', '/stories/dev-layout-sample-2/'];
 
 for (const route of ROUTES)
   for (const w of WIDTHS)
@@ -22,26 +17,6 @@ for (const route of ROUTES)
       );
       expect(over).toBeLessThanOrEqual(0);
     });
-
-test('index: lead feature, credited photos, onward links, pending slots labelled', async ({
-  page,
-}) => {
-  await page.goto('/stories/');
-  await expect(page.locator('.st-lead')).toHaveCount(1);
-  await expect(page.locator('.st-lead .st-credit')).toContainText('Photo:');
-  await expect(page.locator('.st-support > li')).toHaveCount(2);
-  await expect(page.locator('.st-lead .st-go')).toHaveAttribute(
-    'href',
-    /^\/albion-life\/2026-11\/#topic-1$/,
-  );
-  await expect(page.locator('.st-lead')).toContainText('Byline and publish date: pending');
-  for (const img of await page.locator('.st-figure img').all()) {
-    expect(await img.getAttribute('src')).not.toMatch(/stock-preview|dev-placeholder/);
-    expect((await img.getAttribute('alt')) ?? '').not.toBe('');
-  }
-  const text = await page.locator('main').innerText();
-  expect(text).not.toMatch(/\bNews\b|United States|ZIP/);
-});
 
 test('article proof: hierarchy, credit, related and next story', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -68,8 +43,7 @@ test('article proof: hierarchy, credit, related and next story', async ({ page }
 
 test('keyboard path: sample article (direct URL) -> next story -> back', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/stories/');
-  await page.goto('/stories/dev-layout-sample/'); // index has no article link (editions only), so the draft sample is reached by URL
+  await page.goto('/stories/dev-layout-sample/'); // the draft sample is reached by URL
   const next = page.locator('.st-next a');
   await next.focus();
   await expect(next).toBeFocused();
@@ -79,17 +53,4 @@ test('keyboard path: sample article (direct URL) -> next story -> back', async (
   await back.focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/stories\/dev-layout-sample\/$/);
-});
-
-test('keyboard: Tab reaches the lead story link on the index', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/stories/');
-  const lead = page.locator('.st-lead-h a');
-  for (let i = 0; i < 60; i++) {
-    await page.keyboard.press('Tab');
-    if (await lead.evaluate((e) => e === document.activeElement)) break;
-  }
-  await expect(lead).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/albion-life\/2026-11\//);
 });

@@ -670,7 +670,6 @@ for (const path of [
   '/faq/',
   '/communities/',
   '/magazines/',
-  '/stories/',
   '/about/',
   '/contact/',
   '/advertise/',

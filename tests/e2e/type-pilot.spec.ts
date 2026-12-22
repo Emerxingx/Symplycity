@@ -540,7 +540,7 @@ for (const path of ['/contact/', '/stories/dev-layout-sample/', '/faq/'])
   });
 
 // SC-TYPE-39-R2 batch 1: the Stories family (index, topic page, article) uses Source Serif 4 headings, Poppins navigation and the navy masthead.
-for (const path of ['/stories/', '/stories/category/people/', '/stories/dev-layout-sample/'])
+for (const path of ['/stories/dev-layout-sample/'])
   for (const w of [1440, 390])
     test(`${path} at ${w}: Source Serif 4 headings, Poppins navigation, navy masthead`, async ({
       page,

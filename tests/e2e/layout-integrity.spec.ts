@@ -18,7 +18,6 @@ const ROUTES: Record<string, string[]> = {
   '/maple-meadows/advertise/': ['#lead-form'],
   '/albion-life/': [],
   '/faq/': [],
-  '/stories/': [],
 };
 const WIDTHS = [320, 390, 768, 1024, 1265, 1271, 1272, 1280, 1440, 1920];
 

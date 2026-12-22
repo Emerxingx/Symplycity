@@ -4,7 +4,6 @@
 import { expect, test } from '@playwright/test';
 
 const ROUTES = [
-  '/stories/',
   '/albion-life/',
   '/faq/',
   '/communities/',

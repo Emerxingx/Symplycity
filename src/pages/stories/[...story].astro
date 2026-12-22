@@ -3,30 +3,23 @@
 // real edition headlines (src/data/stories-draft.ts); the two article samples are layout text only and are labelled
 // as such. No approved standalone stories, bylines or release-cleared people exist yet, so none is invented.
 import DraftBanner from '../../components/page/DraftBanner.astro';
-import PageHero from '../../components/page/PageHero.astro';
 import ArticleProof from '../../components/stories/ArticleProof.astro';
-import StoriesIndex from '../../components/stories/StoriesIndex.astro';
 import { SAMPLES } from '../../data/stories-draft';
 import Base from '../../layouts/Base.astro';
-import { devOnly, STORY_CATS } from '../../lib/dev-only';
+import { devOnly } from '../../lib/dev-only';
 import { organization, webPage } from '../../lib/seo';
 import { site } from '../../lib/site';
 
 export function getStaticPaths() {
   if (!devOnly()) return [];
-  return [
-    { params: { story: undefined } },
-    ...STORY_CATS.map(([c]) => ({ params: { story: `category/${c}` } })),
-    ...SAMPLES.map((s) => ({ params: { story: s.slug } })),
-  ];
+  return [...SAMPLES.map((s) => ({ params: { story: s.slug } }))];
 }
 const story = Astro.params.story;
-const cat = STORY_CATS.find(([c]) => story === `category/${c}`);
 const sample = SAMPLES.find((s) => s.slug === story);
 const page = {
-  path: `/stories/${story ? story + '/' : ''}`,
+  path: `/stories/${story}/`,
   title: `Stories (draft) | ${site.brandName}`,
-  description: 'Development draft of the Stories templates. Not published.',
+  description: 'Development draft of the article layout. Not published.',
 };
 ---
 
@@ -36,15 +29,5 @@ const page = {
     note="Story templates. Headlines are real edition stories; article samples are layout text only. Bylines, dates and photo credits marked pending do not exist yet."
   />
 
-  {sample ? (
-    <ArticleProof slug={sample.slug} />
-  ) : (
-    <>
-      <PageHero layout="type" kicker="Stories">
-        <Fragment slot="title">{cat ? cat[1] : 'Stories worth sharing'}</Fragment>
-        <Fragment slot="lede">{cat ? cat[2] : 'People, places and local businesses.'}</Fragment>
-      </PageHero>
-      <StoriesIndex cat={cat} />
-    </>
-  )}
+  {sample && <ArticleProof slug={sample.slug} />}
 </Base>

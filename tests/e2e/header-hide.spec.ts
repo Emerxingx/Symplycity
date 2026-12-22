@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 // SC-NAV-43: the masthead hides on a deliberate scroll down and returns on a scroll up, at every width, without ever
 // hiding over an open menu or focus inside it.
-const PATHS = ['/', '/about/', '/advertise/', '/become-a-publisher/', '/stories/'];
+const PATHS = ['/', '/about/', '/advertise/', '/become-a-publisher/', '/stories/dev-layout-sample/'];
 const hidden = (page: import('@playwright/test').Page) =>
   page.evaluate(() => document.querySelector('.site-header')!.hasAttribute('data-hidden'));
 const scrollBy = async (page: import('@playwright/test').Page, dy: number) => {

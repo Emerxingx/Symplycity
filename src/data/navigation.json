@@ -19,24 +19,12 @@
         {
           "label": "FAQs",
           "href": "/#hc-faq"
-        },
-        {
-          "label": "Media credits",
-          "href": "/media-credits/",
-          "dev_only": true
         }
       ]
     },
     {
       "label": "Magazines",
-      "href": "/magazines/",
-      "items": [
-        {
-          "label": "Stories & Lifestyle",
-          "href": "/stories/",
-          "dev_only": true
-        }
-      ]
+      "href": "/magazines/"
     },
     {
       "label": "Advertise & Sponsor",
@@ -101,11 +89,6 @@
         {
           "label": "Our Magazines",
           "href": "/magazines/"
-        },
-        {
-          "label": "Stories & Lifestyle",
-          "href": "/stories/",
-          "dev_only": true
         }
       ]
     },

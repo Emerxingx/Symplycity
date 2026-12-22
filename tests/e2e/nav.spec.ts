@@ -146,10 +146,7 @@ test.describe('secondary choices', () => {
               a.getAttribute('href')!.replace('/maple-meadows/advertise/', '/advertise/'),
             ]),
           );
-        // Stories & Lifestyle is dev_only: it shows in a preview build and never on the live site.
-        expect(got.filter(([l]) => l !== 'Stories & Lifestyle' && l !== 'Media credits')).toEqual(
-          links,
-        );
+        expect(got).toEqual(links);
         const box = (await panel.boundingBox())!;
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width, `${label} right edge`).toBeLessThanOrEqual(w + 0.5);
@@ -333,15 +330,6 @@ test.describe('destinations and current state', () => {
       expect(res.status(), href).toBe(200);
       if (frag) expect(await res.text(), `${href} anchor`).toMatch(new RegExp(`id="${frag}"`));
     }
-  });
-
-  test('draft routes stay gated: Stories is absent from the live navigation data on a production build', async () => {
-    const { readFileSync } = await import('node:fs');
-    const nav = JSON.parse(readFileSync('src/data/navigation.json', 'utf8'));
-    const stories = nav.primary
-      .flatMap((e: { items?: { href: string; dev_only?: boolean }[] }) => e.items ?? [])
-      .find((i: { href: string }) => i.href === '/stories/');
-    expect(stories?.dev_only).toBe(true);
   });
 
   test('the current page and its section are marked beyond colour', async ({ page }) => {

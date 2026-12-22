@@ -142,10 +142,6 @@
     "/advisor-pages/",
     "/privacy/",
     "/terms/",
-    "/stories/",
-    "/stories/category/people/",
-    "/stories/category/places/",
-    "/stories/category/businesses/",
     "/stories/dev-layout-sample/",
     "/stories/dev-layout-sample-2/",
     "/read/",
@@ -166,7 +162,6 @@
     "/design-concepts/c/",
     "/design-concepts/d/",
     "/design-concepts/typography/",
-    "/design-concepts/reader/",
-    "/media-credits/"
+    "/design-concepts/reader/"
   ]
 }
