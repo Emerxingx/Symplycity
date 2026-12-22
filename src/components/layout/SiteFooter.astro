@@ -7,6 +7,7 @@ import BrandY from '../BrandY.astro';
 import BrandLockup from '../BrandLockup.astro';
 import FollowUs from '../FollowUs.astro';
 import { cityAccounts, corporateAccounts } from '../../lib/social';
+import { footerTone } from '../../lib/footer-tone';
 import { now } from '../../lib/now';
 import {
   ADVERTISE_HREF,
@@ -41,19 +42,8 @@ const cityId = path.startsWith('/maple-meadows/') ? 'maple-meadows' : undefined;
 const corporate = corporateAccounts();
 const local = cityId ? cityAccounts(cityId) : [];
 const year = now().getUTCFullYear();
-// HOME-FOOTER-0613: the live homepage composes its closing and footer as one piece (brand, contact and social first, then three link groups, then a
-// separate legal strip). Every other route keeps the shared footer unchanged.
-const home =
-  path === '/' ||
-  path === '/magazines/' ||
-  path === '/communities/' ||
-  path === '/become-a-publisher/' ||
-  path === '/mission-and-vision/' ||
-  path === '/faq/' ||
-  path === '/search/' ||
-  path.startsWith('/albion-life/') ||
-  path.startsWith('/enquiry/') ||
-  path.endsWith('/advertise/thanks/');
+// SC-FOOTER-UNIFORM-01-R2: one footer structure on every page; only the colour theme varies (src/lib/footer-tone.ts).
+const navy = footerTone(path) === 'navy';
 // "Get involved" = the business actions plus Contact Us and Submit a story, in that order; the labels and links still come from the navigation data.
 const colBy = (h: string) => FOOTER_COLUMNS.find((c) => c.heading === h);
 const homeColumns = [
@@ -70,7 +60,7 @@ const place = site.contact.mailingAddress
   .filter(Boolean);
 ---
 
-<footer class:list={['site-footer', { 'is-home': home }]}>
+<footer class:list={['site-footer', 'is-home', { 'is-navy': navy }]}>
   {showCtaPair && (
     <div class="cta-band">
       <div class="cta-pair">
@@ -99,13 +89,8 @@ const place = site.contact.mailingAddress
   <div class="main">
     <div class="grid">
       <div class="brand">
-        <BrandLockup href="/" size={home ? 'footer-compact' : 'footer'} />
-        {!home && (
-          <p class="attribution">
-            <BrandY text={site.publisherLine} />
-          </p>
-        )}
-        {home && (
+        <BrandLockup href="/" size="footer-compact" />
+        {
           <div class="reach">
             {place.length > 0 && (
               <address class="place">
@@ -121,10 +106,17 @@ const place = site.contact.mailingAddress
               {site.contact.email}
             </a>
             <FollowUs accounts={corporate} heading="Follow us" corporateIcons inline />
+            {local.length > 0 && (
+              <FollowUs
+                accounts={local}
+                heading={`Follow ${site.title.replace(/^SymplyCity: /, '')}`}
+                inline
+              />
+            )}
           </div>
-        )}
+        }
       </div>
-      {(home ? homeColumns : FOOTER_COLUMNS).map((col) => (
+      {homeColumns.map((col) => (
         <nav aria-label={col.heading}>
           <h2>{col.heading}</h2>
           <ul>
@@ -144,15 +136,6 @@ const place = site.contact.mailingAddress
               </li>
             ))}
           </ul>
-          {!home && col.heading === 'Connect' && (
-            <>
-              <FollowUs accounts={corporate} heading="Follow us" corporateIcons />
-              <FollowUs
-                accounts={local}
-                heading={`Follow ${site.title.replace(/^SymplyCity: /, '')}`}
-              />
-            </>
-          )}
         </nav>
       ))}
     </div>
@@ -166,21 +149,6 @@ const place = site.contact.mailingAddress
       <p>
         © {year} <BrandY text={site.brandName} />, is a trademark of EmerXing Media.
       </p>
-      {!home && (
-        <p>
-          <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
-        </p>
-      )}
-      {!home && site.contact.mailingAddress.length > 0 && (
-        <address class="mailing-address">
-          {site.contact.mailingAddress.map((line, i) => (
-            <>
-              {i > 0 && <br />}
-              {line}
-            </>
-          ))}
-        </address>
-      )}
     </div>
   </div>
 </footer>
@@ -192,7 +160,7 @@ const place = site.contact.mailingAddress
 
   /* The Home footer is navy on EVERY page that renders it (Home, Magazines, Communities, publisher, Mission, FAQ, enquiry results), not only where
      .home-d is present: the same re-pointed tokens as home-mb.css section 10, keyed on this component's own is-home class. */
-  :global(.site-footer.is-home) {
+  :global(.site-footer.is-navy) {
     --color-bg: var(--ocean-900);
     --color-bg-alt: var(--ocean-900);
     --color-text: var(--white);
@@ -209,19 +177,19 @@ const place = site.contact.mailingAddress
     color: var(--white);
   }
 
-  :global(.site-footer.is-home .seal-light) {
+  :global(.site-footer.is-navy .seal-light) {
     display: none;
   }
 
-  :global(.site-footer.is-home .seal-dark) {
+  :global(.site-footer.is-navy .seal-dark) {
     display: block;
   }
 
-  :global(.site-footer.is-home .follow a) {
+  :global(.site-footer.is-navy .follow a) {
     color: var(--white);
   }
 
-  :global(.site-footer.is-home .follow a:hover) {
+  :global(.site-footer.is-navy .follow a:hover) {
     color: var(--aqua-100);
   }
 
@@ -293,13 +261,6 @@ const place = site.contact.mailingAddress
     align-content: start;
   }
 
-  .attribution {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: 0.8125rem;
-    font-weight: 400;
-  }
-
   .main nav h2 {
     margin: 0 0 var(--space-2);
     color: var(--color-heading);
@@ -359,13 +320,9 @@ const place = site.contact.mailingAddress
 
   /* Home composition (HOME-FOOTER-1541): compact linked mark, then place, email and a Follow us row; Explore, Get involved and About beside it. Four balanced
      columns from 64em where they fit, a deliberate 2 x 2 on tablets, fluid groups on phones; the legal strip keeps its own band. */
-  .is-home .main {
-    --inset: max(var(--page-margin), calc((100% - var(--container)) / 2 + var(--page-margin)));
-  }
 
+  /* The grid, the hairline and the legal strip use the header's own container and page margin (.bar in SiteHeader), so both edges line up at every width. */
   .is-home .grid {
-    max-width: none;
-    padding-inline: var(--inset);
     grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
     gap: var(--space-6) var(--gutter);
   }
@@ -407,20 +364,18 @@ const place = site.contact.mailingAddress
     text-underline-offset: 0.2em;
   }
 
-  /* The social icons take the light teal of the signature y (not link white), still 44 px targets. */
+  /* The social icons take the signature y's accent for the theme (teal on light, light teal on navy), still 44 px targets. */
   .main .grid .reach :global(.follow a) {
-    color: var(--accent-on-navy);
+    color: var(--brand-y);
   }
 
   .main .grid .reach :global(.follow a:hover) {
-    color: var(--white);
+    color: var(--color-heading);
   }
 
   /* The legal strip: its hairline is inset to the same margins as the columns instead of running edge to edge. */
   .is-home .legal {
     position: relative;
-    max-width: none;
-    padding-inline: var(--inset);
     border-top: 0;
     background: var(--color-bg-alt);
   }
@@ -428,7 +383,7 @@ const place = site.contact.mailingAddress
   .is-home .legal::before {
     content: '';
     position: absolute;
-    inset: 0 var(--inset) auto;
+    inset: 0 var(--page-margin) auto;
     border-top: 1px solid var(--color-rule);
   }
 
@@ -499,25 +454,6 @@ const place = site.contact.mailingAddress
     .is-home .grid {
       grid-template-columns: repeat(4, minmax(0, max-content));
       justify-content: space-between;
-    }
-
-    .is-home .main {
-      --inset: max(
-        var(--page-margin),
-        6vw,
-        calc((100% - var(--container)) / 2 + var(--page-margin))
-      );
-    }
-  }
-
-  @media (width >= 64em) {
-    .grid {
-      grid-template-columns: 1.4fr repeat(4, 1fr);
-      padding-block: var(--space-7) var(--space-6);
-    }
-
-    .brand {
-      grid-column: auto;
     }
   }
 </style>
