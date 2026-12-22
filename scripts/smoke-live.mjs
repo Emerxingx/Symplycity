@@ -62,6 +62,7 @@ const canonicalOf = (html) => {
  * @param {string} [o.sha]        commit that /version.json must show
  * @param {{path: string, status: number, indexable: boolean}[]} [o.urls]
  * @param {object} o.expected     security/expected-headers.json
+ * @param {string[]} [o.deferred] paths NOT in this release (src/data/release-manifest.json): each must answer 404 and stay out of the sitemap
  * @param {number} [o.minCertDays]
  * @param {typeof fetch} [o.fetchImpl]
  * @param {typeof certInfo} [o.certImpl]
@@ -73,6 +74,7 @@ export async function smokeLive({
   apex,
   sha,
   urls = [],
+  deferred = [],
   expected,
   minCertDays = 14,
   fetchImpl = fetch,
@@ -207,7 +209,20 @@ export async function smokeLive({
       },
     ]),
   );
+  // SC-LIVE-92: a deferred page is not a missing page to fix; it must stay absent (404) and out of the sitemap. Full scope passes none.
+  const deferredSet = new Set(deferred);
+  for (const path of deferredSet) {
+    check(
+      `L7 ${path} deferred, not in sitemap`,
+      !pages.has(path),
+      pages.has(path) ? 'listed in the sitemap' : 'not listed',
+    );
+    pages.delete(path);
+    const d = await get(at(path));
+    check(`L7 ${path} deferred, answers 404`, d.status === 404, `-> ${d.status} (want 404)`);
+  }
   for (const u of urls) {
+    if (deferredSet.has(u.path)) continue;
     const prev = pages.get(u.path);
     pages.set(u.path, { ...u, inSitemap: prev?.inSitemap ?? false });
   }
@@ -291,17 +306,28 @@ async function main() {
       urls: { type: 'string', default: 'tests/fixtures/urls.json' },
       'min-cert-days': { type: 'string', default: '14' },
       'no-lead': { type: 'boolean', default: false },
+      // release (default): src/data/release-manifest.json lists pages that must still 404; full: the expanded portal, every page must serve.
+      scope: { type: 'string', default: 'release' },
     },
   });
   const expected = JSON.parse(readFileSync('security/expected-headers.json', 'utf8'));
   let urls = [];
   if (existsSync(opt.urls)) urls = loadUrlList(readFileSync(opt.urls, 'utf8'));
   else console.log(`note: ${opt.urls} not found; checking the sitemap URLs only`);
+  if (!['release', 'full'].includes(opt.scope)) throw new Error('--scope must be release or full');
+  // A rollback runs this script in an older checkout that may have no manifest: every sitemap page must then serve.
+  const manifest = 'src/data/release-manifest.json';
+  let deferred = [];
+  if (opt.scope === 'release') {
+    if (existsSync(manifest)) deferred = JSON.parse(readFileSync(manifest, 'utf8')).deferred;
+    else console.log(`note: ${manifest} not found; no page is treated as deferred`);
+  }
   const results = await smokeLive({
     origin: opt.origin,
     apex: opt.apex,
     sha: opt.sha,
     urls,
+    deferred,
     expected,
     minCertDays: Number(opt['min-cert-days']),
     leadHandler: !opt['no-lead'],

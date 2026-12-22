@@ -135,6 +135,20 @@ export function buildHtaccess({ target, authUserFile }: HtaccessOptions): string
     'RewriteCond %{QUERY_STRING} .',
     'RewriteRule ^nominate/?$ /maple-meadows/?%{QUERY_STRING}#nominate [R=302,NE,L]',
     'RewriteRule ^nominate/?$ /maple-meadows/#nominate [R=302,NE,L]',
+    // SC-LIVE-92: the host replaces Apache's own error responses (ErrorDocument included) with a bare
+    // '404 Not Found', but leaves a status set by a script alone. So dotfiles, folders without an
+    // index and missing paths go to /404.php, which sets the 404 itself and sends the built page.
+    // Guarded: without the script, the R=404 rules below and ErrorDocument still answer.
+    // Not /_astro/: a script's 404 also gets the "Header set" cache rules, and a missing
+    // fingerprinted file must never be cached as immutable.
+    'RewriteCond %{DOCUMENT_ROOT}/404.php -f',
+    'RewriteCond %{REQUEST_URI} !^/_astro/',
+    'RewriteRule (^|/)\\. /404.php [L]',
+    'RewriteCond %{DOCUMENT_ROOT}/404.php -f',
+    'RewriteCond %{REQUEST_URI} !^/_astro/',
+    'RewriteCond %{REQUEST_FILENAME} !-f',
+    'RewriteCond %{REQUEST_FILENAME}/index.html !-f',
+    'RewriteRule ^ /404.php [L]',
     // Dotfiles and folders without an index answer 404 (not 403), so nothing hints they exist.
     'RewriteRule (^|/)\\. - [R=404,L]',
     'RewriteCond %{REQUEST_FILENAME} -d',

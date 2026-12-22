@@ -178,6 +178,31 @@ describe('smoke-live', () => {
       assert.ok((await run(s)).includes(id), `expected ${id}`);
     });
   }
+  test('deferred pages must stay 404 and out of the sitemap (SC-LIVE-92)', async () => {
+    const deferred = ['/faq/', '/magazines/'];
+    assert.deepEqual(await run(site(), { deferred }), []);
+  });
+  test('a deferred page that is live, or listed in the sitemap, fails', async () => {
+    const live = site();
+    live.pages['/faq/'] = { body: page('/faq/') };
+    assert.deepEqual(await run(live, { deferred: ['/faq/'] }), ['L7 /faq/ deferred, answers 404']);
+    const listed = site();
+    listed.pages['/sitemap.xml'].body = listed.pages['/sitemap.xml'].body.replace(
+      '</urlset>',
+      '<url><loc>' + WWW + '/faq/</loc></url></urlset>',
+    );
+    assert.ok(
+      (await run(listed, { deferred: ['/faq/'] })).includes('L7 /faq/ deferred, not in sitemap'),
+    );
+  });
+  test('full scope passes no deferred list, so a sitemap page that 404s still fails', async () => {
+    const s = site();
+    s.pages['/sitemap.xml'].body = s.pages['/sitemap.xml'].body.replace(
+      '</urlset>',
+      '<url><loc>' + WWW + '/faq/</loc></url></urlset>',
+    );
+    assert.ok((await run(s, {})).includes('L7 /faq/'));
+  });
   test('refuses a plain-http origin', async () => {
     await assert.rejects(smokeLive({ origin: 'http://www.symplycity.com', expected }), /https/);
   });

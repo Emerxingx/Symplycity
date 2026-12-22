@@ -88,6 +88,25 @@ describe('caching and compression', () => {
       expect(text).toContain('ErrorDocument 404 /404.html');
     });
 
+    it(`${name}: missing paths go to the 404 script, guarded so a deploy without it still uses ErrorDocument (SC-LIVE-92)`, () => {
+      expect(text).toContain('RewriteCond %{DOCUMENT_ROOT}/404.php -f');
+      expect(text).toContain('RewriteRule ^ /404.php [L]');
+      // Before the R=404 rules, which stay as the fallback; never a redirect: the script sets the status itself.
+      const script = text.indexOf('RewriteRule ^ /404.php [L]');
+      expect(script).toBeGreaterThan(text.indexOf('RewriteRule ^\\.well-known/ - [L]'));
+      expect(script).toBeGreaterThan(text.indexOf('RewriteRule ^nominate/?$ /maple-meadows/#'));
+      expect(script).toBeLessThan(text.indexOf('RewriteRule ^ - [R=404,L]'));
+      expect(text).toContain('RewriteRule (^|/)\\. /404.php [L]');
+      expect(text).toContain('RewriteRule (^|/)\\. - [R=404,L]');
+    });
+
+    it(`${name}: every 404 script rule is guarded and skips /_astro/, so a missing asset is never cached as immutable`, () => {
+      const blocks = text.split('RewriteCond %{DOCUMENT_ROOT}/404.php -f\n').slice(1);
+      expect(blocks).toHaveLength(2);
+      expect(text.match(/ \/404\.php \[L\]/g)).toHaveLength(2);
+      for (const b of blocks) expect(b).toMatch(/^RewriteCond %\{REQUEST_URI\} !\^\/_astro\/\n/);
+    });
+
     it(`${name}: switches off inherited Passenger apps (static site)`, () => {
       expect(text).toContain('<IfModule mod_passenger.c>\n  PassengerEnabled off\n</IfModule>');
     });

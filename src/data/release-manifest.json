@@ -1,0 +1,12 @@
+{
+  "$comment": "SC-LIVE-92: the production release is limited to the approved pages. These paths exist in src/lib/seo.ts for the expanded portal but are NOT built or served in this release: they stay out of the sitemap and the live smoke check asserts that each still answers 404. Remove a path here when its page ships; smoke-live.mjs --scope full ignores this list.",
+  "deferred": [
+    "/become-a-publisher/",
+    "/magazines/",
+    "/communities/",
+    "/mission-and-vision/",
+    "/faq/",
+    "/albion-life/2026-11/",
+    "/albion-life/2026-10/"
+  ]
+}
