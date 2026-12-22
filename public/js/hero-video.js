@@ -37,12 +37,13 @@
       if (d.classicLabel) video.setAttribute('aria-label', d.classicLabel);
       var c = root.querySelector('.hv-cut');
       if (c) c.remove();
-      video.innerHTML =
-        '<source src="' +
-        d.cWebm +
-        '" type="video/webm"><source src="' +
-        d.cMp4 +
-        '" type="video/mp4">';
+      var srcWebm = document.createElement('source');
+      srcWebm.src = d.cWebm;
+      srcWebm.type = 'video/webm';
+      var srcMp4 = document.createElement('source');
+      srcMp4.src = d.cMp4;
+      srcMp4.type = 'video/mp4';
+      video.replaceChildren(srcWebm, srcMp4);
     } else {
       var phone = matchMedia('(max-width: 47.99em)').matches;
       var review = phone ? d.qPhone : d.qDesktop;
