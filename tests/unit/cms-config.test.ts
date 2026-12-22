@@ -250,6 +250,11 @@ describe('CMS brand mark (SC-CMS-LOGO-01)', () => {
       readFileSync('src/assets/brand/symplycity-under-one-roof-reverse.svg', 'utf8'),
     ).toContain('#5AD4DD');
   });
+  it('the tab icons are the Under One Roof icons, not the old red Y of the public site', async () => {
+    const { readFileSync } = await import('node:fs');
+    expect(readFileSync('cms/assets/favicon.svg', 'utf8')).not.toMatch(/BC0000/i);
+    expect(readFileSync('cms/assets/favicon.svg', 'utf8')).toMatch(/0F344C/i);
+  });
   it('tab icons are linked with a content version so a cached old icon is replaced', () => {
     expect(INDEX_HTML).toContain('rel="icon"');
     expect(INDEX_HTML).toContain('favicon.svg?v=__ICON_V__');
