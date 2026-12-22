@@ -80,8 +80,13 @@ describe('media register', () => {
         // D9 barred stock. The owner's Dec 16 directive allows free, licensed stock for previews only:
         // it lives in stock-preview/, records its source page, and blocks a production build.
         expect(r.source).toMatch(/^(owned|commissioned|archive|business|ai|made|stock)$/);
+        // SC-LIVE-92 (Dec 22 2026): stock the owner has approved for production lives in licensed-photos/ and names
+        // that authorization in release_refs; any other stock stays in stock-preview/.
         if (r.source === 'stock') {
-          expect(r.file).toMatch(/stock-preview/);
+          if (r.file!.includes('/licensed-photos/')) {
+            expect(r.status).toBe('active');
+            expect(r.release_refs).toMatch(/SC-LIVE-\d+/);
+          } else expect(r.file).toMatch(/stock-preview/);
           expect(r.licence_ref).toMatch(/^https:\/\//);
           expect(r.creator).not.toBe('');
         }

@@ -10,16 +10,21 @@
       }
     },
     "image": {
-      "src": "original-photos/pitt-meadows-fields-mountains.jpg",
-      "alt": "Autumn fields below snow-dusted mountains in the Pitt Meadows area, with red maples and a low white building",
+      "src": "hero/hero-by-the-water-poster.jpg",
+      "alt": "A calm inlet at golden hour, boats crossing below a beach, waterfront towers and mountains",
       "decorative": false,
       "focus": "centre"
     },
-    "image_mobile": {
-      "src": "original-photos/pitt-meadows-fields-mountains-mobile.jpg",
-      "alt": "Autumn fields below snow-dusted mountains in the Pitt Meadows area, with red maples and a low white building",
-      "decorative": false,
-      "focus": "centre"
+    "video": {
+      "mp4": "/media/video/hero-by-the-water.mp4",
+      "poster": {
+        "src": "hero/hero-by-the-water-poster.jpg",
+        "alt": "A calm inlet at golden hour, boats crossing below a beach, waterfront towers and mountains",
+        "decorative": false,
+        "focus": "centre"
+      },
+      "description": "Waterfront views, friends by the shore and a woman reading a magazine",
+      "approved": true
     },
     "emphasis": "Countless Stories.",
     "cta2": {
@@ -49,6 +54,21 @@
         }
       },
       {
+        "title": "Maple Meadows",
+        "community": "Albion and Kanaka Creek, Maple Ridge",
+        "month": "2026-12",
+        "status": "upcoming",
+        "cover": {
+          "src": "covers/maple-meadows-2026-12-cover.jpg",
+          "alt": "Cover of Maple Meadows, December 2026: The Smile Makers, the team of Maple Ridge Ortho in an autumn park",
+          "decorative": false,
+          "focus": "top"
+        },
+        "href": "/maple-meadows/",
+        "action": "About the magazine",
+        "edition_type": "monthly"
+      },
+      {
         "title": "Langley",
         "community": "Langley, BC",
         "quarter": {
@@ -64,6 +84,53 @@
           "decorative": false,
           "focus": "top"
         }
+      },
+      {
+        "title": "Coquitlam",
+        "community": "Coquitlam, BC",
+        "quarter": {
+          "year": 2027,
+          "quarter": 1
+        },
+        "status": "upcoming",
+        "edition_type": "annual",
+        "preview": true,
+        "cover": {
+          "src": "promo/coquitlam-2027-annual-promo-cover.svg",
+          "alt": "Promotional cover, Coquitlam Annual City Edition 2027, coming soon: an illustrated mountain lake at dusk with a canoe",
+          "decorative": false,
+          "focus": "centre"
+        }
+      },
+      {
+        "title": "Albion Life",
+        "community": "Albion and Kanaka Creek, Maple Ridge",
+        "month": "2026-11",
+        "status": "archive",
+        "cover": {
+          "src": "covers/albion-life-2026-11-cover.jpg",
+          "alt": "Cover of Albion Life, November 2026: volunteers of the Bell-Irving Hatchery on the fish fence bridge",
+          "decorative": false,
+          "focus": "top"
+        },
+        "href": "/albion-life/",
+        "action": "About this edition",
+        "edition_type": "historical"
+      },
+      {
+        "title": "Albion Life",
+        "community": "Albion and Kanaka Creek, Maple Ridge",
+        "month": "2026-10",
+        "status": "archive",
+        "cover": {
+          "src": "covers/albion-life-2026-10-cover.jpg",
+          "alt": "Cover of Albion Life, launch edition, October 2026: families gathered on a farm in Albion",
+          "decorative": false,
+          "focus": "top"
+        },
+        "href": "/albion-life/",
+        "action": "About this edition",
+        "edition_type": "historical"
       }
     ]
   },
@@ -304,8 +371,8 @@
       "heading": "Discover what’s possible|with SymplyCity.",
       "text": "Whether you're discovering your community, growing your business or bringing a magazine to your city, there’s a place for you here.",
       "image": {
-        "src": "original-photos/maple-ridge-lake-reflection.jpg",
-        "alt": "A calm lake reflecting clouds and forested hills in Maple Ridge",
+        "src": "licensed-photos/home-aerial-neighbourhood.jpg",
+        "alt": "An autumn neighbourhood seen from above: tree-lined streets, gardens and rooftops",
         "decorative": false,
         "focus": "centre"
       },
@@ -486,8 +553,8 @@
       "heading": "Be part of|your city’s story.",
       "text": "Whether you have a story to share, a business to grow or a community to champion, we’d love to hear from you.",
       "image": {
-        "src": "original-photos/pitt-meadows-autumn-trees.jpg",
-        "alt": "Autumn trees in Pitt Meadows",
+        "src": "licensed-photos/home-golden-hour-panorama.jpg",
+        "alt": "A town at golden hour, warm light across the rooftops and a wide sky",
         "decorative": false,
         "focus": "centre"
       },
@@ -522,8 +589,8 @@
             }
           },
           "image": {
-            "src": "original-photos/pitt-meadows-fields-red-trees.jpg",
-            "alt": "Autumn fields with red trees in the Pitt Meadows area",
+            "src": "licensed-photos/home-makers-together.jpg",
+            "alt": "Neighbours working together around a table in a shared workspace",
             "decorative": false,
             "focus": "centre"
           }
@@ -539,8 +606,8 @@
             }
           },
           "image": {
-            "src": "original-photos/fraser-river-boats-bridge.jpg",
-            "alt": "A fishing boat and a floating boathouse on the Fraser River with a long cable-stayed bridge behind",
+            "src": "licensed-photos/home-florist-at-work.jpg",
+            "alt": "A florist arranging flowers in her shop",
             "decorative": false,
             "focus": "centre"
           }

@@ -41,6 +41,10 @@
       ]
     },
     {
+      "label": "Publish",
+      "href": "/book/#publishing"
+    },
+    {
       "label": "Contact",
       "href": "/contact/",
       "action": true,
@@ -61,6 +65,10 @@
           "href": "/"
         },
         {
+          "label": "Communities",
+          "href": "/#hc-communities"
+        },
+        {
           "label": "Our Magazines",
           "href": "/#hc-mag"
         }
@@ -74,6 +82,10 @@
           "href": "/advertise/"
         },
         {
+          "label": "Become a Publisher",
+          "href": "/book/#publishing"
+        },
+        {
           "label": "Book a Meeting",
           "href": "/book/"
         }
@@ -85,6 +97,10 @@
         {
           "label": "About SymplyCity",
           "href": "/about/"
+        },
+        {
+          "label": "Mission and Vision",
+          "href": "/#hc-about"
         },
         {
           "label": "Editorial standards",
