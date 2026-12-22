@@ -1,0 +1,118 @@
+# deploy-cms: build the Sveltia admin (dist-cms/) and upload it to the isolated cms.symplycity.com folder (SC-CMS-HOST-2311, ADR-0004).
+# Manual only. Runs through the "cms" environment (the owner is its required reviewer, main only); the one secret is CMS_FTP_PASSWORD, entered
+# by the owner in that environment and nowhere else. The FTP account deploy@cms.symplycity.com is locked to that folder, so nothing here can
+# write to the parent site. Nothing is ever deleted. Before each upload the current files are saved on the same account under .backups/
+# (denied to the web); "restore" validates a chosen backup and copies it back over the site. The FTP logic lives in scripts/cms-sync.sh,
+# rehearsed offline by tests/unit/cms-workflow.test.ts. No GitHub artifacts, no third-party actions.
+name: deploy-cms
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: deploy = build main and upload; restore = copy a saved backup back
+        type: choice
+        options: [deploy, restore]
+        default: deploy
+      rollback_sha:
+        description: deploy only - full SHA of an earlier main commit to build and upload (blank = main HEAD)
+        type: string
+        default: ''
+      backup_name:
+        description: restore only - folder name under .backups/ (e.g. 20261221-231500-run123)
+        type: string
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: deploy-cms
+  cancel-in-progress: false
+jobs:
+  cms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: cms
+    env:
+      FTP_HOST: p3plzcpnl507070.prod.phx3.secureserver.net
+      FTP_USER: deploy@cms.symplycity.com
+      ACTION: ${{ inputs.action }}
+      ROLLBACK_SHA: ${{ inputs.rollback_sha }}
+      BACKUP_NAME: ${{ inputs.backup_name }}
+    steps:
+      - name: Main only, and the inputs make sense
+        run: |
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "::error::the CMS deploys from main only"; exit 1; }
+          if [ "$ACTION" = restore ]; then
+            [[ "$BACKUP_NAME" =~ ^[0-9]{8}-[0-9]{6}-run[0-9]+$ ]] || { echo "::error::backup_name must look like 20261221-231500-run123"; exit 1; }
+          fi
+          if [ -n "$ROLLBACK_SHA" ] && ! [[ "$ROLLBACK_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::rollback_sha must be a full 40-character SHA"; exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Keep main's scripts, then check out the rollback commit (must be an earlier commit of main)
+        if: env.ACTION == 'deploy' && env.ROLLBACK_SHA != ''
+        run: |
+          git show "$GITHUB_SHA:scripts/smoke-cms.mjs" > "$RUNNER_TEMP/smoke-cms.mjs"
+          git show "$GITHUB_SHA:scripts/cms-sync.sh" > "$RUNNER_TEMP/cms-sync.sh"
+          git merge-base --is-ancestor "$ROLLBACK_SHA" "$GITHUB_SHA" \
+            || { echo "::error::$ROLLBACK_SHA is not an earlier commit of main"; exit 1; }
+          git checkout --detach "$ROLLBACK_SHA"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          # No dependency cache: a poisoned cache must not reach a deploy.
+      - run: npm ci --ignore-scripts
+        if: env.ACTION == 'deploy'
+      - name: CMS config, scope and workflow tests
+        if: env.ACTION == 'deploy'
+        run: npx vitest run tests/unit/cms-config.test.ts tests/unit/cms-scope.test.ts tests/unit/cms-pages.test.ts tests/unit/cms-workflow.test.ts
+      - name: Build the admin (bundle integrity verified; fails closed)
+        if: env.ACTION == 'deploy'
+        run: |
+          npm run build:cms
+          test -f dist-cms/index.html && test -f dist-cms/config.yml && test -f dist-cms/.htaccess
+          grep -q 'X-Robots-Tag "noindex, nofollow"' dist-cms/.htaccess
+          grep -q 'PassengerEnabled off' dist-cms/.htaccess
+          printf '{"sha":"%s"}\n' "${ROLLBACK_SHA:-$GITHUB_SHA}" > dist-cms/cms-version.json
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Pick the sync script (main's, even for a rollback build)
+        run: |
+          s=scripts/cms-sync.sh
+          if [ -n "$ROLLBACK_SHA" ] && [ "$ACTION" = deploy ]; then s="$RUNNER_TEMP/cms-sync.sh"; fi
+          echo "SYNC=$s" >> "$GITHUB_ENV"
+      - name: Back up the current files on the same account (a failed backup stops the job)
+        if: env.ACTION == 'deploy'
+        env:
+          LFTP_PASSWORD: ${{ secrets.CMS_FTP_PASSWORD }}
+        run: |
+          [ -n "$LFTP_PASSWORD" ] || { echo "::error::CMS_FTP_PASSWORD is not set in the cms environment"; exit 1; }
+          stamp="$(date -u +%Y%m%d-%H%M%S)-run${GITHUB_RUN_ID}"
+          echo "BACKUP_STAMP=$stamp" >> "$GITHUB_ENV"
+          bash "$SYNC" backup "$stamp"
+      - name: The backup is not readable from the web (skipped on a first deploy, when the folder was empty)
+        if: env.ACTION == 'deploy'
+        run: |
+          if [ "${BACKUP_FILES:-0}" = 0 ]; then echo "first deploy: nothing sensitive was saved"; exit 0; fi
+          code="$(curl -s -o /dev/null -w '%{http_code}' "https://cms.symplycity.com/.backups/$BACKUP_STAMP/MANIFEST.txt")"
+          case "$code" in 403|404) echo "backup is not served ($code)" ;; *) echo "::error::the backup answered HTTP $code from the web; stopping before the upload"; exit 1 ;; esac
+      - name: Upload over FTPS (certificate verified, NO delete)
+        if: env.ACTION == 'deploy'
+        env:
+          LFTP_PASSWORD: ${{ secrets.CMS_FTP_PASSWORD }}
+        run: bash "$SYNC" upload
+      - name: Restore a saved backup over the site (validated first, NO delete)
+        if: env.ACTION == 'restore'
+        env:
+          LFTP_PASSWORD: ${{ secrets.CMS_FTP_PASSWORD }}
+        run: |
+          [ -n "$LFTP_PASSWORD" ] || { echo "::error::CMS_FTP_PASSWORD is not set in the cms environment"; exit 1; }
+          bash "$SYNC" restore "$BACKUP_NAME"
+      - name: Smoke check (HTTPS, canonical redirect, noindex, CSP, version)
+        run: |
+          smoke=scripts/smoke-cms.mjs
+          if [ -n "$ROLLBACK_SHA" ] && [ "$ACTION" = deploy ]; then smoke="$RUNNER_TEMP/smoke-cms.mjs"; fi
+          if [ "$ACTION" = restore ]; then sha=""; else sha="${ROLLBACK_SHA:-$GITHUB_SHA}"; fi
+          node "$smoke" --origin https://cms.symplycity.com ${sha:+--sha "$sha"}
