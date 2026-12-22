@@ -24,6 +24,32 @@
   src: url('../assets/fonts/source-serif-4-latin-wght-italic.woff2') format('woff2');
 }
 
+/* Poppins (SC-TYPE-39, SIL OFL 1.1, licence in src/assets/fonts/OFL-poppins.txt): latin 400, 500 and 600 only (about 8 KB each), used by the pilot
+   routes' supporting text through --font-ui in type-pilot.css; no other route requests the files. Source: @fontsource/poppins 5.3.1 latin subsets. */
+@font-face {
+  font-family: Poppins;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/poppins-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Poppins;
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/poppins-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Poppins;
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/poppins-latin-600-normal.woff2') format('woff2');
+}
+
 @font-face {
   font-family: 'DM Sans';
   font-style: normal;
@@ -119,11 +145,17 @@ html {
   color-scheme: light;
   text-size-adjust: 100%;
 
-  /* An anchor jump (/maple-meadows/#nominate, #lead-form) stops a little below the top edge, so the
-     target lands fully in view instead of flush at 0 or a subpixel above it. The header isn't sticky,
-     so nothing has to be cleared. */
-  scroll-padding-top: var(--space-4);
+  /* nav.js publishes the real masthead height (it wraps taller with enlarged text); the bottom keeps a focused control's outline in view. */
+  scroll-padding-top: calc(var(--header-h, 5rem) + 1rem);
+  scroll-padding-bottom: 1rem;
+
+  /* The sticky masthead changes height (77 to 61 px compact), and anchoring would turn that into a residual scroll offset at the top (SC-NAV-43-R2). */
+  overflow-anchor: none;
 }
+
+/* The masthead is sticky at every width (73 px on phones and tablets, up to 82 px on desktop), so anchors and keyboard focus must not
+   land underneath it (WCAG 2.4.11, SC-ANCHOR-33). 6rem is the tallest solid bar plus breathing room. Elements with their own
+   scroll-margin must not add to it. */
 
 body {
   margin: 0;
@@ -164,7 +196,7 @@ h4 {
   margin: 0 0 var(--space-4);
   color: var(--color-heading);
   font-family: var(--font-heading);
-  font-weight: 700;
+  font-weight: 400; /* Broadsheet: regular-weight editorial headings (supplementary directive §07) */
   letter-spacing: var(--tracking-heading);
   text-wrap: balance;
 
@@ -187,14 +219,14 @@ h2 {
 h3 {
   margin-top: var(--space-6);
   font-size: var(--text-h3);
-  font-weight: 600;
+  font-weight: 400;
   line-height: var(--leading-h3);
 }
 
 h4 {
   margin-top: var(--space-5);
   font-size: var(--text-h4);
-  font-weight: 600;
+  font-weight: 400;
   line-height: var(--leading-h3);
 }
 
@@ -299,27 +331,6 @@ hr {
   stroke-linejoin: round;
 }
 
-/* Icon swaps in the shell. Global because the <svg> is rendered by Icon.astro, outside the scoped
-   styles of EditionTicker and SiteHeader. */
-.ticker-label .icon-play,
-.ticker-pause:checked + .ticker-label .icon-pause,
-.menu .icon-close,
-.menu[open] .icon-open {
-  display: none;
-}
-
-.ticker-pause:checked + .ticker-label .icon-play,
-.menu[open] .icon-close {
-  display: block;
-}
-
-/* Below 360 px the Pause label drops its icons so the first banner row fits beside the kicker. */
-@media (width < 22.5em) {
-  .ticker-label .icon {
-    display: none !important;
-  }
-}
-
 /* --- Links and focus ---------------------------------------------------------------------------- */
 a {
   color: var(--color-link);
@@ -332,6 +343,16 @@ a {
 a:hover {
   color: var(--color-link-hover);
   text-decoration-thickness: 2px;
+}
+
+/* Editorial "read on" and archive links: heading colour with a red underline, so red text stays for
+   inline links and calls to action. Still underlined: never colour alone. */
+.link-editorial {
+  color: var(--color-heading);
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-decoration-color: var(--color-brand);
 }
 
 :focus-visible {
@@ -362,6 +383,7 @@ a:hover {
   align-items: center;
   justify-content: center;
   min-height: var(--target-min);
+  max-width: 100%;
   padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-md);
   background: var(--color-action);
@@ -370,7 +392,9 @@ a:hover {
   font-size: var(--text-button);
   font-weight: 600;
   line-height: 1;
+  text-align: center;
   text-decoration: none;
+  overflow-wrap: anywhere;
 
   /* Invisible normally; forced-colors mode paints it, so the button keeps its edge. */
   border: 2px solid transparent;
@@ -435,4 +459,8 @@ a:hover {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+a[href^='tel:'] {
+  white-space: nowrap;
 }

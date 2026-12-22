@@ -1,0 +1,133 @@
+/* SC-TYPE-39 typography and SC-BRAND-41 colour (owner approved, Dec 19): combined pilot on four routes only: /, /about/, /advertise/, /become-a-publisher/.
+   Base.astro sets data-type-pilot on <body> for exactly those paths, so every other route keeps the D21 tokens untouched. Source Serif 4
+   stays for headings and story copy; Poppins (self-hosted, OFL, latin 400/500/600) is the supporting face for navigation, interface, forms,
+   buttons, footer and corporate prose. No runtime font service. */
+body[data-type-pilot] {
+  /* Supporting face: navigation, interface, forms, buttons, footer and corporate prose. Headings and story copy stay Source Serif 4. */
+  --font-ui: 'Poppins', 'DM Sans', 'DM Sans Fallback', system-ui, sans-serif;
+  --font-body: var(--font-ui);
+  --font-serif: var(--font-ui); /* ledes and introductions are corporate prose here */
+
+  /* Commercial and corporate H1 46-52 desktop, 32-36 phone. The Home headline keeps its own clamp in home.css (52-60 / 34-38). */
+  --text-display: clamp(2rem, 1.2rem + 2.6vw, 3.25rem);
+  --text-h1: clamp(2rem, 1.2rem + 2.6vw, 3.25rem);
+
+  /* H2 34-40 desktop, 26-30 phone. H3 24-28 desktop, 21-24 phone. */
+  --text-h2: clamp(1.625rem, 1.1rem + 1.9vw, 2.5rem);
+  --text-h3: clamp(1.3125rem, 1.05rem + 1vw, 1.75rem);
+  --text-card: clamp(1.3125rem, 1.1rem + 0.9vw, 1.5rem);
+  --text-card-featured: clamp(1.4375rem, 1.1rem + 1.2vw, 1.75rem);
+
+  /* Corporate supporting prose 16-18; navigation 15-16 medium. */
+  --text-body: clamp(1rem, 0.9375rem + 0.35vw, 1.125rem);
+  --text-nav: 1rem;
+  --nav-phone-size: 1rem;
+}
+
+/* SC-IDENTITY-01-A palette (owner approved, Dec 19): the ocean palette on every public route via shared tokens. Base.astro sets
+   data-palette on <body>; type (data-type-pilot) is separate and staged. */
+body[data-palette] {
+  /* SC-BRAND-41: the navy, Atlantic, turquoise, aqua and warm-white palette on the same four routes. Red Ys and red actions are retired
+     here: the name and tagline are one colour with no glow, buttons are dark ink on light grounds, and the Contact action is turquoise with
+     navy text (never white on turquoise). Seal artwork, hero video and poster, covers and every journey are unchanged. */
+  --color-heading: var(--ocean-900);
+  --color-nav: var(--ocean-900);
+  --color-nav-active: var(--ocean-700);
+  --color-brand: var(--ocean-900);
+  --city-accent: var(--ocean-900);
+  --color-action: var(--ocean-900);
+  --color-action-hover: var(--ocean-700);
+  --color-link: var(--ocean-700);
+  --color-link-hover: var(--ocean-900);
+  --color-focus: var(--ocean-700);
+  --color-bg-inverse: var(--ocean-900);
+  --color-bg-alt: var(--warm-white);
+  --brand-y: currentcolor;
+  --tagline-y: currentcolor;
+  --y-halo: none;
+  --lead-heading: var(--ocean-900);
+  --lead-link: var(--ocean-700);
+  --lead-link-hover: var(--ocean-900);
+  --lead-brand: var(--ocean-900);
+  --contact-bg: var(--aqua-400);
+  --contact-ink: var(--ocean-900);
+  --contact-hover: var(--aqua-100);
+}
+
+/* The tagline shown as a display line keeps the serif; every other lede is Poppins at a 55-75 character measure. */
+body[data-type-pilot] .lede {
+  max-width: 38em;
+}
+
+body[data-type-pilot] .lede:has(.tagline) {
+  font-family: var(--font-heading);
+}
+
+/* SC-BRAND-41-H: the masthead on the four pilot routes is the ocean-900 navy surface with white name, tagline and navigation, the
+   turquoise Contact action with navy type, and one set of states for the bar, dropdowns and phone drawer. The seal artwork, geometry,
+   hide/reveal and every behaviour are untouched; Contact and all other routes keep the current header. Everything keys off custom
+   properties so the dropdown panels and drawer (which read the same tokens) follow the bar. */
+body[data-palette] .site-header {
+  --color-bg: var(--ocean-900);
+  --color-bg-alt: color-mix(in srgb, var(--white) 14%, transparent);
+  --color-text: var(--white);
+  --color-heading: var(--white);
+  --color-rule: color-mix(in srgb, var(--white) 24%, transparent);
+  --color-brand: var(--aqua-400); /* the active-page underline */
+  --color-focus: var(--white);
+  --lockup-ink: var(--white);
+  --lockup-accent: var(--accent-on-navy);
+  --header-control-edge: color-mix(in srgb, var(--white) 70%, transparent);
+  --header-panel-edge: color-mix(in srgb, var(--white) 30%, transparent);
+
+  border-bottom-color: var(--color-rule);
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+/* Home over the video: a navy-tinted gradient instead of black, then solid navy once scrolled or the menu is open. */
+body[data-palette] .site-header[data-overlay]:not([data-compact], [data-menu-open]) {
+  border-bottom-color: transparent;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--ocean-900) 90%, transparent),
+    color-mix(in srgb, var(--ocean-900) 62%, transparent) 65%,
+    transparent
+  );
+}
+
+/* Controls: a visible 3:1 edge on the Menu button, a clear hover, white focus, navy focus on the turquoise action. */
+body[data-palette] .site-header .pn-menu {
+  border-color: var(--header-control-edge);
+}
+
+body[data-palette] .site-header .pn-item[data-action] .pn-top:focus-visible,
+body[data-palette] .site-header .pn-item[data-action] .pn-more:focus-visible {
+  outline-color: var(--ocean-900);
+  box-shadow: 0 0 0 0.125rem var(--white);
+}
+
+body[data-palette] .site-header .pn-panel {
+  border-color: var(--header-panel-edge);
+}
+
+/* SC-BRAND-41-H-R1: Poppins is wider than the face it replaced, so on the narrowest phones the intact tagline is tightened (no
+   letter-spacing, a smaller seal gap) to keep at least 8 px clear of the 44 px Menu button. Nothing is clipped and the control is not shrunk. */
+@media (width < 22.5em) {
+  body[data-palette] .site-header .lockup {
+    gap: var(--space-2);
+  }
+
+  body[data-palette] .site-header .tag {
+    letter-spacing: -0.01em;
+  }
+}
+
+/* SC-IDENTITY-01-A: the pilot bar is navy in every state, so its lockup always uses the reverse mark. */
+body[data-palette] .site-header .seal-light {
+  display: none;
+}
+
+body[data-palette] .site-header .seal-dark {
+  display: block;
+}

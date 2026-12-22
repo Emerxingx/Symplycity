@@ -1,0 +1,836 @@
+/* Form-first opening (SC-FORM-13, 13-MOBILE, 14A): Advertise (national and city) and Become a Publisher. Below 48em the order is
+   heading, a one-row compact artwork, the form (first control above y 875 at 320 and 390). 48em to 64em: heading beside the
+   artwork, the form below. From 64em: artwork left, heading and form right. DOM order is always head, art, form. */
+.fh-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.fh-head h1 {
+  overflow-wrap: break-word;
+  margin-block: var(--space-2) var(--space-3);
+  font-size: min(
+    var(--text-h1),
+    12vw
+  ); /* still enlarges with text size, but an intact word fits a narrow viewport (SC-TYPE-39-R2-REFLOW) */
+
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+}
+
+.fh-head .lede {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+.fh-art {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  margin: 0;
+}
+
+.fh-art picture {
+  flex: 0 0 8rem;
+}
+
+.fh-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-panel);
+}
+
+.fh-art figcaption {
+  min-width: 0;
+  overflow-wrap: break-word;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+.fh-link {
+  display: block;
+  margin-top: var(--space-1);
+}
+
+.fh-grid > form {
+  justify-self: start;
+}
+
+@media (width >= 48em) and (width < 64em) {
+  .fh-grid {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    grid-template-areas:
+      'head art'
+      'form form';
+    column-gap: var(--space-7);
+  }
+
+  .fh-head {
+    grid-area: head;
+  }
+
+  .fh-art {
+    flex-direction: column;
+    grid-area: art;
+    align-items: flex-start;
+  }
+
+  .fh-art picture {
+    flex: none;
+    width: 100%;
+  }
+
+  .fh-grid > form {
+    grid-area: form;
+  }
+}
+
+@media (width >= 64em) {
+  .fh-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--form-width));
+    grid-template-areas:
+      'art head'
+      'art form';
+    column-gap: var(--space-8);
+  }
+
+  .fh-head {
+    grid-area: head;
+  }
+
+  .fh-art {
+    flex-direction: column;
+    grid-area: art;
+    align-items: flex-start;
+    place-self: center center;
+    max-width: 40rem;
+  }
+
+  .fh-art picture {
+    flex: none;
+    width: 100%;
+  }
+
+  .fh-grid > form {
+    grid-area: form;
+    justify-self: stretch;
+  }
+}
+
+/* Inner pages (global implementation directive §03-05). Tokens only; same editorial language as home.css:
+   regular-weight serif headings, ruled sections, photography first, one clear action per audience. */
+.pg-wrap {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: min(
+    var(--page-margin),
+    5vw
+  ); /* under enlarged text the side margin never exceeds 5 percent of the width (no change at normal size from 320 up) */
+}
+
+/* Cover rows: four fluid equal columns, each capped at 17.5 rem (280 px), from 56em; a balanced two-across grid below. The row is
+   spread edge to edge of the heading's grid so leftover width is distributed, never an orphan card on a second row (SC-VR-02). */
+.pg-covers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 17.5rem));
+  justify-content: space-between;
+  gap: var(--gutter);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (width >= 56em) {
+  .pg-covers {
+    grid-template-columns: repeat(4, minmax(0, 17.5rem));
+  }
+}
+
+/* Six covers (four titles plus the two Annual City Edition previews) sit as a balanced 3 + 3, never 4 + 2 (SC-VR-05). */
+
+/* Below 56em the two columns sit together: the block is capped at two covers plus one gutter, so the gap is the gutter, never a wide space-between
+   (Poll 36 tablet gap). */
+.pg-wrap:has(> .pg-covers > li:nth-child(5)) {
+  max-width: calc(35rem + var(--gutter) + 2 * var(--page-margin));
+}
+
+/* The six-cover section is one bounded block, centred: kicker, heading, covers and link share one start edge and equal outer margins
+   (SC-VR-05-ALIGN, SC-UX-11). */
+@media (width >= 56em) {
+  .pg-wrap:has(> .pg-covers > li:nth-child(5)) {
+    max-width: calc(3 * 17.5rem + 2 * var(--space-6) + 2 * var(--page-margin));
+  }
+
+  .pg-covers:has(> li:nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 17.5rem));
+    column-gap: var(--space-6);
+    justify-content: start;
+  }
+}
+
+.pg-covers > li {
+  margin-top: 0;
+}
+
+.pg-covers figure {
+  margin: 0;
+}
+
+.pg-covers img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--rule-width) solid var(--color-rule);
+}
+
+.pg-covers figcaption {
+  margin-top: var(--space-2);
+  font-size: var(--text-meta);
+}
+
+.pg-section {
+  padding-block: var(--section-y);
+  border-top: var(--rule-width) solid var(--color-rule);
+}
+
+.pg-section h2 {
+  margin-top: 0;
+  font-weight: 400;
+}
+
+.pg-prose {
+  max-width: var(--measure);
+  overflow-wrap: break-word; /* a long address or link wraps instead of pushing the page sideways; mailto links stay intact */
+}
+
+/* --- Hero --------------------------------------------------------------------------------------- */
+.ph {
+  --brand-y: currentcolor;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(
+    0,
+    1fr
+  ); /* the hero column is the page width, never the longest word (scale1008) */
+
+  overflow: hidden;
+  color: var(--color-text-inverse);
+  background: var(--color-bg-inverse);
+}
+
+.ph > * {
+  grid-area: 1 / 1;
+}
+
+.ph-media {
+  position: relative;
+  min-height: clamp(18rem, 36vw, 30rem);
+}
+
+.ph-media picture {
+  position: absolute;
+  inset: 0;
+}
+
+.ph-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ph-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--black) 82%, transparent),
+    color-mix(in srgb, var(--black) 50%, transparent) 55%,
+    color-mix(in srgb, var(--black) 22%, transparent)
+  );
+}
+
+.ph-grid {
+  container-type: inline-size; /* the H1 size below is measured against this column */
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: end;
+  padding-block: var(--space-7);
+}
+
+.ph-text {
+  min-width: 0; /* a flex item: without this one long enlarged word widens the column past the viewport (scale1008) */
+  max-width: min(46rem, 100%);
+}
+
+.ph h1 {
+  margin: 0 0 var(--space-4);
+  font-size: min(var(--text-display), 15.5cqw);
+  overflow-wrap: break-word;
+  hyphens: auto;
+  font-weight: 400;
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text-inverse);
+}
+
+/* A word that cannot fit its column is cut by the browser at an arbitrary letter when no hyphenation dictionary is available, so a page title never exceeds the column by more than the longest title word allows (about 6.3 em: SymplyCity, Communities). It only bites on narrow columns under enlarged text; page titles still grow with the text size up to that width. */
+.ph .kicker {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-inverse);
+}
+
+.ph-lede {
+  max-width: 36rem;
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-dek);
+  line-height: var(--leading-dek);
+  color: var(--color-text-inverse);
+}
+
+.ph-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+/* Text-led hero (SC-UX-11-CORP): no photograph; the text sits on the brand's dark surface with an aside (brand mark or real covers). */
+.ph-type .ph-grid {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-7);
+  min-height: clamp(16rem, 30vw, 24rem);
+}
+
+.ph-aside {
+  display: block; /* below 64em the aside sits under the text, small, so the page keeps its distinguishing artwork (SC-EXEC-12 row 05) */
+}
+
+.ph-type .ph-text {
+  min-width: 0; /* was a 24 rem floor, wider than the column under enlarged text (scale1008) */
+  overflow-wrap: normal; /* a word such as SymplyCity is never broken across lines */
+}
+
+.ph-aside img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ph-aside .ph-mark {
+  width: clamp(5rem, 16vw, 14rem);
+  margin-inline: 0;
+}
+
+.ph-covers {
+  display: grid;
+  grid-auto-flow: column; /* exactly as many columns as covers, so two covers leave no empty third column */
+  grid-auto-columns: minmax(0, 8rem);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ph-covers li {
+  margin: 0;
+}
+
+.ph-covers img {
+  border: var(--rule-width) solid var(--color-text-inverse);
+}
+
+@media (width >= 64em) {
+  .ph-type .ph-grid {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .ph-type .ph-aside {
+    flex: 0 0 auto;
+  }
+
+  .ph-covers {
+    grid-auto-columns: minmax(0, 11rem);
+    gap: var(--space-4);
+  }
+
+  .ph-aside .ph-mark {
+    margin-inline: auto;
+  }
+}
+
+/* Polish (SC-POLISH-01A): buttons on the shared page families take the control radius. The global .cta (used by the approved
+   magazine showcase and masthead baseline) stays at its approved radius until the owner approves refreshed baselines. */
+.pg-section .cta,
+.pg-wrap .cta {
+  border-radius: var(--radius-control);
+}
+
+.ph .cta:not(.secondary) {
+  background: var(--color-action-inverse);
+  color: var(--color-on-action-inverse);
+}
+
+.ph .cta.secondary {
+  border-color: var(--color-text-inverse);
+  background: transparent;
+  color: var(--color-text-inverse);
+}
+
+.pg-card a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.pg-catnav a {
+  color: var(--color-nav);
+  text-decoration: none;
+}
+
+.pg-catnav a:hover,
+.pg-catnav a[aria-current='page'] {
+  color: var(--color-nav-active);
+}
+
+.ph a:not(.cta) {
+  color: var(--color-text-inverse);
+}
+
+/* --- Split: photo and text ---------------------------------------------------------------------- */
+.pg-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.pg-split.is-form {
+  align-items: start;
+}
+
+.pg-figure {
+  margin: 0;
+}
+
+.pg-figure img {
+  border-radius: var(--radius-panel);
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.r-3x2 img {
+  aspect-ratio: 3 / 2;
+}
+
+.r-4x5 img {
+  aspect-ratio: 4 / 5;
+}
+
+.r-16x9 img {
+  aspect-ratio: 16 / 9;
+}
+
+/* --- Numbered promise cards --------------------------------------------------------------------- */
+.pg-cards {
+  display: grid;
+  gap: var(--space-6) var(--gutter);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: card;
+}
+
+.pg-cards > li {
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: 0.125rem solid var(--color-heading);
+  counter-increment: card;
+}
+
+.pg-cards > li::before {
+  content: counter(card, decimal-leading-zero);
+  display: block;
+  margin-bottom: var(--space-3);
+  font-family: var(--font-ui);
+  font-size: var(--text-kicker);
+  letter-spacing: var(--tracking-kicker);
+  color: var(--color-brand);
+}
+
+.pg-cards p {
+  margin: 0;
+  font-size: var(--text-card);
+  line-height: var(--leading-card);
+  color: var(--color-heading);
+}
+
+/* --- Inverse band ------------------------------------------------------------------------------- */
+.pg-dark {
+  padding-block: var(--space-section-feature);
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+}
+
+.pg-dark h2,
+.pg-dark .kicker {
+  color: var(--color-text-inverse);
+}
+
+.pg-dark a:not(.cta) {
+  color: var(--color-text-inverse);
+}
+
+.pg-dark .cta:not(.secondary) {
+  background: var(--color-action-inverse);
+  color: var(--color-on-action-inverse);
+}
+
+.pg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+/* --- Contact and team cards --------------------------------------------------------------------- */
+.pg-tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gutter);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-tile {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-5);
+  border: var(--rule-width) solid var(--color-rule);
+  border-radius: var(--radius-panel);
+}
+
+.pg-tile h3 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-card);
+  font-weight: 400;
+}
+
+.pg-tile p {
+  margin: 0 0 var(--space-3);
+}
+
+.pg-big {
+  display: block;
+  font-size: var(--text-card-featured);
+  line-height: var(--leading-card);
+  color: var(--color-heading);
+}
+
+/* --- Archive editions --------------------------------------------------------------------------- */
+.pg-edition {
+  display: grid;
+  gap: var(--space-6);
+  padding-block: var(--space-7);
+  border-top: var(--rule-width) solid var(--color-rule);
+}
+
+.pg-edition h2 {
+  margin-top: 0;
+}
+
+.pg-topics {
+  display: grid;
+  gap: 0;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-topics li {
+  margin: 0;
+  padding-block: var(--space-3);
+  border-top: var(--rule-width) solid var(--color-rule);
+}
+
+/* A story on the homepage links to its line in the edition's contents (SC-STORY-20): show which one. */
+.pg-topic:target {
+  padding-inline-start: var(--space-3);
+  box-shadow: inset 0.25rem 0 0 var(--color-brand);
+}
+
+.pg-cover {
+  margin: 0;
+}
+
+.pg-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border: var(--rule-width) solid var(--color-rule);
+}
+
+@media (width >= 48em) {
+  .pg-cards {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+
+  .pg-tiles {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .pg-topics {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: var(--gutter);
+  }
+}
+
+@media (width >= 64em) {
+  .pg-split {
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: var(--gutter);
+  }
+
+  .pg-split > :first-child {
+    grid-column: 1 / span 6;
+  }
+
+  .pg-split > :last-child {
+    grid-column: 8 / span 5;
+  }
+
+  .pg-split.is-flip > :first-child {
+    grid-column: 7 / span 6;
+    grid-row: 1;
+  }
+
+  .pg-split.is-flip > :last-child {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+  }
+
+  .pg-edition {
+    grid-template-columns: 3fr 9fr;
+  }
+}
+
+/* --- Photographic backdrop behind an existing dark hero ----------------------------------------- */
+.has-backdrop {
+  position: relative;
+  overflow: hidden;
+}
+
+/* The photo covers a strip, not the whole hero: a hero that holds the lead form is 1,100 to 2,000 px
+   tall, and a landscape photo cover-fitted to that is enlarged up to 15x. Below the strip the hero's own
+   #111 shows, and the fade hides the join. */
+.backdrop {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100%, 24rem);
+}
+
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 40%;
+  background: linear-gradient(to bottom, transparent, var(--color-bg-inverse));
+}
+
+@media (width >= 48em) {
+  .backdrop {
+    height: min(100%, 48rem);
+  }
+}
+
+.backdrop picture {
+  position: absolute;
+  inset: 0;
+}
+
+.backdrop img,
+.has-backdrop .backdrop picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.has-backdrop > .block-inner {
+  position: relative;
+}
+
+@media (width >= 48em) {
+  .pg-tiles.is-two {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* --- Development drafts and portal prototypes (never built in production) ---------------------------- */
+.draft-banner {
+  margin: 0;
+  padding: var(--space-3) var(--gutter);
+  background: var(--color-heading);
+  color: var(--color-bg);
+  font-size: var(--text-small);
+  text-align: center;
+}
+
+.draft-banner strong {
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pg-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--space-4) 0;
+  font-size: var(--text-small);
+}
+
+.pg-table th,
+.pg-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--rule-width) solid var(--color-rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.pg-table th {
+  font-weight: 500;
+}
+
+.pg-note {
+  padding: var(--space-4);
+  border-left: 0.25rem solid var(--color-brand);
+  background: var(--color-bg-alt);
+}
+
+.pg-scroll {
+  overflow-x: auto;
+}
+
+/* --- Story category navigation and card grid (Broadsheet-style) -------------------------------------- */
+.pg-catnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  padding-block: var(--space-3);
+  border-block: var(--rule-width) solid var(--color-heading);
+  font-size: var(--text-kicker);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pg-grid3 {
+  display: grid;
+  gap: var(--gutter);
+  margin: var(--space-6) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-card h3 {
+  margin: var(--space-2) 0;
+  font-size: var(--text-card);
+  font-weight: 400;
+}
+
+.pg-card p {
+  margin: 0 0 var(--space-2);
+}
+
+@media (width >= 48em) {
+  .pg-grid3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.pg-tile .pg-cover {
+  max-width: 14rem;
+  margin: 0 0 var(--space-4);
+}
+
+.pg-split.is-cover > .pg-cover {
+  max-width: 22rem;
+}
+
+@media (width >= 64em) {
+  .pg-split.is-cover > :first-child {
+    grid-column: 1 / span 3;
+  }
+
+  .pg-split.is-cover > :last-child {
+    grid-column: 5 / span 6;
+  }
+}
+
+.pg-grid3 > li {
+  margin: 0;
+}
+
+.pg-card .kicker {
+  margin-top: var(--space-3);
+}
+
+/* --- Channel list (publishing model, advertising formats) ---------------------------------------- */
+.pg-channels {
+  display: grid;
+  gap: var(--space-6) var(--gutter);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-channels > li {
+  margin-top: 0;
+  padding-top: var(--space-4);
+  border-top: var(--rule-width) solid currentcolor;
+}
+
+.pg-channels h3 {
+  margin: 0 0 var(--space-2);
+  font-weight: 400;
+  color: inherit;
+}
+
+.pg-status {
+  font-size: var(--text-meta);
+  opacity: 0.85;
+}
+
+@media (width >= 48em) {
+  .pg-channels {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (width >= 64em) {
+  .pg-channels {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* A short list of related destinations beside a form (Contact "who to talk to"). */
+.pg-links {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

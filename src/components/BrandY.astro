@@ -1,0 +1,29 @@
+---
+// SC-HOME-MB-01 BRAND-LINK: the brand accent for running text. Inside the name SymplyCity only the first y is accented (the lockup signature);
+// with `capitals`, a standalone "Y" and the initial Y of "Your" are accented too ("Why the Y in SymplyCity?", "Y for Your."). All other letters,
+// the spelling and the accessible name are unchanged; only spans are added.
+import { brandParts } from '../lib/brand-text';
+
+interface Props {
+  text: string;
+  capitals?: boolean;
+}
+const { text, capitals = false } = Astro.props;
+type Seg = { text: string; y: boolean };
+const segs: Seg[] = [];
+for (const tok of text.split(/(SymplyCity|\bYour\b|\bY\b)/)) {
+  if (!tok) continue;
+  if (tok === 'SymplyCity') segs.push(...brandParts(tok, true));
+  else if (capitals && tok === 'Y') segs.push({ text: 'Y', y: true });
+  else if (capitals && tok === 'Your') segs.push({ text: 'Y', y: true }, { text: 'our', y: false });
+  else segs.push({ text: tok, y: false });
+}
+---
+
+{segs.map((p) => (p.y ? <span class="brand-y">{p.text}</span> : p.text))}
+
+<style>
+  .brand-y {
+    color: var(--brand-y, var(--accent-on-light));
+  }
+</style>

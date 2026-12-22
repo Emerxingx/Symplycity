@@ -13,6 +13,28 @@ const LEAD_ENVELOPE = 'leads@symplycity.com';
 const LEAD_KEEP_MONTHS = 12;
 const LEAD_MIN_SECONDS = 4;
 
+/** Same expression as PHONE_PATTERN in src/lib/phone.ts (a unit test keeps them identical). */
+const PHONE_RE = '/^(?:(?:\+?1[ .\-]*)?(?:\([ .\-]*[2-9](?:[02-9][0-9]|1[02-9])[ .\-]*\)|[2-9](?:[02-9][0-9]|1[02-9]))[ .\-]*[2-9](?:[02-9][0-9]|1[02-9])[ .\-]*[0-9]{4}|\+(?=(?:[ .\-\(\)]*[0-9]){8,15}[ .\-\(\)]*$)[ .\-]*[2-9](?:[ .\-]*[0-9]|[ .\-]*\([ .\-]*[0-9]+[ .\-]*\))*[ .\-]*)$/';
+
+/** "+16045550100" for a valid North American number, "+442079460958" for another country, null when invalid. Mirrors
+ *  normalizePhone() in src/lib/phone.ts: +1 numbers follow the North American rules, a (0) trunk group is dropped. */
+function symply_phone_normalize(string $raw): ?string
+{
+    $t = trim($raw);
+    if (!preg_match(PHONE_RE, $t)) {
+        return null;
+    }
+    $plus = str_starts_with($t, '+');
+    if ($plus) {
+        $t = preg_replace('/\(\s*0\s*\)/', '', $t, 1);
+    }
+    $digits = preg_replace('/\D/', '', $t);
+    if (!$plus) {
+        return strlen($digits) === 11 ? '+' . $digits : '+1' . $digits;
+    }
+    return '+' . $digits;
+}
+
 /** Allow-listed fields: [max length, required]. Anything else is rejected. */
 function lead_fields(): array
 {
@@ -20,8 +42,8 @@ function lead_fields(): array
         'name' => [100, true],
         'business' => [150, true],
         'email' => [254, true],
-        'phone' => [20, true],
-        'postal' => [10, true],
+        'phone' => [30, true], // required callback number with area code (owner decision Dec 18, SC-PA-01D); structure-checked and normalised below
+        'postal' => [10, true], // required (owner decision Dec 18, SC-FORM-15); shape-checked and normalised below
         'city' => [60, true],
         'message' => [2000, false],
         'consent' => [3, false],
@@ -88,8 +110,13 @@ function lead_validate(array $post, array $routes): array
     if ($clean['email'] !== '' && filter_var($clean['email'], FILTER_VALIDATE_EMAIL) === false) {
         $errors[] = 'email-format';
     }
-    if ($clean['phone'] !== '' && !preg_match('/^[0-9 +().-]{7,20}$/', $clean['phone'])) {
-        $errors[] = 'phone-format';
+    if ($clean['phone'] !== '') {
+        $phone = symply_phone_normalize($clean['phone']);
+        if ($phone === null) {
+            $errors[] = 'phone-format';
+        } else {
+            $clean['phone'] = $phone; // one stored and mailed form: +16045550100
+        }
     }
     if ($clean['postal'] !== '') {
         $p = lead_postal($clean['postal']);
@@ -106,11 +133,14 @@ function lead_validate(array $post, array $routes): array
     return [$clean, array_values(array_unique($errors))];
 }
 
-/** HQ: settings contact email from the route table, else the built-in address. */
+/**
+ * The ONLY recipient of a lead notification (owner decision, Dec 18, SC-FORM-14C): the built-in head-office address.
+ * It is a constant, not read from the route table, the settings or the request, so no city, publisher entry or
+ * posted value can change where a notification goes. $routes stays in the signature for the callers.
+ */
 function lead_hq(array $routes): string
 {
-    $email = (string) ($routes['hq']['email'] ?? '');
-    return filter_var($email, FILTER_VALIDATE_EMAIL) !== false ? $email : LEAD_HQ_EMAIL;
+    return LEAD_HQ_EMAIL;
 }
 
 /**
@@ -192,10 +222,11 @@ function lead_form_path(string $return, string $city, array $routes): string
     if ($return === '/advertise/') {
         return $return;
     }
-    if (preg_match('#^/([a-z0-9-]{1,60})/advertise/$#', $return, $m) && lead_known_city($m[1], $routes)) {
+    $local = $routes['localPages'] ?? [];
+    if (preg_match('#^/([a-z0-9-]{1,60})/advertise/$#', $return, $m) && lead_known_city($m[1], $routes) && in_array($m[1], $local, true)) {
         return $return;
     }
-    return lead_known_city($city, $routes) ? "/$city/advertise/" : '/advertise/';
+    return lead_known_city($city, $routes) && in_array($city, $local, true) ? "/$city/advertise/" : '/advertise/';
 }
 
 /** Lead files older than LEAD_KEEP_MONTHS whole months, by their YYYY-MM name (purged by the handler). */
@@ -246,7 +277,7 @@ function lead_html(array $rows, string $message, string $where, string $email, s
         . "<tr><td style=\"padding:24px\">\n"
         . "<p style=\"margin:0 0 4px;color:#BC0000;font:700 12px/1.4 $sans;letter-spacing:0.08em;text-transform:uppercase\">New advertiser enquiry</p>\n"
         . "<h1 style=\"margin:0 0 16px;color:#000000;font:700 26px/1.15 $serif;letter-spacing:-0.01em\">" . lead_h($name) . "</h1>\n"
-        . "<p style=\"margin:0 0 16px;color:#333333;font:16px/1.55 $serif\">Routed to " . lead_h($where) . ".</p>\n"
+        . "<p style=\"margin:0 0 16px;color:#333333;font:16px/1.55 $serif\">City context: " . lead_h($where) . ".</p>\n"
         . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n$cells</table>\n"
         . "<h2 style=\"margin:24px 0 8px;color:#000000;font:700 18px/1.2 $serif\">Message</h2>\n"
         . "<p style=\"margin:0 0 24px;color:#333333;font:16px/1.55 $serif\">" . nl2br(lead_h($message), false) . "</p>\n"
@@ -266,21 +297,20 @@ function lead_html(array $rows, string $message, string $where, string $email, s
  */
 function lead_mail(array $clean, array $route, array $tags, bool $staging, string $hq = LEAD_HQ_EMAIL): array
 {
-    $to = $staging ? $hq : $route['email'];
+    // Every notification goes to head office, in production and staging alike; the city only adds context (SC-FORM-14C).
+    $to = $hq;
     $newMarket = $route['slug'] === null && !isset($route['hq_city']);
     $where = $newMarket ? 'new market' : $route['name'];
     $subject = ($staging ? '[STAGING] ' : '') . ($newMarket ? '[new market] ' : '')
         . 'New advertiser enquiry: ' . lead_header_value($clean['business']) . " ($where)";
-    $city = ($clean['city'] === 'other' ? 'Other' : $clean['city']) . " (routed to: $where)";
-    $consent = $clean['consent'] . ($clean['consent_v'] !== '' ? " (text {$clean['consent_v']})" : '');
+    $city = ($clean['city'] === 'other' ? 'Other' : $clean['city']) . " (city context: $where)";
     $rows = [
         'Name' => $clean['name'],
         'Business' => $clean['business'],
         'Email' => $clean['email'],
         'Phone' => $clean['phone'],
-        'Postal' => $clean['postal'],
+        'Postal' => $clean['postal'] !== '' ? $clean['postal'] : '(not given)',
         'City' => $city,
-        'Marketing consent' => $consent,
     ];
     $message = $clean['message'] !== '' ? $clean['message'] : '(none)';
     $utm = array_filter([
@@ -319,9 +349,6 @@ function lead_mail(array $clean, array $route, array $tags, bool $staging, strin
         'MIME-Version' => '1.0',
         'Content-Type' => "multipart/alternative; boundary=\"$boundary\"",
     ];
-    if (!$staging && $route['email'] !== $hq) {
-        $headers['Cc'] = $hq;
-    }
     return [$to, mb_encode_mimeheader($subject, 'UTF-8'), $body, $headers, $text, $html];
 }
 
@@ -329,6 +356,7 @@ function lead_mail(array $clean, array $route, array $tags, bool $staging, strin
 function lead_record(array $clean, array $route, array $tags, int $now): array
 {
     $record = $clean;
-    unset($record['company_website'], $record['t'], $record['return']);
+    // No marketing permission is recorded: the form no longer asks for one (SC-FORM-14B).
+    unset($record['company_website'], $record['t'], $record['return'], $record['consent'], $record['consent_v']);
     return ['at' => gmdate('Y-m-d\TH:i:s\Z', $now), 'routed' => $route['slug'] ?? 'hq', 'tags' => $tags] + $record;
 }

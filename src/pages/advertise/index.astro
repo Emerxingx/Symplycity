@@ -29,7 +29,7 @@ const faq = [
   ],
   [
     'Who will I work with?',
-    `The publisher of your city's magazine. Where a city has no local publisher yet, the ${brand} team at EmerXing Media works with you directly.`,
+    `Our team replies to your enquiry and goes through your city and your options with you.`,
   ],
   [
     'Is paid content labelled?',
@@ -49,17 +49,14 @@ const faq = [
         <p class="lede">
           Local businesses advertise in {brand} to be known across their city, beside the stories of
           the people who live there, in a free community magazine. {brand} is starting in British
-          Columbia. Find your city's magazine, or send us your details and postal/ZIP code, and the
-          team for your area will be in touch.
+          Columbia. Find your city's magazine, or send us your details and postal code, and the team
+          for your area will be in touch.
         </p>
         <p>
           <a href="#find">Find your {brand} magazine</a>
         </p>
       </div>
-      <LeadForm
-        returnPath={page.path}
-        intro={`Your details go to the publisher for your city, or to our head office if ${brand} isn't there yet.`}
-      />
+      <LeadForm returnPath={page.path} />
     </div>
   </section>
 
@@ -96,7 +93,7 @@ const faq = [
       cards: [
         {
           title: 'Tell us where you are.',
-          text: 'Pick your city, or send your details and postal/ZIP code.',
+          text: 'Pick your city, or send your details and postal code.',
         },
         {
           title: 'Talk to your publisher.',

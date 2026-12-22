@@ -8,15 +8,17 @@ import { isExternal, targetHref, type Target } from '../../lib/targets';
 interface Props {
   target: Target;
   class?: string;
+  /** Optional accessible name; it must contain the visible label (WCAG 2.5.3). */
+  ariaLabel?: string;
 }
-const { target, class: className } = Astro.props;
+const { target, class: className, ariaLabel } = Astro.props;
 const links = (await getCollection('links')).flatMap((register) => register.data.links);
 // The page's own city, so a Book a call block on a city page reaches that city's booking page (D22).
 const href = targetHref(target, links, cityForPath(Astro.url.pathname));
 const external = isExternal(href);
 ---
 
-<a href={href} class={className} rel={external ? 'noopener' : undefined}>
+<a href={href} class={className} rel={external ? 'noopener' : undefined} aria-label={ariaLabel}>
   <slot />
   {external && <span class="visually-hidden"> (external site)</span>}
 </a>
