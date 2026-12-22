@@ -13,6 +13,7 @@ interface El {
   append: (...n: N[]) => void;
   addEventListener: () => void;
   querySelector: () => El | null;
+  getAttribute: (n: string) => string | null;
   value: string;
   type: string;
 }
@@ -27,6 +28,7 @@ const mk = (tag: string): El => {
     append: (...n) => void el.children.push(...n),
     addEventListener: () => {},
     querySelector: () => null,
+    getAttribute: () => null,
     set textContent(t: string) {
       el.children = t ? [t] : [];
     },
@@ -41,18 +43,22 @@ const ser = (n: N): string =>
     ? n
     : `<${n.tag}${n.className ? '.' + n.className : ''}>${n.children.map(ser).join('')}</${n.tag}>`;
 
-async function search(entries: unknown[], q: string) {
+async function search(entries: unknown[], q: string, dataIndex?: string, urls: string[] = []) {
   const out = mk('ul');
   const status = mk('p');
   const input = mk('input');
   const form = mk('form');
   form.querySelector = () => input;
+  if (dataIndex) form.getAttribute = (n) => (n === 'data-index' ? dataIndex : null);
   const doc = {
     querySelector: (s: string) =>
       s === '[data-search-form]' ? form : s === '[data-search-results]' ? out : status,
     createElement: mk,
   };
-  const fetchStub = () => Promise.resolve({ ok: true, json: () => Promise.resolve(entries) });
+  const fetchStub = (u: string) => {
+    urls.push(u);
+    return Promise.resolve({ ok: true, json: () => Promise.resolve(entries) });
+  };
   new Function(
     'document',
     'location',
@@ -115,5 +121,16 @@ describe('search results brand accent', () => {
     );
     expect(r[0]).toContain('<a>Standards</a>');
     expect(r[0]).not.toContain('brand-y');
+  });
+});
+
+describe('search index source', () => {
+  it('fetches /search-index.json by default and the form data-index when it has one (release candidate)', async () => {
+    const a: string[] = [];
+    await search([], 'x', undefined, a);
+    expect(a).toEqual(['/search-index.json']);
+    const b: string[] = [];
+    await search([], 'x', '/search-index-release.json', b);
+    expect(b).toEqual(['/search-index-release.json']);
   });
 });
