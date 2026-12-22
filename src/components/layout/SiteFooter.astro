@@ -314,13 +314,7 @@ const place = site.contact.mailingAddress
 
   /* Home composition (HOME-FOOTER-1541): compact linked mark, then place, email and a Follow us row; Explore, Get involved and About beside it. Four balanced
      columns from 64em where they fit, a deliberate 2 x 2 on tablets, fluid groups on phones; the legal strip keeps its own band. */
-  .is-home .main {
-    --inset: max(var(--page-margin), calc((100% - var(--container)) / 2 + var(--page-margin)));
-  }
-
   .is-home .grid {
-    max-width: none;
-    padding-inline: var(--inset);
     grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
     gap: var(--space-6) var(--gutter);
   }
@@ -374,8 +368,6 @@ const place = site.contact.mailingAddress
   /* The legal strip: its hairline is inset to the same margins as the columns instead of running edge to edge. */
   .is-home .legal {
     position: relative;
-    max-width: none;
-    padding-inline: var(--inset);
     border-top: 0;
     background: var(--color-bg-alt);
   }
@@ -383,7 +375,7 @@ const place = site.contact.mailingAddress
   .is-home .legal::before {
     content: '';
     position: absolute;
-    inset: 0 var(--inset) auto;
+    inset: 0 var(--page-margin) auto;
     border-top: 1px solid var(--color-rule);
   }
 
@@ -454,14 +446,7 @@ const place = site.contact.mailingAddress
     .is-home .grid {
       grid-template-columns: repeat(4, minmax(0, max-content));
       justify-content: space-between;
-    }
-
-    .is-home .main {
-      --inset: max(
-        var(--page-margin),
-        6vw,
-        calc((100% - var(--container)) / 2 + var(--page-margin))
-      );
+      padding-block: var(--space-6) var(--space-5);
     }
   }
 
