@@ -47,6 +47,7 @@
     else video.addEventListener('timeupdate', frame);
   }
 
+  video.muted = true; // Safari checks the property, not only the attribute, before it allows autoplay
   video.preload = 'auto';
   video.load();
   var play = function () {
@@ -54,12 +55,30 @@
     // Autoplay refused, or the tab was left while it loaded: the still stays until it does play.
     if (started && started.catch) started.catch(function () {});
   };
+  // Safari on a Mac or iPhone refuses autoplay in Low Power Mode or when its Auto-Play setting is off, but allows a start inside
+  // the visitor's own click, tap or key press. So try again when the video is ready, when the page is restored, and on the first one.
+  var retry = function () {
+    if (video.paused && !document.hidden && !userPaused() && !reduce.matches) play();
+  };
+  var gestures = ['click', 'touchend', 'keydown'];
+  var listen = function (on) {
+    gestures.forEach(function (g) {
+      document[on ? 'addEventListener' : 'removeEventListener'](g, retry, {
+        capture: true,
+        passive: true,
+      });
+    });
+  };
   // Every real start shows the video, including one that comes later (a tab opened in the background).
   video.addEventListener('playing', function () {
+    listen(false);
     source(true);
     if (userPaused() || reduce.matches) video.pause();
     setState(!video.paused);
   });
+  listen(true);
+  video.addEventListener('canplay', retry);
+  window.addEventListener('pageshow', retry);
   play();
 
   document.addEventListener('sc:motion', function () {
