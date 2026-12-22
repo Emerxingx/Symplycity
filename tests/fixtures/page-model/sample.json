@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "id": "n_pg000001",
+  "slug": "sample-advertise",
+  "title": "Sample: advertise with us",
+  "status": "approved",
+  "revision": 3,
+  "blocks": [
+    {
+      "id": "n_hero0001",
+      "kind": "block",
+      "data": {
+        "type": "hero",
+        "heading": "Reach your neighbours",
+        "lede": "A sample page used to prove the model renders in two places.",
+        "tone": "default"
+      }
+    },
+    {
+      "id": "n_sect0001",
+      "kind": "section",
+      "label": "Why advertise",
+      "children": [
+        {
+          "id": "n_cols0001",
+          "kind": "columns",
+          "children": [
+            {
+              "id": "n_colm0001",
+              "kind": "column",
+              "children": [
+                {
+                  "id": "n_head0001",
+                  "kind": "block",
+                  "data": { "type": "section-heading", "heading": "Local readers" }
+                }
+              ]
+            },
+            {
+              "id": "n_colm0002",
+              "kind": "column",
+              "children": [
+                {
+                  "id": "n_text0001",
+                  "kind": "block",
+                  "data": {
+                    "type": "rich-text",
+                    "body": "Every home in the community.",
+                    "width": "text"
+                  }
+                },
+                {
+                  "id": "n_text0002",
+                  "kind": "block",
+                  "hidden": true,
+                  "data": {
+                    "type": "rich-text",
+                    "body": "Hidden draft paragraph.",
+                    "width": "text"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
