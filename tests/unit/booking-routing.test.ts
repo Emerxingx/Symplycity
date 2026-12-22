@@ -117,9 +117,7 @@ describe('Book a Meeting with a publisher calendar (D22)', () => {
     const fallback = cityBookPage(long);
     expect(fallback.title).toBe(PAGES.book.title);
     expect(fallback.title.length).toBeLessThanOrEqual(TITLE_MAX);
-    expect(fallback.description).toMatch(
-      /^Book a Founding Partner call with your local SymplyCity/,
-    );
+    expect(fallback.description).toMatch(/^Book a Meeting with your local SymplyCity/);
     expect(fallback.description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
   });
 

@@ -20,12 +20,15 @@ const graph = [organization(), website(), webPage(page)];
 ---
 
 <Base page={page} graph={graph}>
-  <h1>Book a Founding Partner call with {publisher.display_name}</h1>
+  <h1>Book a Meeting with {publisher.display_name}</h1>
   <p class="lede">
     {publisher.display_name}, the publisher of {city.display_title}, will check that your category
     is open, plan where your business fits, and go through rates and key dates with you.
   </p>
-  <BookingFrame url={publisher.booking_url} title={`Book a Meeting with ${publisher.display_name}`} />
+  <BookingFrame
+    url={publisher.booking_url}
+    title={`Book a Meeting with ${publisher.display_name}`}
+  />
   <p class="fallback">
     Prefer email? <a href={`mailto:${publisher.lead_email}`}>{publisher.lead_email}</a> ·{' '}
     <a href={publisher.booking_url} target="_blank" rel="noopener">

@@ -63,7 +63,7 @@ const faq = open ? questions : questions.slice(0, 2);
         <BlockImage image={home.bands.maple_meadows} sizes="(width < 64em) 18rem, 40rem" priority />
         <figcaption>
           <a class="fh-link" href={bookHref}>
-            Book a Founding Partner call
+            Book a Meeting
           </a>
         </figcaption>
       </figure>
@@ -224,7 +224,7 @@ const faq = open ? questions : questions.slice(0, 2);
       type: 'cta-band',
       heading: 'Ready to talk?',
       text: `Book a Meeting, or email us at ${contact.email}. Advertising in another city? Find your city's magazine.`,
-      cta: { label: 'Book a Founding Partner call', target: { kind: 'book' } },
+      cta: { label: 'Book a Meeting', target: { kind: 'book' } },
       cta_secondary: {
         label: "Find your city's magazine",
         target: { kind: 'internal', path: '/advertise/#find' },
