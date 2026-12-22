@@ -1,0 +1,562 @@
+{
+  "hero": {
+    "heading": "One City. Many Communities. Countless Stories.",
+    "lede": "SymplyCity publishes free community magazines that bring local people, businesses and neighbourhoods together through stories, practical guides and local discoveries.",
+    "cta": {
+      "label": "Explore Our Magazines",
+      "target": {
+        "kind": "internal",
+        "path": "/#hc-mag"
+      }
+    },
+    "image": {
+      "src": "original-photos/pitt-meadows-fields-mountains.jpg",
+      "alt": "Autumn fields below snow-dusted mountains in the Pitt Meadows area, with red maples and a low white building",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "image_mobile": {
+      "src": "original-photos/pitt-meadows-fields-mountains-mobile.jpg",
+      "alt": "Autumn fields below snow-dusted mountains in the Pitt Meadows area, with red maples and a low white building",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "emphasis": "Countless Stories.",
+    "cta2": {
+      "label": "Advertise & Sponsor",
+      "target": {
+        "kind": "internal",
+        "path": "/advertise/"
+      }
+    }
+  },
+  "rail": {
+    "heading": "Discover our magazines",
+    "editions": [
+      {
+        "title": "Maple Meadows",
+        "community": "Maple Ridge & Pitt Meadows",
+        "month": "2027-01",
+        "status": "upcoming",
+        "href": "/maple-meadows/",
+        "action": "About the magazine",
+        "edition_type": "annual",
+        "cover": {
+          "src": "promo/maple-meadows-2027-annual-promo-cover.jpg",
+          "alt": "Promotional cover, Maple Meadows Annual City Edition 2027, coming soon: autumn trees in Pitt Meadows",
+          "decorative": false,
+          "focus": "top"
+        }
+      },
+      {
+        "title": "Langley",
+        "community": "Langley, BC",
+        "quarter": {
+          "year": 2027,
+          "quarter": 1
+        },
+        "status": "upcoming",
+        "edition_type": "annual",
+        "preview": true,
+        "cover": {
+          "src": "promo/langley-2027-annual-promo-cover.jpg",
+          "alt": "Promotional cover, Langley Annual City Edition 2027, coming soon: a brick mixed-use street on a wet day",
+          "decorative": false,
+          "focus": "top"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "audience": "For readers",
+      "heading": "Discover the stories around you.",
+      "cta": {
+        "label": "Explore magazines",
+        "target": {
+          "kind": "internal",
+          "path": "/#hc-mag"
+        }
+      },
+      "image": {
+        "src": "original-photos/kanaka-creek-wetland.jpg",
+        "alt": "A grassy island and its reflection in the calm wetland channel of Kanaka Creek under a cloudy sky",
+        "decorative": false,
+        "focus": "centre"
+      }
+    },
+    {
+      "audience": "For businesses",
+      "heading": "Become a familiar name in your neighbourhood.",
+      "cta": {
+        "label": "Advertise & Sponsor",
+        "target": {
+          "kind": "internal",
+          "path": "/advertise/"
+        }
+      },
+      "image": {
+        "src": "original-photos/maple-ridge-lake-reflection.jpg",
+        "alt": "A calm lake reflecting clouds and forested hills in Maple Ridge",
+        "decorative": false,
+        "focus": "centre"
+      }
+    },
+    {
+      "audience": "For publishers",
+      "heading": "Bring your community's stories to life.",
+      "cta": {
+        "label": "Talk to us about publishing",
+        "target": {
+          "kind": "internal",
+          "path": "/contact/"
+        }
+      },
+      "image": {
+        "src": "original-photos/pitt-meadows-autumn-trees.jpg",
+        "alt": "Autumn trees in Pitt Meadows",
+        "decorative": false,
+        "focus": "centre"
+      }
+    }
+  ],
+  "featured": {
+    "kicker": "Our city magazine",
+    "heading": "Introducing Maple Meadows",
+    "dek": "Two communities. One shared story.",
+    "text": "SymplyCity: Maple Meadows is the free community magazine for Maple Ridge and Pitt Meadows. Every cover and centre story features a local family, person, business or organization, in their own words. Paid content is always labelled, and we never print a home address.",
+    "cta": {
+      "label": "Discover Maple Meadows",
+      "target": {
+        "kind": "internal",
+        "path": "/maple-meadows/"
+      }
+    },
+    "image": {
+      "src": "original-photos/maple-ridge-lake-reflection.jpg",
+      "alt": "A calm lake reflecting clouds and forested hills in Maple Ridge",
+      "decorative": false,
+      "focus": "centre"
+    }
+  },
+  "stories": [
+    {
+      "category": "Cover story",
+      "headline": "One season at the Bell-Irving Hatchery and the Kanaka Creek fish fence",
+      "month": "2026-11",
+      "source": "Albion Life",
+      "href": "/albion-life/2026-11/#topic-1",
+      "action": "View issue contents",
+      "image": {
+        "src": "original-photos/kanaka-creek-wetland.jpg",
+        "alt": "A grassy island in the calm wetland channel of Kanaka Creek under a cloudy sky",
+        "decorative": false,
+        "focus": "centre"
+      }
+    },
+    {
+      "category": "History",
+      "headline": "A Japanese Canadian farming family, the loss of their land in 1942 and the park named in their honour",
+      "month": "2026-11",
+      "source": "Albion Life",
+      "href": "/albion-life/2026-11/#topic-2",
+      "action": "View issue contents",
+      "image": {
+        "src": "original-photos/fraser-river-boats-bridge.jpg",
+        "alt": "Boats moored on a calm stretch of the Fraser River, with a bridge in the distance",
+        "decorative": false,
+        "focus": "centre"
+      }
+    },
+    {
+      "category": "Our neighbourhood",
+      "headline": "Halloween displays, Diwali shopping and the first holiday markets",
+      "month": "2026-11",
+      "source": "Albion Life",
+      "href": "/albion-life/2026-11/#topic-3",
+      "action": "View issue contents",
+      "image": {
+        "src": "original-photos/pitt-meadows-fields-red-trees.jpg",
+        "alt": "Autumn fields with red trees in the Pitt Meadows area",
+        "decorative": false,
+        "focus": "centre"
+      }
+    },
+    {
+      "category": "Cover story",
+      "headline": "A family-run Albion market and its three generations, in their own words",
+      "month": "2026-10",
+      "source": "Albion Life",
+      "href": "/albion-life/2026-10/#topic-1",
+      "action": "View issue contents",
+      "image": {
+        "src": "original-photos/fraser-river-boats-bridge.jpg",
+        "alt": "A fishing boat and a floating boathouse on the Fraser River with a long cable-stayed bridge behind",
+        "decorative": false,
+        "focus": "centre"
+      }
+    },
+    {
+      "category": "History",
+      "headline": "How Kanaka Creek got its name, how East Haney became Albion, and the days of the Albion Ferry",
+      "month": "2026-10",
+      "source": "Albion Life",
+      "href": "/albion-life/2026-10/#topic-2",
+      "action": "View issue contents",
+      "image": {
+        "src": "original-photos/kanaka-creek-wetland.jpg",
+        "alt": "A grassy island and its reflection in the calm wetland channel of Kanaka Creek under a cloudy sky",
+        "decorative": false,
+        "focus": "centre"
+      }
+    }
+  ],
+  "bands": {
+    "maple_meadows": {
+      "src": "original-photos/pitt-meadows-fields-red-trees.jpg",
+      "alt": "A grass field with a row of red autumn trees and mountains beyond",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "about": {
+      "src": "original-photos/maple-ridge-lake-reflection.jpg",
+      "alt": "A calm lake reflecting clouds and forested hills in Maple Ridge",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "advertise": {
+      "src": "original-photos/maple-ridge-lake-reflection.jpg",
+      "alt": "A calm lake reflecting clouds and forested hills in Maple Ridge",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "contact": {
+      "src": "original-photos/pitt-meadows-autumn-trees.jpg",
+      "alt": "Autumn trees in Pitt Meadows",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "albion_life": {
+      "src": "original-photos/kanaka-creek-wetland.jpg",
+      "alt": "A grassy island in the calm wetland channel of Kanaka Creek under a cloudy sky",
+      "decorative": false,
+      "focus": "centre"
+    }
+  },
+  "figures": {
+    "community": {
+      "src": "original-photos/pitt-meadows-autumn-trees.jpg",
+      "alt": "A tree-lined park road in autumn, yellow and red leaves, with mountains behind",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "process": {
+      "src": "original-photos/pitt-meadows-fields-red-trees.jpg",
+      "alt": "Autumn fields with red trees in the Pitt Meadows area",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "team": {
+      "src": "original-photos/fraser-river-boats-bridge.jpg",
+      "alt": "A fishing boat and a floating boathouse on the Fraser River with a long cable-stayed bridge behind",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "nominate": {
+      "src": "original-photos/kanaka-creek-wetland.jpg",
+      "alt": "A quiet creek wetland under a cloudy sky, grassy bank and trees reflected in still water",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "advertise": {
+      "src": "original-photos/maple-ridge-lake-reflection.jpg",
+      "alt": "A calm lake reflecting clouds and forested hills in Maple Ridge",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "publisher": {
+      "src": "original-photos/kanaka-creek-wetland.jpg",
+      "alt": "A grassy island and its reflection in the calm wetland channel of Kanaka Creek under a cloudy sky",
+      "decorative": false,
+      "focus": "centre"
+    },
+    "archive": {
+      "src": "original-photos/fraser-river-boats-bridge.jpg",
+      "alt": "A fishing boat and a floating boathouse on the Fraser River with a long cable-stayed bridge behind",
+      "decorative": false,
+      "focus": "centre"
+    }
+  },
+  "intro": {
+    "heading": "The heart of every city",
+    "emphasis": "is its people.",
+    "text": "SymplyCity celebrates the people, places and local businesses that give every community its character, through stories told in their own words.",
+    "cta": {
+      "label": "Discover SymplyCity",
+      "target": {
+        "kind": "internal",
+        "path": "/about/"
+      }
+    }
+  },
+  "mb": {
+    "split": {
+      "heading": "Discover what’s possible|with SymplyCity.",
+      "text": "Whether you're discovering your community, growing your business or bringing a magazine to your city, there’s a place for you here.",
+      "image": {
+        "src": "original-photos/maple-ridge-lake-reflection.jpg",
+        "alt": "A calm lake reflecting clouds and forested hills in Maple Ridge",
+        "decorative": false,
+        "focus": "centre"
+      },
+      "choices": [
+        {
+          "label": "Read",
+          "heading": "Discover the people behind your city.",
+          "text": "Meet the neighbours, explore local places and find practical advice for everyday life.",
+          "cta": {
+            "label": "Explore Our Magazines",
+            "target": {
+              "kind": "internal",
+              "path": "/#hc-mag"
+            }
+          }
+        },
+        {
+          "label": "Advertise",
+          "heading": "Build your brand where you do business.",
+          "text": "Introduce your business to local readers through community magazines, storytelling and social media.",
+          "cta": {
+            "label": "Explore Advertising",
+            "target": {
+              "kind": "internal",
+              "path": "/advertise/"
+            }
+          }
+        },
+        {
+          "label": "Publish",
+          "heading": "Become a voice for your community.",
+          "text": "Bring SymplyCity to your city and build relationships with the people and businesses that make it unique.",
+          "cta": {
+            "label": "Become a Publisher",
+            "target": {
+              "kind": "internal",
+              "path": "/contact/"
+            }
+          }
+        }
+      ]
+    },
+    "features": [
+      {
+        "kicker": "Maple Ridge & Pitt Meadows",
+        "heading": "Maple Meadows",
+        "cta": {
+          "label": "Discover More",
+          "target": {
+            "kind": "internal",
+            "path": "/maple-meadows/"
+          }
+        },
+        "image": {
+          "src": "original-photos/pitt-meadows-fields-mountains.jpg",
+          "alt": "Sunlit autumn fields below snow-dusted mountains in the Pitt Meadows area, with red maples",
+          "decorative": false,
+          "focus": "centre"
+        }
+      },
+      {
+        "kicker": "Where our story began",
+        "heading": "Albion Life",
+        "cta": {
+          "label": "Discover More",
+          "target": {
+            "kind": "internal",
+            "path": "/albion-life/"
+          }
+        },
+        "image": {
+          "src": "original-photos/fraser-river-boats-bridge.jpg",
+          "alt": "A fishing boat and a floating boathouse on the Fraser River with a long cable-stayed bridge behind",
+          "decorative": false,
+          "focus": "centre"
+        }
+      }
+    ],
+    "band": {
+      "heading": "Trust is at the heart|of every story.",
+      "text": "We tell local stories with care and respect the privacy of those we feature. **Your story.** *Our responsibility.*",
+      "cta": {
+        "label": "Our Editorial Standards",
+        "target": {
+          "kind": "internal",
+          "path": "/about/standards/"
+        }
+      }
+    },
+    "about": {
+      "kicker": "The story behind our name",
+      "heading": "One letter.|An entire philosophy.",
+      "text": "The Y in SymplyCity stands for Your.",
+      "cta": {
+        "label": "Discover Our Story",
+        "target": {
+          "kind": "internal",
+          "path": "/about/"
+        }
+      },
+      "image": {
+        "src": "original-photos/pitt-meadows-autumn-trees.jpg",
+        "alt": "A tree-lined park road in autumn, yellow and red leaves, with mountains behind",
+        "decorative": false,
+        "focus": "centre"
+      },
+      "tagline": "Your City. Your Community. Your Story."
+    },
+    "faq": {
+      "heading": "Curious about|SymplyCity?",
+      "items": [
+        {
+          "q": "What is SymplyCity?",
+          "a": "SymplyCity is a family of free community magazines published by EmerXing Media, celebrating the people, places and businesses that shape each community and the city."
+        },
+        {
+          "q": "What makes SymplyCity different?",
+          "a": "One city magazine brings multiple communities together through local stories, practical guides and neighbourhood discoveries."
+        },
+        {
+          "q": "Is SymplyCity free to read?",
+          "a": "Yes. Local businesses support our magazines through advertising, keeping them free for residents."
+        },
+        {
+          "q": "Where can I find SymplyCity magazines?",
+          "a": "Our publications begin in British Columbia with SymplyCity: Maple Meadows, serving Maple Ridge and Pitt Meadows.",
+          "cta": {
+            "label": "Explore Our Magazines",
+            "target": {
+              "kind": "internal",
+              "path": "/#hc-mag"
+            }
+          }
+        },
+        {
+          "q": "How can I share a story or nominate someone?",
+          "a": "Tell us about a person, family, business or community group whose story deserves to be shared.",
+          "cta": {
+            "label": "Suggest a Story",
+            "target": {
+              "kind": "internal",
+              "path": "/contact/"
+            }
+          }
+        },
+        {
+          "q": "How can my business advertise with SymplyCity?",
+          "a": "Connect with our team to explore magazine placements and promotional opportunities for the communities you serve.",
+          "cta": {
+            "label": "Explore Advertising",
+            "target": {
+              "kind": "internal",
+              "path": "/advertise/"
+            }
+          }
+        },
+        {
+          "q": "Can I become a SymplyCity publisher?",
+          "a": "We welcome enquiries from people interested in bringing a SymplyCity magazine to their community.",
+          "cta": {
+            "label": "Become a Publisher",
+            "target": {
+              "kind": "internal",
+              "path": "/contact/"
+            }
+          }
+        }
+      ],
+      "cta": {
+        "label": "View All FAQs",
+        "target": {
+          "kind": "internal",
+          "path": "/#hc-faq"
+        }
+      }
+    },
+    "contact": {
+      "heading": "Be part of|your city’s story.",
+      "text": "Whether you have a story to share, a business to grow or a community to champion, we’d love to hear from you.",
+      "image": {
+        "src": "original-photos/pitt-meadows-autumn-trees.jpg",
+        "alt": "Autumn trees in Pitt Meadows",
+        "decorative": false,
+        "focus": "centre"
+      },
+      "cta": {
+        "label": "Get in Touch",
+        "target": {
+          "kind": "internal",
+          "path": "/contact/"
+        }
+      },
+      "cta2": {
+        "label": "Book a Meeting",
+        "target": {
+          "kind": "internal",
+          "path": "/book/"
+        }
+      }
+    },
+    "themes": {
+      "kicker": "The SymplyCity difference",
+      "heading": "The power of|local storytelling.",
+      "text": "Every community has people worth recognising, businesses worth discovering and stories worth sharing.",
+      "cards": [
+        {
+          "heading": "Celebrating Local Heroes",
+          "text": "Recognising the everyday heroes who make a difference in their communities.",
+          "cta": {
+            "label": "Nominate a Local Hero",
+            "target": {
+              "kind": "internal",
+              "path": "/contact/"
+            }
+          },
+          "image": {
+            "src": "original-photos/pitt-meadows-fields-red-trees.jpg",
+            "alt": "Autumn fields with red trees in the Pitt Meadows area",
+            "decorative": false,
+            "focus": "centre"
+          }
+        },
+        {
+          "heading": "Building Local Brands",
+          "text": "Helping local businesses become known, recognised and trusted by the people they serve.",
+          "cta": {
+            "label": "Explore Advertising",
+            "target": {
+              "kind": "internal",
+              "path": "/advertise/"
+            }
+          },
+          "image": {
+            "src": "original-photos/fraser-river-boats-bridge.jpg",
+            "alt": "A fishing boat and a floating boathouse on the Fraser River with a long cable-stayed bridge behind",
+            "decorative": false,
+            "focus": "centre"
+          }
+        },
+        {
+          "heading": "Connecting Communities",
+          "text": "Bringing people, businesses and communities together through meaningful stories.",
+          "cta": {
+            "label": "Discover Our Mission",
+            "target": {
+              "kind": "internal",
+              "path": "/about/"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

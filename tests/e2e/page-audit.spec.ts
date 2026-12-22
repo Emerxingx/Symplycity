@@ -184,10 +184,11 @@ for (const row of urls.pages) {
   });
 }
 
-test('book a call is one click away on every page', async ({ page }) => {
+test('Book a Meeting is one click away on every page', async ({ page }) => {
   for (const row of urls.pages) {
     await visit(page, row.path);
-    await expect(page.locator('a[href="/book/"]').first(), row.path).toBeVisible();
+    const booking = page.locator('a[href="/book/"]:visible').filter({ hasText: /Book a Meeting/ });
+    await expect(booking.first(), row.path).toBeVisible();
   }
 });
 

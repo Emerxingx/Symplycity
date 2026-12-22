@@ -15,7 +15,7 @@ const https = z.string().url().startsWith('https://');
 export const settingsSchema = z
   .object({
     series_name: z.string(),
-    // D21 brand rule (copy-deck v4): the brand itself is "SymplyCity.com" (titles, OG, schema, wordmark,
+    // D21 brand rule (copy-deck v4): the brand itself is "SymplyCity" (titles, OG, schema, wordmark,
     // footer); prose and attributive uses say "SymplyCity".
     brand_name: z.string().min(1),
     brand_noun: z.string().min(1),
@@ -26,8 +26,6 @@ export const settingsSchema = z
     contact: z
       .object({
         email: z.string().email(),
-        phone_display: z.string(),
-        phone_href: z.string().regex(/^tel:\+\d{11}$/),
         mailing_address: z.string().optional(),
       })
       .strict(),
@@ -128,7 +126,7 @@ export const citySchema = z
     currency: z.enum(['CAD', 'USD']),
     timezone: z.string(),
     colourway: colourwaySchema,
-    cadence: z.enum(['monthly', 'quarterly']).nullable(), // null until decision B1
+    cadence: z.enum(['monthly', 'quarterly']).nullable().default(null), // null until decision B1 (an omitted key means undecided)
     rotation: z
       .object({ start_month: isoMonth, sequence: z.array(slug).min(1) })
       .strict()
@@ -155,6 +153,9 @@ export const citySchema = z
       .optional(),
     publisher: publisherSchema.optional(),
     advertise_intro: z.string().trim().min(1).max(600).optional(),
+    /** An announced city that is not selling yet but may be chosen on the advertiser enquiry forms. Its enquiries go to
+     *  Head Office until a publisher is assigned and the city is marked selling or live. Never changes the launch state. */
+    prelaunch_enquiries: z.boolean().default(false),
   })
   .strict()
   .superRefine((c, ctx) => {
@@ -336,6 +337,12 @@ export const storySchema = z
     municipality: slug.optional(),
     community: slug.optional(),
     topic: z.string().optional(),
+    /** The article text (plain Markdown, no HTML), written in the CMS. Not shown publicly until stories launch (D07). */
+    body: z
+      .string()
+      .max(20000)
+      .refine((t) => !/<\/?[a-z]/i.test(t), 'plain Markdown only: no HTML tags')
+      .optional(),
     featured: z.array(slug).default([]),
     images: z
       .array(

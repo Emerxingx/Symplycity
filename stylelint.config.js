@@ -18,6 +18,8 @@ export default {
   ],
   ignoreFiles: ['dist/**', 'node_modules/**', '.astro/**'],
   rules: {
+    // Astro's scoped-style escape hatch.
+    'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['global'] }],
     'scale-unlimited/declaration-strict-value': [
       ['/color$/', 'fill', 'stroke'],
       {

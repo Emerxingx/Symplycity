@@ -1,110 +1,160 @@
 ---
-// Header (ux-spec 01 §3.1–3.2, 04 §6.1; D21 BRAND-GUIDELINES §3, P13). No JS: below 1024 px the menu is
-// a native <details> disclosure. The home link is the SymplyCity.com wordmark, plus the city line in
-// city context (Wordmark.astro names the link).
-import { site } from '../../lib/site';
-import { PAGES } from '../../lib/seo';
+// Corporate masthead (owner directive SC-NAV-28, Dec 19, replacing SC-NAV-01 and SC-UX-23). It names the company, never one city or
+// magazine: the approved SymplyCity logo with the exact tagline, then the primary navigation read from src/data/navigation.json:
+// Magazines, Communities, Advertise, Publish, About, Search and one brand-red Contact action. Every label is a real link. Secondary
+// choices open from a separate adjacent button (never a dead label, never hover-only, never a control inside a control).
+// Home: the bar floats over the hero, transparent with a top scrim and a light backing for the lockup, and turns solid and compact
+// after scrolling. Interior pages: solid from the start, sticky. Phones (below 76em, so links never wrap): brand left, Search and a
+// Menu button right, and a vertical panel. Without JavaScript the phone panel is simply open and the secondary links show inline.
+// public/js/nav.js: menu and panel state, Escape with focus return, outside-click close, compact state. No phone number.
+import BrandLockup from '../BrandLockup.astro';
 import Icon from '../Icon.astro';
-import Wordmark from '../Wordmark.astro';
-import {
-  ADVERTISE_HREF,
-  headerBookHref,
-  headerCity,
-  isCurrent,
-  navAdvertiseHref,
-  PRIMARY_NAV,
-} from '../../lib/nav';
+import { headerBookHref, navAdvertiseHref, primaryNav } from '../../lib/nav';
 
 interface Props {
   path: string;
 }
 const { path } = Astro.props;
-const city = headerCity(path);
-const bookHref = headerBookHref(path);
-// Advertise follows the page's city, like the city line and Book a call (DEF-ARCH-6).
-const advertiseHref = navAdvertiseHref(path);
-const nav = PRIMARY_NAV.map((item) =>
-  item.href === ADVERTISE_HREF ? { ...item, href: advertiseHref } : item,
-);
+// Advertise and Book a Call follow the page's city, as before (DEF-ARCH-6).
+const entries = primaryNav(navAdvertiseHref(path), headerBookHref(path));
+const here = (href: string) => href === path; // fragments are never "current"
+const active = (e: (typeof entries)[number]) =>
+  here(e.href) || (e.items ?? []).some((i) => here(i.href));
+const overlay = path === '/';
+// The Pause motion utility (WCAG 2.2.2) sits in the first secondary panel; nav.js reveals it only on pages with motion.
+const motionAt = entries.findIndex((e) => e.items?.length);
 ---
 
-<header class="site-header">
+<header class="site-header" data-overlay={overlay ? '' : undefined}>
   <div class="bar">
-    <div class="logo">
-      <Wordmark href="/" city={city} />
+    <div class="brand">
+      <BrandLockup href="/" size="header" />
     </div>
 
-    <nav class="nav-desktop" aria-label="Main">
-      <ul>
-        {nav.map((item) => (
-          <li>
-            <a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>
-              {item.label}
+    <button
+      class="pn-menu"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      data-menu-toggle
+    >
+      <Icon name="menu" class="pn-ico-open" />
+      <Icon name="close" class="pn-ico-close" />
+      <span class="pn-sr">Menu</span>
+    </button>
+
+    <nav class="primary-nav" id="site-nav" aria-label="Primary">
+      <ul class="pn-list">
+        {entries.map((e, n) => (
+          <li
+            class="pn-item"
+            data-action={e.action ? '' : undefined}
+            data-mobile-only={e.mobileOnly ? '' : undefined}
+          >
+            <a
+              class="pn-top"
+              href={e.href}
+              aria-current={here(e.href) ? 'page' : active(e) ? 'true' : undefined}
+            >
+              {e.label}
             </a>
+            {e.items && e.items.length > 0 && (
+              <>
+                <button
+                  class="pn-more"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls={`pn-panel-${n}`}
+                  data-more
+                >
+                  <Icon name="chevron" class="pn-chevron" />
+                  <span class="pn-vis" aria-hidden="true">
+                    More
+                  </span>
+                  <span class="pn-sr">More from {e.label}</span>
+                </button>
+                <ul class="pn-panel" id={`pn-panel-${n}`}>
+                  {e.items.map((i) => (
+                    <li>
+                      <a href={i.href} aria-current={here(i.href) ? 'page' : undefined}>
+                        {i.label}
+                      </a>
+                    </li>
+                  ))}
+                  {n === motionAt && (
+                    <li class="pn-motion" hidden>
+                      <button type="button" data-motion-toggle aria-pressed="false">
+                        Pause motion
+                      </button>
+                    </li>
+                  )}
+                </ul>
+              </>
+            )}
           </li>
         ))}
       </ul>
     </nav>
-
-    <a class="cta book-top" href={bookHref}>
-      Book a meeting
-    </a>
-
-    <details class="menu">
-      <summary>
-        <Icon name="menu" class="icon-open" />
-        <Icon name="close" class="icon-close" />
-        <span class="menu-label">Menu</span>
-      </summary>
-      <nav class="menu-panel" aria-label="Menu">
-        <a class="cta" href={bookHref}>
-          Book a meeting
-        </a>
-        <ul>
-          {nav.map((item) => (
-            <li>
-              <a href={item.href} aria-current={isCurrent(item.href, path) ? 'page' : undefined}>
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <ul class="menu-contact">
-          <li>
-            <a href={PAGES.contact.path}>Contact</a>
-          </li>
-          <li>
-            <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a>
-          </li>
-          <li>
-            <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
-          </li>
-        </ul>
-      </nav>
-    </details>
   </div>
 </header>
+<script is:inline src="/js/nav.js" defer></script>
+<script is:inline src="/js/header-hide.js" defer></script>
 
 <style>
+  /* --- Solid bar (default, and every interior page) ------------------------------------------------ */
   .site-header {
-    position: relative;
+    position: sticky;
+    top: 0;
+    z-index: 30;
     border-bottom: 1px solid var(--color-rule);
     background: var(--color-bg);
+    color: var(--color-text);
+
+    /* SC-NAV-43: header-hide.js sets data-hidden on a deliberate scroll down; the whole banner slides off by transform only, so nothing reflows. */
+    transition: transform var(--dur-base) var(--ease);
+
+    /* Lets the narrow-bar rules below react to the bar's width in rem, so enlarged text (a larger root font, a large browser default) is
+       handled as well as a narrow window (SC-BRAND-41-H-R2). */
+    container-type: inline-size;
+  }
+
+  .site-header[data-hidden] {
+    transform: translateY(-100%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header {
+      transition: none;
+    }
+  }
+
+  /* Home: the bar floats over the hero (out of flow, so the hero starts at the top of the page and nothing shifts). */
+  .site-header[data-overlay] {
+    position: fixed;
+    inset: 0 0 auto;
+    width: 100%;
   }
 
   .bar {
-    display: flex;
+    display: grid;
+    grid-template-areas:
+      'brand menu'
+      'nav nav';
+    grid-template-columns: 1fr auto;
     align-items: center;
-    gap: var(--space-4);
+    column-gap: var(--space-2);
     max-width: var(--container);
-    min-height: 4.5rem;
     margin-inline: auto;
-    padding-inline: var(--page-margin);
+    padding: var(--space-2) var(--page-margin);
   }
 
-  .logo {
-    flex: none;
-    margin-inline-end: auto;
+  .brand {
+    display: flex;
+    align-items: center;
+    grid-area: brand;
+    min-width: 0;
+    min-height: 3.5rem;
+    justify-self: start;
   }
 
   ul {
@@ -117,133 +167,497 @@ const nav = PRIMARY_NAV.map((item) =>
     margin-top: 0;
   }
 
-  a:not(.cta) {
-    color: var(--color-text);
+  .pn-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* --- Phone bar controls --------------------------------------------------------------------------- */
+  .pn-menu {
+    grid-area: menu;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--target-min);
+    height: var(--target-min);
+    padding: 0;
+    border: var(--rule-width) solid var(--color-rule);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .pn-menu :global(svg),
+  .pn-search :global(svg) {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  .pn-menu :global(.pn-ico-close) {
+    display: none;
+  }
+
+  .pn-menu[aria-expanded='true'] :global(.pn-ico-open) {
+    display: none;
+  }
+
+  .pn-menu[aria-expanded='true'] :global(.pn-ico-close) {
+    display: block;
+  }
+
+  .pn-search {
+    gap: var(--space-2);
+  }
+
+  /* --- Phone panel: vertical, direct links, Contact and Home visible ------------------------------------ */
+  .primary-nav {
+    grid-area: nav;
+    margin-top: var(--space-2);
+    border-top: 1px solid var(--color-rule);
+    padding-bottom: var(--space-3);
+  }
+
+  .pn-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .pn-item:last-child {
+    border-bottom: 0;
+  }
+
+  .pn-top {
+    display: flex;
+    align-items: center;
+    min-height: var(--target-min);
+    padding-inline: var(--space-1);
+    color: inherit;
+    font-family: var(--font-ui);
+    font-size: var(--nav-phone-size, 1.0625rem);
+    font-weight: 500;
     text-decoration: none;
   }
 
-  .nav-desktop,
-  .book-top {
-    display: none;
-  }
-
-  /* D21 nav (DC-12): DM Sans 500, 16 px, black. */
-  .nav-desktop ul {
-    display: flex;
-    gap: var(--space-5);
-    font-family: var(--font-ui);
-    font-size: var(--text-nav);
-    font-weight: 500;
-  }
-
-  .nav-desktop a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--target-min);
-    color: var(--color-nav);
-  }
-
-  .menu summary {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-width: var(--target-min);
-    min-height: var(--target-min);
-    padding-inline: var(--space-3);
-    border: 2px solid var(--color-text);
-    border-radius: var(--radius-md);
-    font-family: var(--font-ui);
-    font-weight: 600;
-    cursor: pointer;
-    list-style: none;
-  }
-
-  /* Below 360 px the wordmark leaves room only for a 44 px icon button; "Menu" stays its name. */
-  @media (width < 22.5em) {
-    .menu summary {
-      justify-content: center;
-      padding-inline: 0;
-    }
-
-    .menu-label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-  }
-
-  .menu summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .menu-panel {
-    position: absolute;
-    inset: 100% 0 auto;
-    z-index: 50;
-    display: grid;
-    gap: var(--space-4);
-    padding: var(--space-4) var(--page-margin) var(--space-6);
-    border-bottom: 1px solid var(--color-rule);
-    background: var(--color-surface-raised);
-    box-shadow: var(--shadow-card);
-  }
-
-  .menu-panel ul a {
-    display: flex;
-    align-items: center;
-    min-height: 3rem;
-    color: var(--color-nav);
-    font-family: var(--font-ui);
-    font-size: var(--text-nav);
-    font-weight: 500;
-  }
-
-  .menu-contact {
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--color-rule);
-  }
-
-  /* Secondary menu links (Contact, phone, email): DM Sans 500 like the primary ones (DC-12). */
-  .menu-panel .menu-contact a {
-    color: var(--color-nav);
-    font-family: var(--font-ui);
-    font-weight: 500;
-  }
-
-  .nav-desktop a:hover,
-  .menu-panel ul a:hover,
-  a[aria-current='page'] {
-    text-decoration: underline 2px var(--color-brand);
+  .pn-top[aria-current] {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--color-brand);
+    text-decoration-thickness: 0.1875rem;
     text-underline-offset: 0.35em;
   }
 
-  /* The current page (DC-13, architect): red text plus the 2 px underline, so colour is not the
-     only cue, with aria-current="page". */
-  .nav-desktop a[aria-current='page'],
-  .menu-panel ul a[aria-current='page'] {
-    color: var(--color-nav-active);
+  .pn-vis {
+    display: none;
   }
 
-  @media (width >= 30em) {
-    .book-top {
-      display: inline-flex;
-    }
+  .pn-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--target-min);
+    height: var(--target-min);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
 
-    .menu-panel > .cta {
+  .pn-more :global(.pn-chevron) {
+    width: 1.125rem;
+    height: 1.125rem;
+    transition: transform 0.15s ease;
+  }
+
+  .pn-more[aria-expanded='true'] :global(.pn-chevron) {
+    transform: rotate(180deg);
+  }
+
+  .pn-panel {
+    grid-column: 1 / -1;
+    padding: 0 0 var(--space-2) var(--space-4);
+  }
+
+  .pn-panel a,
+  .pn-motion button {
+    display: flex;
+    align-items: center;
+    min-height: var(--target-min);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-field);
+    color: inherit;
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    text-decoration: none;
+  }
+
+  .pn-panel a[aria-current='page'] {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--color-brand);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  .pn-motion {
+    margin-top: var(--space-1);
+    border-top: var(--rule-width) solid var(--color-rule);
+    padding-top: var(--space-1);
+  }
+
+  .pn-motion[hidden] {
+    display: none;
+  }
+
+  .pn-motion button {
+    width: 100%;
+    border: 0;
+    background: none;
+    font-size: 0.9375rem;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .pn-top:hover,
+  .pn-more:hover,
+  .pn-search:hover,
+  .pn-menu:hover,
+  .pn-panel a:hover,
+  .pn-motion button:hover {
+    background: var(--color-bg-alt);
+  }
+
+  /* The ring sits inside the control so a sticky or clipped parent never hides it. */
+  .pn-top:focus-visible,
+  .pn-more:focus-visible,
+  .pn-search:focus-visible,
+  .pn-menu:focus-visible,
+  .pn-panel a:focus-visible,
+  .pn-motion button:focus-visible {
+    outline-offset: -0.1875rem;
+  }
+
+  /* --- Script-dependent states (last, so they win by order): with JavaScript the menu and panels are closed until opened;
+         without it the phone panel is open and secondary links list inline ------------------------------------------------- */
+  :global(html.js) .pn-menu {
+    display: inline-flex;
+  }
+
+  :global(html:not(.js)) .pn-more {
+    display: none;
+  }
+
+  :global(html.js) .primary-nav {
+    display: none;
+  }
+
+  /* The open phone panel is the rest of the screen under the actual brand row, however tall that is (enlarged text wraps it): nav.js
+     measures where the panel starts and sets --nav-top, so the panel scrolls inside the viewport and Tab and Shift+Tab always bring the
+     focused link fully into view. Without the measurement the fallback is the old 6rem. */
+  :global(html.js) .site-header[data-menu-open] .primary-nav {
+    display: block;
+    max-height: calc(100vh - var(--nav-top, 6rem));
+    max-height: calc(100dvh - var(--nav-top, 6rem));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: var(--space-3);
+  }
+
+  :global(html.js) .pn-panel:not([data-open]) {
+    display: none;
+  }
+
+  :global(html.js) .pn-item[data-action] .pn-panel {
+    display: block;
+    padding-left: 0;
+  }
+
+  @media (width >= 76em) {
+    :global(html.js) .pn-menu {
       display: none;
     }
-  }
 
-  @media (width >= 64em) {
-    .nav-desktop {
+    :global(html.js) .primary-nav,
+    :global(html.js) .site-header[data-menu-open] .primary-nav {
       display: block;
+      max-height: none;
+      overflow: visible;
     }
 
-    .menu {
+    :global(html.js) .pn-panel[data-open] {
+      display: grid;
+    }
+
+    :global(html.js) .pn-item[data-action] .pn-panel:not([data-open]) {
       display: none;
+    }
+  }
+
+  /* The one red action: a block button at the foot of the phone panel. */
+  .pn-item[data-action] {
+    display: block;
+    padding-top: var(--space-3);
+    border-bottom: 0;
+  }
+
+  .pn-item[data-action] .pn-top {
+    display: inline-flex;
+    justify-content: center;
+    padding-inline: var(--space-6);
+    border-radius: var(--radius-control);
+    background: var(--contact-bg, var(--color-brand));
+    color: var(--contact-ink, var(--white));
+    font-weight: 600;
+  }
+
+  .pn-item[data-action] .pn-top[aria-current] {
+    text-decoration: none;
+    box-shadow: inset 0 -0.1875rem 0 var(--contact-ink, var(--white));
+  }
+
+  .pn-item[data-action] .pn-top:hover {
+    background: var(--contact-hover, var(--color-link-hover));
+  }
+
+  .pn-item[data-action] .pn-more {
+    display: none;
+  }
+
+  .pn-item[data-action] .pn-panel a {
+    justify-content: flex-start;
+    padding-inline: var(--space-1);
+  }
+
+  /* --- Home over the hero: transparent with protection until scrolled or the menu is open ---------------- */
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) {
+    border-bottom-color: transparent;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--black) 84%, transparent),
+      color-mix(in srgb, var(--black) 62%, transparent) 65%,
+      transparent
+    );
+    background-origin: border-box;
+    color: var(--color-text-inverse);
+
+    /* The lockup floats with no backing, border or shadow (SC-NAV-28-C): light neutral letters over the video, the approved seal and
+       red Ys untouched. On solid states --lockup-ink is unset and the letters are the normal dark. */
+    --lockup-ink: var(--color-text-inverse);
+    --lockup-accent: var(--accent-on-navy);
+  }
+
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) :global(.seal-light) {
+    display: none;
+  }
+
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) :global(.seal-dark) {
+    display: block;
+  }
+
+  /* The approved red Ys would vanish on a dark frame, so over the video they keep their colour and gain a soft light halo. */
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) :global(.brand-y),
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) :global(.tagline-y) {
+    text-shadow: var(--y-halo, 0 0 0.12em var(--white));
+  }
+
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) .pn-menu {
+    border-color: var(--color-text-inverse);
+  }
+
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) .pn-top:hover,
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) .pn-more:hover,
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) .pn-search:hover,
+  .site-header[data-overlay]:not([data-compact], [data-menu-open]) .pn-menu:hover {
+    background: color-mix(in srgb, var(--white) 18%, transparent);
+  }
+
+  .site-header[data-overlay]:not([data-compact], [data-menu-open])
+    .pn-item[data-action]
+    .pn-top:hover {
+    background: var(--color-link-hover);
+  }
+
+  /* --- From 76em all links sit on one row; links never wrap, so below it the menu is used ---------------- */
+  @media (width >= 76em) {
+    .bar {
+      grid-template-areas: 'brand nav';
+      grid-template-columns: auto 1fr;
+      column-gap: var(--space-6);
+      padding-block: var(--space-3);
+      transition: padding-block 0.15s ease;
+    }
+
+    /* Only the floating Home bar (out of flow) tightens; a sticky interior bar keeps its height so scrolling past 64 px never moves the page 16 px
+       (a layout shift), and it hides on scroll down anyway (SC-NAV-43). */
+    .site-header[data-overlay][data-compact] .bar {
+      padding-block: var(--space-1);
+    }
+
+    .brand {
+      min-height: 0;
+    }
+
+    .pn-menu {
+      display: none;
+    }
+
+    .primary-nav {
+      display: block;
+      margin-top: 0;
+      padding-bottom: 0;
+      border-top: 0;
+    }
+
+    .pn-list {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 54rem;
+      margin-inline-start: auto;
+      gap: var(--space-1);
+    }
+
+    .pn-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border-bottom: 0;
+    }
+
+    .pn-item[data-mobile-only] {
+      display: none;
+    }
+
+    .pn-top {
+      padding-inline: var(--space-2);
+      font-size: 0.9375rem;
+    }
+
+    /* HOME-NAV-1051: no visible arrows. A panel opens when the pointer rests on its item (Escape dismisses it, nav.js) and from its own
+       button, which has no footprint until the keyboard reaches it and then shows as a labelled "More" chip with a focus ring: never an
+       invisible focus target. */
+    .pn-more {
+      width: 0;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    .pn-more :global(.pn-chevron) {
+      display: none;
+    }
+
+    .pn-more:focus-visible,
+    .pn-more[data-by='key'][aria-expanded='true'] {
+      width: auto;
+      margin-inline-start: var(--space-1);
+      padding-inline: var(--space-2);
+      border: var(--rule-width) solid currentcolor;
+      border-radius: var(--radius-control);
+    }
+
+    .pn-more:focus-visible .pn-vis,
+    .pn-more[data-by='key'][aria-expanded='true'] .pn-vis {
+      display: inline;
+      font-family: var(--font-ui);
+      font-size: 0.8125rem;
+      white-space: nowrap;
+    }
+
+    /* a bridge over the gap so the pointer can travel from the label to the panel */
+    .pn-panel::before {
+      content: '';
+      position: absolute;
+      inset: calc(-1 * var(--space-2)) 0 auto;
+      height: var(--space-2);
+    }
+
+    .pn-search-item {
+      order: 1;
+    }
+
+    .pn-panel {
+      display: none;
+      position: absolute;
+      top: calc(100% + var(--space-1));
+      inset-inline-start: 0;
+      z-index: 40;
+      gap: var(--space-1);
+      width: max-content;
+      min-width: 14rem;
+      max-width: min(22rem, calc(100vw - 2 * var(--page-margin)));
+      padding: var(--space-2);
+      border: var(--rule-width) solid var(--color-rule);
+      border-radius: var(--radius-panel);
+      background: var(--color-bg);
+      box-shadow: var(--shadow-panel);
+      color: var(--color-text);
+    }
+
+    /* The last items open leftward so a panel never runs off the right edge. */
+    .pn-item:nth-last-child(-n + 4) .pn-panel {
+      inset-inline: auto 0;
+    }
+
+    .pn-item[data-action] {
+      display: flex;
+      order: 2;
+      padding-top: 0;
+    }
+
+    /* One red action: the label and its chevron are a single split button, so the caret is never detached (SC-HERO-34). */
+    .pn-item[data-action] .pn-top {
+      min-height: 2.5rem;
+      padding-inline: var(--space-4);
+    }
+
+    .pn-item[data-action] .pn-more {
+      display: inline-flex;
+      height: 2.5rem;
+      background: var(--contact-bg, var(--color-brand));
+      color: var(--contact-ink, var(--white));
+    }
+
+    .pn-item[data-action] .pn-more:hover,
+    .pn-item[data-action] .pn-more:focus-visible {
+      background: var(--contact-hover, var(--color-link-hover));
+    }
+
+    .pn-item[data-action] .pn-panel {
+      display: none;
+      padding: var(--space-2);
+    }
+  }
+
+  /* Enlarged text or a very narrow window: under 19rem of bar (a 320 px phone at normal size is 20rem, so nothing changes there) the Menu
+     button drops to its own row under the lockup, the tagline may wrap and the name may break, so nothing overlaps or is clipped and the
+     44 px target keeps its size (SC-BRAND-41-H-R2). */
+  @container (inline-size < 19rem) {
+    .bar {
+      grid-template-areas:
+        'brand'
+        'menu'
+        'nav';
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-2);
+    }
+
+    .pn-menu {
+      justify-self: end;
+    }
+
+    .brand :global(.tag) {
+      white-space: normal;
+    }
+
+    .brand :global(.name) {
+      overflow-wrap: anywhere;
     }
   }
 </style>

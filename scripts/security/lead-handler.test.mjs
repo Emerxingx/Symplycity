@@ -62,7 +62,9 @@ const SETTINGS = {
   contact: { email: 'info@emerxing.com' },
   booking: { calendly_url: 'https://calendly.com/emerxing' },
 };
-const table = (target) => leadRoutes([CITY, US], target, SETTINGS);
+// The generator derives localPages from the cities that have their own /<id>/advertise/ page; the fixture models Maple Meadows explicitly.
+const LOCAL_PAGES = ['maple-meadows'];
+const table = (target) => leadRoutes([CITY, US], target, SETTINGS, LOCAL_PAGES);
 /**
  * 981 and 98101 can't both come out of the generator (or pass gCities). This table adds seattle-core
  * by hand so the PHP longest-prefix fallback in lead_route() is still tested.
@@ -227,7 +229,6 @@ const lead = (extra = {}) => ({
   postal: 'v2x 1a1',
   city: 'maple-meadows',
   message: `test ${++n}`,
-  consent_v: 'c1',
   t: String(Date.now() - 30000),
   ...extra,
 });
@@ -260,16 +261,31 @@ describe('lead.php', { skip }, () => {
       '/maple-meadows/advertise/?errors=name,email-format,phone-format,postal-format#lead-form',
     );
   });
-  test('a valid lead is stored, then mailed to the city publisher with HQ in Cc', async () => {
-    const r = await h.post(lead({ consent: 'yes', utm_source: 'postcard' }));
+  test('a missing or blank postal code is refused and nothing is stored or mailed (SC-FORM-15)', async () => {
+    const before = h.mails().length;
+    for (const postal of ['', '   ']) {
+      const r = await h.post(lead({ postal }));
+      assert.equal(r.status, 303);
+      assert.match(r.headers.get('location'), /\?errors=postal#lead-form$/);
+    }
+    assert.equal(h.mails().length, before);
+  });
+  test('postal case and spacing are normalised in the record and the mail (SC-FORM-15)', async () => {
+    await h.post(lead({ postal: ' v2x1a1 ' }));
+    assert.equal(h.leads().at(-1).postal, 'V2X 1A1');
+    assert.match(h.mails().at(-1).text, /Postal: {12}V2X 1A1/);
+  });
+  test('a valid lead is stored, then mailed to head office only: no publisher recipient and no Cc (SC-FORM-14C)', async () => {
+    const r = await h.post(lead({ utm_source: 'postcard' }));
     assert.equal(r.headers.get('location'), '/maple-meadows/advertise/thanks/');
     const m = h.mails().at(-1);
-    assert.equal(m.to, 'publisher@example.com');
-    assert.equal(m.headers.Cc, 'info@emerxing.com');
+    assert.equal(m.to, 'info@emerxing.com');
+    assert.ok(!('Cc' in m.headers) && !('Bcc' in m.headers));
+    assert.doesNotMatch(m.body + m.text + m.html, /publisher@example\.com/);
     assert.equal(m.headers.From, 'SymplyCity leads <leads@symplycity.com>');
     assert.equal(m.headers['Reply-To'], 'qa@example.com');
     assert.match(m.text, /Postal: {12}V2X 1A1/);
-    assert.match(m.text, /Marketing consent: yes \(text c1\)/);
+    assert.doesNotMatch(m.text, /consent/i);
     assert.match(m.text, /source=postcard/);
     assert.match(
       m.headers['Content-Type'],
@@ -282,7 +298,7 @@ describe('lead.php', { skip }, () => {
     assert.doesNotMatch(m.html, /<img|<link|@import|https?:\/\/(?!calendly)/i);
     const rec = h.leads().at(-1);
     assert.equal(rec.routed, 'maple-meadows');
-    assert.equal(rec.consent, 'yes');
+    assert.ok(!('consent' in rec) && !('consent_v' in rec), 'no marketing permission is recorded');
     for (const k of ['t', 'company_website', 'ip', 'user_agent']) assert.ok(!(k in rec), k);
   });
   test('"other" routes by postal prefix; no match goes to HQ as a new market', async () => {
@@ -297,9 +313,9 @@ describe('lead.php', { skip }, () => {
   });
   test('US ZIPs: a 5-digit prefix wins over its 3-digit prefix (fallback; the generator refuses it)', async () => {
     await h.post(lead({ city: 'other', postal: '98101-1234' }));
-    assert.equal(h.mails().at(-1).to, 'core@example.com');
+    assert.equal(h.mails().at(-1).to, 'info@emerxing.com');
     await h.post(lead({ city: 'other', postal: '98115' }));
-    assert.equal(h.mails().at(-1).to, 'north@example.com');
+    assert.equal(h.mails().at(-1).to, 'info@emerxing.com');
   });
   test('header injection is neutralised; fast and no-JS submissions are tagged, not dropped', async () => {
     await h.post(lead({ business: 'Evil\r\nBcc: victim@example.com', t: String(Date.now()) }));
@@ -349,9 +365,26 @@ describe('lead.php', { skip }, () => {
   });
 });
 
+describe('lead.php when no city has its own advertise page (absent localPages)', { skip }, () => {
+  let h;
+  before(async () => (h = await startHandler(leadRoutes([CITY, US], 'production', SETTINGS), 100)));
+  after(() => h?.stop());
+
+  test('a validation error returns to the general /advertise/ form, never a city page that does not exist', async () => {
+    const r = await h.post(lead({ name: '', return: '/maple-meadows/advertise/' }));
+    assert.equal(r.status, 303);
+    assert.equal(r.headers.get('location'), '/advertise/?errors=name#lead-form');
+  });
+  test('a hidden return path pointing anywhere else is still ignored', async () => {
+    const r = await h.post(lead({ name: '', return: 'https://evil.example/advertise/' }));
+    assert.equal(r.headers.get('location'), '/advertise/?errors=name#lead-form');
+  });
+});
+
 describe('lead.php with an HQ-managed city (selling, no publisher yet)', { skip }, () => {
   let h;
-  const hqTable = () => leadRoutes([{ ...CITY, publisher: undefined }], 'production', SETTINGS);
+  const hqTable = () =>
+    leadRoutes([{ ...CITY, publisher: undefined }], 'production', SETTINGS, LOCAL_PAGES);
   before(async () => (h = await startHandler(hqTable(), 100)));
   after(() => h?.stop());
 

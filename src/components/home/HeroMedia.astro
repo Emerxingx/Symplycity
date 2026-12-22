@@ -1,0 +1,76 @@
+---
+// Hero media: the still (<picture>, desktop 16:9 and phone 4:5 crops) is always rendered and is the
+// LCP. An optional muted, looping, inline <video> sits on top and is started by /js/hero-video.js only
+// when motion is welcome (no reduced-motion, no Save-Data). Pause and resume are the header's Pause motion utility (SC-HOME-10).
+import type { Home } from '../../lib/home';
+import BlockImage from '../blocks/BlockImage.astro';
+
+interface Props {
+  hero: Home['hero'];
+  /** Concept A's split hero is a tall frame beside the text, so it shows more of the photo magnified. */
+  split?: boolean;
+}
+const { hero, split = false } = Astro.props;
+const sizes = split
+  ? '(width < 48em) 100vw, (width < 64em) 120rem, 220vw'
+  : '(width < 48em) 100vw, (width < 64em) 120rem, 100vw';
+const video = hero.video;
+// P05-WATER-GO-0800: owner-approved Version B, "By the Water" (22.5 s, silent, 1080p web derivative, 5 MB), local dev preview only (never rendered by a build; rights pending).
+// ?hero=classic switches back to the previous loop. The 131 MB master is never served.
+const cut = import.meta.env.DEV;
+const water = cut && Astro.url.pathname === '/';
+const CUT = water ? '/dev-only/hero-p05/' : '/dev-only/hero-cut42/';
+---
+
+<div class="hv" data-hero-video>
+  <BlockImage
+    class="hv-still"
+    image={hero.image}
+    mobile={hero.image_mobile}
+    sizes={sizes}
+    priority
+  />
+  {cut && (
+    <picture class="hv-cut">
+      {!water && <source media="(width < 48em)" srcset={CUT + 'phone-poster.jpg'} />}
+      <img
+        src={CUT + (water ? 'B-poster.jpg' : 'desktop-poster.jpg')}
+        alt=""
+        width="1920"
+        height="1080"
+        decoding="async"
+      />
+    </picture>
+  )}
+  {video && (
+    <video
+      class="hv-video"
+      data-water={water ? 'true' : undefined}
+      data-desktop={
+        cut ? CUT + (water ? 'B-web-1080.mp4' : 'Maple-Meadows-desktop.mp4') : undefined
+      }
+      data-phone={cut ? CUT + (water ? 'B-web-1080.mp4' : 'Maple-Meadows-phone.mp4') : undefined}
+      data-q-desktop={cut && !water ? CUT + 'quality/desktop-review.mp4' : undefined}
+      data-q-phone={cut && !water ? CUT + 'quality/phone-review.mp4' : undefined}
+      data-c-mp4={cut ? video.mp4 : undefined}
+      data-c-webm={cut ? video.webm : undefined}
+      muted
+      loop
+      playsinline
+      preload="none"
+      tabindex="-1"
+      aria-label={
+        water
+          ? 'Waterfront views, friends by the shore and a woman reading a magazine'
+          : video.description
+      }
+      data-classic-label={water ? video.description : undefined}
+      poster={undefined}
+    >
+      {!cut && video.webm && <source src={video.webm} type="video/webm" />}
+      {!cut && video.mp4 && <source src={video.mp4} type="video/mp4" />}
+    </video>
+  )}
+  <div class="hv-scrim" aria-hidden="true"></div>
+</div>
+{video && <script is:inline src="/js/hero-video.js" defer></script>}

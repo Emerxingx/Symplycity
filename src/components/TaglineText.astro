@@ -25,6 +25,6 @@ const parts = site.tagline.split(/(?=\bYour\b)/);
 <style>
   /* BRAND-GUIDELINES §4: only the three Ys, never any other span added to the tagline later. */
   .tagline-y {
-    color: var(--color-brand);
+    color: var(--tagline-y, var(--color-brand));
   }
 </style>

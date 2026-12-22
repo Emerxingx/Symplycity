@@ -6,6 +6,7 @@
 // the entry in the PR that fixes it, and the check becomes an error.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { RETIRED_PHONE } from './retired-phone.mjs';
 
 // Optional first argument: another build folder (the unit test points it at a fixture).
 const DIST = process.argv[2] ?? 'dist';
@@ -62,7 +63,10 @@ const toPath = (file) => {
   if (rel.endsWith('/index.html')) return `/${rel.slice(0, -'index.html'.length)}`;
   return `/${rel}`;
 };
-const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`, 'i'))?.[1];
+// A valueless attribute (the minifier writes alt="" as bare `alt`) reads as the empty string.
+const attr = (tag, name) =>
+  tag.match(new RegExp(`\\s${name}="([^"]*)"`, 'i'))?.[1] ??
+  (new RegExp(`\\s${name}(?=[\\s>/])`, 'i').test(tag) ? '' : undefined);
 const metaContent = (html, key, val) =>
   [...html.matchAll(/<meta\b[^>]*>/gi)].map((m) => m[0]).find((t) => attr(t, key) === val);
 const decode = (s) =>
@@ -98,6 +102,10 @@ const noindexOnly = new Set(urls.noindex ?? []);
 // Review pages built outside production only (/design-system/): noindex, never in a production dist.
 for (const p of urls.devOnly ?? []) if (!production) noindexOnly.add(p);
 
+// SC-HERO-42: the private hero cut lives in public/dev-only and must never reach a production build.
+if (production && existsSync(join(DIST, 'dev-only')))
+  report('urls', '/dev-only/', 'private review assets (hero cut) are in a production build');
+
 for (const p of [...listed, ...noindexOnly]) {
   if (!built.has(p)) report('urls', p, 'listed in urls.json but not built');
 }
@@ -116,6 +124,8 @@ for (const [path, file] of built) {
     .replace(/<script\b[\s\S]*?<\/script>/gi, '')
     .replace(/<style\b[\s\S]*?<\/style>/gi, '');
   const text = decode(body.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+  if (RETIRED_PHONE.test(html))
+    report('contact', path, 'the retired corporate phone number is on this page');
 
   // Structure and accessibility basics.
   if (!/<html\b[^>]*\slang="en-CA"/i.test(html)) report('lang', path, 'missing lang="en-CA"');
@@ -248,12 +258,49 @@ for (const [path, file] of built) {
 
   // Brand (Avi, Dec 16): every "y" of SymplyCity is red in headings, so a heading that names it has
   // each of those letters wrapped by BrandText.astro, three per mention.
+  // Per occurrence and per position: every SymplyCity in a heading is either "S●mpl●Cit●" (BrandText.astro, all three ys) or "S●mplyCity" (BrandY.astro, the
+  // lockup signature: only the first y), where ● is a wrapped y. A misplaced wrap, a stray wrapped y elsewhere or a name left plain fails.
   for (const h of body.matchAll(/<(h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
-    const said = decode(h[2].replace(/<[^>]+>/g, ''));
+    const marked = h[2]
+      .replace(/<span\b[^>]*\bclass="[^"]*\bbrand-y\b[^"]*"[^>]*>y<\/span>/g, '\u0001')
+      .replace(/<[^>]+>/g, '');
+    // eslint-disable-next-line no-control-regex -- the pattern deliberately matches control characters
+    const said = decode(marked.replace(/\u0001/g, 'y'));
     const names = said.split('SymplyCity').length - 1;
-    const wrapped = (h[2].match(/class="[^"]*\bbrand-y\b[^"]*"[^>]*>y<\/span>/g) ?? []).length;
-    if (names > 0 && wrapped < names * 3)
-      report('brand-y', path, `<${h[1]}> "${said.trim()}" without the red ys; use BrandText.astro`);
+    if (names === 0) continue;
+    // eslint-disable-next-line no-control-regex -- the pattern deliberately matches control characters
+    const good = (marked.match(/S\u0001mpl\u0001Cit\u0001|S\u0001mplyCity/g) ?? []).length;
+    // eslint-disable-next-line no-control-regex -- the pattern deliberately matches control characters
+    const stray = (marked.match(/\u0001/g) ?? []).length;
+    const accounted =
+      // eslint-disable-next-line no-control-regex -- the pattern deliberately matches control characters
+      (marked.match(/S\u0001mpl\u0001Cit\u0001/g) ?? []).length * 3 +
+      // eslint-disable-next-line no-control-regex -- the pattern deliberately matches control characters
+      (marked.match(/S\u0001mplyCity/g) ?? []).length;
+    if (good < names || stray > accounted)
+      report(
+        'brand-y',
+        path,
+        `<${h[1]}> "${said.trim()}" without the red ys in the right places; use BrandText.astro or BrandY.astro`,
+      );
+  }
+
+  // Owner wording rules (Dec 17): public text names British Columbia and Canada only (never the United
+  // States, "USA" or ZIP codes) and makes no "first edition" or "the first community we serve" claims.
+  {
+    const visible = decode(
+      body.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' '),
+    );
+    const meta = decode(metaContent(html, 'name', 'description') ?? '');
+    for (const [re, what] of [
+      [/\bUnited States\b|\bUSA\b|\bU\.S\.A?\b/, 'names the United States'],
+      [/\bZIP\b/, 'mentions ZIP codes'],
+      [/\bfirst (edition|issue)\b/i, 'claims a "first edition"'],
+      [/\bthe first (community|city|title|magazine)\b/i, 'claims "the first" community or title'],
+    ]) {
+      const hit = (visible + ' ' + meta).match(re);
+      if (hit) report('wording', path, `${what}: "${hit[0]}"`);
+    }
   }
 
   // Security and markup hygiene.
@@ -292,8 +339,8 @@ for (const [path, file] of built) {
       } else if (!/\.[a-z0-9]+$/i.test(target) && !target.endsWith('/')) {
         report('links', path, `no trailing slash ${href}`);
       }
-    } else if (/^tel:/i.test(href) && href !== 'tel:+17788878465') {
-      report('contact', path, `phone ${href} is not 778-887-8465`);
+    } else if (RETIRED_PHONE.test(href)) {
+      report('contact', path, `retired corporate phone number in a link: ${href}`);
     } else if (/^mailto:/i.test(href) && /[?&]body=/i.test(href)) {
       report('contact', path, 'mailto with a body');
     }
@@ -347,27 +394,76 @@ if (production) {
 // same-origin files, each at most 2 kB, loaded only by the advertise pages.
 const CLIENT_JS = new Map([
   ['js/lead-form.js', /^\/([a-z0-9-]+\/)?advertise\/$/],
+  // Enquiry forms (Dec 18): error summary, focus, pending and duplicate-submit handling.
+  ['js/phone-mask.js', /^\/(([a-z0-9-]+\/)?advertise|contact|become-a-publisher)\/$/],
+  ['js/enquiry-form.js', /^\/(contact|become-a-publisher)\/$/],
   ['js/lead-thanks.js', /^\/([a-z0-9-]+\/)?advertise\/thanks\/$/],
   ['js/book.js', /^\/([a-z0-9-]+\/)?book\/$/],
+  // Owner directive (supplementary §04-05, Dec 2026): hero video, magazine rail and digital reader.
+  // Same-origin, no third-party code, no analytics; larger cap (6 kB) than the lead form's. Architect
+  // to confirm this widening of the phase-1 rule before the production release.
+  ['js/hero-video.js', /^\/(design-concepts\/[a-d]\/)?$/],
+  ['js/rail.js', /^\/(magazines\/|design-concepts\/([a-d]\/)?)?$/],
+  ['js/reader.js', /^\/(read|design-concepts\/reader)\/$/],
+  // Share bar (Dec 17 social directive): Copy link and device Share, same-origin, no tracking.
+  ['js/share.js', /^\/(maple-meadows|albion-life\/\d{4}-\d{2})\/$/],
+  // Primary navigation dropdowns (owner directive SC-NAV-01, Dec 18): one open at a time, Escape, outside click. Same-origin, every page.
+  ['js/nav.js', /^\//],
+  // Masthead hide on scroll down, reveal on up (SC-NAV-43): same-origin, every page, no storage.
+  ['js/header-hide.js', /^\//],
+  // Script-capable flag in <head> (SC-NAV-28): one line, so the closed menu never flashes open.
+  ['js/js-flag.js', /^\//],
+  // Site search (Dec 17): filters /search-index.json in the browser, only on /search/.
+  ['js/search.js', /^\/search\/$/],
 ]);
+// rail.js carries the marquee experiment (Dec 17, owner): 12 kB until the owner decides whether it ships.
+const CAP = new Map([
+  ['js/hero-video.js', 6144],
+  ['js/nav.js', 6144], // menu toggle, secondary panels, compact state and the Pause motion utility (SC-NAV-28, SC-HOME-10)
+  ['js/header-hide.js', 3072],
+  ['js/js-flag.js', 256],
+  ['js/rail.js', 13312], // marquee plus drift plus motion-utility wiring (SC-HOME-10)
+  ['js/reader.js', 6144],
+  ['js/share.js', 2048],
+  ['js/phone-mask.js', 3072], // shared (___) ___-____ phone mask with caret and deletion handling (SC-FORM-15)
+  ['js/enquiry-form.js', 3072], // plus opening the optional-details disclosure before focusing a field (SC-FORM-13)
+  ['js/lead-form.js', 3584], // plus revalidation of flagged fields (SC-LEAD-RECOVERY-12) and opening the message disclosure (SC-FORM-13)
+  ['js/search.js', 4096], // plus unique results, contextual links and an outage recovery path (SC-SEARCH-12)
+]);
+// The development-only portal sandbox ships an Astro-bundled script; its pages never reach production.
+const PROTOTYPE_JS = /^_astro\/ProofSandbox\.astro_astro_type_script/;
 const js =
   files.length &&
   readdirSync(DIST, { recursive: true })
     .map((f) => String(f).split(sep).join('/'))
     .filter((f) => f.endsWith('.js'));
-const extra = js ? js.filter((f) => !CLIENT_JS.has(f)) : [];
+const extra = js ? js.filter((f) => !CLIENT_JS.has(f) && !PROTOTYPE_JS.test(f)) : [];
 if (extra.length)
   report('js', 'dist', `client JS shipped: ${extra.join(', ')} (phase 1 is zero JS)`);
 for (const f of js || []) {
   const size = statSync(join(DIST, f)).size;
-  if (CLIENT_JS.has(f) && size > 2048) report('js', f, `${size} bytes (the D7 cap is 2 kB)`);
+  const cap = CAP.get(f) ?? 2048;
+  if (CLIENT_JS.has(f) && size > cap)
+    report('js', f, `${size} bytes (the cap is ${cap / 1024} kB)`);
 }
 for (const [path, file] of built) {
   for (const s of readFileSync(file, 'utf8').matchAll(/<script\b[^>]*\ssrc="\/([^"]+)"/gi)) {
     const allowed = CLIENT_JS.get(s[1]);
-    if (allowed && !allowed.test(path)) report('js', path, `${s[1]} outside the advertise pages`);
+    if (allowed && !allowed.test(path)) report('js', path, `${s[1]} outside its pages`);
   }
 }
+// Magazine PDFs (SC-ED-PDF-01): a file in public/ is public the moment it is deployed, whatever its edition record says.
+// So no PDF may reach the public output unless the owner has listed its address in src/data/approved-pdfs.json.
+const approvedPdfs = JSON.parse(
+  readFileSync(process.env.APPROVED_PDFS_JSON ?? 'src/data/approved-pdfs.json', 'utf8'),
+).approved;
+for (const f of readdirSync(DIST, { recursive: true }).map((x) => String(x).split(sep).join('/')))
+  if (/\.pdf$/i.test(f) && !approvedPdfs.includes(`/${f}`))
+    report(
+      'pdf',
+      `/${f}`,
+      'a PDF in the public output that is not on the approved release list (src/data/approved-pdfs.json)',
+    );
 const maps = readdirSync(DIST, { recursive: true }).filter((f) => String(f).endsWith('.map'));
 if (maps.length) report('hygiene', 'dist', `source maps: ${maps.join(', ')}`);
 

@@ -65,6 +65,49 @@ const notFound = { '404.html': page('/404.html') };
 // Each case spawns a node process; under a loaded machine that can pass 5 s. This is a runtime budget,
 // not an assertion: every expectation is unchanged (QA, Dec 15).
 describe('dist audit', { timeout: 30_000 }, () => {
+  describe('magazine PDFs stay out of the public output unless approved (SC-ED-PDF-01)', () => {
+    const approved = (name: string, list: string[]) => {
+      const f = join(root, `${name}-approved.json`);
+      writeFileSync(f, JSON.stringify({ approved: list }));
+      return { APPROVED_PDFS_JSON: f };
+    };
+    const pages = { 'index.html': page('/'), ...notFound };
+    it('fails a draft, scheduled or rights-blocked PDF that reached dist', () => {
+      const r = audit(
+        'pdf-bad',
+        { ...pages, 'editions/langley/draft.pdf': '%PDF' },
+        ['/'],
+        approved('pdf-bad', []),
+      );
+      expect(r.out).toContain('[pdf] /editions/langley/draft.pdf');
+      expect(r.code).toBe(1);
+    });
+    it('passes a PDF the owner has listed, and fails its sibling that is not listed', () => {
+      const list = approved('pdf-ok', ['/editions/langley/2027-01.pdf']);
+      const ok = audit('pdf-ok', { ...pages, 'editions/langley/2027-01.pdf': '%PDF' }, ['/'], list);
+      expect(ok.out).toContain('0 errors');
+      const both = audit(
+        'pdf-both',
+        {
+          ...pages,
+          'editions/langley/2027-01.pdf': '%PDF',
+          'editions/langley/2027-02.pdf': '%PDF',
+        },
+        ['/'],
+        list,
+      );
+      expect(both.out).toContain('[pdf] /editions/langley/2027-02.pdf');
+      expect(both.code).toBe(1);
+    });
+    it('passes a site with no PDF, and the committed list is empty until the owner approves a release', async () => {
+      expect(audit('pdf-none', pages, ['/'], approved('pdf-none', [])).code).toBe(0);
+      const { readFileSync } = await import('node:fs');
+      expect(JSON.parse(readFileSync('src/data/approved-pdfs.json', 'utf8'))).toEqual({
+        approved: [],
+      });
+    });
+  });
+
   it('passes a page that follows every rule', () => {
     const r = audit('clean', { 'index.html': page('/'), ...notFound }, ['/']);
     expect(r.out).toContain('0 errors');
@@ -93,7 +136,7 @@ describe('dist audit', { timeout: 30_000 }, () => {
       { body: '<p class="lede">SymplyCity. Your City. Your Community. Your Story.</p>' },
     ],
     ['brand-y', 'without the red ys', { body: '<h2>About SymplyCity</h2>' }],
-    ['contact', 'is not 778-887-8465', { body: '<a href="tel:+16045550100">call</a>' }],
+    ['contact', 'retired corporate phone number', { body: '<a href="tel:+17788878465">call</a>' }],
     ['alt', 'filename alt', { body: '<img src="/a.jpg" alt="IMG_4031.jpg" width="1" height="1">' }],
     ['cls', 'without width/height', { body: '<img src="/a.jpg" alt="A family on a porch">' }],
     [
@@ -175,6 +218,29 @@ describe('dist audit', { timeout: 30_000 }, () => {
     expect(r.out).toContain('0 errors');
   });
 
+  describe('heading brand accent, per occurrence and position', () => {
+    const y = '<span class="brand-y" data-astro-cid-x>y</span>';
+    const run = (tag: string, body: string) =>
+      audit(`brand-y-${tag}`, { 'index.html': page('/', { body }), ...notFound }, ['/']);
+    it('passes the first-y-only form, also twice in one heading', () => {
+      expect(run('first', `<h2>S${y}mplyCity</h2>`).out).toContain('0 errors');
+      expect(run('first2', `<h2>S${y}mplyCity and S${y}mplyCity</h2>`).out).toContain('0 errors');
+      expect(run('mixed', `<h2>S${y}mplyCity and S${y}mpl${y}Cit${y}</h2>`).out).toContain(
+        '0 errors',
+      );
+    });
+    it('fails a wrap on the wrong y', () => {
+      expect(run('wrong', `<h2>Sympl${y}City</h2>`).out).toContain('right places');
+      expect(run('wrong2', `<h2>SymplyCit${y}</h2>`).out).toContain('right places');
+    });
+    it('fails a second name left plain', () => {
+      expect(run('plain2', `<h2>S${y}mplyCity and SymplyCity</h2>`).out).toContain('right places');
+    });
+    it('fails a stray wrapped y outside the name', () => {
+      expect(run('stray', `<h2>S${y}mplyCity is simpl${y}</h2>`).out).toContain('right places');
+    });
+  });
+
   it('fails a built page missing from urls.json', () => {
     const files = { 'index.html': page('/'), 'about/index.html': page('/about/'), ...notFound };
     const r = audit('unlisted', files, ['/']);
@@ -190,7 +256,7 @@ describe('dist audit', { timeout: 30_000 }, () => {
     writeFileSync(join(cities, 'testville.json'), city('selling', 'https://calendly.com/t/intro'));
     writeFileSync(join(cities, 'plannedton.json'), city('planned', 'https://calendly.com/p/intro'));
     const env = { CITIES_DIR: cities };
-    const frame = '<iframe src="https://calendly.com/t/intro" title="Book a call"></iframe>';
+    const frame = '<iframe src="https://calendly.com/t/intro" title="Book a Meeting"></iframe>';
     const box = '<div id="booking-frame" data-src="https://calendly.com/t/intro"></div>';
     const link = '<a href="https://calendly.com/t/intro">calendar</a>';
 

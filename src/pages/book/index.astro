@@ -19,8 +19,7 @@ const graph = [organization(), website(), webPage(page)];
   </h1>
   <p class="lede">
     Talk to us about advertising in your city's magazine, or about publishing {site.name} in yours.
-    Pick a time below and tell us which it's about, or call{' '}
-    <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a> if you'd rather talk now.
+    Pick a time below and tell us which it's about.
   </p>
   <h2>Advertising</h2>
   <ul class="covers">
@@ -35,7 +34,7 @@ const graph = [organization(), website(), webPage(page)];
     <li>Ask your questions about the role</li>
   </ul>
   <p class="fallback">
-    Prefer to call? <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a> ·{' '}
+    Prefer to use the calendar directly?{' '}
     <a href={site.booking.url} target="_blank" rel="noopener">
       Open the calendar in a new tab
     </a>

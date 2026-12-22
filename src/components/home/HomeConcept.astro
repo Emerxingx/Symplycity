@@ -1,0 +1,719 @@
+---
+// Homepage concepts A–D (master directive §09–10; supplementary §03–05). One component, four
+// compositions of the same CMS-managed content (src/content/home/home.json, src/lib/home.ts): the
+// variant sets the hero layout and the order of the sections. Concept D is the recommended homepage.
+// All current imagery is development-only placeholder art (see src/lib/placeholder.ts): a production
+// build fails until it is replaced with cleared photography.
+import { headerBookHref } from '../../lib/nav';
+import { home } from '../../lib/home';
+import { isPlaceholder } from '../../lib/placeholder';
+import { longDate, PAGES } from '../../lib/seo';
+import { site } from '../../lib/site';
+import '../../styles/home.css';
+import '../../styles/home-mb.css';
+import BrandY from '../BrandY.astro';
+import BlockImage from '../blocks/BlockImage.astro';
+import TargetLink from '../blocks/TargetLink.astro';
+import HeroMedia from './HeroMedia.astro';
+import MagazineRail from './MagazineRail.astro';
+import { railMode } from '../../lib/rail-mode';
+
+type Variant = 'a' | 'b' | 'c' | 'd';
+interface Props {
+  variant: Variant;
+  /** The live homepage (src/pages/index.astro) only: the revised full-bleed rail (HOME-FIRST-02) and the same-cover preview. The design-concepts pages keep the earlier rail. */
+  live?: boolean;
+}
+const { variant, live = false } = Astro.props;
+const hero = home.hero;
+
+const order: Record<Variant, string[]> = {
+  a: ['stories', 'magazines', 'featured', 'audiences', 'advertise', 'publisher', 'participate'],
+  b: ['magazines', 'advertise', 'featured', 'stories', 'audiences', 'participate', 'publisher'],
+  c: ['audiences', 'featured', 'publisher', 'advertise', 'magazines', 'stories', 'participate'],
+  // SC-EDITORIAL-02-R2 Home: below the rail, one dominant feature, the stories, one slim row of paths (readers, advertisers, publishers)
+  // in place of three equal promotion tiles and two callout bands, then the nominate links.
+  d: ['magazines', 'intro', 'split', 'features', 'band', 'about', 'faq', 'themes', 'contact'],
+};
+
+const monthName = (m: string) =>
+  new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en-CA', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+const mail = (subject: string) =>
+  `mailto:${site.contact.email}?subject=${encodeURIComponent(subject)}`;
+const book = headerBookHref('/');
+const [lead, ...rest] = home.stories;
+const full = variant !== 'a';
+const mb = home.mb;
+// The last word of the headline is set in italics (SC-HOME-MB-01); the accessible name stays the whole headline.
+// HOME-V1-10: the closing phrase (hero.emphasis, else the last word) is italic; each sentence of the lead stays together on one line where it fits.
+const emph =
+  hero.emphasis && hero.heading.endsWith(hero.emphasis)
+    ? hero.emphasis
+    : hero.heading.split(' ').length > 1
+      ? hero.heading.split(' ').pop()!
+      : '';
+// HOME-TRUST-1544: the band text may carry **bold** and *italic* runs (CMS plain text); they render as <strong> and <em>, never as literal asterisks.
+const bandParts = mb
+  ? mb.band.text
+      .split(/(\*\*[^*]+\*\*|\*[^*]+\*)/)
+      .filter(Boolean)
+      .map((t) =>
+        t.startsWith('**')
+          ? { kind: 'b', t: t.slice(2, -2) }
+          : t.startsWith('*')
+            ? { kind: 'i', t: t.slice(1, -1) }
+            : { kind: 't', t },
+      )
+  : [];
+const heroLead = emph
+  ? hero.heading.slice(0, hero.heading.length - emph.length).trimEnd()
+  : hero.heading;
+const heroSentences = heroLead.split(/(?<=\.)\s+/).filter(Boolean);
+// A heading may break onto lines at a "|" (CMS hint); a space is kept at each break so the accessible name reads as one sentence.
+const lines = (t: string) => t.split('|').map((x) => x.trim());
+const arrow = ' →';
+---
+
+<div class={`home home-${variant}`}>
+  <section
+    class:list={['hc-hero', { 'hc-hero-full': full, 'hc-hero-split': !full }]}
+    aria-labelledby="hc-h1"
+  >
+    <div class="hc-hero-media">
+      <HeroMedia hero={hero} split={!full} />
+    </div>
+    <div class="hc-wrap hc-hero-grid">
+      <div class="hc-hero-text">
+        <h1 id="hc-h1">
+          {heroSentences.map((sn) => (
+            <>
+              <span class="hc-sn">{sn}</span>{' '}
+            </>
+          ))}
+          {emph && <em class="hc-sn">{emph}</em>}
+        </h1>
+        {hero.lede && (
+          <p class="hc-hero-lede">
+            <BrandY text={hero.lede} />
+          </p>
+        )}
+        {hero.cta && (
+          <p class="hc-hero-cta">
+            <TargetLink target={hero.cta.target} class="cta hc-hero-action">
+              {hero.cta.label}
+            </TargetLink>
+            {hero.cta2 && (
+              <TargetLink
+                target={hero.cta2.target}
+                class="cta secondary hc-hero-action hc-hero-action-2"
+              >
+                {hero.cta2.label}
+              </TargetLink>
+            )}
+          </p>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {order[variant].map((key) => (
+    <>
+      {key === 'magazines' && (
+        <MagazineRail rail={home.rail} mode={railMode()} preview={live} home={live} />
+      )}
+
+      {key === 'audiences' && (
+        <section class="hc-section hc-audiences" aria-labelledby="hc-aud">
+          <div class="hc-wrap">
+            <h2 id="hc-aud" class="visually-hidden">
+              Who it is for
+            </h2>
+            <div class="hc-panels">
+              {home.panels.map((p) => (
+                <article class="hc-panel">
+                  <BlockImage
+                    class="hc-panel-img"
+                    image={p.image}
+                    sizes="(width >= 64em) 30rem, 100vw"
+                  />
+                  <div class="hc-panel-text">
+                    <p class="kicker">{p.audience}</p>
+                    <h3>{p.heading}</h3>
+                    <TargetLink target={p.cta.target} class="cta cta-inverse">
+                      {p.cta.label}
+                    </TargetLink>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {key === 'paths' && (
+        <section class="hc-section hc-paths" aria-labelledby="hc-paths">
+          <div class="hc-wrap">
+            <h2 id="hc-paths" class="hc-paths-title">
+              Ways to take part
+            </h2>
+            <ul class="hc-paths-list">
+              {home.panels.map((p) => (
+                <li>
+                  <p class="hc-path-kicker">{p.audience}</p>
+                  <p class="hc-path-text">{p.heading}</p>
+                  <TargetLink target={p.cta.target} class="link-editorial">
+                    {p.cta.label}
+                  </TargetLink>
+                  {p.audience === 'For businesses' && (
+                    <p class="hc-path-note">
+                      Founding Partner bookings open {longDate(site.sales.booking_opens)}. Rates:
+                      Ask us.{' '}
+                      <a class="hc-path-link" href={book}>
+                        Book a Meeting
+                      </a>
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {key === 'intro' && home.intro && (
+        <section class="hc-intro" aria-label="About SymplyCity magazines">
+          <div class="hc-wrap">
+            {home.intro.heading && (
+              <h2 class="hc-intro-heading">
+                {home.intro.heading}
+                {home.intro.emphasis && (
+                  <>
+                    {' '}
+                    <em>{home.intro.emphasis}</em>
+                  </>
+                )}
+              </h2>
+            )}
+            <p class="hc-intro-text">
+              <BrandY text={home.intro.text} />
+            </p>
+            <p>
+              <TargetLink target={home.intro.cta.target} class="cta hc-intro-link">
+                <span class="hc-nm">
+                  <BrandY text={home.intro.cta.label} />
+                </span>
+              </TargetLink>
+            </p>
+          </div>
+        </section>
+      )}
+
+      {key === 'split' && mb && (
+        <section class="hc-section hc-sel" aria-labelledby="hc-sel">
+          <div class="hc-wrap hc-sel-grid">
+            <div class="hc-sel-copy">
+              {mb.split.kicker && (
+                <p class="kicker">
+                  <BrandY text={mb.split.kicker} />
+                </p>
+              )}
+              <h2 id="hc-sel">
+                {lines(mb.split.heading).map((l) => (
+                  <>
+                    <span class="ln">
+                      <BrandY text={l} />
+                    </span>{' '}
+                  </>
+                ))}
+              </h2>
+              <p>
+                <BrandY text={mb.split.text} />
+              </p>
+              <div class="hc-choose">
+                {mb.split.choices.map((c, i) => (
+                  <details name="hc-choose" open={i === 0}>
+                    <summary>{c.label}</summary>
+                    <div>
+                      <h3>{c.heading}</h3>
+                      <p>
+                        <BrandY text={c.text} />
+                      </p>
+                      <p>
+                        <TargetLink target={c.cta.target} class="cta">
+                          {c.cta.label}
+                        </TargetLink>
+                      </p>
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </div>
+            <BlockImage
+              eager
+              class="hc-sel-img"
+              preview
+              previewFit="cover"
+              image={mb.split.image}
+              sizes="(width >= 87.5rem) 39.75rem, (width >= 64em) calc((100vw - 8rem) / 2), (width >= 48em) calc(100vw - 3rem), calc(100vw - 2rem)"
+            />
+          </div>
+        </section>
+      )}
+
+      {key === 'features' && mb && (
+        <section class="hc-features" aria-label="Featured">
+          {mb.features.map((ft) => (
+            <article class="hc-feat">
+              <BlockImage
+                eager
+                preview
+                previewFit="cover"
+                class="hc-feat-img"
+                image={ft.image}
+                sizes="(width >= 48em) 50vw, 100vw"
+              />
+              <div class="hc-feat-text">
+                <p class="kicker">{ft.kicker}</p>
+                <h2>{ft.heading}</h2>
+                <TargetLink
+                  target={ft.cta.target}
+                  class="cta"
+                  ariaLabel={`${ft.cta.label}: ${ft.heading}`}
+                >
+                  {ft.cta.label}
+                </TargetLink>
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
+
+      {key === 'band' && mb && (
+        <section class="hc-band" aria-labelledby="hc-band">
+          <div class="hc-wrap hc-band-grid">
+            <h2 id="hc-band">
+              {lines(mb.band.heading).map((l) => (
+                <>
+                  <span class="ln">
+                    <BrandY text={l} />
+                  </span>{' '}
+                </>
+              ))}
+            </h2>
+            <p class="hc-band-text">
+              {bandParts.map((p) =>
+                p.kind === 'b' ? (
+                  <strong>
+                    <BrandY text={p.t} />
+                  </strong>
+                ) : p.kind === 'i' ? (
+                  <em>
+                    <BrandY text={p.t} />
+                  </em>
+                ) : (
+                  <BrandY text={p.t} />
+                ),
+              )}
+            </p>
+            <p>
+              <TargetLink target={mb.band.cta.target} class="link-editorial hc-band-link">
+                {mb.band.cta.label}
+                <span aria-hidden="true">{arrow}</span>
+              </TargetLink>
+            </p>
+          </div>
+        </section>
+      )}
+
+      {key === 'about' && mb && (
+        <section class="hc-section hc-about" aria-labelledby="hc-about">
+          <div class="hc-wrap hc-about-grid">
+            <BlockImage
+              eager
+              preview={live}
+              previewFit="cover"
+              class="hc-about-img"
+              image={mb.about.image}
+              sizes="(width >= 87.5rem) 36.2rem, (width >= 64em) calc((100vw - 8rem) * 5 / 11), (width >= 48em) calc(100vw - 3rem), calc(100vw - 2rem)"
+            />
+            <div>
+              <p class="kicker hc-about-q">
+                <BrandY text={mb.about.kicker} capitals />
+              </p>
+              <h2 id="hc-about">
+                {lines(mb.about.heading).map((l) => (
+                  <>
+                    <span class="ln">
+                      <BrandY text={l} capitals />
+                    </span>{' '}
+                  </>
+                ))}
+              </h2>
+              <p class="hc-about-text">
+                <BrandY text={mb.about.text} capitals />
+              </p>
+              {mb.about.tagline && (
+                <p class="hc-about-tagline">
+                  <BrandY text={mb.about.tagline} capitals />
+                </p>
+              )}
+              <p>
+                <TargetLink target={mb.about.cta.target} class="link-editorial">
+                  <span class="hc-nm">
+                    <BrandY text={mb.about.cta.label} />
+                  </span>
+                  <span aria-hidden="true">{arrow}</span>
+                </TargetLink>
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {key === 'faq' && mb && (
+        <section class="hc-section hc-faq" aria-labelledby="hc-faq">
+          <div class="hc-wrap hc-faq-grid">
+            <div class="hc-faq-head">
+              <h2 id="hc-faq">
+                {lines(mb.faq.heading).map((l) => (
+                  <>
+                    <span class="ln">
+                      <BrandY text={l} />
+                    </span>{' '}
+                  </>
+                ))}
+              </h2>
+              {mb.faq.cta && (
+                <p>
+                  <TargetLink target={mb.faq.cta.target} class="link-editorial">
+                    {mb.faq.cta.label}
+                    <span aria-hidden="true">{arrow}</span>
+                  </TargetLink>
+                </p>
+              )}
+            </div>
+            <div class="hc-faq-list">
+              {mb.faq.items.map((q) => (
+                <details name="hc-faq">
+                  <summary>
+                    <span class="hc-nm">
+                      <BrandY text={q.q} capitals />
+                    </span>
+                  </summary>
+                  <p>
+                    <BrandY text={q.a} />
+                  </p>
+                  {q.cta && (
+                    <p>
+                      <TargetLink target={q.cta.target} class="link-editorial">
+                        {q.cta.label}
+                        <span aria-hidden="true">{arrow}</span>
+                      </TargetLink>
+                    </p>
+                  )}
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {key === 'themes' && mb?.themes && (
+        <section class="hc-section hc-themes" aria-labelledby="hc-themes">
+          <div class="hc-wrap">
+            <header class="hc-themes-head">
+              <p class="kicker">
+                <BrandY text={mb.themes.kicker} />
+              </p>
+              <h2 id="hc-themes">
+                {lines(mb.themes.heading).map((l) => (
+                  <>
+                    <span class="ln">
+                      <BrandY text={l} />
+                    </span>{' '}
+                  </>
+                ))}
+              </h2>
+              <p>
+                <BrandY text={mb.themes.text} />
+              </p>
+            </header>
+            <ul class="hc-themes-row">
+              {mb.themes.cards.map((c) => (
+                <li class:list={['hc-theme', { 'is-text': !c.image }]}>
+                  {c.image && (
+                    <BlockImage
+                      class="hc-theme-img"
+                      preview
+                      previewFit="cover"
+                      image={c.image}
+                      sizes="(width >= 90em) 26.2rem, (width >= 64em) calc((100vw - 8rem) / 3), (width >= 48em) calc((100vw - 5.5rem) / 3), calc(100vw - 2rem)"
+                    />
+                  )}
+                  <div class="hc-theme-body">
+                    <h3>{c.heading}</h3>
+                    <p>
+                      <BrandY text={c.text} />
+                    </p>
+                    <p>
+                      <TargetLink target={c.cta.target} class="link-editorial">
+                        {c.cta.label}
+                        <span aria-hidden="true">{arrow}</span>
+                      </TargetLink>
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {key === 'contact' && mb && (
+        <section class="hc-contact" aria-labelledby="hc-contact">
+          <BlockImage
+            eager
+            preview
+            previewFit="cover"
+            class="hc-contact-img"
+            image={mb.contact.image}
+            sizes="100vw"
+          />
+          <div class="hc-wrap hc-contact-body">
+            <h2 id="hc-contact">
+              {lines(mb.contact.heading).map((l) => (
+                <>
+                  <span class="ln">
+                    <BrandY text={l} />
+                  </span>{' '}
+                </>
+              ))}
+            </h2>
+            <p class="hc-contact-text">
+              <BrandY text={mb.contact.text} />
+            </p>
+            <p class="hc-contact-actions">
+              {mb.contact.cta && (
+                <TargetLink target={mb.contact.cta.target} class="cta">
+                  {mb.contact.cta.label}
+                </TargetLink>
+              )}
+              {mb.contact.cta2 && (
+                <TargetLink target={mb.contact.cta2.target} class="cta secondary hc-contact-book">
+                  {mb.contact.cta2.label}
+                </TargetLink>
+              )}
+            </p>
+          </div>
+        </section>
+      )}
+
+      {key === 'featured' && (
+        <section class="hc-section hc-featured" aria-labelledby="hc-feat">
+          <div class="hc-wrap hc-feature-grid">
+            <BlockImage class="hc-feature-img" image={home.featured.image} sizes="100vw" />
+            <div class="hc-feature-text">
+              <p class="kicker">{home.featured.kicker}</p>
+              <h2 id="hc-feat">{home.featured.heading}</h2>
+              <p class="hc-dek">{home.featured.dek}</p>
+              <p>{home.featured.text}</p>
+              <p>
+                <TargetLink target={home.featured.cta.target} class="cta">
+                  {home.featured.cta.label}
+                </TargetLink>
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {key === 'gallery' && (
+        <section class="hc-section hc-gallery" aria-labelledby="hc-gallery">
+          <div class="hc-wrap">
+            <h2 id="hc-gallery">Latest stories</h2>
+            <ul class="hc-gallery-row">
+              {home.stories.slice(0, 3).map((st) => (
+                <li class:list={['hc-gal-card', { 'is-text': isPlaceholder(st.image.src) }]}>
+                  <a class="hc-card-link" href={st.href}>
+                    {!isPlaceholder(st.image.src) && (
+                      <BlockImage
+                        eager
+                        class="hc-gal-img"
+                        image={st.image}
+                        sizes="(width >= 90em) 26.2rem, (width >= 64em) calc((100vw - 8rem) / 3), (width >= 48em) calc((100vw - 5.5rem) / 3), calc(100vw - 2rem)"
+                      />
+                    )}
+                    <p class="kicker">{st.category}</p>
+                    <h3>{st.headline}</h3>
+                    {st.action && <span class="hc-action">{st.action}</span>}
+                  </a>
+                  <p class="meta">
+                    <time datetime={st.month}>{monthName(st.month)}</time>
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <ul class="hc-gallery-more">
+              {home.stories.slice(3).map((st) => (
+                <li>
+                  <a class="hc-card-link" href={st.href}>
+                    <span class="kicker">{st.category}</span>
+                    <span class="hc-more-title">{st.headline}</span>
+                    {st.action && <span class="hc-action">{st.action}</span>}
+                  </a>
+                  <p class="meta">
+                    <time datetime={st.month}>{monthName(st.month)}</time>
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <p>
+              <a class="link-editorial" href={PAGES.albionLife.path}>
+                All editions in the archive
+              </a>
+            </p>
+          </div>
+        </section>
+      )}
+
+      {key === 'stories' && (
+        <section class="hc-section hc-stories" aria-labelledby="hc-stories">
+          <div class="hc-wrap">
+            <h2 id="hc-stories">Stories worth sharing</h2>
+            <div class="hc-grid">
+              <article class="hc-lead">
+                <a class="hc-card-link" href={lead!.href}>
+                  <BlockImage
+                    class="hc-story-img"
+                    image={lead!.image}
+                    sizes="(width >= 64em) 41rem, 100vw"
+                  />
+                  <p class="kicker">{lead!.category}</p>
+                  <h3>{lead!.headline}</h3>
+                  {lead!.action && <span class="hc-action">{lead!.action}</span>}
+                </a>
+                <p class="meta">
+                  <time datetime={lead!.month}>{monthName(lead!.month)}</time> · {lead!.source}
+                  {isPlaceholder(lead!.image.src) && <span> · Illustrative photo</span>}
+                </p>
+              </article>
+              {rest.map((s) => (
+                <article class="hc-story">
+                  <a class="hc-card-link" href={s.href}>
+                    {!isPlaceholder(s.image.src) && (
+                      <BlockImage
+                        class="hc-story-img"
+                        image={s.image}
+                        sizes="(width >= 64em) 20rem, 100vw"
+                      />
+                    )}
+                    <p class="kicker">{s.category}</p>
+                    <h3>{s.headline}</h3>
+                    {s.action && <span class="hc-action">{s.action}</span>}
+                  </a>
+                  <p class="meta">
+                    <time datetime={s.month}>{monthName(s.month)}</time>
+                  </p>
+                </article>
+              ))}
+            </div>
+            <p>
+              <a class="link-editorial" href={PAGES.albionLife.path}>
+                All editions in the archive
+              </a>
+            </p>
+          </div>
+        </section>
+      )}
+
+      {key === 'advertise' && (
+        <section class="hc-section hc-advertise tone" aria-labelledby="hc-adv">
+          <div class="hc-wrap hc-split">
+            <div>
+              <p class="kicker">For local businesses</p>
+              <h2 id="hc-adv">Become part of the community.</h2>
+            </div>
+            <div>
+              <p>
+                The Founding Partner programme gives one business in each category a place in the
+                magazine, beside local stories. Bookings open
+                <strong> {longDate(site.sales.booking_opens)}</strong>. Rates: Ask us.
+              </p>
+              <p class="hc-actions">
+                <a class="cta cta-inverse" href={PAGES.advertise.path}>
+                  Explore advertising opportunities
+                </a>
+                <a class="hc-link-inverse" href={book}>
+                  Book a Meeting
+                </a>
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {key === 'publisher' && (
+        <section class="hc-section hc-publisher" aria-labelledby="hc-pub">
+          <div class="hc-wrap hc-split">
+            <div>
+              <p class="kicker">For publishers</p>
+              <h2 id="hc-pub">Build something meaningful in your community.</h2>
+            </div>
+            <div>
+              <p>
+                Each city magazine is run by a publisher who lives there. If you would like to bring
+                a magazine to your city, we would like to hear from you.
+              </p>
+              <p>
+                <a class="cta secondary" href={`${PAGES.publisher.path}#enquiry`}>
+                  Talk to us about publishing
+                </a>
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {key === 'participate' && (
+        <section class="hc-section hc-participate" aria-labelledby="hc-part">
+          <div class="hc-wrap hc-part-grid">
+            <div>
+              <h2 id="hc-part">Every community has a story.</h2>
+              <p>Know a family, a business or a story worth telling? Start here.</p>
+            </div>
+            <ul class="hc-engage">
+              <li>
+                <a href={mail('Nominate a family')}>
+                  Nominate a family
+                  <span aria-hidden="true">→</span>
+                </a>
+              </li>
+              <li>
+                <a href={mail('Submit a story')}>
+                  Submit a story
+                  <span aria-hidden="true">→</span>
+                </a>
+              </li>
+              <li>
+                <a href={mail('Suggest a local business')}>
+                  Suggest a local business
+                  <span aria-hidden="true">→</span>
+                </a>
+              </li>
+              <li>
+                <a href={PAGES.contact.path}>
+                  Contact our editorial team
+                  <span aria-hidden="true">→</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </section>
+      )}
+    </>
+  ))}
+</div>
