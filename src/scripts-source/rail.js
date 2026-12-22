@@ -1,11 +1,12 @@
 // Magazine showcase. Native horizontal scrolling with scroll-snap (swipe, trackpad, wheel) and arrow keys on
 // the focused list, plus two optional behaviours (the only control is one discreet play/pause icon):
 //  - static mode with 6+ issues: the original stepped drift (Pause button; stops on hover and focus).
-//  - marquee mode (owner experiment): from 64em, with motion welcome, the cards glide right to left at a
+//  - marquee mode: at every width (phone and tablet too, owner Dec 22), with motion welcome, the cards glide right to left at a
 //    fixed speed (data-speed, px/s) through ONE extra copy of the cards, aria-hidden and not tabbable, so
 //    the loop has no gap and no duplicate content for assistive technology. Pauses on hover, keyboard focus,
 //    touch, an off-screen gallery and a hidden tab; the play/pause icon is the visitor's own choice and is
-//    never overridden. Arrow keys, a horizontal wheel or trackpad, and touch drags move it by hand. Smaller screens and reduced motion keep the plain swipeable row.
+//    never overridden. Arrow keys, a horizontal wheel or trackpad, and swipes (with a short glide) move it by hand, then it carries on.
+//    Reduced motion keeps the plain swipeable row.
 (function () {
   var qs = new URLSearchParams(location.search);
   document.querySelectorAll('[data-rail]').forEach(function (rail) {
@@ -43,7 +44,6 @@
         resuming = false;
       });
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var wide = window.matchMedia('(min-width: 64em)');
     var mode = rail.getAttribute('data-mode');
     var speed = +rail.getAttribute('data-speed') || 15;
     if (rail.hasAttribute('data-rail-preview')) {
@@ -190,7 +190,7 @@
       pending = 0;
     };
     var evaluate = function () {
-      if (mode === 'marquee' && wide.matches && !reduce.matches) start();
+      if (mode === 'marquee' && !reduce.matches) start();
       else stop();
     };
 
@@ -217,16 +217,20 @@
         kick();
       };
       var hovering = false; // a real pointer is over the rail
-      rail.addEventListener('mouseenter', function () {
+      var touch = false; // the last press was a finger or pen: its tap must not leave the rail held
+      rail.addEventListener('pointerenter', function (e) {
+        if (e.pointerType !== 'mouse') return;
         hovering = true;
         hint(true);
       });
-      rail.addEventListener('mouseleave', function () {
+      rail.addEventListener('pointerleave', function (e) {
+        if (e.pointerType !== 'mouse') return;
         hovering = false;
         hint(false);
       });
       var keepRunning = false; // the visitor pressed Resume: the rail keeps moving only while focus stays on the list itself
       rail.addEventListener('focusin', function (e) {
+        if (touch && !e.target.matches(':focus-visible')) return;
         // focus entering a card ends it: the card must stay still and fully visible with its ring
         if (keepRunning && e.target !== track) keepRunning = false;
         if (!keepRunning) hint(true);
@@ -277,21 +281,33 @@
       var drag = null;
       var moved = false;
       rail.addEventListener('pointerdown', function (e) {
-        if (!live || e.pointerType === 'mouse') return;
-        drag = { x: e.clientX, o: offset };
+        touch = e.pointerType !== 'mouse';
+        if (!live || !touch || !e.isPrimary) return;
+        drag = { x: e.clientX, o: offset, px: e.clientX, t: e.timeStamp, v: 0 };
         moved = false;
         hint(true);
         pending = 0;
       });
       rail.addEventListener('pointermove', function (e) {
-        if (!drag) return;
+        if (!drag || !e.isPrimary) return;
         var dx = drag.x - e.clientX;
+        var dt = e.timeStamp - drag.t;
+        if (dt > 0) {
+          drag.v = 0.6 * ((drag.px - e.clientX) / dt) + 0.4 * drag.v;
+          drag.px = e.clientX;
+          drag.t = e.timeStamp;
+        }
         if (Math.abs(dx) > 6) moved = true;
         offset = (((drag.o + dx) % setW) + setW) % setW;
         paint();
       });
-      var release = function () {
-        if (!drag) return;
+      var release = function (e) {
+        if (!drag || !e.isPrimary) return;
+        // A flick glides on, two cards at most; a finger that rested first, or a vertical page scroll, does not.
+        if (moved && e.type === 'pointerup' && e.timeStamp - drag.t < 80) {
+          var far = 2 * step();
+          pending = Math.max(-far, Math.min(far, drag.v * 220));
+        }
         drag = null;
         hint(false);
       };
@@ -328,7 +344,6 @@
           label();
           kick();
         }).observe(rail);
-      wide.addEventListener('change', evaluate);
       reduce.addEventListener('change', evaluate);
       evaluate();
     }

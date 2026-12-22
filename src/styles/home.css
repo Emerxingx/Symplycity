@@ -810,8 +810,8 @@
 
 /* --- Magazine showcase: MODES B and C (owner experiment, Dec 17, 2026) -------------------------------
    Mode A (the approved static grid) is the .is-few rules above and is untouched. Modes B (marquee) and C
-   (carousel) use the same card, laid out as one row of four on a wide screen; below 64em they are the plain
-   swipeable row. The marquee only moves when rail.js adds .is-marquee (motion welcome, 64em and up). */
+   (carousel) use the same card, laid out as one row of four on a wide screen; below 64em they are a
+   swipeable row. The marquee only moves when rail.js adds .is-marquee (motion welcome, every width). */
 @media (width >= 64em) {
   .rail[data-layout='row'] .rail-track {
     display: grid;
@@ -847,22 +847,19 @@
   .rail[data-layout='row'] + .meta {
     text-align: center;
   }
+}
 
-  /* The marquee: the row clips at the section edge, nothing else moves. */
-  .rail.is-marquee {
-    overflow: clip;
-    touch-action: pan-y;
-  }
+/* The marquee, at every width: the row clips at the section edge, nothing else moves. A sideways swipe is the rail's (rail.js); a
+   vertical swipe still scrolls the page and a pinch still zooms. */
+.rail.is-marquee {
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+}
 
-  .rail.is-marquee .rail-track {
-    overflow: visible;
-    scroll-snap-type: none;
-    will-change: transform;
-  }
-
-  .rail.is-marquee a:focus-visible {
-    outline-offset: -2px;
-  }
+.rail.is-marquee .rail-track {
+  overflow: visible;
+  scroll-snap-type: none;
+  will-change: transform;
 }
 
 /* --- Below the rail, SC-EDITORIAL-02-R2 (Home first) -------------------------------------------------- */
@@ -1175,4 +1172,9 @@
   padding: 0;
   border: 0;
   background: transparent;
+}
+
+/* A focused card's ring stays inside the moving rail's clipped edge. */
+.rail.is-marquee a:focus-visible {
+  outline-offset: -2px;
 }
