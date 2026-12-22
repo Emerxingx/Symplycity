@@ -1,0 +1,15 @@
+---
+// DEV-ONLY (SC-CLOSE-07 P07): the release candidate of /albion-life/2026-10/ at /albion-life/2026-10/release-candidate/ (no historical cover, no link to
+// the other edition). Only October is generated until P08 is reviewed. No static paths in production; listed under devOnly in tests/fixtures/urls.json.
+import EditionPage from '../../../components/albion/EditionPage.astro';
+import { devOnly } from '../../../lib/dev-only';
+import { ALBION_LIFE } from '../../../lib/past-editions';
+
+export function getStaticPaths() {
+  const e = ALBION_LIFE.editions.find((x) => x.month === '2026-10');
+  return devOnly() && e ? [{ params: { month: e.month }, props: { edition: e } }] : [];
+}
+const { edition } = Astro.props;
+---
+
+<EditionPage edition={edition} view="release" />

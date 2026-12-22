@@ -1,84 +1,12 @@
 ---
-import ShareBar from '../../components/ShareBar.astro';
-// /albion-life/2026-11/ and /albion-life/2026-10/: one page per archive edition, from past-editions.ts.
-import BrandY from '../../components/BrandY.astro';
-import BlockImage from '../../components/blocks/BlockImage.astro';
-import PageHero from '../../components/page/PageHero.astro';
-import Base from '../../layouts/Base.astro';
-import { home } from '../../lib/home';
-import { ALBION_LIFE, monthLabel } from '../../lib/past-editions';
-import { ALBION_LIFE_ID, albionLifePeriodical, organization, PAGES, webPage } from '../../lib/seo';
-import { site } from '../../lib/site';
+// /albion-life/2026-11/ and /albion-life/2026-10/: one page per archive edition, from past-editions.ts (SC-CLOSE-07: the body lives in EditionPage).
+import EditionPage from '../../components/albion/EditionPage.astro';
+import { ALBION_LIFE } from '../../lib/past-editions';
 
 export function getStaticPaths() {
   return ALBION_LIFE.editions.map((e) => ({ params: { month: e.month }, props: { edition: e } }));
 }
 const { edition } = Astro.props;
-const page = edition.month === '2026-11' ? PAGES.albionLifeNov : PAGES.albionLifeOct;
-const graph = [organization(), albionLifePeriodical(), webPage(page, 'WebPage', ALBION_LIFE_ID)];
-const cover = home.rail.editions.find(
-  (e) => e.href === PAGES.albionLife.path && e.month === edition.month,
-)?.cover;
-const others = ALBION_LIFE.editions.filter((e) => e.month !== edition.month);
 ---
 
-<Base page={page} graph={graph} wide>
-  <PageHero band="albion_life" kicker={`Published ${monthLabel(edition.month)}`}>
-    <Fragment slot="title">{edition.name}</Fragment>
-    <Fragment slot="lede">
-      {ALBION_LIFE.name} is the community magazine EmerXing Media published before{' '}
-      <BrandY text={site.title} />.
-    </Fragment>
-    <Fragment slot="actions">
-      <a class="cta secondary" href={PAGES.albionLife.path}>
-        All {ALBION_LIFE.name} editions
-      </a>
-    </Fragment>
-  </PageHero>
-
-  <div class="pg-wrap">
-    <section class="pg-edition" aria-labelledby="s-inside">
-      {cover && (
-        <figure class="pg-cover">
-          <BlockImage image={cover} sizes="(width >= 64em) 22rem, min(100vw, 22rem, 58svh)" />
-        </figure>
-      )}
-      <div>
-        <h2 id="s-inside">Inside this edition</h2>
-        <p class="pg-prose">{edition.summary}</p>
-        <ul class="pg-topics">
-          {edition.topics.map((t, i) => (
-            <li class="pg-topic" id={`topic-${i + 1}`}>
-              {t}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
-    {others.length > 0 && (
-      <section class="pg-section" aria-labelledby="s-more">
-        <h2 id="s-more">Read the other {ALBION_LIFE.name} editions</h2>
-        <ul class="pg-topics">
-          {others.map((e) => (
-            <li>
-              <a href={`${PAGES.albionLife.path}${e.month}/`}>{e.name}</a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-  </div>
-  <ShareBar what="this edition" path={page.path} title={page.title} />
-</Base>
-
-<style>
-  /* The palette layer makes --brand-y the text colour; name the approved accent per surface on this page (navy hero, light body). */
-  :global(.ph) {
-    --brand-y: var(--accent-on-navy);
-  }
-
-  :global(.pg-wrap) {
-    --brand-y: var(--accent-on-light);
-  }
-</style>
+<EditionPage edition={edition} />

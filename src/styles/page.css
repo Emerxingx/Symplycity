@@ -631,6 +631,11 @@
   .pg-edition {
     grid-template-columns: 3fr 9fr;
   }
+
+  /* No cover (the release candidate): one column, never an empty art column. */
+  .pg-edition.is-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* --- Photographic backdrop behind an existing dark hero ----------------------------------------- */
