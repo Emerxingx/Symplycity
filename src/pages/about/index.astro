@@ -2,12 +2,14 @@
 // /about/ (owner, Dec 22, 2026): composed like the owner's reference page (photo opening, centred introduction, a four-across picture band, staggered
 // photo collages on a fine frame, paired columns, closing photo band), in SymplyCity's own colours, words and pictures. Copy: the approved About and
 // Mission texts. No team or publisher is named (owner, Dec 18): the picture band shows the magazines.
+import TakePart from '../../components/about/TakePart.astro';
 import BlockImage from '../../components/blocks/BlockImage.astro';
 import BrandText from '../../components/BrandText.astro';
 import BrandY from '../../components/BrandY.astro';
 import TaglineText from '../../components/TaglineText.astro';
 import Base from '../../layouts/Base.astro';
 import { home } from '../../lib/home';
+import { issueDate } from '../../lib/issue-date';
 import { ADVERTISE_HREF, STANDARDS_HREF } from '../../lib/nav';
 import { site } from '../../lib/site';
 import { organization, ORG_ID, PAGES, webPage, website } from '../../lib/seo';
@@ -23,7 +25,7 @@ const photo = (src: string, alt: string, focus: Focus = 'centre') => ({
   focus,
 });
 
-const magazinesHref = '/#hc-mag';
+const magazinesHref = PAGES.magazines.path;
 const links = [
   ['Our magazines', magazinesHref],
   ['Editorial standards', STANDARDS_HREF],
@@ -33,21 +35,12 @@ const links = [
 
 // The published, coming and archive titles from the Home rail, never the preview editions.
 const issues = home.rail.editions.filter((e) => e.cover && !e.preview).slice(0, 4);
-const issueDate = (e: (typeof issues)[number]) => {
-  const [y, m] = (e.month ?? '').split('-').map(Number);
-  if (!y || !m) return '';
-  if (e.edition_type === 'annual') return `Annual City Edition ${y}`;
-  return new Intl.DateTimeFormat('en-CA', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(Date.UTC(y, m - 1, 1)));
-};
 
 const community = [
   photo(
-    'licensed-photos/home-florist-at-work.jpg',
-    'A florist arranging flowers in her shop window',
+    'licensed-photos/autumn-park-bench.jpg',
+    'A picnic table under golden autumn trees in a misty park',
+    'bottom',
   ),
   photo('licensed-photos/about-open-magazine.jpg', 'Hands turning the pages of an open magazine'),
   photo(
@@ -56,10 +49,15 @@ const community = [
   ),
 ];
 const places = [
-  photo('original-photos/pitt-meadows-autumn-trees.jpg', 'Autumn trees in Pitt Meadows'),
   photo(
-    'original-photos/fraser-river-boats-bridge.jpg',
-    'Boats moored on a calm stretch of the Fraser River',
+    'original-photos/pitt-meadows-red-maples.jpg',
+    'Red maples and tall evergreens beside a green lawn in Pitt Meadows',
+    'right',
+  ),
+  photo(
+    'original-photos/pitt-meadows-evening-green.jpg',
+    'Low evening sun over a wide green in Pitt Meadows, with autumn trees along its edge',
+    'left',
   ),
   photo(
     'original-photos/maple-ridge-lake-reflection.jpg',
@@ -81,9 +79,8 @@ const promises = [
     <section class="ab-photo ab-hero">
       <BlockImage
         image={photo(
-          'licensed-photos/home-makers-together.jpg',
-          'Neighbours working together around a table',
-          'bottom',
+          'licensed-photos/autumn-valley-homes.jpg',
+          'Homes among autumn trees in a wide valley, with clouds over the hills beyond',
         )}
         sizes="100vw"
         priority
@@ -218,30 +215,9 @@ const promises = [
       </div>
     </section>
 
-    <section class="ab-photo ab-close" aria-labelledby="ab-close">
-      <BlockImage
-        image={photo(
-          'licensed-photos/about-vancouver-waterfront.jpg',
-          'Boats on False Creek beside the Science World dome in Vancouver',
-        )}
-        sizes="100vw"
-      />
-      <div class="ab-over">
-        <h2 id="ab-close">Take part</h2>
-        <p class="ab-lead">
-          Tell us a story from your community, advertise to your neighbours, or ask about publishing
-          in your own city.
-        </p>
-        <p class="ab-actions">
-          <a class="cta" href={PAGES.contact.path}>
-            Contact Us
-          </a>
-          <a class="cta secondary" href={ADVERTISE_HREF}>
-            Advertise & Sponsor
-          </a>
-        </p>
-      </div>
-    </section>
+    <div class="ab-close">
+      <TakePart />
+    </div>
   </div>
 </Base>
 
@@ -306,7 +282,7 @@ const promises = [
     content: '';
     position: absolute;
     inset: 0;
-    background: color-mix(in srgb, var(--ocean-900) 76%, transparent);
+    background: color-mix(in srgb, var(--ocean-900) 66%, transparent);
   }
 
   .ab-over {
@@ -325,10 +301,6 @@ const promises = [
 
   .ab-hero .ab-over {
     min-height: min(44rem, 78svh);
-  }
-
-  .ab-close .ab-over {
-    min-height: min(32rem, 64svh);
   }
 
   .ab-over .ab-lead {
@@ -353,24 +325,6 @@ const promises = [
   .ab-over .cta:hover {
     background: var(--aqua-100);
     color: var(--ocean-900);
-  }
-
-  .ab-over .cta.secondary {
-    border-color: var(--white);
-    background: transparent;
-    color: var(--white);
-  }
-
-  .ab-over .cta.secondary:hover {
-    background: var(--white);
-    color: var(--ocean-900);
-  }
-
-  .ab-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    justify-content: center;
   }
 
   .ab-centre {
@@ -522,8 +476,8 @@ const promises = [
     .ab-photo :global(picture)::after {
       background: radial-gradient(
         ellipse at center,
-        color-mix(in srgb, var(--ocean-900) 76%, transparent) 40%,
-        color-mix(in srgb, var(--ocean-900) 46%, transparent)
+        color-mix(in srgb, var(--ocean-900) 68%, transparent) 30%,
+        color-mix(in srgb, var(--ocean-900) 22%, transparent)
       );
     }
 

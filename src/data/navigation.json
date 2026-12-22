@@ -1,10 +1,6 @@
 {
   "primary": [
     {
-      "label": "Home",
-      "href": "/"
-    },
-    {
       "label": "About",
       "href": "/about/",
       "items": [
@@ -20,7 +16,7 @@
     },
     {
       "label": "Magazines",
-      "href": "/#hc-mag"
+      "href": "/magazines/"
     },
     {
       "label": "Advertise & Sponsor",
@@ -64,7 +60,7 @@
         },
         {
           "label": "Our Magazines",
-          "href": "/#hc-mag"
+          "href": "/magazines/"
         }
       ]
     },
