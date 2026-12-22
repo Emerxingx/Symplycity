@@ -15,6 +15,7 @@ for (const width of WIDTHS)
   test(`footer geometry matches the header and Home at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const edges: Record<string, number[]> = {};
+    const colsBy: Record<string, number[]> = {};
     for (const [path, tone] of PAGES) {
       await page.goto(path);
       const m = await page.evaluate(() => {
@@ -28,12 +29,18 @@ for (const width of WIDTHS)
             r: r.right - parseFloat(cs.paddingRight),
           };
         };
+        const cols = [...document.querySelectorAll('.site-footer .grid > nav')].map((n) =>
+          Math.round(n.getBoundingClientRect().left),
+        );
+        const font = getComputedStyle(document.querySelector('.site-footer nav a')!).fontFamily;
         const bg = getComputedStyle(document.querySelector('.site-footer .main')!).backgroundColor;
         return {
           bar: box('.site-header .bar'),
           grid: box('.site-footer .grid'),
           legal: box('.site-footer .legal'),
           bg,
+          cols,
+          font,
           overflow: document.documentElement.scrollWidth - innerWidth,
         };
       });
@@ -51,8 +58,12 @@ for (const width of WIDTHS)
         `${path} legal edge`,
       ).toBeLessThanOrEqual(1);
       expect(m.bg === 'rgb(15, 52, 76)', `${path} theme ${tone}`).toBe(tone === 'navy');
+      expect(m.font, `${path} footer font`).toContain('Poppins');
+      colsBy[path] = m.cols;
       edges[path] = [m.grid!.l, m.grid!.r];
     }
+    for (const [p, c] of Object.entries(colsBy))
+      expect(c, `${p} column x coordinates vs Home`).toEqual(colsBy['/']);
     const home = edges['/']!;
     for (const [p, e] of Object.entries(edges)) {
       expect(Math.abs(e[0]! - home[0]!), `${p} vs Home left`).toBeLessThanOrEqual(1);
