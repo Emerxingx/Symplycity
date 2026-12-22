@@ -62,7 +62,9 @@ const SETTINGS = {
   contact: { email: 'info@emerxing.com' },
   booking: { calendly_url: 'https://calendly.com/emerxing' },
 };
-const table = (target) => leadRoutes([CITY, US], target, SETTINGS);
+// The generator derives localPages from the cities that have their own /<id>/advertise/ page; the fixture models Maple Meadows explicitly.
+const LOCAL_PAGES = ['maple-meadows'];
+const table = (target) => leadRoutes([CITY, US], target, SETTINGS, LOCAL_PAGES);
 /**
  * 981 and 98101 can't both come out of the generator (or pass gCities). This table adds seattle-core
  * by hand so the PHP longest-prefix fallback in lead_route() is still tested.
@@ -363,9 +365,26 @@ describe('lead.php', { skip }, () => {
   });
 });
 
+describe('lead.php when no city has its own advertise page (absent localPages)', { skip }, () => {
+  let h;
+  before(async () => (h = await startHandler(leadRoutes([CITY, US], 'production', SETTINGS), 100)));
+  after(() => h?.stop());
+
+  test('a validation error returns to the general /advertise/ form, never a city page that does not exist', async () => {
+    const r = await h.post(lead({ name: '', return: '/maple-meadows/advertise/' }));
+    assert.equal(r.status, 303);
+    assert.equal(r.headers.get('location'), '/advertise/?errors=name#lead-form');
+  });
+  test('a hidden return path pointing anywhere else is still ignored', async () => {
+    const r = await h.post(lead({ name: '', return: 'https://evil.example/advertise/' }));
+    assert.equal(r.headers.get('location'), '/advertise/?errors=name#lead-form');
+  });
+});
+
 describe('lead.php with an HQ-managed city (selling, no publisher yet)', { skip }, () => {
   let h;
-  const hqTable = () => leadRoutes([{ ...CITY, publisher: undefined }], 'production', SETTINGS);
+  const hqTable = () =>
+    leadRoutes([{ ...CITY, publisher: undefined }], 'production', SETTINGS, LOCAL_PAGES);
   before(async () => (h = await startHandler(hqTable(), 100)));
   after(() => h?.stop());
 
