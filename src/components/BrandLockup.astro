@@ -1,8 +1,8 @@
 ---
 // The corporate lockup (owner directive Dec 16): the approved seal, the name SymplyCity and the tagline.
 // One component for the masthead and the footer, so both carry the same treatment: the three Ys of the name
-// and the three initial Ys of the tagline in the brand red, every other letter black. It is for LIGHT grounds
-// only: black lettering never sits on a dark band (the footer has a light brand area for it). The seal is
+// and the three initial Ys of the tagline in the brand red, every other letter black. Black lettering
+// is for LIGHT grounds only: a navy ground (header, footer) sets --lockup-ink and shows the reverse seal. The seal is
 // the approved artwork, unmodified; its own ring lettering is decorative, so the image has no alt text and
 // the name beside it is the accessible name. The masthead link has no aria-label, so its name is the visible words (WCAG 2.5.3) plus a hidden ", home". Never place this where the name or tagline already shows.
 import mark from '../assets/brand/symplycity-under-one-roof.svg';
@@ -12,8 +12,8 @@ import TaglineText from './TaglineText.astro';
 import { site } from '../lib/site';
 
 interface Props {
-  /** 'header' is the compact masthead; 'footer' is a little larger. */
-  size?: 'header' | 'footer' | 'footer-compact';
+  /** 'header' is the compact masthead; 'footer' keeps the seal beside the name at every width. */
+  size?: 'header' | 'footer';
   /** Wrap in a link to the homepage (the masthead). */
   href?: string;
 }
@@ -91,31 +91,31 @@ const Tag = href ? 'a' : 'div';
     white-space: nowrap;
   }
 
-  /* The Home footer (HOME-FOOTER-1541): seal and name side by side at every width, the tagline wraps under the name instead of the seal dropping away. */
-  .is-footer-compact {
+  /* The footer (HOME-FOOTER-1541): seal and name side by side at every width, the tagline wraps under the name instead of the seal dropping away. */
+  .is-footer {
     flex-wrap: nowrap;
     gap: var(--space-2);
     max-width: 100%;
   }
 
-  .is-footer-compact .seal {
+  .is-footer .seal {
     width: 2.75rem;
     height: 2.75rem;
   }
 
-  .is-footer-compact .text {
+  .is-footer .text {
     min-width: 0;
     justify-items: start;
     text-align: start;
   }
 
-  .is-footer-compact .name {
+  .is-footer .name {
     font-size: min(1.625rem, 9vw);
   }
 
   /* HOME-FOOT-1051: the tagline stays on one line (its size follows the width, not the root size, so enlarged text cannot push it out). Under 24em
      the mark and name share the first row and the tagline takes a full row of its own under them, so it still fits at 320 px. */
-  .is-footer-compact .tag {
+  .is-footer .tag {
     font-size: min(0.8125rem, 3.4vw);
     white-space: normal;
     text-wrap: balance;
@@ -123,55 +123,18 @@ const Tag = href ? 'a' : 'div';
   }
 
   @media (width < 24em) {
-    .is-footer-compact {
+    .is-footer {
       flex-wrap: wrap;
       justify-content: center;
     }
 
-    .is-footer-compact .text {
+    .is-footer .text {
       display: contents;
     }
 
-    .is-footer-compact .tag {
+    .is-footer .tag {
       flex-basis: 100%;
       text-align: center;
-    }
-  }
-
-  .is-footer .seal {
-    width: 4rem;
-    height: 4rem;
-  }
-
-  .is-footer .name {
-    font-size: min(2rem, 12vw);
-  }
-
-  .is-footer .tag {
-    font-size: 0.9375rem;
-
-    /* Wraps when text is enlarged, so the footer lockup never pushes the page sideways (SC-BRAND-41-H-R2). */
-    white-space: normal;
-  }
-
-  /* Phones: the footer tagline may wrap so the page never scrolls sideways (the masthead one stays on a single line). */
-  @media (width <= 30em) {
-    .is-footer .seal {
-      width: 3rem;
-      height: 3rem;
-    }
-
-    .is-footer .name {
-      font-size: min(1.5rem, 12vw);
-    }
-
-    .is-footer .tag {
-      font-size: 0.8125rem;
-      white-space: normal;
-    }
-
-    .is-footer .text {
-      min-width: 0;
     }
   }
 </style>
