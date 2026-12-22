@@ -7,11 +7,25 @@ const x = (page: Page) =>
     .first()
     .evaluate((li) => li.getBoundingClientRect().x);
 
-/** Distance the first card moves in ms (left is negative). */
+/** Distance since `from` (left is negative). The row is an endless loop: when it wraps, the first card jumps one whole set. */
+async function moved(page: Page, from: number) {
+  const now = await x(page);
+  const loop = await page.locator('[data-rail-track]').evaluate((track) => {
+    const first = track.querySelector('li:not([data-clone])');
+    const clone = track.querySelector('li:not([data-clone]) ~ li[data-clone]');
+    return first && clone
+      ? Math.abs(clone.getBoundingClientRect().x - first.getBoundingClientRect().x)
+      : 0;
+  });
+  const d = now - from;
+  return loop ? d - loop * Math.round(d / loop) : d;
+}
+
+/** Distance the row moves by itself in ms. */
 async function drift(page: Page, ms = 1200) {
   const from = await x(page);
   await page.waitForTimeout(ms);
-  return (await x(page)) - from;
+  return moved(page, from);
 }
 
 async function open(page: Page) {
@@ -57,12 +71,11 @@ for (const [name, width, height, touch] of [
       };
       const a = await x(page);
       await swipe(width - 60, width - 220);
-      const b = await x(page);
-      expect(b - a).toBeLessThan(-120);
+      expect(await moved(page, a)).toBeLessThan(-120);
       await page.waitForTimeout(1200);
       const c = await x(page);
       await swipe(60, 220);
-      expect((await x(page)) - c).toBeGreaterThan(100);
+      expect(await moved(page, c)).toBeGreaterThan(100);
       await page.waitForTimeout(1200);
       expect(await drift(page)).toBeLessThan(-5);
       expect(page.url()).toMatch(/\/$/);
