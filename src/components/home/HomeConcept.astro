@@ -122,6 +122,11 @@ const arrow = ' →';
         )}
       </div>
     </div>
+    {hero.video && (
+      <button type="button" class="hv-play" data-hero-play hidden>
+        Play video
+      </button>
+    )}
   </section>
 
   {order[variant].map((key) => (

@@ -18,7 +18,7 @@
     },
     {
       "type": "rich-text",
-      "body": "- The site works with a keyboard alone, and every page has a \"Skip to content\" link.\n- Text and buttons meet the WCAG contrast ratios in the site's colours, and the site works with Windows high-contrast mode (forced colours).\n- Pages reflow to a single column on narrow screens and when you zoom to 400%, without sideways scrolling.\n- If your device is set to reduce motion, nothing on the site moves. Otherwise you can pause the scrolling banner.\n- Every image that carries information has a text description, and every page has one main heading."
+      "body": "- The site works with a keyboard alone, and every page has a \"Skip to content\" link.\n- Text and buttons meet the WCAG contrast ratios in the site's colours, and the site works with Windows high-contrast mode (forced colours).\n- Pages reflow to a single column on narrow screens and when you zoom to 400%, without sideways scrolling.\n- If your device is set to reduce motion, nothing on the site moves by itself: the homepage video waits until you press Play video. Otherwise you can pause everything that moves with Pause motion in the menu.\n- Every image that carries information has a text description, and every page has one main heading."
     },
     {
       "type": "section-heading",

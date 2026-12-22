@@ -195,6 +195,53 @@
   text-wrap: balance;
 }
 
+/* Shown by hero-video.js only when the browser or the device's settings hold the video back (Reduce Motion, Low Power Mode, auto-play off, data saver). */
+.hv-play {
+  position: relative;
+  place-self: end center;
+  display: inline-flex;
+  gap: 0.6em;
+  align-items: center;
+  min-height: var(--target-min);
+  margin: var(--space-5) var(--page-margin);
+  padding-inline: var(--space-5);
+  border: 1px solid var(--white);
+  border-radius: 99rem;
+  background: color-mix(in srgb, var(--ocean-900) 80%, transparent);
+  color: var(--white);
+  font-family: var(--font-ui);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hv-play[hidden] {
+  display: none;
+}
+
+.hv-play::before {
+  content: '';
+  width: 0.7em;
+  height: 0.8em;
+  background: currentcolor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.hv-play.is-pause::before {
+  clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.hv-play:hover {
+  background: var(--white);
+  color: var(--ocean-900);
+}
+
+@media (width >= 48em) {
+  .hv-play {
+    justify-self: end;
+  }
+}
+
 /* Split (A): image above the text on small screens, beside it on desktop. */
 .hc-hero-split {
   display: grid;
