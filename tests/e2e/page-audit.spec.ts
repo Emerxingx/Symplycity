@@ -4,7 +4,7 @@
 // fail today, and it turns red the day the gap is fixed, so whoever fixes it removes the marker.
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import releaseScope from '../../security/release-scope.json';
+import releaseScope from '../../security/release-scope.json' with { type: 'json' };
 import { expected } from './expected';
 import { allowedOrigins, urls, visit, type PageRow } from './support';
 

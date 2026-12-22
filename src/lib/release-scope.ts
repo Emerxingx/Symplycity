@@ -2,7 +2,7 @@
 // They are never advertised: the sitemap leaves them out, and the live smoke check
 // (scripts/smoke-live.mjs) fails if one appears there and expects each to answer a branded 404.
 // A full release defers nothing, so every path stays in.
-import releaseScope from '../../security/release-scope.json';
+import releaseScope from '../../security/release-scope.json' with { type: 'json' };
 
 export const deferredPaths: ReadonlySet<string> = new Set(releaseScope.deferred ?? []);
 
