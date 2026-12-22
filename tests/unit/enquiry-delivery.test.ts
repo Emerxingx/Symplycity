@@ -17,9 +17,9 @@ describe('delivery states are distinguished', () => {
     expect(php).toContain("'Message-ID' => '<' . $id . '@enquiry.symplycity.com>'");
     expect(php).toContain("'Reference: ' . $id");
   });
-  it('the saved page says the team has not been emailed and offers the address', () => {
+  it('the saved page says the email to the team did not go out and offers the address', () => {
     const page = readFileSync('src/pages/enquiry/saved/index.astro', 'utf8');
-    expect(page).toContain('has not gone out yet');
+    expect(page).toContain('did not go out');
     expect(page).toContain('site.contact.email');
   });
 });
