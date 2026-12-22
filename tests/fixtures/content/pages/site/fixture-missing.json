@@ -1,0 +1,44 @@
+{
+  "title": "Fixture missing",
+  "city": "site",
+  "status": "published",
+  "seo": {
+    "title": "Fixture missing | SymplyCity.com",
+    "description": "Fixture page with every optional image and field left out, for layout tests."
+  },
+  "blocks": [
+    {
+      "type": "hero",
+      "heading": "Fixture page with optional parts absent"
+    },
+    {
+      "type": "section-heading",
+      "heading": "A section with no intro"
+    },
+    {
+      "type": "card-grid",
+      "cards": [
+        {
+          "title": "Card without image",
+          "text": "Fixture text for a card that has no image and no link."
+        },
+        {
+          "title": "Second card",
+          "text": "More fixture text."
+        }
+      ]
+    },
+    {
+      "type": "cta-band",
+      "heading": "A band with one button",
+      "text": "Fixture text for a call-to-action band without a second button.",
+      "cta": {
+        "label": "Fixture action",
+        "target": {
+          "kind": "internal",
+          "path": "/maple-meadows/"
+        }
+      }
+    }
+  ]
+}
