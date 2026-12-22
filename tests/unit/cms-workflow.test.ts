@@ -179,6 +179,16 @@ describe('cms-sync.sh on fixtures', { timeout: 90_000 }, () => {
     expect(p.stderr).toContain('incomplete');
     expect(readFileSync(join(partial.remote, 'index.html'), 'utf8')).toBe('new index.html');
   });
+  it('restore refuses a backup whose file contents were altered after it was saved', () => {
+    const r = rig({ 'index.html': 'old', 'config.yml': 'old', '.htaccess': 'old' });
+    r.run(['backup', STAMP]);
+    writeFileSync(join(r.remote, '.backups', STAMP, 'index.html'), 'tampered');
+    r.run(['upload']);
+    const x = r.run(['restore', STAMP]);
+    expect(x.status).not.toBe(0);
+    expect(x.stderr).toContain('checksums differ');
+    expect(readFileSync(join(r.remote, 'index.html'), 'utf8')).toBe('new index.html');
+  });
   it('rejects a backup name that is not a stamp, and a missing password', () => {
     const r = rig();
     expect(r.run(['restore', '../..']).status).not.toBe(0);

@@ -21,6 +21,7 @@ case "${1:-}" in
     # A failed read stops the job (fail-exit true): never upload without a backup we could read.
     $LFTP_BIN -c "$SAFE; $OPEN; mirror --parallel=2 --no-perms $EXCL ./ cms-backup/$stamp/"
     count="$(find "cms-backup/$stamp" -type f | wc -l | tr -d ' ')"
+    ( cd "cms-backup/$stamp" && find . -type f ! -name MANIFEST.txt ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS )
     printf 'files=%s\nstamp=%s\n' "$count" "$stamp" > "cms-backup/$stamp/MANIFEST.txt"
     printf 'Require all denied\n' > cms-backup/.htaccess
     $LFTP_BIN -c "$SAFE; $OPEN; mkdir -p .backups; mirror --reverse --parallel=2 --no-perms cms-backup/ .backups/"
@@ -28,6 +29,10 @@ case "${1:-}" in
     rm -rf cms-backup-check && mkdir cms-backup-check
     $LFTP_BIN -c "$SAFE; $OPEN; mirror --no-perms .backups/$stamp/ cms-backup-check/"
     cmp -s "cms-backup/$stamp/MANIFEST.txt" cms-backup-check/MANIFEST.txt || { echo "backup read-back failed" >&2; exit 1; }
+    # The files themselves, not just the manifest: every saved file must come back byte for byte.
+    [ "$count" = 0 ] || ( cd cms-backup-check && sha256sum -c --quiet SHA256SUMS ) || { echo "backup read-back: file contents differ" >&2; exit 1; }
+    back="$(find cms-backup-check -type f ! -name MANIFEST.txt ! -name SHA256SUMS | wc -l | tr -d ' ')"
+    [ "$back" = "$count" ] || { echo "backup read-back: $back file(s) returned, $count saved" >&2; exit 1; }
     echo "BACKUP_FILES=$count" >> "${GITHUB_ENV:-/dev/null}"
     echo "Backup saved as .backups/$stamp with $count file(s)$([ "$count" = 0 ] && echo ' (first deploy: the site folder was empty)')"
     ;;
@@ -42,11 +47,12 @@ case "${1:-}" in
     $LFTP_BIN -c "$SAFE; $OPEN; mirror --parallel=4 --no-perms .backups/$name/ restore-staging/"
     test -f restore-staging/MANIFEST.txt || { echo "no such backup: .backups/$name" >&2; exit 1; }
     want="$(sed -n 's/^files=//p' restore-staging/MANIFEST.txt)"
-    have="$(find restore-staging -type f ! -name MANIFEST.txt | wc -l | tr -d ' ')"
+    have="$(find restore-staging -type f ! -name MANIFEST.txt ! -name SHA256SUMS | wc -l | tr -d ' ')"
     [ "$want" = "$have" ] || { echo "backup is incomplete: manifest says $want file(s), found $have" >&2; exit 1; }
     [ "$want" != 0 ] || { echo "nothing to restore: this backup was taken before any admin existed" >&2; exit 1; }
     for f in index.html config.yml .htaccess; do test -f "restore-staging/$f" || { echo "backup has no $f, refusing to restore" >&2; exit 1; }; done
-    rm -f restore-staging/MANIFEST.txt
+    ( cd restore-staging && sha256sum -c --quiet SHA256SUMS ) || { echo "backup is corrupt: checksums differ" >&2; exit 1; }
+    rm -f restore-staging/MANIFEST.txt restore-staging/SHA256SUMS
     $LFTP_BIN -c "$SAFE; $OPEN; mirror --reverse --parallel=4 --no-perms restore-staging/ ./"
     ;;
   *) echo "usage: cms-sync.sh backup <stamp> | upload | restore <name>" >&2; exit 2 ;;
