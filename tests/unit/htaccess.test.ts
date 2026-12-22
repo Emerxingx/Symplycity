@@ -1,6 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildHtaccess, COMPRESSIBLE_TYPES, CSP, SECURITY_HEADERS } from '../../src/lib/htaccess';
+import {
+  buildHtaccess,
+  COMPRESSIBLE_TYPES,
+  CSP,
+  NOT_FOUND_HANDLER,
+  notFoundHandlerPhp,
+  notFoundRules,
+  SECURITY_HEADERS,
+} from '../../src/lib/htaccess';
 import expected from '../../security/expected-headers.json';
 
 const AUTH = '/home/u/.htpasswds/public_html/staging.symplycity.com/passwd';
@@ -143,6 +151,86 @@ describe('/nominate/ (R1)', () => {
       expect(text.indexOf(rule)).toBeGreaterThan(text.indexOf('[R=301,L]'));
     });
   }
+});
+
+// SC-LIVE-92: GoDaddy answered missing URLs with a bare "404 Not Found" although ErrorDocument named
+// /404.html, so missing page routes are rewritten to a handler that sends the page with a real 404.
+describe('branded 404 for missing page routes', () => {
+  const rules = notFoundRules();
+  const cond = (pattern: RegExp) => {
+    const line = rules.find((l) => pattern.test(l));
+    expect(line, String(pattern)).toBeDefined();
+    return line!;
+  };
+  // The two REQUEST_URI conditions, evaluated the way Apache does (simple PCRE, same in JS).
+  const excluded = new RegExp(cond(/REQUEST_URI} !\^/).split(' !')[1]!);
+  const pageLike = new RegExp(cond(/REQUEST_URI} \^/).split(' ')[2]!);
+  const routedWhenMissing = (uri: string) => !excluded.test(uri) && pageLike.test(uri);
+
+  for (const [name, text] of Object.entries({ staging, production })) {
+    it(`${name}: rewrites missing page routes to the handler, keeping ErrorDocument`, () => {
+      expect(text).toContain(rules.join('\n'));
+      expect(text).toContain(`RewriteRule ^ /${NOT_FOUND_HANDLER} [L]`);
+      expect(text).toContain('ErrorDocument 404 /404.html');
+    });
+    it(`${name}: refuses dotfiles first and keeps the plain 404 for other index-less folders`, () => {
+      const handler = text.indexOf(rules[0]!);
+      expect(text.indexOf('RewriteRule (^|/)\\. - [R=404,L]')).toBeLessThan(handler);
+      expect(text.indexOf('^\\.well-known/ - [L]')).toBeLessThan(handler);
+      expect(text.indexOf('[R=301,L]')).toBeLessThan(handler);
+      const dirRule = 'RewriteCond %{REQUEST_FILENAME} -d\n';
+      expect(text.indexOf(dirRule)).toBeGreaterThan(handler);
+    });
+  }
+
+  it('acts on the original request only, so neither ErrorDocument nor the handler can loop', () => {
+    expect(rules[0]).toBe('RewriteCond %{ENV:REDIRECT_STATUS} ^$');
+    expect(rules).toContain('RewriteCond %{REQUEST_FILENAME} !-f'); // the handler is a real file
+    expect(rules.at(-1)).toMatch(/\[L\]$/);
+    expect(rules.join('\n')).not.toMatch(/\bR=/); // internal rewrite: no redirect, the URL stays
+  });
+
+  it('never serves an existing file or a folder with its index.html', () => {
+    expect(rules).toContain('RewriteCond %{REQUEST_FILENAME} !-f');
+    expect(rules).toContain('RewriteCond %{REQUEST_FILENAME}/index.html !-f');
+  });
+
+  it.each([
+    '/zz-missing/',
+    '/zz-missing',
+    '/faq/',
+    '/albion-life/2026-11/',
+    '/maple-meadows/no-such-story/',
+    '/old-page.html',
+    '/a/b/c',
+  ])('routes the missing page %s to the branded 404', (uri) => {
+    expect(routedWhenMissing(uri)).toBe(true);
+  });
+
+  it.each([
+    '/api/zz-missing.php',
+    '/api/',
+    '/api',
+    '/cgi-bin/x',
+    '/_astro/zz-missing.js',
+    '/_astro/',
+    '/images/zz-missing.png',
+    '/fonts/zz.woff2',
+    '/favicon.ico',
+    '/zz-missing.json',
+  ])('leaves %s (api, assets, files) to the plain 404', (uri) => {
+    expect(routedWhenMissing(uri)).toBe(false);
+  });
+
+  it('the handler sends a real 404 with the built page and reads no request input', () => {
+    const php = notFoundHandlerPhp();
+    expect(php.startsWith('<?php\n')).toBe(true);
+    expect(php).toContain('http_response_code(404);');
+    expect(php).toContain("$page = __DIR__ . '/404.html';");
+    expect(php).toContain('readfile($page);');
+    expect(php).toContain("header_remove('X-Powered-By');");
+    expect(php).not.toMatch(/\$_(GET|POST|REQUEST|COOKIE|SERVER|FILES)|include|require|eval/);
+  });
 });
 
 describe('production', () => {

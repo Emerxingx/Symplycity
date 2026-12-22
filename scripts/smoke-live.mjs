@@ -2,6 +2,7 @@
 // Runs after every production upload (deploy.yml) and on a schedule (uptime.yml). Read-only: GET and
 // HEAD requests to the public site, no credentials. Complements the S6 probes (security:probe).
 //   node scripts/smoke-live.mjs [--origin https://www.symplycity.com] [--sha <commit>] [--urls file]
+//                               [--release security/release-scope.json]
 // Exit 0 pass, 1 a check failed, 2 the script itself failed.
 import { existsSync, readFileSync } from 'node:fs';
 import { connect } from 'node:tls';
@@ -10,6 +11,31 @@ import { fileURLToPath } from 'node:url';
 
 const TIMEOUT_MS = 15000;
 const APACHE_DEFAULT_404 = /The requested URL was not found on this server|<address>Apache/i;
+
+/** The site's own 404 page: an HTML document, not Apache's default or a bare "404 Not Found". */
+export const isBranded404 = (html) => /<html/i.test(html) && !APACHE_DEFAULT_404.test(html);
+
+/**
+ * Reads security/release-scope.json (SC-LIVE-92). 'limited': the listed deferred page routes are not
+ * built yet, are left out of the sitemap and must answer 404. 'full': nothing is deferred. Throws
+ * on anything else, so a broken manifest stops the check (exit 2) instead of silently changing
+ * what is expected.
+ */
+export function loadReleaseScope(text) {
+  const raw = JSON.parse(text);
+  const deferred = raw.deferred ?? [];
+  if (!['limited', 'full'].includes(raw.scope))
+    throw new Error(`release scope must be "limited" or "full" (got ${JSON.stringify(raw.scope)})`);
+  if (!Array.isArray(deferred) || !deferred.every((p) => /^\/([a-z0-9-]+\/)+$/.test(p)))
+    throw new Error('release scope: deferred must be page paths like /faq/');
+  if (new Set(deferred).size !== deferred.length)
+    throw new Error('release scope: a deferred path is listed twice');
+  if (raw.scope === 'full' && deferred.length)
+    throw new Error('release scope "full" cannot defer pages');
+  if (raw.scope === 'limited' && !deferred.length)
+    throw new Error('release scope "limited" must list its deferred pages');
+  return { scope: raw.scope, deferred };
+}
 
 /** Reads tests/fixtures/urls.json in any of its likely shapes; keeps the production entries. */
 export function loadUrlList(text) {
@@ -66,6 +92,9 @@ const canonicalOf = (html) => {
  * @param {typeof fetch} [o.fetchImpl]
  * @param {typeof certInfo} [o.certImpl]
  * @param {boolean} [o.leadHandler] check /api/lead.php (L10; --no-lead skips it)
+ * @param {string[]} [o.deferred] page routes the limited release has not shipped (security/release-scope.json):
+ *   each must answer 404 with the branded page and must not be in the sitemap (every sitemap URL
+ *   must answer 200). Empty = full release.
  * @returns {Promise<{id: string, ok: boolean, detail: string}[]>}
  */
 export async function smokeLive({
@@ -73,6 +102,7 @@ export async function smokeLive({
   apex,
   sha,
   urls = [],
+  deferred = [],
   expected,
   minCertDays = 14,
   fetchImpl = fetch,
@@ -211,7 +241,26 @@ export async function smokeLive({
     const prev = pages.get(u.path);
     pages.set(u.path, { ...u, inSitemap: prev?.inSitemap ?? false });
   }
+  // L12 a limited release never advertises its deferred pages: one in the sitemap fails here, and
+  // is still held to 200 by L7 (no sitemap URL is exempt). Their 404s are checked further down. A
+  // urls.json row that claims a deferred page as live contradicts the manifest and fails.
+  const deferredSet = new Set(deferred);
+  for (const l of locs) {
+    const path = new URL(l).pathname;
+    if (deferredSet.has(path))
+      check(
+        `L12 sitemap lists deferred ${path}`,
+        false,
+        'deferred pages must not be in the sitemap',
+      );
+  }
+  for (const u of urls) {
+    if (!deferredSet.has(u.path) || u.status === 404) continue;
+    check(`L12 release scope ${u.path}`, false, `urls.json wants ${u.status}; deferred`);
+  }
   for (const [path, want] of pages) {
+    // A deferred urls.json 404 row outside the sitemap: the L12 404 checks below cover it.
+    if (deferredSet.has(path) && !want.inSitemap) continue;
     const r = await get(at(path));
     const html = r.status === 200 ? await r.text() : '';
     check(`L7 ${path}`, r.status === want.status, `-> ${r.status} (want ${want.status})`);
@@ -231,11 +280,28 @@ export async function smokeLive({
   const nf = await get(at(`/zz-smoke-${Math.random().toString(36).slice(2, 8)}/`));
   const nfHtml = await nf.text();
   check('L8 404 status', nf.status === 404, `-> ${nf.status}`);
-  check(
-    'L8 404 page',
-    /<html/i.test(nfHtml) && !APACHE_DEFAULT_404.test(nfHtml),
-    APACHE_DEFAULT_404.test(nfHtml) ? "Apache's default page" : 'site 404 page',
-  );
+  const describe404 = (html) =>
+    isBranded404(html)
+      ? 'site 404 page'
+      : APACHE_DEFAULT_404.test(html)
+        ? "Apache's default page"
+        : `not the site page (${html.length} bytes: ${JSON.stringify(html.slice(0, 40))})`;
+  check('L8 404 page', isBranded404(nfHtml), describe404(nfHtml));
+  // A missing asset and a missing script keep a plain 404 (never a 200, never a redirect).
+  for (const path of ['/_astro/zz-smoke-missing.js', '/api/zz-smoke-missing.php']) {
+    const r = await get(at(path));
+    check(`L8 404 ${path}`, r.status === 404, `-> ${r.status}`);
+  }
+
+  // L12 deferred pages of a limited release: a true 404 with the branded page, never a 200
+  for (const path of deferredSet) {
+    const r = await get(at(path));
+    const html = await r.text();
+    const live = r.status === 200 ? ' (live: remove it from security/release-scope.json)' : '';
+    check(`L12 deferred ${path}`, r.status === 404, `-> ${r.status} (want 404)${live}`);
+    if (r.status !== 404) continue;
+    check(`L12 deferred ${path} page`, isBranded404(html), describe404(html));
+  }
 
   // L10 the lead handler (D20): POST only, and a honeypot submission is dropped with a 303 to thanks
   if (leadHandler) {
@@ -289,6 +355,7 @@ async function main() {
       apex: { type: 'string' },
       sha: { type: 'string' },
       urls: { type: 'string', default: 'tests/fixtures/urls.json' },
+      release: { type: 'string', default: 'security/release-scope.json' },
       'min-cert-days': { type: 'string', default: '14' },
       'no-lead': { type: 'boolean', default: false },
     },
@@ -297,11 +364,17 @@ async function main() {
   let urls = [];
   if (existsSync(opt.urls)) urls = loadUrlList(readFileSync(opt.urls, 'utf8'));
   else console.log(`note: ${opt.urls} not found; checking the sitemap URLs only`);
+  // No manifest (an older commit, e.g. a rollback) means a full release: every sitemap URL is 200.
+  let release = { scope: 'full', deferred: [] };
+  if (existsSync(opt.release)) release = loadReleaseScope(readFileSync(opt.release, 'utf8'));
+  else console.log(`note: ${opt.release} not found; expecting a full release`);
+  console.log(`release scope: ${release.scope} (${release.deferred.length} deferred pages)`);
   const results = await smokeLive({
     origin: opt.origin,
     apex: opt.apex,
     sha: opt.sha,
     urls,
+    deferred: release.deferred,
     expected,
     minCertDays: Number(opt['min-cert-days']),
     leadHandler: !opt['no-lead'],

@@ -4,7 +4,7 @@
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { buildHtaccess } from '../src/lib/htaccess.ts';
+import { buildHtaccess, NOT_FOUND_HANDLER, notFoundHandlerPhp } from '../src/lib/htaccess.ts';
 import { deployTarget } from '../src/lib/deploy-target.ts';
 
 const { values: opt } = parseArgs({
@@ -23,6 +23,12 @@ if (!existsSync(join(opt.dist, 'index.html'))) {
   console.error(`${opt.dist}/index.html not found: build first`);
   process.exit(1);
 }
+// The 404 handler serves dist/404.html; without it every missing page would answer plain text.
+if (!existsSync(join(opt.dist, '404.html'))) {
+  console.error(`${opt.dist}/404.html not found: the branded 404 page must be built`);
+  process.exit(1);
+}
 const text = buildHtaccess({ target, authUserFile: opt['auth-user-file'] });
 writeFileSync(join(opt.dist, '.htaccess'), text);
-console.log(`wrote ${opt.dist}/.htaccess for ${target}`);
+writeFileSync(join(opt.dist, NOT_FOUND_HANDLER), notFoundHandlerPhp());
+console.log(`wrote ${opt.dist}/.htaccess and ${opt.dist}/${NOT_FOUND_HANDLER} for ${target}`);
