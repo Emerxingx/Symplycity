@@ -59,3 +59,39 @@ for (const [name, event, act] of [
     await act(page);
     await expect(hero).toHaveClass(/is-playing/);
   });
+
+// Owner, Dec 22, 2026: the video never played on a MacBook with Reduce Motion on, and nothing said why. It can now always be started.
+test('with reduced motion the video waits, and Play video starts and pauses it', async ({
+  page,
+}) => {
+  await refuseUntil(page, 'click', 'NotAllowedError');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const hero = page.locator('[data-hero-video]');
+  const button = page.locator('[data-hero-play]');
+  await expect(button).toBeVisible();
+  await expect(button).toHaveText('Play video');
+  await expect(hero).not.toHaveClass(/is-playing/);
+  await page.locator('.hc-hero-lede').click(); // only the button itself starts it
+  await expect(hero).not.toHaveClass(/is-playing/);
+  await button.click();
+  await expect(hero).toHaveClass(/is-playing/);
+  await expect(button).toHaveText('Pause video');
+  await expect(button).toBeFocused();
+  await button.click();
+  await expect(hero).not.toHaveClass(/is-playing/);
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(hero).not.toHaveClass(/is-playing/);
+});
+
+test('a refused autoplay offers Play video; a video that plays by itself does not', async ({
+  page,
+}) => {
+  await refuseUntil(page, 'click', 'NotAllowedError');
+  await page.goto('/');
+  const button = page.locator('[data-hero-play]');
+  await expect(button).toBeVisible();
+  await page.locator('.hc-hero-lede').click();
+  await expect(page.locator('[data-hero-video]')).toHaveClass(/is-playing/);
+  await expect(button).toBeHidden();
+});
