@@ -180,6 +180,11 @@ export const NOINDEX_PAGES = {
     title: `Thanks for Your Enquiry | ${site.brandName}`,
     description: 'Your enquiry about advertising in SymplyCity reached our team.',
   },
+  contactThanks: {
+    path: '/contact/thanks/',
+    title: `Thanks for Your Message | ${site.brandName}`,
+    description: 'Your message to SymplyCity reached our team.',
+  },
   enquirySaved: {
     path: '/enquiry/saved/',
     title: `Message Saved | ${site.brandName}`,

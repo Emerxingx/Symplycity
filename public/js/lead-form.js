@@ -11,7 +11,7 @@
   set('t', String(Date.now()));
   for (const k of ['source', 'medium', 'campaign', 'content'])
     set(`utm_${k}`, (q.get(`utm_${k}`) ?? '').slice(0, 100));
-  const KEEP = ['name', 'business', 'email', 'phone', 'postal', 'city', 'message'];
+  const KEEP = ['name', 'business', 'topic', 'email', 'phone', 'postal', 'city', 'message'];
   form.addEventListener('submit', () => {
     try {
       sessionStorage.setItem(

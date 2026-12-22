@@ -365,6 +365,55 @@ describe('lead.php', { skip }, () => {
   });
 });
 
+describe('lead.php with the general Contact form (form=contact)', { skip }, () => {
+  let h;
+  before(async () => (h = await startHandler(table('production'), 100)));
+  after(() => h?.stop());
+  const contact = (extra = {}) => {
+    const rest = lead({ form: 'contact', topic: 'story', return: '/contact/' });
+    delete rest.business;
+    return { ...rest, ...extra };
+  };
+
+  test('a message is stored and mailed to head office with its subject, and no business is asked for', async () => {
+    const r = await h.post(contact({ message: 'Hello from a reader' }));
+    assert.equal(r.status, 303);
+    assert.equal(r.headers.get('location'), '/contact/thanks/');
+    const m = h.mails().at(-1);
+    assert.equal(m.to, 'info@emerxing.com');
+    assert.equal(m.headers['Reply-To'], 'qa@example.com');
+    assert.match(m.subject, /New contact message: A local story, from QA Test/);
+    assert.match(m.text, /About: {13}A local story/);
+    assert.match(m.text, /Hello from a reader/);
+    assert.doesNotMatch(m.text + m.html + m.subject, /advertis|Business:/i);
+    const rec = h.leads().at(-1);
+    assert.equal(rec.form, 'contact');
+    assert.equal(rec.topic, 'story');
+    assert.ok(!('business' in rec));
+  });
+  test('a city outside the list is not a new market', async () => {
+    await h.post(contact({ city: 'other', postal: '10001' }));
+    assert.doesNotMatch(h.mails().at(-1).subject, /new market/);
+    assert.deepEqual(h.leads().at(-1).tags, []);
+  });
+  test('errors go back to the Contact page, whatever `return` says; the message and subject are required', async () => {
+    const before = h.mails().length;
+    let r = await h.post(contact({ message: ' ', topic: '', return: 'https://evil.example/' }));
+    assert.equal(r.headers.get('location'), '/contact/?errors=message,topic#lead-form');
+    r = await h.post(contact({ topic: 'x' }));
+    assert.equal(r.headers.get('location'), '/contact/?errors=topic-format#lead-form');
+    assert.equal(h.mails().length, before);
+  });
+  test('the honeypot is dropped silently; the advertiser form still needs a business', async () => {
+    const before = h.mails().length;
+    let r = await h.post(contact({ company_website: 'x' }));
+    assert.equal(r.headers.get('location'), '/contact/thanks/');
+    r = await h.post(contact({ form: '' }));
+    assert.match(r.headers.get('location'), /\/advertise\/\?errors=business#lead-form$/);
+    assert.equal(h.mails().length, before);
+  });
+});
+
 describe('lead.php when no city has its own advertise page (absent localPages)', { skip }, () => {
   let h;
   before(async () => (h = await startHandler(leadRoutes([CITY, US], 'production', SETTINGS), 100)));

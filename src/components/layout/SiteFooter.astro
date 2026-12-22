@@ -27,7 +27,7 @@ const onCityPage = path.startsWith('/maple-meadows/');
 // The homepage and its concepts have their own nominate, advertise and publisher sections.
 const showCtaPair =
   !/^\/(design-concepts\/[a-d]\/)?$/.test(path) &&
-  !/^\/(([a-z0-9-]+\/)?(book|advertise|advertise\/thanks)|about|privacy|terms|read|media-credits|portal-preview(\/[a-z-]+)?)\/$/.test(
+  !/^\/(([a-z0-9-]+\/)?(book|advertise|advertise\/thanks)|about|contact|contact\/thanks|privacy|terms|read|media-credits|portal-preview(\/[a-z-]+)?)\/$/.test(
     path,
   );
 // Book a call follows the page's city, like the header (D22).
@@ -41,18 +41,9 @@ const cityId = path.startsWith('/maple-meadows/') ? 'maple-meadows' : undefined;
 const corporate = corporateAccounts();
 const local = cityId ? cityAccounts(cityId) : [];
 const year = now().getUTCFullYear();
-// One footer on every page (owner, Dec 22, 2026): the homepage's navy footer, with brand, contact and social first, then three link groups, then the
+// One footer on every page (owner, Dec 22, 2026): navy, with brand, contact and social first, then the four link groups of the navigation data, then the
 // legal strip. A city page adds only its own independence note and, once verified, its own accounts.
-// "Get involved" = the business actions plus Contact Us and Submit a story, in that order; the labels and links still come from the navigation data.
-const colBy = (h: string) => FOOTER_COLUMNS.find((c) => c.heading === h);
-const columns = [
-  colBy('Explore'),
-  {
-    heading: 'Get involved',
-    items: [...(colBy('For businesses')?.items ?? []), ...(colBy('Connect')?.items ?? [])],
-  },
-  colBy('About'),
-].filter((c): c is NonNullable<typeof c> => Boolean(c));
+const columns = FOOTER_COLUMNS;
 // The name of the publisher appears once in the footer: the address block keeps only the place.
 const place = site.contact.mailingAddress
   .map((l) => l.replace(/^EmerXing Media\.?\s*/, ''))
@@ -149,6 +140,11 @@ const place = site.contact.mailingAddress
 </footer>
 
 <style>
+  /* The page ends in navy: behind Safari's floating toolbar and on overscroll there is no pale strip under the footer. The body keeps the page's own ground. */
+  :global(html) {
+    background: var(--ocean-900);
+  }
+
   .site-footer {
     --brand-y: var(--accent-on-light);
   }
@@ -231,7 +227,7 @@ const place = site.contact.mailingAddress
     padding-inline: var(--page-margin);
   }
 
-  /* Four balanced columns from 64em, brand over three columns on tablets, fluid groups on phones and with enlarged text. */
+  /* Brand and four groups in one row from 64em, brand over the four groups on tablets, two by two on phones. */
   .grid {
     grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
     gap: var(--space-6) var(--gutter);
@@ -288,6 +284,10 @@ const place = site.contact.mailingAddress
     text-underline-offset: 0.2em;
   }
 
+  .main .reach :global(.follow h3) {
+    font-size: 1rem;
+  }
+
   /* The social icons take the light teal of the signature y (not link white), still 44 px targets. */
   .main .grid .reach :global(.follow a) {
     color: var(--accent-on-navy);
@@ -317,43 +317,23 @@ const place = site.contact.mailingAddress
     margin: 0;
   }
 
-  /* Phones (HOME-0910-MOBILE): the brand is one centred linked unit with city, email and Follow us under it; Explore and Get involved take a track
-     each; About spans both with its own two-column list when the room allows, one column on very narrow or enlarged screens. Labels stay left-aligned
-     inside their columns, and the margins stay 16 px each side. */
+  /* Phones (owner, Dec 22, 2026): everything starts on one left edge, and the four groups sit two by two on equal tracks: Explore beside For businesses,
+     About beside Connect. Very narrow or enlarged screens get one column. */
   @media (width < 48em) {
-    .brand,
-    .reach {
-      justify-items: center;
-      text-align: center;
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
     }
+  }
 
-    .reach :global(.follow) {
-      justify-content: center;
-    }
-
-    .grid nav:last-child {
-      grid-column: 1 / -1;
-    }
-
-    .grid nav:last-child ul {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
-      gap: var(--space-1) var(--gutter);
-      align-items: center;
-    }
-
-    .grid nav:last-child li + li {
-      margin-top: 0;
-    }
-
-    .legal {
-      text-align: center;
+  @media (22.5em <= width < 48em) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   @media (48em <= width < 64em) {
     .grid {
-      grid-template-columns: repeat(3, minmax(0, max-content));
+      grid-template-columns: repeat(4, minmax(0, max-content));
       justify-content: space-between;
     }
 
@@ -372,7 +352,7 @@ const place = site.contact.mailingAddress
     }
 
     .reach :global(.follow ul) {
-      margin-inline: 0 calc(var(--space-2) * -1);
+      margin-inline: 0 -0.6875rem;
     }
   }
 
@@ -382,7 +362,7 @@ const place = site.contact.mailingAddress
     }
 
     .grid {
-      grid-template-columns: repeat(4, minmax(0, max-content));
+      grid-template-columns: repeat(5, minmax(0, max-content));
       justify-content: space-between;
       padding-block: var(--space-6) var(--space-5);
     }

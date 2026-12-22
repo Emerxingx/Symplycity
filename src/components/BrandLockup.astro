@@ -113,28 +113,12 @@ const Tag = href ? 'a' : 'div';
     font-size: min(1.625rem, 9vw);
   }
 
-  /* HOME-FOOT-1051: the tagline stays on one line (its size follows the width, not the root size, so enlarged text cannot push it out). Under 24em
-     the mark and name share the first row and the tagline takes a full row of its own under them, so it still fits at 320 px. */
+  /* HOME-FOOT-1051: the tagline's size follows the width, not only the root size, so it stays on one line beside the seal at 320 px and wraps under the
+     name, on the same left edge, when text is enlarged. */
   .is-footer .tag {
     font-size: min(0.8125rem, 3.4vw);
     white-space: normal;
     text-wrap: balance;
     min-width: 0;
-  }
-
-  @media (width < 24em) {
-    .is-footer {
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .is-footer .text {
-      display: contents;
-    }
-
-    .is-footer .tag {
-      flex-basis: 100%;
-      text-align: center;
-    }
   }
 </style>

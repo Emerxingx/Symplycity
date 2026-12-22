@@ -111,19 +111,9 @@ const upcoming = (['linkedin', 'instagram', 'x', 'whatsapp'] as const).filter(
     text-transform: none;
   }
 
+  /* The first 22 px icon, not its 44 px target, sits on the text edge. */
   .is-inline ul {
-    margin-inline-start: calc(var(--space-2) * -1);
-  }
-
-  @media (width < 48em) {
-    .is-inline {
-      align-items: center;
-    }
-
-    .is-inline ul {
-      margin: 0;
-      justify-content: center;
-    }
+    margin-inline-start: -0.6875rem;
   }
 
   .is-inline a {

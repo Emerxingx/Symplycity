@@ -47,13 +47,7 @@
     {
       "label": "Contact",
       "href": "/contact/",
-      "action": true,
-      "items": [
-        {
-          "label": "Book a Meeting",
-          "href": "/book/"
-        }
-      ]
+      "action": true
     }
   ],
   "footer": [

@@ -19,8 +19,21 @@ interface Props {
   returnPath: string;
   /** Light line-style presentation (SC-FORM-13): no enclosing card, underlined controls, heading supplied by the page. */
   line?: boolean;
+  /** 'contact' is the general form on /contact/: the same form with a subject for the business name and a required message. */
+  kind?: 'advertise' | 'contact';
 }
-const { city, returnPath, line = false } = Astro.props;
+const { city, returnPath, line = false, kind = 'advertise' } = Astro.props;
+const contact = kind === 'contact';
+
+/** The Contact form's subjects: the same keys as CONTACT_TOPICS in public/api/_lead_lib.php (a unit test keeps them identical). */
+const topics = {
+  general: 'General question',
+  story: 'A local story',
+  magazine: 'Magazine and distribution',
+  advertising: 'Advertising',
+  publishing: 'Becoming a publisher',
+  other: 'Something else',
+};
 
 /** A required single-line text field must hold a non-space character: `required` alone accepts "   " (SC-FORM-15-EDIT). */
 const NOT_BLANK = '.*\\S.*';
@@ -42,6 +55,7 @@ const fields = [
     error: 'Please enter your business name.',
   },
 ] as const;
+const shownFields = contact ? fields.filter((f) => f.id !== 'business') : fields;
 ---
 
 <form
@@ -51,7 +65,9 @@ const fields = [
   method="post"
   data-lead-form
 >
-  <h2 class:list={{ 'visually-hidden': line }}>Tell us about your business</h2>
+  <h2 class:list={{ 'visually-hidden': line }}>
+    {contact ? 'Send us a message' : 'Tell us about your business'}
+  </h2>
 
   <div class="error-summary" id="lead-errors" tabindex="-1" hidden>
     <h3>Please check these and send again.</h3>
@@ -64,7 +80,7 @@ const fields = [
 
   <div class="form-grid">
     <div class="field-pair pair-compact">
-      {fields.map((f) => (
+      {shownFields.map((f) => (
         <div class="field">
           <label for={f.id}>{f.label}</label>
           <p class="field-error" id={`${f.id}-error`} hidden>
@@ -83,6 +99,22 @@ const fields = [
           />
         </div>
       ))}
+      {contact && (
+        <div class="field">
+          <label for="topic">What is it about?</label>
+          <p class="field-error" id="topic-error" hidden>
+            Please choose what your message is about.
+          </p>
+          <select id="topic" name="topic" required aria-describedby="topic-error">
+            <option value="" selected>
+              Choose one
+            </option>
+            {Object.entries(topics).map(([value, label]) => (
+              <option value={value}>{label}</option>
+            ))}
+          </select>
+        </div>
+      )}
     </div>
     <div class="field-pair pair-compact">
       <div class="field">
@@ -157,25 +189,45 @@ const fields = [
         />
       </div>
     </div>
-    <details class="field-more">
-      <summary>Add a message (optional)</summary>
+    {contact ? (
       <div class="field">
-        <label for="message">What would you like to advertise? (optional)</label>
+        <label for="message">Your message</label>
         <p class="hint" id="message-hint">
-          Tell us anything that helps, such as timing or the kind of placement.
+          Please leave out home addresses, children's names and health details.
         </p>
         <p class="field-error" id="message-error" hidden>
-          Please keep your message to 2,000 characters or fewer.
+          Please write your message, in 2,000 characters or fewer.
         </p>
         <textarea
           id="message"
           name="message"
-          rows="3"
+          rows="4"
           maxlength="2000"
+          required
           aria-describedby="message-hint message-error"
         ></textarea>
       </div>
-    </details>
+    ) : (
+      <details class="field-more">
+        <summary>Add a message (optional)</summary>
+        <div class="field">
+          <label for="message">What would you like to advertise? (optional)</label>
+          <p class="hint" id="message-hint">
+            Tell us anything that helps, such as timing or the kind of placement.
+          </p>
+          <p class="field-error" id="message-error" hidden>
+            Please keep your message to 2,000 characters or fewer.
+          </p>
+          <textarea
+            id="message"
+            name="message"
+            rows="3"
+            maxlength="2000"
+            aria-describedby="message-hint message-error"
+          ></textarea>
+        </div>
+      </details>
+    )}
   </div>
 
   <div class="trap" aria-hidden="true">
@@ -188,6 +240,7 @@ const fields = [
       autocomplete="off"
     />
   </div>
+  {contact && <input type="hidden" name="form" value="contact" />}
   <input type="hidden" name="return" value={returnPath} />
   <input type="hidden" name="t" value="" />
   {['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].map((n) => (

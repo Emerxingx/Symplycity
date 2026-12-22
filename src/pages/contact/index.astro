@@ -1,5 +1,8 @@
 ---
+// /contact/: the general contact form (owner, Dec 22, 2026), in the same navy hero and form design as /advertise/.
 import BrandText from '../../components/BrandText.astro';
+import '../../styles/blocks.css';
+import LeadForm from '../../components/advertise/LeadForm.astro';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../lib/site';
 import { BOOK_HREF, NOMINATE_HREF } from '../../lib/nav';
@@ -9,39 +12,94 @@ const page = PAGES.contact;
 const graph = [organization(), webPage(page, 'ContactPage', ORG_ID)];
 ---
 
-<Base page={page} graph={graph}>
-  <h1>
-    Contact <BrandText text={site.name} />
-  </h1>
-  <p class="lede">
-    Questions about {site.title}, a story to share, or a business to promote? Here is how to reach
-    us.
-  </p>
+<Base page={page} graph={graph} wide>
+  <section class="block tone-inverse contact-hero">
+    <div class="block-inner hero-grid">
+      <div class="hero-text">
+        <p class="kicker">Get in touch</p>
+        <h1>
+          Contact <BrandText text={site.name} />
+        </h1>
+        <p class="lede">
+          A question about the magazine, a story to share, or a business to promote? Send us a
+          message, and our team will reply by email or phone.
+        </p>
+        <p>
+          Prefer email? Write to <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+        </p>
+      </div>
+      <LeadForm kind="contact" returnPath={page.path} />
+    </div>
+  </section>
 
-  <h2>Email</h2>
-  <p>
-    Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
-  </p>
-
-  <h2>Book a meeting</h2>
-  <p>
-    Local business in Maple Ridge or Pitt Meadows? Book a meeting to talk about the Founding Partner
-    program.
-  </p>
-  <p>
-    <a class="cta" href={BOOK_HREF}>
-      Book a meeting
-    </a>
-  </p>
-
-  <h2>Share a story</h2>
-  <p>
-    Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> with who the story is
-    about and why it matters. Please leave out home addresses, children's names and health details.
-  </p>
-  <p>
-    <a href={NOMINATE_HREF}>Nominate a story</a>
-  </p>
-
-  <p>{site.publisherLine}</p>
+  <section class="block">
+    <div class="block-inner more-ways">
+      <div>
+        <h2>Share a story</h2>
+        <p>
+          Tell us who the story is about and why it matters. Please leave out home addresses,
+          children's names and health details.
+        </p>
+        <p>
+          <a href={NOMINATE_HREF}>Nominate a story</a>
+        </p>
+      </div>
+      <div>
+        <h2>Book a meeting</h2>
+        <p>
+          Local business in Maple Ridge or Pitt Meadows? Book a meeting to talk about the Founding
+          Partner program.
+        </p>
+        <p>
+          <a class="cta" href={BOOK_HREF}>
+            Book a meeting
+          </a>
+        </p>
+      </div>
+      <p class="publisher">{site.publisherLine}</p>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .hero-grid,
+  .more-ways {
+    display: grid;
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  /* A section after a navy band gets no top space of its own from blocks.css. */
+  .more-ways {
+    padding-block-start: var(--space-8);
+  }
+
+  .hero-text h1 {
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .publisher {
+    grid-column: 1 / -1;
+  }
+
+  /* As on /advertise/: below 360 px the display size would break "SymplyCity" mid-word. */
+  @media (width < 22.5em) {
+    .hero-text h1 {
+      font-size: 2rem;
+    }
+  }
+
+  @media (width >= 48em) {
+    .more-ways {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (width >= 64em) {
+    .hero-grid {
+      grid-template-columns: 7fr 5fr;
+    }
+  }
+</style>
