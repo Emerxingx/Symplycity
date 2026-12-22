@@ -6,7 +6,7 @@ import BlockImage from '../../components/blocks/BlockImage.astro';
 import '../../styles/magazines.css';
 import Base from '../../layouts/Base.astro';
 import { BOOK_HREF, NOMINATE_HREF, STANDARDS_HREF } from '../../lib/nav';
-import { canonical, longDate, organization, PAGES, webPage } from '../../lib/seo';
+import { longDate, organization, PAGES, webPage } from '../../lib/seo';
 import { site } from '../../lib/site';
 
 const page = PAGES.faq;
@@ -77,23 +77,8 @@ const groups = [
     ],
   },
 ] as const;
-// Structured data from the same strings the page prints, so the markup always matches the visible questions and answers.
-const plain = (s: string) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
-const graph = [
-  organization(),
-  webPage(page),
-  {
-    '@type': 'FAQPage',
-    '@id': `${canonical(page.path)}#faq`,
-    mainEntity: groups.flatMap((g) =>
-      g.items.map(([, q, a]) => ({
-        '@type': 'Question',
-        name: q,
-        acceptedAnswer: { '@type': 'Answer', text: plain(a) },
-      })),
-    ),
-  },
-];
+// No FAQPage structured data: the site rules (dist-audit, page-audit) ban FAQPage/HowTo/NewsArticle JSON-LD.
+const graph = [organization(), webPage(page)];
 // Plain brand names in questions and answers carry the teal first y (the strings are static and written here, so set:html is safe).
 const brand = (s: string) => s.replace(/SymplyCity/g, 'S<span class="brand-y">y</span>mplyCity');
 const md = (s: string) => brand(s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>'));
