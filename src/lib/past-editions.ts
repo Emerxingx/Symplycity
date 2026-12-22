@@ -35,7 +35,7 @@ export const ALBION_LIFE = {
       month: '2026-10',
       name: 'Albion Life, October 2026 launch edition',
       summary:
-        "The first issue of Albion Life introduced Albion and Kanaka Creek through their history and the people who live there now. Its cover story told how a family market, serving Albion since 1948, grew from a fisherman's catch into a business run by three generations of one family. Alongside it were a guide to shopping local, a checklist for buying a used car and the start of a new sports column.",
+        "The October 2026 issue of Albion Life introduced Albion and Kanaka Creek through their history and the people who live there now. Its cover story told how a family market, serving Albion since 1948, grew from a fisherman's catch into a business run by three generations of one family. Alongside it were a guide to shopping local, a checklist for buying a used car and the start of a new sports column.",
       topics: [
         'Cover story: a family-run Albion market and its three generations, in their own words',
         'History: how Kanaka Creek got its name, how East Haney became Albion, and the days of the Albion Ferry',

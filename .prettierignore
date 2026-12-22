@@ -11,3 +11,7 @@ bridge/
 .claude/
 playwright-report/
 test-results/
+
+# size-capped minified production scripts (see eslint.config.js)
+public/js/nav.js
+public/js/rail.js

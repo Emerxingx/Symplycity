@@ -32,6 +32,10 @@ export default tseslint.config(
   {
     ignores: [
       'dist/',
+      // Generated, size-capped production scripts (dist-audit caps: nav.js 6 kB, rail.js 13 kB). Their readable sources in src/scripts-source/ ARE linted;
+      // rebuild with npm run build:js (npm run verify checks they match).
+      'public/js/nav.js',
+      'public/js/rail.js',
       'dist-cms/',
       '.astro/',
       'node_modules/',
@@ -45,7 +49,10 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,
   { languageOptions: { globals: { ...globals.node } } },
-  { files: ['public/js/**/*.js'], languageOptions: { globals: { ...globals.browser } } },
+  {
+    files: ['public/js/**/*.js', 'src/scripts-source/**/*.js'],
+    languageOptions: { globals: { ...globals.browser } },
+  },
   { files: ['src/**/*.{ts,astro,js,mjs}'], rules: noDirectDate },
   { files: ['src/lib/now.ts'], rules: { 'no-restricted-syntax': 'off' } },
 );

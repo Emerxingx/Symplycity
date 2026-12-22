@@ -4,3 +4,4 @@ src/components/blocks/Markdown.astro:set-html  # block Markdown only: renderMark
 src/layouts/Base.astro:set-html  # JSON-LD only: built from our own constants by jsonLd() in src/lib/seo.ts, which escapes "<"
 src/assets/fonts/OFL-dm-sans.txt:plain-http  # SIL Open Font License text, kept verbatim as the licence requires; a citation, never fetched
 src/assets/fonts/OFL-source-serif-4.txt:plain-http  # SIL Open Font License text, kept verbatim as the licence requires; a citation, never fetched
+src/assets/fonts/OFL-poppins.txt:plain-http  # SIL Open Font License text, kept verbatim as the licence requires; a citation, never fetched

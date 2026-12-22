@@ -3,10 +3,10 @@
 // booking page. Links to pages that don't exist yet (standards, privacy, publisher) are added by the
 // rows that build them, so nothing here 404s.
 import { site } from '../../lib/site';
-// Avi (Dec 16): the ys of SymplyCity are red in every logo, the footer's included. A logotype is exempt
-// from the text contrast rule (WCAG 1.4.3); the letters stay white.
-import lockup from '../../assets/brand/symplycity-lockup-inverse-red-y.svg';
-import Tagline from '../Tagline.astro';
+import BrandY from '../BrandY.astro';
+import BrandLockup from '../BrandLockup.astro';
+import FollowUs from '../FollowUs.astro';
+import { cityAccounts, corporateAccounts } from '../../lib/social';
 import { now } from '../../lib/now';
 import {
   ADVERTISE_HREF,
@@ -14,7 +14,7 @@ import {
   FOOTER_COLUMNS,
   headerBookHref,
   navAdvertiseHref,
-  NOMINATE_HREF,
+  nominateHref,
 } from '../../lib/nav';
 
 interface Props {
@@ -22,46 +22,99 @@ interface Props {
 }
 const { path } = Astro.props;
 const onCityPage = path.startsWith('/maple-meadows/');
-// Hidden on every booking page: /book/ and a city's /<city>/book/ (ux-spec G3, D22).
-const showCtaPair = !/^\/([a-z0-9-]+\/)?book\/$/.test(path);
+// Hidden on every booking page: /book/ and a city's /<city>/book/ (ux-spec G3, D22). Also hidden where
+// it would repeat the page's own action (advertise) or sit under a utility page.
+// The homepage and its concepts have their own nominate, advertise and publisher sections.
+const showCtaPair =
+  !/^\/(design-concepts\/[a-d]\/)?$/.test(path) &&
+  !/^\/(([a-z0-9-]+\/)?(book|advertise|advertise\/thanks)|about|privacy|terms|read|media-credits|portal-preview(\/[a-z-]+)?)\/$/.test(
+    path,
+  );
 // Book a call follows the page's city, like the header (D22).
 const bookHref = headerBookHref(path);
 const advertiseHref = navAdvertiseHref(path);
+// A city's pages nominate in that city; corporate pages first ask which community (never a fixed city).
+const nominate = nominateHref(path);
+// Corporate pages show the corporate accounts; a city's own pages show that city's verified accounts too,
+// under their own heading, never under the corporate one.
+const cityId = path.startsWith('/maple-meadows/') ? 'maple-meadows' : undefined;
+const corporate = corporateAccounts();
+const local = cityId ? cityAccounts(cityId) : [];
 const year = now().getUTCFullYear();
-// D21 footer brand: the inverse lockup (medallion and wordmark), then the tagline artwork.
-const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
+// HOME-FOOTER-0613: the live homepage composes its closing and footer as one piece (brand, contact and social first, then three link groups, then a
+// separate legal strip). Every other route keeps the shared footer unchanged.
+const home = path === '/';
+// "Get involved" = the business actions plus Contact Us and Submit a story, in that order; the labels and links still come from the navigation data.
+const colBy = (h: string) => FOOTER_COLUMNS.find((c) => c.heading === h);
+const homeColumns = [
+  colBy('Explore'),
+  {
+    heading: 'Get involved',
+    items: [...(colBy('For businesses')?.items ?? []), ...(colBy('Connect')?.items ?? [])],
+  },
+  colBy('About'),
+].filter((c): c is NonNullable<typeof c> => Boolean(c));
+// The name of the publisher appears once in the footer: the address block keeps only the place.
+const place = site.contact.mailingAddress
+  .map((l) => l.replace(/^EmerXing Media\.?\s*/, ''))
+  .filter(Boolean);
 ---
 
-<footer class="site-footer">
+<footer class:list={['site-footer', { 'is-home': home }]}>
   {showCtaPair && (
     <div class="cta-band">
       <div class="cta-pair">
         <section class="cta-card" aria-labelledby="cta-story">
           <h2 id="cta-story">Know a story?</h2>
-          <p>Tell us about a neighbour, family, business or group worth featuring.</p>
-          <a class="cta" href={NOMINATE_HREF}>
-            Nominate a story
+          <p>
+            {onCityPage
+              ? 'Tell us about a neighbour, family, business or group worth featuring.'
+              : 'Choose your community, then tell us about a neighbour, family, business or group worth featuring.'}
+          </p>
+          <a class="cta" href={nominate}>
+            {onCityPage ? 'Nominate a story' : 'Find your community'}
           </a>
         </section>
         <section class="cta-card" aria-labelledby="cta-business">
           <h2 id="cta-business">Local business?</h2>
           <p>Be known across your city, in a free magazine built around local stories.</p>
           <a class="cta" href={advertiseHref}>
-            Advertise with us
+            Advertise & Sponsor
           </a>
         </section>
       </div>
     </div>
   )}
 
-  <div class="inverse">
-    <div class="columns">
+  <div class="main">
+    <div class="grid">
       <div class="brand">
-        <img class="lockup" src={lockup.src} width={lockupWidth} height="48" alt={site.brandName} />
-        <Tagline variant="inverse" />
-        <p>{site.publisherLine}</p>
+        <BrandLockup href="/" size={home ? 'footer-compact' : 'footer'} />
+        {!home && (
+          <p class="attribution">
+            <BrandY text={site.publisherLine} />
+          </p>
+        )}
+        {home && (
+          <div class="reach">
+            {place.length > 0 && (
+              <address class="mailing-address">
+                {place.map((line, i) => (
+                  <>
+                    {i > 0 && <br />}
+                    {line}
+                  </>
+                ))}
+              </address>
+            )}
+            <a class="mail" href={`mailto:${site.contact.email}`}>
+              {site.contact.email}
+            </a>
+            <FollowUs accounts={corporate} heading="Follow us" corporateIcons inline />
+          </div>
+        )}
       </div>
-      {FOOTER_COLUMNS.map((col) => (
+      {(home ? homeColumns : FOOTER_COLUMNS).map((col) => (
         <nav aria-label={col.heading}>
           <h2>{col.heading}</h2>
           <ul>
@@ -76,36 +129,39 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
                         : item.href
                   }
                 >
-                  {item.label}
+                  <BrandY text={item.label} />
                 </a>
               </li>
             ))}
           </ul>
+          {!home && col.heading === 'Connect' && (
+            <>
+              <FollowUs accounts={corporate} heading="Follow us" corporateIcons />
+              <FollowUs
+                accounts={local}
+                heading={`Follow ${site.title.replace(/^SymplyCity: /, '')}`}
+              />
+            </>
+          )}
         </nav>
       ))}
-      <div>
-        <h2>Contact</h2>
-        <ul>
-          <li>
-            <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a>
-          </li>
-          <li>
-            <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
-          </li>
-        </ul>
-      </div>
     </div>
     <div class="legal">
       {onCityPage && (
         <p>
-          {site.title} is an independent publication by EmerXing Media. It is not published by, or
-          affiliated with, the City of Maple Ridge or the City of Pitt Meadows.
+          <BrandY text={site.title} /> is an independent publication by EmerXing Media. It is not
+          published by, or affiliated with, the City of Maple Ridge or the City of Pitt Meadows.
         </p>
       )}
       <p>
-        © {year} {site.brandName}, published by EmerXing Media
+        © {year} <BrandY text={site.brandName} />, is a trademark of EmerXing Media.
       </p>
-      {site.contact.mailingAddress.length > 0 && (
+      {!home && (
+        <p>
+          <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+        </p>
+      )}
+      {!home && site.contact.mailingAddress.length > 0 && (
         <address class="mailing-address">
           {site.contact.mailingAddress.map((line, i) => (
             <>
@@ -120,13 +176,17 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
 </footer>
 
 <style>
+  .site-footer {
+    --brand-y: var(--accent-on-light);
+  }
+
   .cta-band {
     border-top: 1px solid var(--color-rule);
-    background: var(--color-bg-alt);
   }
 
   .cta-pair {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--gutter);
     max-width: var(--container);
     margin-inline: auto;
@@ -156,93 +216,263 @@ const lockupWidth = Math.round((lockup.width / lockup.height) * 48);
     margin-top: 0;
   }
 
-  /* #111 band (D21): white focus ring with a #111 gap, white link underlines, all DM Sans (DC-14). */
-  .inverse {
-    --color-focus: var(--color-focus-inverse);
-    --color-bg: var(--color-bg-inverse);
-
-    background: var(--color-bg-inverse);
-    color: var(--color-text-inverse);
+  /* One light, unified footer (owner directive Dec 17): brand and link columns share a grid, a hairline
+     separates the legal row, and the black brand lettering sits on light ground. */
+  .main {
+    border-top: 1px solid var(--color-rule);
+    background: var(--color-bg);
     font-family: var(--font-ui);
-    font-size: var(--text-footer-link);
-    line-height: 1.35;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    container-type: inline-size;
   }
 
-  .columns,
+  .grid,
   .legal {
     display: grid;
-    gap: var(--space-6);
     max-width: var(--container);
     margin-inline: auto;
     padding-inline: var(--page-margin);
   }
 
-  .columns {
-    padding-block: var(--space-7) var(--space-6);
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--gutter);
+    padding-block: var(--space-6) var(--space-5);
   }
 
-  .legal {
-    gap: var(--space-2);
-    padding-block: var(--space-5) var(--space-6);
-    border-top: 1px solid var(--color-text-inverse-muted);
-    color: var(--color-text-inverse-muted);
+  .brand {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: var(--space-3);
+    align-content: start;
   }
 
-  /* Footer headings (TYPOGRAPHY-GUIDELINES): DM Sans 700, 16/17/18, no tracking. */
-  .inverse h2 {
-    margin: 0 0 var(--space-3);
-    color: var(--color-text-inverse);
+  .attribution {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+
+  .main nav h2 {
+    margin: 0 0 var(--space-2);
+    color: var(--color-heading);
     font-family: var(--font-ui);
-    font-size: var(--text-footer-head);
-    font-weight: 700;
-    line-height: 1.35;
-    letter-spacing: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
-  .inverse ul {
+  ul {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .inverse li + li {
-    margin-top: 0;
+  .main .legal a {
+    color: inherit;
   }
 
-  /* Footer links: DM Sans 400, 14/15/15. */
-  .inverse a {
+  .main .grid nav a {
+    overflow-wrap: anywhere;
     display: inline-flex;
     align-items: center;
-    min-height: var(--target-min);
-    color: var(--color-text-inverse);
-    font-size: var(--text-footer-link);
-    font-weight: 400;
-    text-decoration-color: currentcolor;
+    min-height: 1.75rem;
+    color: var(--color-text);
+    text-decoration: none;
   }
 
-  /* The lockup's medallion has its own white disc; the wordmark is white with red ys (Avi, Dec 16). */
-  .lockup {
-    max-width: 100%;
-    height: auto;
-    margin-bottom: var(--space-3);
+  .main .grid nav a:hover {
+    color: var(--color-link-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .legal {
+    gap: var(--space-1);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--color-rule);
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
   }
 
   .legal p,
   .legal address {
     margin: 0;
-  }
-
-  .legal address {
     font-style: normal;
   }
 
-  @media (width >= 48em) {
-    .cta-pair {
-      grid-template-columns: 1fr 1fr;
+  /* Enlarged text or a very narrow window (a 320 px phone at normal size is 20rem and is unchanged): the link columns stack, in the same
+     order, so labels never collide or split inside words (SC-TYPE-39-R2-FOOTER-320). */
+  @container (width < 17rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Home composition (HOME-FOOTER-1541): compact linked mark, then place, email and a Follow us row; Explore, Get involved and About beside it. Four balanced
+     columns from 64em where they fit, a deliberate 2 x 2 on tablets, fluid groups on phones; the legal strip keeps its own band. */
+  .is-home .main {
+    --inset: max(var(--page-margin), calc((100% - var(--container)) / 2 + var(--page-margin)));
+  }
+
+  .is-home .grid {
+    max-width: none;
+    padding-inline: var(--inset);
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+    gap: var(--space-6) var(--gutter);
+  }
+
+  .is-home .brand {
+    grid-column: 1 / -1;
+    gap: var(--space-3);
+  }
+
+  .is-home .reach {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+  }
+
+  .is-home .mailing-address {
+    color: var(--color-text-muted);
+    font-style: normal;
+  }
+
+  .is-home .grid nav h2 {
+    font-size: 1rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .main .grid .reach a.mail {
+    overflow-wrap: anywhere;
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .main .grid .reach a.mail:hover {
+    color: var(--color-link-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* The social icons take the light teal of the signature y (not link white), still 44 px targets. */
+  .main .grid .reach :global(.follow a) {
+    color: var(--accent-on-navy);
+  }
+
+  .main .grid .reach :global(.follow a:hover) {
+    color: var(--white);
+  }
+
+  /* The legal strip: its hairline is inset to the same margins as the columns instead of running edge to edge. */
+  .is-home .legal {
+    position: relative;
+    max-width: none;
+    padding-inline: var(--inset);
+    border-top: 0;
+    background: var(--color-bg-alt);
+  }
+
+  .is-home .legal::before {
+    content: '';
+    position: absolute;
+    inset: 0 var(--inset) auto;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  /* Phones (HOME-0910-MOBILE): the brand is one centred linked unit with city, email and Follow us under it; Explore and Get involved take a track
+     each; About spans both with its own two-column list when the room allows, one column on very narrow or enlarged screens. Labels stay left-aligned
+     inside their columns, and the margins stay 16 px each side. */
+  @media (width < 48em) {
+    .is-home .brand,
+    .is-home .reach {
+      justify-items: center;
+      text-align: center;
     }
 
-    .columns {
-      grid-template-columns: 2fr repeat(4, 1fr);
+    .is-home .reach :global(.follow) {
+      justify-content: center;
+    }
+
+    .is-home .grid nav:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .is-home .grid nav:last-child ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+      gap: var(--space-1) var(--gutter);
+      align-items: center;
+    }
+
+    .is-home .grid nav:last-child li + li {
+      margin-top: 0;
+    }
+
+    .is-home .legal {
+      text-align: center;
+    }
+  }
+
+  @media (48em <= width < 64em) {
+    .is-home .grid {
+      grid-template-columns: repeat(3, minmax(0, max-content));
+      justify-content: space-between;
+    }
+
+    .is-home .brand {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+
+    .is-home .reach {
+      justify-items: end;
+    }
+
+    .is-home .reach :global(.follow) {
+      align-items: flex-end;
+      margin-top: 0;
+    }
+
+    .is-home .reach :global(.follow ul) {
+      margin-inline: 0 calc(var(--space-2) * -1);
+    }
+  }
+
+  @media (width >= 64em) {
+    .is-home .brand {
+      grid-column: auto;
+    }
+
+    .is-home .grid {
+      grid-template-columns: repeat(4, minmax(0, max-content));
+      justify-content: space-between;
+    }
+
+    .is-home .main {
+      --inset: max(
+        var(--page-margin),
+        6vw,
+        calc((100% - var(--container)) / 2 + var(--page-margin))
+      );
+    }
+  }
+
+  @media (width >= 64em) {
+    .grid {
+      grid-template-columns: 1.4fr repeat(4, 1fr);
+      padding-block: var(--space-7) var(--space-6);
+    }
+
+    .brand {
+      grid-column: auto;
     }
   }
 </style>

@@ -1,0 +1,127 @@
+{
+  "primary": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "About",
+      "href": "/about/",
+      "items": [
+        {
+          "label": "Editorial Standards",
+          "href": "/about/standards/"
+        },
+        {
+          "label": "FAQs",
+          "href": "/#hc-faq"
+        },
+        {
+          "label": "Media credits",
+          "href": "/media-credits/",
+          "dev_only": true
+        }
+      ]
+    },
+    {
+      "label": "Magazines",
+      "href": "/#hc-mag"
+    },
+    {
+      "label": "Advertise & Sponsor",
+      "href": "/advertise/",
+      "items": [
+        {
+          "label": "Find Your Magazine",
+          "href": "/advertise/#find"
+        },
+        {
+          "label": "Advertising Enquiry",
+          "href": "/advertise/#lead-form"
+        },
+        {
+          "label": "Advertising FAQs",
+          "href": "/advertise/#faq-heading"
+        }
+      ]
+    },
+    {
+      "label": "Contact",
+      "href": "/contact/",
+      "action": true,
+      "items": [
+        {
+          "label": "Book a Meeting",
+          "href": "/book/"
+        }
+      ]
+    }
+  ],
+  "footer": [
+    {
+      "heading": "Explore",
+      "items": [
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "Our Magazines",
+          "href": "/#hc-mag"
+        },
+        {
+          "label": "Stories & Lifestyle",
+          "href": "/stories/",
+          "dev_only": true
+        }
+      ]
+    },
+    {
+      "heading": "For businesses",
+      "items": [
+        {
+          "label": "Advertise & Sponsor",
+          "href": "/advertise/"
+        },
+        {
+          "label": "Book a Meeting",
+          "href": "/book/"
+        }
+      ]
+    },
+    {
+      "heading": "About",
+      "items": [
+        {
+          "label": "About SymplyCity",
+          "href": "/about/"
+        },
+        {
+          "label": "Editorial standards",
+          "href": "/about/standards/"
+        },
+        {
+          "label": "FAQs",
+          "href": "/#hc-faq"
+        },
+        {
+          "label": "Accessibility",
+          "href": "/accessibility/"
+        }
+      ]
+    },
+    {
+      "heading": "Connect",
+      "items": [
+        {
+          "label": "Contact Us",
+          "href": "/contact/"
+        },
+        {
+          "label": "Submit a story",
+          "href": "/contact/"
+        }
+      ]
+    }
+  ]
+}

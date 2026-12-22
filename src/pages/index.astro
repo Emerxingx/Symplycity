@@ -1,56 +1,12 @@
 ---
-import TaglineText from '../components/TaglineText.astro';
+import HomeConcept from '../components/home/HomeConcept.astro';
 import Base from '../layouts/Base.astro';
-import { site } from '../lib/site';
-import { headerBookHref } from '../lib/nav';
-import { longDate, organization, PAGES, webPage, website } from '../lib/seo';
+import { organization, PAGES, webPage, website } from '../lib/seo';
 
 const page = PAGES.home;
 const graph = [organization(), website(), webPage(page, 'WebPage')];
 ---
 
-<Base page={page} graph={graph}>
-  <h1>The community magazine for Maple Ridge &amp; Pitt Meadows</h1>
-  <p class="lede">
-    {site.title}. <TaglineText />
-  </p>
-  <p>
-    {site.title} tells the stories of Maple Ridge and Pitt Meadows, BC: the families, businesses and
-    organizations that make our communities what they are, in their own words.
-  </p>
-
-  <h2>Local stories, told by the people who live them</h2>
-  <p>
-    Every cover and centre story features a local family, person, business or organization. Paid
-    content is always labelled, and we never print anyone's home address.{' '}
-    <a href={PAGES.city.path}>Read about the Maple Ridge &amp; Pitt Meadows magazine</a>.
-  </p>
-
-  <h2>Know a story?</h2>
-  <p>
-    Tell us about a neighbour, a business or a group in Maple Ridge or Pitt Meadows that deserves to
-    be featured. Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>. Please
-    leave out home addresses, children's names and health details; we contact the person first.
-  </p>
-
-  <h2>Local business? Become a Founding Partner</h2>
-  <p>
-    The Founding Partner program gives one business in each category a place in the magazine.
-    Bookings open <strong>{longDate(site.sales.booking_opens)}</strong>. Rates: Ask us.{' '}
-    <a href={PAGES.advertise.path}>How advertising works</a>.
-  </p>
-  <p>
-    <a class="cta" href={headerBookHref('/')}>
-      Book a meeting
-    </a>
-  </p>
-
-  <h2>Contact</h2>
-  <p>
-    Phone <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a>
-    <br />
-    Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
-    <br />
-    <a href={PAGES.about.path}>About {site.name} and EmerXing Media</a>
-  </p>
+<Base page={page} graph={graph} wide>
+  <HomeConcept variant="d" live />
 </Base>

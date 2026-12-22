@@ -22,6 +22,15 @@
   --white: #fff;
   --grey-650: #595959;
   --grey-550: #6f6f6f;
+  --ink-navy: #0f1b2d; /* the Contact panel's deep ink-navy surface (SC-CONTACT-37): white on it 16.6:1 */
+  --error-on-ink: #ffb3b3; /* error text on the panel: 9.5:1 */
+  --ocean-900: #0f344c; /* SC-BRAND-41 pilot: headings, header, footer, dark bands. White on it 12.9:1 */
+  --ocean-700: #184162; /* panels and links on light: 10.3:1 on white */
+  --aqua-400: #3ebac8; /* signature accent; navy text on it 5.6:1, never white text */
+  --accent-on-light: #007989; /* SC-IDENTITY-01-A: the signature y on light grounds, 5.3:1 on white */
+  --accent-on-navy: #59d0db; /* the signature y on navy, 7.4:1 on #0f344c */
+  --aqua-100: #bbe7ec; /* pale feature tint, sparingly */
+  --warm-white: #f6f5f2; /* editorial surface */
   --silver-400: #a7a8ab; /* never text on white (2.38:1); muted text on #111 only (7.94:1) */
   --grey-100: #f5f5f5;
   --grey-50: #fafafa;
@@ -129,17 +138,52 @@
   --space-4h: 1.25rem; /* new: 20 */
   --space-6h: 2.5rem; /* new: 40 */
   --space-8h: 5rem; /* new: 80 */
-  --section-y: clamp(2.5rem, 1.6176rem + 3.9216vw, 3.5rem); /* 40 mobile → 56 tablet; md block */
+
+  /* Section spacing (owner directive Dec 17). OWNERSHIP: the visible gap between two plain sections is the
+     SUM of the two paddings (and the hairline), so --section-y is HALF the intended gap: standard 16→28 per
+     side = 32 (phone) to 56 (desktop) between sections. Compact: 12→16 per side. Filled bands (dark or tinted)
+     and heroes own their inner padding with --space-section-feature (24→40). Never add margins to sections. */
+  --space-section-compact: clamp(0.75rem, 0.5rem + 0.9vw, 1rem);
+  --section-y: clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
+  --space-section-feature: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+  --space-component: var(--space-5);
+  --space-heading: var(--space-4);
+
+  /* Image ratios, one per component family. */
+  --ratio-editorial: 3 / 2;
+  --ratio-panel: 4 / 3;
+  --ratio-cover: 17 / 22; /* 8.5 x 11 in */
+  --ratio-portrait: 4 / 5;
+  --ratio-video: 16 / 9;
   --gutter: 1rem;
   --page-margin: 1rem;
   --container: 87.5rem; /* 1400 px max width */
   --container-wide: 87.5rem;
   --target-min: 2.75rem; /* 44 px: every control */
+  --header-reserve: 5.5rem; /* the floating Home masthead's height, so hero text starts clear of it (SC-NAV-28-C); 6rem from 76em */
 
   /* --- Shape, depth, motion ------------------------------------------------------------------ */
+
+  /* Form design system (owner directive Dec 18). Every form inherits these; see src/styles/forms.css. */
+  --form-width: 35rem; /* 560: short commercial form */
+  --form-width-panel: 46rem; /* 736: the Contact panel (SC-CONTACT-37) */
+  --form-control-h: 3rem; /* 48 */
+  --form-text: 1rem; /* 16: also stops iOS zoom */
+  --form-label: 0.9375rem; /* 15 */
+  --form-help: 0.875rem; /* 14 */
+  --form-label-gap: 0.375rem; /* 6 */
+  --form-field-gap: 1.125rem; /* 18 */
+  --form-pad: clamp(1.25rem, 1rem + 1.2vw, 1.75rem); /* 20 to 28 */
+  --form-heading: clamp(1.75rem, 1.5rem + 0.8vw, 2.25rem); /* 28 to 36 */
+
+  /* Polish radii (owner SC-POLISH-01A): soft, restrained edges; never a pill. Printed cover artwork stays square. */
+  --radius-field: 0.5rem; /* 8: fields, search boxes, selects, error summaries */
+  --radius-control: 0.625rem; /* 10: standard buttons */
+  --radius-panel: 0.875rem; /* 14: image panels, media placeholders, form surfaces, tiles */
   --radius-sm: 0.125rem; /* 2: inputs, tags */
   --radius-md: 0.25rem; /* 4: buttons */
   --radius-lg: 0.25rem; /* 4: cards (was 16) */
+  --shadow-panel: 0 0.5rem 1.5rem rgb(0 0 0 / 12%); /* navigation dropdown panels only (SC-NAV-01) */
   --shadow-card: none; /* D21: no shadows; cards are ruled */
   --rule-width: 1px; /* new (D21) */
   --focus-width: 2px; /* D21a: 2 px ring, 2 px white offset */
@@ -170,7 +214,6 @@
     --text-footer-link: 0.9375rem;
     --text-author: 0.9375rem;
     --text-kicker: 0.875rem;
-    --section-y: clamp(3.5rem, 1.25rem + 4.6875vw, 5rem); /* 56 → 80 */
     --gutter: 1.25rem;
     --page-margin: 1.5rem;
   }
@@ -179,7 +222,7 @@
 @media (width >= 64em) {
   :root {
     --gutter: 1.5rem;
-    --page-margin: 2rem;
+    --page-margin: 2.5rem;
   }
 }
 
@@ -193,5 +236,11 @@
   :root {
     --dur-fast: 0s;
     --dur-base: 0s;
+  }
+}
+
+@media (width >= 76em) {
+  :root {
+    --header-reserve: 6rem;
   }
 }

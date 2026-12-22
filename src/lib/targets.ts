@@ -19,8 +19,6 @@ export function targetHref(target: Target, links: readonly Link[], city?: City):
       return target.path!;
     case 'book':
       return city ? bookingPath(city) : BOOK_HREF;
-    case 'phone':
-      return site.contact.phoneHref;
     case 'email':
       return `mailto:${site.contact.email}`;
     case 'link': {

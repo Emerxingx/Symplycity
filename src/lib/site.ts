@@ -36,8 +36,6 @@ export const site = {
   publisherLine: settings.publisher_line,
   contact: {
     email: settings.contact.email,
-    phoneDisplay: settings.contact.phone_display,
-    phoneHref: settings.contact.phone_href,
     /** Shown in every page's footer once set (C1, Avi: footer only); empty means nothing is shown. */
     mailingAddress: addressLines(settings.contact.mailing_address),
   },

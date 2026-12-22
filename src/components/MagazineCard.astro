@@ -1,0 +1,124 @@
+---
+// The one magazine card (owner directive Dec 16), used by the homepage rail, /magazines/ and every archive.
+// Hierarchy: community or geography label (red), publication title, edition line, one action.
+// Text comes from lib/editions.ts, so a new city's card needs only data. A title with no approved cover
+// shows a clearly labelled coming-soon panel; nothing here fakes a cover or offers "Read" without a reader.
+import BlockImage from './blocks/BlockImage.astro';
+import seal from '../assets/brand/symplycity-seal.svg';
+import { cardAccessibleDetail, cardText, type RailEdition } from '../lib/editions';
+
+interface Props {
+  edition: RailEdition;
+  /** The image `sizes` for the cover. */
+  sizes?: string;
+  /** The first covers of the rail load at once (SC-HOME-MB-01 first-scroll readiness). */
+  eager?: boolean;
+  /** Paint a tiny same-cover preview until the real cover decodes (Home rail only). */
+  preview?: boolean;
+  /** The revised Home rail card (HOME-FIRST-02): the whole cover and one understated title, nothing else visible; image and title are one link when there is a destination. */
+  home?: boolean;
+}
+const {
+  edition: e,
+  sizes = '(width >= 64em) 18rem, 60vw',
+  eager = false,
+  preview = false,
+  home = false,
+} = Astro.props;
+const t = cardText(e);
+// A quarter-only preview links nowhere: no dead link, no reader action.
+const link = e.edition_href ?? e.href;
+const detail = cardAccessibleDetail(e);
+// An upcoming annual edition is not available yet, so on Home it stays noninteractive (as its old "Coming soon" card had no action).
+const homeLink = t.upcoming && t.annual ? undefined : link;
+---
+
+{home ? (
+  <li class="issue is-hm">
+    {homeLink ? (
+      <a class="hm-card" href={homeLink}>
+        <span class="hm-cover">
+          {e.cover ? (
+            <BlockImage
+              image={{ ...e.cover, decorative: true }}
+              sizes={sizes}
+              eager={eager}
+              preview={preview}
+            />
+          ) : null}
+        </span>
+        <span class="hm-title">
+          {t.title}
+          {t.preview && <span class="preview-tag">Preview</span>}
+          <span class="visually-hidden">. {detail}</span>
+        </span>
+      </a>
+    ) : (
+      <div class="hm-card">
+        <span class="hm-cover">
+          {e.cover ? (
+            <BlockImage
+              image={{ ...e.cover, decorative: true }}
+              sizes={sizes}
+              eager={eager}
+              preview={preview}
+            />
+          ) : null}
+        </span>
+        <span class="hm-title">
+          {t.title}
+          {t.preview && <span class="preview-tag">Preview</span>}
+          <span class="visually-hidden">. {detail}</span>
+        </span>
+      </div>
+    )}
+  </li>
+) : (
+  <li class="issue">
+    {link ? (
+      <a class="issue-cover" href={link} tabindex="-1" aria-hidden="true">
+        {e.cover ? (
+          <BlockImage image={e.cover} sizes={sizes} eager={eager} preview={preview} />
+        ) : (
+          <span class="cover-soon">
+            <img src={seal.src} width="96" height="96" alt="" />
+            <span>Coming soon</span>
+          </span>
+        )}
+      </a>
+    ) : (
+      <span class="issue-cover">
+        {e.cover ? (
+          <BlockImage image={e.cover} sizes={sizes} eager={eager} preview={preview} />
+        ) : (
+          <span class="cover-soon">
+            <img src={seal.src} width="96" height="96" alt="" />
+            <span>Coming soon</span>
+          </span>
+        )}
+      </span>
+    )}
+    <p class="kicker">{t.label}</p>
+    <p class="issue-title">{t.title}</p>
+    <p class="meta">
+      {t.geography && <span class="issue-geo">{t.geography}</span>}
+      {t.datetime ? <time datetime={t.datetime}>{t.edition}</time> : <span>{t.edition}</span>}
+    </p>
+    {t.coming && (
+      <p class="soon-note is-status">
+        {t.coming}
+        {t.preview && <span class="preview-tag">Preview</span>}
+      </p>
+    )}
+    {!link ? null : !(t.upcoming && t.annual) ? (
+      <a class="link-editorial" href={link}>
+        {e.action}
+        <span class="visually-hidden">
+          : {t.title}, {t.label}, {t.edition}
+        </span>
+      </a>
+    ) : (
+      <p class="soon-note is-action">Coming soon</p>
+    )}
+  </li>
+)}
