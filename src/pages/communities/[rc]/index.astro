@@ -1,0 +1,12 @@
+---
+// DEV-ONLY (SC-CLOSE-02 P02): the release candidate of /communities/ at /communities/release-candidate/ (honest contact fallback while the publisher
+// page is outside the release). No static paths in production; tests/fixtures/urls.json lists it under devOnly.
+import CommunitiesPage from '../../../components/communities/CommunitiesPage.astro';
+import { devOnly } from '../../../lib/dev-only';
+
+export function getStaticPaths() {
+  return devOnly() ? [{ params: { rc: 'release-candidate' } }] : [];
+}
+---
+
+<CommunitiesPage view="release" />
