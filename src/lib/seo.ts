@@ -184,7 +184,7 @@ export const NOINDEX_PAGES = {
     path: '/enquiry/saved/',
     title: `Enquiry Status | ${site.brandName}`,
     description:
-      'What to do if your message may not have reached our team, and how to reach us by email.',
+      'What to do if your message was saved but the email to our team did not go out, and how to reach us by email.',
   },
   enquiryThanks: {
     path: '/enquiry/thanks/',

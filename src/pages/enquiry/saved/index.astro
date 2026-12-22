@@ -3,7 +3,7 @@
 // (it is queued for retry). It says exactly that: saved, team not yet emailed. noindex, outside the sitemap.
 import PageHero from '../../../components/page/PageHero.astro';
 import Base from '../../../layouts/Base.astro';
-import { NOINDEX_PAGES } from '../../../lib/seo';
+import { NOINDEX_PAGES, PAGES } from '../../../lib/seo';
 import { site } from '../../../lib/site';
 
 const page = NOINDEX_PAGES.enquirySaved;
@@ -13,9 +13,17 @@ const page = NOINDEX_PAGES.enquirySaved;
   <PageHero band="contact" kicker="Enquiry status">
     <Fragment slot="title">Please also email us.</Fragment>
     <Fragment slot="lede">
-      If you were sent here after sending the form, your message may be saved while the email to our
-      team has not gone out yet. So that it is not missed, please also write to{' '}
-      <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
+      Your message was saved, but the email to our team did not go out, so we may not have seen it
+      yet. Please also write to <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> so
+      it is not missed. Visiting this page by itself sends nothing.
+    </Fragment>
+    <Fragment slot="actions">
+      <a class="cta" href={`mailto:${site.contact.email}`}>
+        Email us
+      </a>
+      <a class="cta secondary" href={PAGES.contact.path}>
+        Back to Contact
+      </a>
     </Fragment>
   </PageHero>
 </Base>
