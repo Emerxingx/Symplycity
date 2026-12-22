@@ -64,3 +64,16 @@ describe('promoCover', () => {
     ).toBeUndefined();
   });
 });
+
+describe('page band release fallback', () => {
+  it('the release view swaps the unapproved advertise and contact photographs for cleared originals; preview is unchanged', async () => {
+    const { bandImage, home } = await import('../../src/lib/home');
+    const { isPlaceholder } = await import('../../src/lib/placeholder');
+    for (const name of ['advertise', 'contact'] as const) {
+      expect(bandImage(name, 'preview').src).toBe(home.bands[name].src);
+      const r = bandImage(name, 'release');
+      expect(r.src.startsWith('original-photos/')).toBe(true);
+      expect(isPlaceholder(r.src)).toBe(false);
+    }
+  });
+});

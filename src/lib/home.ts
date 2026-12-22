@@ -6,6 +6,7 @@ import { z } from 'astro/zod';
 import homeJson from '../content/home/home.json';
 import { ctaSchema, imageSchema } from './blocks';
 import { assertNotPlaceholderInProduction, isPlaceholder } from './placeholder';
+import { railView } from './rail-mode';
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 const videoPath = z
@@ -273,15 +274,44 @@ export const homeSchema = z
 export type Home = z.infer<typeof homeSchema>;
 export const home: Home = homeSchema.parse(homeJson);
 
+export type BandName = keyof Home['bands'];
+
+/** Cleared originals that stand in for a band whose preview photograph is not approved (the same pictures the protected release uses). Only
+ *  the release view (railView in rail-mode.ts) uses them; the preview inventory in home.json stays as it is. */
+const RELEASE_BAND_FALLBACK: Partial<Record<BandName, Home['bands'][BandName]>> = {
+  advertise: {
+    src: 'original-photos/maple-ridge-lake-reflection.jpg',
+    alt: 'A calm lake reflecting clouds and forested hills in Maple Ridge',
+    decorative: false,
+    focus: 'centre',
+  },
+  contact: {
+    src: 'original-photos/pitt-meadows-autumn-trees.jpg',
+    alt: 'Autumn trees in Pitt Meadows',
+    decorative: false,
+    focus: 'centre',
+  },
+};
+
+/** A page band's image for the current view: the release view swaps an unapproved preview photograph for its cleared original, when one is named. */
+export function bandImage(
+  name: BandName,
+  view: 'preview' | 'release' = railView(),
+): Home['bands'][BandName] {
+  const band = home.bands[name];
+  if (view === 'release' && isPlaceholder(band.src)) return RELEASE_BAND_FALLBACK[name] ?? band;
+  return band;
+}
+
 const used: string[] = [
   home.hero.image.src,
   home.hero.image_mobile?.src,
   home.hero.video?.poster.src,
   ...(home.mb?.themes?.cards.flatMap((c) => (c.image ? [c.image.src] : [])) ?? []),
-  ...home.rail.editions.flatMap((e) => (e.cover ? [e.cover.src] : [])),
+  ...railForView(home.rail, railView()).editions.flatMap((e) => (e.cover ? [e.cover.src] : [])),
   ...home.panels.map((p) => p.image.src),
   home.featured.image.src,
-  ...Object.values(home.bands).map((b) => b.src),
+  ...Object.keys(home.bands).map((k) => bandImage(k as BandName).src),
   ...Object.values(home.figures).map((f) => f.src),
   ...home.stories.map((s) => s.image.src),
 ].filter((s): s is string => Boolean(s));

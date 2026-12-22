@@ -1,13 +1,13 @@
 ---
 // A wide photographic band under the header on inner pages (supplementary §03). CMS-managed in
 // src/content/home/home.json (bands). Decorative context: the page's own h1 follows in <main>.
-import { home } from '../../lib/home';
+import { bandImage, home } from '../../lib/home';
 import BlockImage from '../blocks/BlockImage.astro';
 
 interface Props {
   name: keyof typeof home.bands;
 }
-const image = home.bands[Astro.props.name];
+const image = bandImage(Astro.props.name);
 ---
 
 <div class="page-band">

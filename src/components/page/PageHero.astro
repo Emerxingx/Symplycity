@@ -2,7 +2,7 @@
 // Inner-page hero (global implementation directive §03-05): a photographic band with the page's one h1,
 // a short lede and optional actions, in the same editorial language as the homepage. The band image is
 // CMS-managed (src/content/home/home.json, bands). Slots: title (inside the h1), lede, actions.
-import { home } from '../../lib/home';
+import { bandImage, home } from '../../lib/home';
 import BlockImage from '../blocks/BlockImage.astro';
 import BrandY from '../BrandY.astro';
 import '../../styles/page.css';
@@ -22,7 +22,7 @@ const has = (n: string) => Astro.slots.has(n);
   {layout !== 'type' && band && (
     <div class="ph-media">
       <BlockImage
-        image={home.bands[band]}
+        image={bandImage(band)}
         sizes="(width < 64em) max(100vw, 27rem), 100vw"
         priority
       />

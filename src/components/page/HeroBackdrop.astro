@@ -1,7 +1,7 @@
 ---
 // A photographic backdrop with scrim for an existing dark hero section (the advertising pages, whose hero
 // also holds the lead form). The section needs class "has-backdrop".
-import { home } from '../../lib/home';
+import { bandImage, home } from '../../lib/home';
 import BlockImage from '../blocks/BlockImage.astro';
 import '../../styles/page.css';
 
@@ -11,6 +11,6 @@ interface Props {
 ---
 
 <div class="backdrop" aria-hidden="true">
-  <BlockImage image={home.bands[Astro.props.band]} sizes="120rem" priority />
+  <BlockImage image={bandImage(Astro.props.band)} sizes="120rem" priority />
   <div class="ph-scrim"></div>
 </div>
