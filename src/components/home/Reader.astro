@@ -5,6 +5,7 @@
 // not offered: it needs cleared footage, which no issue has yet.
 import { getImage } from 'astro:assets';
 import '../../styles/reader.css';
+import BrandY from '../BrandY.astro';
 import { issue as devIssue, type Issue } from '../../lib/reader';
 import { resolveImage } from '../../lib/media';
 
@@ -30,9 +31,9 @@ const pages = await Promise.all(
 <section class="rd" data-reader aria-label={`${issue.title}, ${monthName}`}>
   <div class="rd-bar">
     <p class="rd-title">
-      {issue.title}
+      <BrandY text={issue.title} />
       <span class="meta">
-        {issue.community} · {monthName}
+        <BrandY text={issue.community} /> · {monthName}
       </span>
     </p>
     <div class="rd-tools" role="toolbar" aria-label="Reader controls" data-rd-tools hidden>

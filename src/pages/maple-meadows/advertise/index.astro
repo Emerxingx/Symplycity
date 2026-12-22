@@ -3,6 +3,7 @@
 // City pages lead with Book a call; the closing band also points to /advertise/ for other cities.
 // "One business per category" appears once, in the notice (v3.1 duplicate fix). Rates: "Ask us." only.
 import '../../../styles/blocks.css';
+import BrandY from '../../../components/BrandY.astro';
 import BlockImage from '../../../components/blocks/BlockImage.astro';
 import { home } from '../../../lib/home';
 import Figure from '../../../components/page/Figure.astro';
@@ -56,7 +57,9 @@ const faq = open ? questions : questions.slice(0, 2);
       <div class="fh-head">
         <p class="kicker">For local businesses</p>
         <h1>Advertise in Maple Ridge &amp; Pitt Meadows</h1>
-        <p class="lede">{lede}</p>
+        <p class="lede">
+          <BrandY text={lede} />
+        </p>
         {open && <p class="key-date">Book by {longDate(booking_deadline)}</p>}
       </div>
       <figure class="fh-art">
@@ -74,10 +77,12 @@ const faq = open ? questions : questions.slice(0, 2);
   <section class="pg-section" aria-labelledby="s-serves">
     <div class="pg-wrap pg-split">
       <div class="pg-prose">
-        <p class="kicker">{title}</p>
+        <p class="kicker">
+          <BrandY text={title} />
+        </p>
         <h2 id="s-serves">Community by community.</h2>
         <p>
-          {title} serves {city.seo_place_label}, {city.region}.
+          <BrandY text={title} /> serves {city.seo_place_label}, {city.region}.
         </p>
       </div>
       <Figure name="advertise" ratio="3x2" />
@@ -110,9 +115,9 @@ const faq = open ? questions : questions.slice(0, 2);
     <div class="block-inner measure">
       <h2 id="category-heading">One business per category</h2>
       <p class="category-note">
-        A Founding Partner is one of the first local businesses to advertise in {title}. The program
-        takes one business per category, so no competitor in your category joins it beside you. On
-        your call, we check that your category is still open.
+        A Founding Partner is one of the first local businesses to advertise in{' '}
+        <BrandY text={title} />. The program takes one business per category, so no competitor in
+        your category joins it beside you. On your call, we check that your category is still open.
       </p>
     </div>
   </section>
@@ -133,8 +138,9 @@ const faq = open ? questions : questions.slice(0, 2);
     <div class="block-inner measure">
       <h2 id="started-heading">Where we started</h2>
       <p>
-        Before {title}, EmerXing Media published Albion Life for the Albion and Kanaka Creek
-        neighbourhoods. Its local cover stories, history and guides are the model for every edition.
+        Before <BrandY text={title} />, EmerXing Media published Albion Life for the Albion and
+        Kanaka Creek neighbourhoods. Its local cover stories, history and guides are the model for
+        every edition.
       </p>
       <p>
         <a href={PAGES.albionLife.path}>See the Albion Life editions</a>
@@ -186,10 +192,10 @@ const faq = open ? questions : questions.slice(0, 2);
     <div class="block-inner measure">
       <h2 id="labelled-heading">Clearly labelled</h2>
       <p>
-        Readers trust {site.name} because they can tell what is paid. Every paid page is labelled.
-        Covers and centre stories are told as stories, never as display ads. A buying guide written
-        by an advertiser is labelled "Partner content". Reader offers are confirmed in writing by
-        the advertiser.
+        Readers trust <BrandY text={site.name} /> because they can tell what is paid. Every paid
+        page is labelled. Covers and centre stories are told as stories, never as display ads. A
+        buying guide written by an advertiser is labelled "Partner content". Reader offers are
+        confirmed in writing by the advertiser.
       </p>
       <p>
         <a href={STANDARDS_HREF}>Our editorial standards</a>
@@ -202,8 +208,12 @@ const faq = open ? questions : questions.slice(0, 2);
       <h2 id="faq-heading">Questions</h2>
       {faq.map(([q, a]) => (
         <details name="faq">
-          <summary>{q}</summary>
-          <p>{a}</p>
+          <summary>
+            <BrandY text={q} />
+          </summary>
+          <p>
+            <BrandY text={a} />
+          </p>
         </details>
       ))}
     </div>
@@ -212,7 +222,7 @@ const faq = open ? questions : questions.slice(0, 2);
   <section class="block">
     <div class="block-inner measure">
       <p>
-        Your {title} publisher: {contact.name}. Email{' '}
+        Your <BrandY text={title} /> publisher: {contact.name}. Email{' '}
         <a href={`mailto:${contact.email}`}>{contact.email}</a> or{' '}
         <a href={bookHref}>book a meeting</a>.
       </p>

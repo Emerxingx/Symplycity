@@ -194,6 +194,11 @@
   font-size: var(--text-meta);
 }
 
+/* SC-BRAND-Y-AGENT-01: the accent for the first y of SymplyCity in set:html text (Markdown, FAQ), which scoped component styles do not reach. */
+.brand-y {
+  color: var(--brand-y, var(--accent-on-light));
+}
+
 .pg-section {
   padding-block: var(--section-y);
   border-top: var(--rule-width) solid var(--color-rule);
@@ -211,7 +216,7 @@
 
 /* --- Hero --------------------------------------------------------------------------------------- */
 .ph {
-  --brand-y: currentcolor;
+  --brand-y: var(--accent-on-navy);
 
   position: relative;
   display: grid;
@@ -479,6 +484,8 @@
 
 /* --- Inverse band ------------------------------------------------------------------------------- */
 .pg-dark {
+  --brand-y: var(--accent-on-navy);
+
   padding-block: var(--space-section-feature);
   background: var(--color-bg-inverse);
   color: var(--color-text-inverse);

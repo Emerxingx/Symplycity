@@ -2,6 +2,7 @@
 // image: one figure with optional caption and credit. size: content (measure) | wide (container).
 import type { BlockOf } from '../../lib/blocks';
 import BlockImage from './BlockImage.astro';
+import BrandY from '../BrandY.astro';
 
 interface Props {
   block: BlockOf<'image'>;
@@ -15,9 +16,9 @@ const sizes = size === 'wide' ? '(width >= 76rem) 76rem, 100vw' : '(width >= 44r
     <BlockImage image={image} sizes={sizes} />
     {(caption || image.credit) && (
       <figcaption class="credit">
-        {caption}
+        {caption && <BrandY text={caption} />}
         {caption && image.credit && ' '}
-        {image.credit && `Photo: ${image.credit}`}
+        {image.credit && <BrandY text={`Photo: ${image.credit}`} />}
       </figcaption>
     )}
   </figure>

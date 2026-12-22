@@ -5,6 +5,7 @@ import TypographyCompare from '../../components/home/TypographyCompare.astro';
 import Reader from '../../components/home/Reader.astro';
 import HomeConcept from '../../components/home/HomeConcept.astro';
 import Base from '../../layouts/Base.astro';
+import BrandY from '../../components/BrandY.astro';
 import { deployTarget } from '../../lib/deploy-target';
 import { PAGES } from '../../lib/seo';
 
@@ -43,7 +44,9 @@ const names = {
         {Object.entries(names).map(([k, n]) => (
           <li>
             <a href={`/design-concepts/${k}/`}>
-              {k === 'typography' || k === 'reader' ? n : `Concept ${k.toUpperCase()}: ${n}`}
+              <BrandY
+                text={k === 'typography' || k === 'reader' ? n : `Concept ${k.toUpperCase()}: ${n}`}
+              />
             </a>
           </li>
         ))}

@@ -4,6 +4,7 @@
 // (architect, ux-spec 07). The calendar comes first (SC-BOOK-35); the booking-page link sits under the frame as
 // the no-iframe fallback. No footer CTA pair here (ux-spec G3). Copy: copy-deck v5.1 §5.
 import BrandText from '../../components/BrandText.astro';
+import BrandY from '../../components/BrandY.astro';
 import PageHero from '../../components/page/PageHero.astro';
 import Base from '../../layouts/Base.astro';
 import BookingFrame from '../../components/booking/BookingFrame.astro';
@@ -47,7 +48,9 @@ const graph = [organization(), website(), webPage(page)];
         <h3>Publishing</h3>
         <ul class="covers">
           <li>Tell us about your city and why you'd like to publish there</li>
-          <li>Hear what a {site.name} publisher does</li>
+          <li>
+            Hear what a <BrandY text={site.name} /> publisher does
+          </li>
           <li>Ask your questions about the role</li>
         </ul>
       </div>

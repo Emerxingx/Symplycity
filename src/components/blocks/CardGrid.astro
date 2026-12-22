@@ -2,6 +2,7 @@
 // card-grid: 2–6 cards with an optional h2. style: cards (grid; a card with a target is one link,
 // via its title, whose hit area covers the card) | numbered (an ordered list of steps).
 import BrandText from '../BrandText.astro';
+import BrandY from '../BrandY.astro';
 import type { BlockOf } from '../../lib/blocks';
 import BlockImage from './BlockImage.astro';
 import TargetLink from './TargetLink.astro';
@@ -38,7 +39,9 @@ const List = style === 'numbered' ? 'ol' : 'ul';
               <BrandText text={card.title} />
             )}
           </h3>
-          <p>{card.text}</p>
+          <p>
+            <BrandY text={card.text} />
+          </p>
         </li>
       ))}
     </List>

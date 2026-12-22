@@ -1,6 +1,7 @@
 ---
 // banner (in-page notice, not the running banner): one short message, optionally linked.
 // tone: info | notice (notice adds the brand-red edge). Plain text; no live region.
+import BrandY from '../BrandY.astro';
 import type { BlockOf } from '../../lib/blocks';
 import TargetLink from './TargetLink.astro';
 
@@ -12,7 +13,13 @@ const { tone, text, target } = Astro.props.block;
 
 <div class="block block-banner">
   <p class:list={['block-inner', 'note', `note-${tone}`]}>
-    {target ? <TargetLink target={target}>{text}</TargetLink> : text}
+    {target ? (
+      <TargetLink target={target}>
+        <BrandY text={text} />
+      </TargetLink>
+    ) : (
+      <BrandY text={text} />
+    )}
   </p>
 </div>
 

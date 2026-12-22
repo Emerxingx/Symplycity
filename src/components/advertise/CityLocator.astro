@@ -3,6 +3,7 @@
 // links grouped by country and region. This list is the no-JS state and the default; search by
 // city or postal/ZIP code is an enhancement that comes later. No match: tell us via the lead form.
 import BrandText from '../BrandText.astro';
+import BrandY from '../BrandY.astro';
 import { citiesByRegion } from '../../lib/cities';
 import { site } from '../../lib/site';
 
@@ -27,7 +28,9 @@ const groups = citiesByRegion();
               {r.cities.map((c) => (
                 <li>
                   <a href={`/${c.id}/advertise/`}>
-                    <span class="city-name">{c.display_title}</span>
+                    <span class="city-name">
+                      <BrandY text={c.display_title} />
+                    </span>
                     <span class="city-areas">{c.seo_place_label}</span>
                   </a>
                 </li>
@@ -39,7 +42,7 @@ const groups = citiesByRegion();
     ))}
     <p class="foot">
       <strong>Not in your city yet?</strong> <a href="#lead-form">Tell us</a> where your business
-      is: it helps us decide where {site.name} launches next.
+      is: it helps us decide where <BrandY text={site.name} /> launches next.
     </p>
   </div>
 </section>

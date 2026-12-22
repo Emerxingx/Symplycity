@@ -8,6 +8,7 @@ import '../../styles/forms.css';
 import '../../styles/forms-panel.css';
 import { formAvailable, handlerVerified } from '../../lib/enquiry-gate';
 import { site } from '../../lib/site';
+import BrandY from '../BrandY.astro';
 
 export interface Field {
   id: string;
@@ -84,7 +85,9 @@ for (let i = 0; i < main.length; i++) {
 
 {!formAvailable() && (
   <div class="enquiry">
-    <h2>{heading}</h2>
+    <h2>
+      <BrandY text={heading} />
+    </h2>
     <p>
       Please email us at <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> and tell
       us how we can help. We reply by email.
@@ -99,8 +102,14 @@ for (let i = 0; i < main.length; i++) {
     method="post"
     data-preview={handlerVerified() ? undefined : ''}
   >
-    <h2 class:list={{ 'visually-hidden': line }}>{heading}</h2>
-    {intro && <p class="form-intro">{intro}</p>}
+    <h2 class:list={{ 'visually-hidden': line }}>
+      <BrandY text={heading} />
+    </h2>
+    {intro && (
+      <p class="form-intro">
+        <BrandY text={intro} />
+      </p>
+    )}
     <div class="error-summary" id="enquiry-errors" tabindex="-1" role="alert" hidden>
       <h3>Please check these and send again.</h3>
       <ul></ul>
@@ -188,7 +197,9 @@ for (let i = 0; i < main.length; i++) {
     </div>
     <div class="consent">
       <input type="checkbox" id="e-privacy" name="privacy" value="yes" required />
-      <label for="e-privacy">{consent}</label>
+      <label for="e-privacy">
+        <BrandY text={consent} />
+      </label>
     </div>
     <script is:inline src="/js/phone-mask.js" defer></script>
     <script is:inline src="/js/enquiry-form.js" defer></script>

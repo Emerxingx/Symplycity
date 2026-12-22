@@ -36,7 +36,7 @@
   --color-text-muted: var(--color-text-inverse-muted);
   --color-meta: var(--color-text-inverse-muted); /* dates and captions: grey-550 on #111 fails */
   --color-brand: var(--color-text-inverse-muted); /* numbers and edges: red on #111 is 2.82:1 */
-  --brand-y: currentcolor; /* the ys of SymplyCity take the heading's colour, not the silver above */
+  --brand-y: var(--accent-on-navy); /* navy-ground accent on #111 */
   --color-secondary-hover: var(--charcoal-800); /* #333 under a white label, 12.63:1 */
 
   background: var(--color-bg-inverse);

@@ -3,6 +3,7 @@
 // one-line text from the CMS (G5 still fails any price in it) and the Book a call button, to the
 // page's city booking page when it has one (D22), else /book/.
 import BrandText from '../BrandText.astro';
+import BrandY from '../BrandY.astro';
 import type { BlockOf } from '../../lib/blocks';
 import { bookingPath, cities } from '../../lib/cities';
 import { BOOK_HREF } from '../../lib/nav';
@@ -22,7 +23,11 @@ const bookHref = city ? bookingPath(city) : BOOK_HREF;
       <BrandText text={heading ?? 'Rates'} />
     </h2>
     <p class="ask-us">Ask us.</p>
-    {text && <p>{text}</p>}
+    {text && (
+      <p>
+        <BrandY text={text} />
+      </p>
+    )}
     <p>
       <a class="cta" href={bookHref}>
         Book a Meeting

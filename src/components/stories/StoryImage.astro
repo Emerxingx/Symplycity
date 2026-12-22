@@ -1,6 +1,7 @@
 ---
 // A credited story photograph: the image, its caption and the credit line. Only owned photographs are passed in.
 import BlockImage from '../blocks/BlockImage.astro';
+import BrandY from '../BrandY.astro';
 import '../../styles/stories.css';
 
 interface Props {
@@ -20,7 +21,13 @@ const { photo, caption, sizes, priority = false, ratio = '3x2' } = Astro.props;
     priority={priority}
   />
   <figcaption>
-    {caption && <span>{caption} </span>}
-    <span class="st-credit">Photo: {photo.credit}</span>
+    {caption && (
+      <span>
+        <BrandY text={caption} />{' '}
+      </span>
+    )}
+    <span class="st-credit">
+      Photo: <BrandY text={photo.credit} />
+    </span>
   </figcaption>
 </figure>

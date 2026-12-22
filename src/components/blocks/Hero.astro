@@ -3,6 +3,7 @@
 // image (the LCP element: eager, high priority) with a 4:5 mobile crop. tone: default | inverse.
 import PageHero from '../page/PageHero.astro';
 import BrandText from '../BrandText.astro';
+import BrandY from '../BrandY.astro';
 import type { BlockOf } from '../../lib/blocks';
 import BlockImage from './BlockImage.astro';
 import TargetLink from './TargetLink.astro';
@@ -18,7 +19,11 @@ const { heading, lede, image, image_mobile, cta, cta_secondary, tone } = Astro.p
     <Fragment slot="title">
       <BrandText text={heading} />
     </Fragment>
-    {lede && <Fragment slot="lede">{lede}</Fragment>}
+    {lede && (
+      <Fragment slot="lede">
+        <BrandY text={lede} />
+      </Fragment>
+    )}
     {(cta || cta_secondary) && (
       <Fragment slot="actions">
         {cta && (
@@ -41,7 +46,11 @@ const { heading, lede, image, image_mobile, cta, cta_secondary, tone } = Astro.p
         <h1>
           <BrandText text={heading} />
         </h1>
-        {lede && <p class="lede">{lede}</p>}
+        {lede && (
+          <p class="lede">
+            <BrandY text={lede} />
+          </p>
+        )}
         {(cta || cta_secondary) && (
           <div class="cta-row">
             {cta && (
@@ -65,7 +74,11 @@ const { heading, lede, image, image_mobile, cta, cta_secondary, tone } = Astro.p
             sizes="(width >= 64em) 50vw, 100vw"
             priority
           />
-          {image.credit && <figcaption class="credit">Photo: {image.credit}</figcaption>}
+          {image.credit && (
+            <figcaption class="credit">
+              <BrandY text={`Photo: ${image.credit}`} />
+            </figcaption>
+          )}
         </figure>
       )}
     </div>

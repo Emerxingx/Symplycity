@@ -3,6 +3,7 @@
 // The lead form sits in the hero; the locator routes to each city's page. Rates are "Ask us." only.
 // CTA order (D20): "Find your magazine" leads here; city pages lead with "Book a call".
 import BrandText from '../../components/BrandText.astro';
+import BrandY from '../../components/BrandY.astro';
 import '../../styles/blocks.css';
 import BlockImage from '../../components/blocks/BlockImage.astro';
 import { home } from '../../lib/home';
@@ -33,14 +34,16 @@ const faq = copy.faq.items;
         <h1>
           Advertise with <BrandText text={site.brandName} />
         </h1>
-        <p class="lede">{b(copy.hero.lede)}</p>
+        <p class="lede">
+          <BrandY text={b(copy.hero.lede)} />
+        </p>
       </div>
       <figure class="fh-art">
         <BlockImage image={home.figures.advertise} sizes="(width < 64em) 18rem, 40rem" priority />
         <figcaption>
           The magazines you would advertise in: Albion Life (archive) and Maple Meadows (upcoming).
           <a class="fh-link" href="#find">
-            Find your {brand} magazine
+            Find your <BrandY text={brand} /> magazine
           </a>
         </figcaption>
       </figure>
@@ -84,8 +87,12 @@ const faq = copy.faq.items;
         {channels.map(({ name, what, status }) => (
           <li>
             <h3>{name}</h3>
-            <p>{b(what)}</p>
-            <p class="pg-status">{status}</p>
+            <p>
+              <BrandY text={b(what)} />
+            </p>
+            <p class="pg-status">
+              <BrandY text={status} />
+            </p>
           </li>
         ))}
       </ul>
@@ -109,8 +116,12 @@ const faq = copy.faq.items;
       <h2 id="faq-heading">{copy.faq.heading}</h2>
       {faq.map(({ q, a }) => (
         <details name="faq">
-          <summary>{b(q)}</summary>
-          <p>{b(a)}</p>
+          <summary>
+            <BrandY text={b(q)} />
+          </summary>
+          <p>
+            <BrandY text={b(a)} />
+          </p>
         </details>
       ))}
     </div>

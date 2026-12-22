@@ -42,7 +42,7 @@ body[data-palette] {
   --color-focus: var(--ocean-700);
   --color-bg-inverse: var(--ocean-900);
   --color-bg-alt: var(--warm-white);
-  --brand-y: currentcolor;
+  --brand-y: var(--accent-on-light); /* light-ground accent; navy surfaces set --accent-on-navy */
   --tagline-y: currentcolor;
   --y-halo: none;
   --lead-heading: var(--ocean-900);

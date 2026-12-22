@@ -143,11 +143,15 @@ const faq = copy.faq.items;
   <section class="pg-section" aria-labelledby="s-why">
     <div class="pg-wrap">
       <p class="kicker">{copy.why.kicker}</p>
-      <h2 id="s-why">{copy.why.heading}</h2>
+      <h2 id="s-why">
+        <BrandY text={copy.why.heading} />
+      </h2>
       <ol class="pg-cards pg-cards-3">
         {copy.why.cards.map((c) => (
           <li>
-            <h3>{c.title}</h3>
+            <h3>
+              <BrandY text={c.title} />
+            </h3>
             <p>
               <BrandY text={c.text} />
             </p>
@@ -162,7 +166,9 @@ const faq = copy.faq.items;
       <Figure name="community" ratio="3x2" />
       <div class="pg-prose">
         <p class="kicker">{copy.role.kicker}</p>
-        <h2 id="s-does">{copy.role.heading}</h2>
+        <h2 id="s-does">
+          <BrandY text={copy.role.heading} />
+        </h2>
         <ul class="pub-list">
           {copy.role.items.map((i) => (
             <li>
@@ -177,15 +183,21 @@ const faq = copy.faq.items;
   <section class="pg-section pg-dark" aria-labelledby="s-model">
     <div class="pg-wrap">
       <p class="kicker">{copy.model.kicker}</p>
-      <h2 id="s-model">{copy.model.heading}</h2>
+      <h2 id="s-model">
+        <BrandY text={copy.model.heading} />
+      </h2>
       <ul class="pg-channels">
         {channels.map(({ name, what, status }) => (
           <li>
-            <h3>{name}</h3>
+            <h3>
+              <BrandY text={name} />
+            </h3>
             <p>
               <BrandY text={what} />
             </p>
-            <p class="pg-status">{status}</p>
+            <p class="pg-status">
+              <BrandY text={status} />
+            </p>
           </li>
         ))}
       </ul>
@@ -196,16 +208,22 @@ const faq = copy.faq.items;
     <div class="pg-wrap pg-split">
       <div class="pg-prose">
         <p class="kicker">{copy.who.kicker}</p>
-        <h2 id="s-who">{copy.who.heading}</h2>
+        <h2 id="s-who">
+          <BrandY text={copy.who.heading} />
+        </h2>
         <ul class="pub-list">
           {copy.who.items.map((i) => (
-            <li>{i}</li>
+            <li>
+              <BrandY text={i} />
+            </li>
           ))}
         </ul>
       </div>
       <div class="pg-prose">
         <p class="kicker">{copy.support.kicker}</p>
-        <h2>{copy.support.heading}</h2>
+        <h2>
+          <BrandY text={copy.support.heading} />
+        </h2>
         <p>
           <BrandY text={copy.support.before_link} />{' '}
           <a href={STANDARDS_HREF}>{copy.support.link_label}</a>
@@ -218,11 +236,15 @@ const faq = copy.faq.items;
   <section class="pg-section" aria-labelledby="s-start">
     <div class="pg-wrap">
       <p class="kicker">{copy.start.kicker}</p>
-      <h2 id="s-start">{copy.start.heading}</h2>
+      <h2 id="s-start">
+        <BrandY text={copy.start.heading} />
+      </h2>
       <ol class="pg-cards pg-cards-3">
         {copy.start.cards.map((c) => (
           <li>
-            <h3>{c.title}</h3>
+            <h3>
+              <BrandY text={c.title} />
+            </h3>
             <p>
               <BrandY text={c.text} />
             </p>
@@ -234,11 +256,17 @@ const faq = copy.faq.items;
 
   <section class="block faq" aria-labelledby="faq-heading">
     <div class="block-inner measure">
-      <h2 id="faq-heading">{copy.faq.heading}</h2>
+      <h2 id="faq-heading">
+        <BrandY text={copy.faq.heading} />
+      </h2>
       {faq.map(({ q, a }) => (
         <details name="faq">
-          <summary>{q}</summary>
-          <p>{a}</p>
+          <summary>
+            <BrandY text={q} />
+          </summary>
+          <p>
+            <BrandY text={a} />
+          </p>
         </details>
       ))}
     </div>

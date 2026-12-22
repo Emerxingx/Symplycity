@@ -1,5 +1,6 @@
 ---
 import BrandText from '../../components/BrandText.astro';
+import BrandY from '../../components/BrandY.astro';
 import EnquiryForm from '../../components/page/EnquiryForm.astro';
 import PageHero from '../../components/page/PageHero.astro';
 import Base from '../../layouts/Base.astro';
@@ -82,7 +83,9 @@ const fields = [
     <Fragment slot="title">
       Contact <BrandText text={site.name} />
     </Fragment>
-    <Fragment slot="lede">{c.hero.lede}</Fragment>
+    <Fragment slot="lede">
+      <BrandY text={c.hero.lede} />
+    </Fragment>
   </PageHero>
 
   <section class="pg-section" aria-labelledby="enquiry-heading">
@@ -101,12 +104,14 @@ const fields = [
         <p>
           Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
         </p>
-        <p>{site.publisherLine}</p>
+        <p>
+          <BrandY text={site.publisherLine} />
+        </p>
         <h3>{c.doors.heading}</h3>
         <ul class="pg-links">
           {doors.map(([href, h, t]) => (
             <li>
-              <a href={href}>{h}</a>: {t}
+              <a href={href}>{h}</a>: <BrandY text={t} />
             </li>
           ))}
         </ul>

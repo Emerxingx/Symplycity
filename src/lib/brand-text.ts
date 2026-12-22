@@ -28,3 +28,17 @@ export function brandParts(text: string, firstOnly = false): BrandPart[] {
   push(rest);
   return parts;
 }
+
+const Y_SPAN = 'S<span class="brand-y">y</span>mplyCity';
+
+/**
+ * SC-BRAND-Y-AGENT-01: accent the first y of every SymplyCity in the text nodes of trusted, already-escaped HTML
+ * (Markdown output, FAQ strings). Tags and attribute values are left alone, so a URL or aria-label keeps its spelling.
+ * Scoped styles do not reach set:html output, so the colour comes from the global `.brand-y` rule in page.css.
+ */
+export function brandHtml(html: string): string {
+  return html
+    .split(/(<[^>]*>)/)
+    .map((part) => (part.startsWith('<') ? part : part.split(NAME).join(Y_SPAN)))
+    .join('');
+}

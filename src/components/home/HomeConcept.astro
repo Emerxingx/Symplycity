@@ -59,15 +59,15 @@ const emph =
 // HOME-TRUST-1544: the band text may carry **bold** and *italic* runs (CMS plain text); they render as <strong> and <em>, never as literal asterisks.
 const bandParts = mb
   ? mb.band.text
-    .split(/(\*\*[^*]+\*\*|\*[^*]+\*)/)
-    .filter(Boolean)
-    .map((t) =>
-      t.startsWith('**')
-        ? { kind: 'b', t: t.slice(2, -2) }
-        : t.startsWith('*')
-          ? { kind: 'i', t: t.slice(1, -1) }
-          : { kind: 't', t },
-    )
+      .split(/(\*\*[^*]+\*\*|\*[^*]+\*)/)
+      .filter(Boolean)
+      .map((t) =>
+        t.startsWith('**')
+          ? { kind: 'b', t: t.slice(2, -2) }
+          : t.startsWith('*')
+            ? { kind: 'i', t: t.slice(1, -1) }
+            : { kind: 't', t },
+      )
   : [];
 const heroLead = emph
   ? hero.heading.slice(0, hero.heading.length - emph.length).trimEnd()
@@ -518,9 +518,15 @@ const arrow = ' →';
             <BlockImage class="hc-feature-img" image={home.featured.image} sizes="100vw" />
             <div class="hc-feature-text">
               <p class="kicker">{home.featured.kicker}</p>
-              <h2 id="hc-feat">{home.featured.heading}</h2>
-              <p class="hc-dek">{home.featured.dek}</p>
-              <p>{home.featured.text}</p>
+              <h2 id="hc-feat">
+                <BrandY text={home.featured.heading} />
+              </h2>
+              <p class="hc-dek">
+                <BrandY text={home.featured.dek} />
+              </p>
+              <p>
+                <BrandY text={home.featured.text} />
+              </p>
               <p>
                 <TargetLink target={home.featured.cta.target} class="cta">
                   {home.featured.cta.label}
