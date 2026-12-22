@@ -16,3 +16,16 @@ export const RAIL_SPEED: keyof typeof RAIL_SPEEDS = 'slow';
 /** The mode every build ships. Set to 'static' to fall back to the approved grid. */
 export const RAIL_DEFAULT: RailMode = 'marquee';
 export const railMode = (): RailMode => RAIL_DEFAULT;
+
+/** Which editions the /magazines/ rail shows (SC-CLOSE-01).
+ *  preview  every edition in src/content/home/home.json, including preview-only covers (the owner's local review).
+ *  release  only editions whose cover is cleared (not a placeholder, stock-preview or magazine-preview asset) or that have no cover:
+ *           today the two 2027 promo covers (Maple Meadows, Langley). Production builds are always release; elsewhere set RAIL_VIEW=release
+ *           to build the candidate output. The preview inventory stays in home.json untouched. */
+export type RailView = 'preview' | 'release';
+export const railView = (env: Record<string, string | undefined> = process.env): RailView =>
+  env['DEPLOY_TARGET'] === 'production' ||
+  env['CONTEXT'] === 'production' ||
+  env['RAIL_VIEW'] === 'release'
+    ? 'release'
+    : 'preview';

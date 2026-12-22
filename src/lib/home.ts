@@ -288,3 +288,13 @@ const used: string[] = [
 for (const src of used) if (isPlaceholder(src)) assertNotPlaceholderInProduction(src);
 if (home.hero.video && !home.hero.video.approved)
   assertNotPlaceholderInProduction('The hero video (approved is false)');
+
+/** The rail for a view (see railView in rail-mode.ts): release drops every edition that needs a preview-only cover. Derived from the data,
+ *  never a second list, so a cover cleared later (moved out of the preview folders) joins the release rail on its own. */
+export function railForView(rail: Home['rail'], view: 'preview' | 'release'): Home['rail'] {
+  if (view === 'preview') return rail;
+  return {
+    ...rail,
+    editions: rail.editions.filter((e) => !e.cover || !isPlaceholder(e.cover.src)),
+  };
+}

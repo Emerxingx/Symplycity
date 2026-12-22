@@ -9,13 +9,15 @@ import '../../styles/home.css';
 import '../../styles/home-mb.css';
 import '../../styles/magazines.css';
 import Base from '../../layouts/Base.astro';
-import { home } from '../../lib/home';
-import { railMode } from '../../lib/rail-mode';
+import { home, railForView } from '../../lib/home';
+import { railMode, railView } from '../../lib/rail-mode';
 import { navAdvertiseHref, nominateHref } from '../../lib/nav';
 import { organization, PAGES, webPage } from '../../lib/seo';
 import { site } from '../../lib/site';
 
 const page = PAGES.magazines;
+// Release candidate: only cleared covers (the two 2027 promos); the preview inventory stays in home.json. Two or fewer editions render as the static pair.
+const rail = railForView(home.rail, railView());
 // On a corporate page the nomination link first asks which community (the same journey as the footer story card), so the label says exactly that;
 // it only reads Nominate a story where the link goes straight to a city's nomination form.
 const nominate = nominateHref(page.path);
@@ -63,7 +65,7 @@ const albion = {
 
   {/* The Home rail styles are scoped to .home-d (navy strip, white centred titles); the wrapper brings exactly those to this page and nothing else. */}
   <div class="home-d">
-    <MagazineRail rail={home.rail} mode={railMode()} showAll={false} preview home />
+    <MagazineRail rail={rail} mode={railMode()} showAll={false} preview home />
   </div>
 
   <section class="mag-section" aria-labelledby="mag-titles">
