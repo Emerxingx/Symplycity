@@ -297,9 +297,11 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
         <BrandY text={contact.text} />
       </p>
       <div class="hs-actions">
-        <TargetLink target={contact.cta.target} class="cta">
-          {contact.cta.label}
-        </TargetLink>
+        {contact.cta && (
+          <TargetLink target={contact.cta.target} class="cta">
+            {contact.cta.label}
+          </TargetLink>
+        )}
         {contact.cta2 && (
           <TargetLink target={contact.cta2.target} class="cta secondary">
             {contact.cta2.label}
