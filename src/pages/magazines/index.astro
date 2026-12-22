@@ -1,0 +1,1009 @@
+---
+// /magazines/ (owner, Dec 22, 2026): the portfolio page, composed like the owner's reference (a wall of covers, an introduction pair, alternating picture
+// and text blocks for each title, the case for print, what is inside, questions, an invitation) in the turquoise of the brand y. Words come from the
+// approved Mission, About and vision-brief texts. Inside pages are from the December 2026 edition and show no people.
+import BlockImage from '../../components/blocks/BlockImage.astro';
+import BrandY from '../../components/BrandY.astro';
+import TaglineText from '../../components/TaglineText.astro';
+import Base from '../../layouts/Base.astro';
+import { home } from '../../lib/home';
+import { issueDate } from '../../lib/issue-date';
+import { ADVERTISE_HREF } from '../../lib/nav';
+import { ORG_ID, organization, PAGES, webPage, website } from '../../lib/seo';
+import { site } from '../../lib/site';
+
+const page = PAGES.magazines;
+const graph = [organization(), website(), webPage(page, 'CollectionPage', ORG_ID)];
+
+type Focus = 'centre' | 'top' | 'bottom' | 'left' | 'right' | 'attention';
+const photo = (src: string, alt: string, focus: Focus = 'centre') => ({
+  src,
+  alt,
+  decorative: false,
+  focus,
+});
+const inside = (n: string) => `inside/maple-meadows-2026-12-p${n}.jpg`;
+
+// Covers and their dates come from the same edition list as Home, so a new issue changes both.
+const editions = home.rail.editions.filter((e) => e.cover);
+const edition = (test: (e: (typeof editions)[number]) => boolean) => {
+  const found = editions.find(test);
+  if (!found?.cover) throw new Error('The Magazines page needs this edition in home.json');
+  return { ...found, cover: found.cover };
+};
+const monthly = edition((e) => e.title === 'Maple Meadows' && e.edition_type === 'monthly');
+const annual = edition((e) => e.title === 'Maple Meadows' && e.edition_type === 'annual');
+const albion = editions.filter((e) => e.title === 'Albion Life').slice(0, 2);
+const next = editions.filter((e) => e.preview).slice(0, 2);
+const soon = (e: { status: string }) => (e.status === 'upcoming' ? ' · Coming soon' : '');
+
+const covers = editions.map((e) => e.cover!.src);
+const wall = [
+  covers[1],
+  inside('06'),
+  covers[4],
+  covers[0],
+  inside('27'),
+  covers[5],
+  covers[0],
+  inside('13'),
+  covers[3],
+  covers[1],
+  inside('08'),
+  covers[4],
+  covers[2],
+  inside('07'),
+  covers[5],
+  covers[0],
+  covers[1],
+  inside('27'),
+  covers[4],
+  covers[3],
+].filter((s) => s !== undefined);
+
+const contents = [
+  [
+    'The cover and centre story',
+    'A local family, person, business or organization, with their message to the community. It is never a display ad.',
+  ],
+  [
+    'Practical guides',
+    'Articles that help you take the right steps before you buy a product or hire a service.',
+  ],
+  [
+    'The community pages',
+    "Each month's edition carries the people, events and businesses of the community it goes to.",
+  ],
+  [
+    'A calendar and reader offers',
+    'What is on nearby, with offers from local businesses. Paid content is always labelled.',
+  ],
+] as const;
+
+const questions = [
+  [
+    'Is SymplyCity free to read?',
+    'Yes. Local businesses support our magazines through advertising, keeping them free for residents.',
+  ],
+  [
+    'How often is a magazine published?',
+    'Each city title has twelve monthly editions a year, each for a different community, plus one Annual City Edition.',
+  ],
+  [
+    'Where can I find SymplyCity magazines?',
+    'Our publications begin in British Columbia with SymplyCity: Maple Meadows, serving Maple Ridge and Pitt Meadows.',
+  ],
+  [
+    'Who appears on the cover?',
+    'Always a local family, person, business or organization, in their own words. Everyone we feature signs a story and photo release.',
+  ],
+  [
+    'How can I share a story or nominate someone?',
+    'Tell us about a person, family, business or community group whose story deserves to be shared.',
+  ],
+] as const;
+---
+
+<Base page={page} graph={graph} wide>
+  <div class="mz">
+    <section class="mz-hero" aria-labelledby="mz-title">
+      <div class="mz-wall" aria-hidden="true">
+        {wall.map((src, i) => (
+          <BlockImage
+            image={{ src, alt: '', decorative: true, focus: 'top' }}
+            sizes="(width < 48em) 36vw, 16vw"
+            eager={i < 12}
+          />
+        ))}
+      </div>
+      <div class="mz-hero-words">
+        <div>
+          <h1 id="mz-title">Explore our magazines.</h1>
+          <p>One magazine for each city, built community by community.</p>
+        </div>
+        <a class="cta is-ink" href="#titles">
+          See our titles
+        </a>
+      </div>
+    </section>
+
+    <section class="mz-wrap mz-intro" aria-labelledby="mz-intro">
+      <div class="mz-head">
+        <div>
+          <p class="kicker">Our magazines</p>
+          <h2 id="mz-intro">
+            Local journalism that brings <span>neighbours together.</span>
+          </h2>
+        </div>
+        <p class="mz-actions">
+          <a class="mz-link" href={ADVERTISE_HREF}>
+            Advertise & Sponsor
+          </a>
+          <a class="cta" href={PAGES.contact.path}>
+            Contact Us
+          </a>
+        </p>
+      </div>
+      <div class="mz-duo">
+        <BlockImage
+          image={photo(
+            'licensed-photos/magazine-reading-at-table.jpg',
+            'A reader turning the pages of a magazine at a wooden table, with coffee and a plant',
+            'bottom',
+          )}
+          sizes="(width < 48em) 100vw, 66vw"
+        />
+        <div class="mz-statement">
+          <div>
+            <p>Our vision</p>
+            <p class="mz-statement-lead">To be the trusted local voice of every city we serve.</p>
+          </div>
+          <p>
+            We share residents' stories, introduce local businesses and help readers discover what's
+            happening in their city.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="titles" class="mz-titles" aria-labelledby="mz-titles">
+      <div class="mz-wrap mz-centre">
+        <p class="kicker">Our titles</p>
+        <h2 id="mz-titles">
+          Every city has <span>its own magazine.</span>
+        </h2>
+        <p class="mz-centre-lead">Shaped by the people who live there.</p>
+      </div>
+
+      <article class="mz-title">
+        <div class="mz-visual is-spread">
+          <div class="mz-spread">
+            <BlockImage
+              image={photo(
+                inside('06'),
+                'Opening page of a December 2026 feature, Between the Pitt and the Stave, with autumn fields below snow-dusted mountains',
+              )}
+              sizes="(width < 48em) 45vw, 24vw"
+            />
+            <BlockImage
+              image={photo(
+                inside('07'),
+                'Facing page of the same feature, with an avenue of autumn trees and a trail at Kanaka Creek',
+              )}
+              sizes="(width < 48em) 45vw, 24vw"
+            />
+          </div>
+          <BlockImage class="mz-cover" image={monthly.cover} sizes="(width < 48em) 34vw, 17vw" />
+        </div>
+        <div class="mz-copy">
+          <p class="mz-place">Maple Ridge & Pitt Meadows</p>
+          <h3>{monthly.title}</h3>
+          <p class="mz-date">
+            {issueDate(monthly)}
+            {soon(monthly)}
+          </p>
+          <p>
+            The community magazine for Maple Ridge and Pitt Meadows, British Columbia. Each edition
+            puts local people at its centre, telling their story in their own words.
+          </p>
+          <a class="cta secondary" href={PAGES.city.path}>
+            About Maple Meadows
+          </a>
+        </div>
+      </article>
+
+      <article class="mz-title is-flipped">
+        <div class="mz-visual is-annual">
+          <BlockImage
+            class="mz-ground"
+            image={{
+              src: 'original-photos/pitt-meadows-mountain-green.jpg',
+              alt: '',
+              decorative: true,
+              focus: 'centre',
+            }}
+            sizes="(width < 48em) 100vw, 50vw"
+          />
+          <BlockImage class="mz-cover" image={annual.cover} sizes="(width < 48em) 60vw, 26vw" />
+        </div>
+        <div class="mz-copy">
+          <p class="mz-place">The guide to the year</p>
+          <h3>Annual City Edition</h3>
+          <p class="mz-date">
+            {`${annual.title} ${(annual.month ?? '').slice(0, 4)}${soon(annual)}`}
+          </p>
+          <p>
+            The year's programs, events and dates, with clubs, schools, community organizations and
+            a local business directory. One edition, kept in public places all year.
+          </p>
+          <a class="cta secondary" href={ADVERTISE_HREF}>
+            Advertise & Sponsor
+          </a>
+        </div>
+      </article>
+
+      <article class="mz-title">
+        <div class="mz-visual is-pair">
+          <BlockImage
+            class="mz-ground"
+            image={{
+              src: 'original-photos/kanaka-creek-wetland.jpg',
+              alt: '',
+              decorative: true,
+              focus: 'centre',
+            }}
+            sizes="(width < 48em) 100vw, 50vw"
+          />
+          {albion.map((e) => (
+            <BlockImage class="mz-cover" image={e.cover!} sizes="(width < 48em) 42vw, 20vw" />
+          ))}
+        </div>
+        <div class="mz-copy">
+          <p class="mz-place">Where our story began</p>
+          <h3>Albion Life</h3>
+          <p class="mz-date">October and November 2026</p>
+          <p>
+            Our first magazine, made for the Albion and Kanaka Creek neighbourhoods of Maple Ridge.
+            It grew into Maple Meadows after neighbouring communities asked to be included.
+          </p>
+          <a class="cta secondary" href={PAGES.albionLife.path}>
+            See the back issues
+          </a>
+        </div>
+      </article>
+
+      <article class="mz-title is-flipped">
+        <div class="mz-visual is-pair is-next">
+          <BlockImage
+            class="mz-ground"
+            image={{
+              src: 'licensed-photos/homes-among-trees.jpg',
+              alt: '',
+              decorative: true,
+              focus: 'centre',
+            }}
+            sizes="(width < 48em) 100vw, 50vw"
+          />
+          {next.map((e) => (
+            <BlockImage class="mz-cover" image={e.cover!} sizes="(width < 48em) 42vw, 20vw" />
+          ))}
+        </div>
+        <div class="mz-copy">
+          <p class="mz-place">Next cities</p>
+          <h3>{next.map((e) => e.title).join(' & ')}</h3>
+          <p class="mz-date">Preview covers · Coming soon</p>
+          <p>
+            Preview covers for titles still to come. Talk to us about bringing SymplyCity to your
+            city.
+          </p>
+          <a class="cta secondary" href={PAGES.contact.path}>
+            Contact Us
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <section class="mz-wrap mz-print" aria-labelledby="mz-print">
+      <div class="mz-head">
+        <div>
+          <p class="kicker">In print</p>
+          <h2 id="mz-print">
+            Made to be <span>kept.</span>
+          </h2>
+        </div>
+        <div class="mz-side">
+          <h3>Twelve monthly editions. One Annual City Edition.</h3>
+          <p>
+            Monthly editions reach homes, each month in a different community. The Annual City
+            Edition stays in public places all year.
+          </p>
+        </div>
+      </div>
+      <div class="mz-duo">
+        <BlockImage
+          image={photo(
+            'licensed-photos/homes-golden-light.jpg',
+            'A neighbourhood of family homes seen from above in warm evening light',
+          )}
+          sizes="(width < 48em) 100vw, 66vw"
+        />
+        <BlockImage
+          image={photo(
+            'licensed-photos/magazines-flat-lay-coffee.jpg',
+            'Two open magazines beside a cup of coffee on a white table',
+          )}
+          sizes="(width < 48em) 100vw, 33vw"
+        />
+      </div>
+    </section>
+
+    <section class="mz-inside" aria-labelledby="mz-inside">
+      <div>
+        <p class="kicker">Inside every edition</p>
+        <h2 id="mz-inside">
+          Real stories, <span>useful pages.</span>
+        </h2>
+        <div class="mz-fan">
+          <BlockImage
+            image={photo(
+              inside('13'),
+              'Practical guide page on buying a vehicle in winter, December 2026 edition',
+            )}
+            sizes="(width < 48em) 45vw, 18vw"
+          />
+          <BlockImage
+            image={photo(
+              inside('27'),
+              'Home and garden guide page, The Winter Welcome, December 2026 edition',
+            )}
+            sizes="(width < 48em) 45vw, 18vw"
+          />
+          <BlockImage
+            image={photo(
+              inside('08'),
+              'Local history page with a stone bridge and red maples, December 2026 edition',
+            )}
+            sizes="(width < 48em) 45vw, 18vw"
+          />
+        </div>
+      </div>
+      <dl>
+        {contents.map(([term, text]) => (
+          <div>
+            <dt>{term}</dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="mz-wrap mz-questions" aria-labelledby="mz-questions">
+      <div>
+        <p class="kicker">Questions</p>
+        <h2 id="mz-questions">
+          What readers <span>ask us.</span>
+        </h2>
+      </div>
+      <div>
+        {questions.map(([q, a]) => (
+          <details>
+            <summary>
+              <span>
+                <BrandY text={q} />
+              </span>
+            </summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="mz-close" aria-labelledby="mz-close">
+      <span class="mz-y" aria-hidden="true">
+        y
+      </span>
+      <h2 id="mz-close">
+        Bring <BrandY text={site.name} /> to your city.
+      </h2>
+      <p class="mz-tagline">
+        <TaglineText />
+      </p>
+      <p class="mz-actions">
+        <a class="cta" href="/book/#publishing">
+          Become a Publisher
+        </a>
+        <a class="cta is-ink" href={PAGES.contact.path}>
+          Contact Us
+        </a>
+      </p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  /* The page's theme is the turquoise of the brand y; navy is only ink. */
+  .mz {
+    --mz-gap: clamp(4rem, 2.5rem + 6vw, 8rem);
+    --mz-tint: color-mix(in srgb, var(--aqua-400) 13%, var(--white));
+    --mz-letter: color-mix(in srgb, var(--aqua-400) 20%, var(--white));
+    --mz-round: clamp(1rem, 0.75rem + 1vw, 1.75rem);
+    --mz-shadow: 0 1.25rem 2.5rem -0.75rem color-mix(in srgb, var(--ocean-900) 45%, transparent);
+    --brand-y: var(--accent-on-light);
+    --tagline-y: var(--accent-on-light);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--mz-gap);
+    padding-top: var(--space-2);
+  }
+
+  .mz h1,
+  .mz h2,
+  .mz h3,
+  .mz p,
+  .mz dl,
+  .mz dd {
+    margin: 0;
+  }
+
+  .mz :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .mz h2 {
+    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.75rem);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .mz h2 > span:not(.brand-y) {
+    color: var(--accent-on-light);
+  }
+
+  .mz-wrap {
+    width: 100%;
+    max-width: 87rem;
+    margin-inline: auto;
+    padding-inline: var(--page-margin);
+  }
+
+  .mz .kicker {
+    justify-self: start;
+    width: fit-content;
+    margin-bottom: var(--space-4);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--aqua-400);
+    border-radius: 99rem;
+    color: var(--color-heading);
+    font-size: 0.75rem;
+  }
+
+  .mz .cta {
+    padding-inline: var(--space-6);
+    border-radius: 99rem;
+    background: var(--aqua-400);
+    color: var(--ocean-900);
+  }
+
+  .mz .cta:hover {
+    background: var(--aqua-100);
+    color: var(--ocean-900);
+  }
+
+  .mz .cta.is-ink {
+    background: var(--ocean-900);
+    color: var(--white);
+  }
+
+  .mz .cta.is-ink:hover {
+    border-color: var(--ocean-900);
+    background: var(--white);
+    color: var(--ocean-900);
+  }
+
+  .mz .cta.secondary {
+    border: 1px solid var(--accent-on-light);
+    background: transparent;
+    color: var(--color-heading);
+  }
+
+  .mz .cta.secondary:hover {
+    background: var(--aqua-400);
+    color: var(--ocean-900);
+  }
+
+  .mz-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+    align-items: center;
+  }
+
+  .mz-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  /* Opening: a leaning wall of covers and inside pages that dissolves into solid turquoise behind the words. */
+  .mz-hero {
+    position: relative;
+    display: grid;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: min(46rem, 84svh);
+    margin-inline: var(--space-2);
+    border-radius: var(--mz-round);
+    background: var(--aqua-400);
+  }
+
+  .mz-wall {
+    position: absolute;
+    inset: -14% -22% auto -8%;
+    z-index: -2;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    transform: rotate(-12deg);
+    will-change: transform; /* drawn once: twenty tilted covers are slow to repaint while scrolling */
+  }
+
+  .mz-wall :global(picture) {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 17 / 22;
+    border-radius: 0.25rem;
+  }
+
+  .mz-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      to top,
+      var(--aqua-400) 42%,
+      color-mix(in srgb, var(--aqua-400) 78%, transparent) 56%,
+      transparent 85%
+    );
+  }
+
+  .mz-hero-words {
+    display: grid;
+    gap: var(--space-5);
+    align-self: end;
+    justify-items: start;
+    padding: var(--space-6) var(--space-5);
+  }
+
+  .mz-hero h1 {
+    max-width: 9em;
+    font-size: clamp(2.75rem, 1.9rem + 3.8vw, 5.25rem);
+    line-height: 1.02;
+  }
+
+  .mz-hero p {
+    max-width: 26rem;
+    margin-top: var(--space-3);
+    color: var(--ocean-900);
+    font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3125rem);
+  }
+
+  .mz-head {
+    display: grid;
+    gap: var(--space-5);
+    margin-bottom: var(--space-7);
+  }
+
+  .mz-duo {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .mz-duo :global(picture) {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--mz-round);
+    aspect-ratio: 4 / 3;
+  }
+
+  .mz-statement {
+    display: grid;
+    gap: var(--space-7);
+    align-content: space-between;
+    padding: var(--space-6) var(--space-5);
+    border-radius: var(--mz-round);
+    background: var(--accent-on-light);
+    color: var(--white);
+  }
+
+  .mz .mz-statement-lead {
+    margin-top: var(--space-3);
+    font-family: var(--font-heading);
+    font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.375rem);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .mz-centre {
+    display: grid;
+    justify-items: center;
+    margin-bottom: var(--space-7);
+    text-align: center;
+  }
+
+  .mz-centre .kicker {
+    justify-self: center;
+  }
+
+  .mz .mz-centre-lead {
+    margin-top: var(--space-3);
+  }
+
+  /* The titles: full-width halves, picture and words changing sides. */
+  .mz-titles {
+    scroll-margin-top: var(--space-8);
+  }
+
+  .mz-title {
+    display: grid;
+    background: var(--mz-tint);
+  }
+
+  .mz-visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 24rem;
+    background: var(--aqua-400);
+  }
+
+  .mz-visual :global(.mz-cover) {
+    display: block;
+    aspect-ratio: 17 / 22;
+    box-shadow: var(--mz-shadow);
+  }
+
+  .mz-spread {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 76%;
+    margin-left: 12%;
+    transform: rotate(-7deg);
+    box-shadow: var(--mz-shadow);
+  }
+
+  .mz-spread :global(picture) {
+    display: block;
+    aspect-ratio: 17 / 22;
+  }
+
+  /* The fold between the two facing pages. */
+  .mz-spread::after {
+    content: '';
+    position: absolute;
+    inset: 0 44%;
+    background: linear-gradient(
+      to right,
+      transparent,
+      color-mix(in srgb, var(--ocean-900) 26%, transparent) 50%,
+      transparent
+    );
+  }
+
+  .is-spread :global(.mz-cover) {
+    position: absolute;
+    bottom: 7%;
+    left: 6%;
+    width: 33%;
+    transform: rotate(5deg);
+  }
+
+  .is-annual :global(.mz-cover) {
+    width: min(54%, 21rem);
+  }
+
+  .mz-visual :global(.mz-ground) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+
+  .is-pair {
+    grid-template-columns: 1fr 1fr;
+    padding-inline: 11%;
+  }
+
+  .is-pair :global(.mz-cover:nth-last-child(2)) {
+    width: 100%;
+    transform: translate(6%, -5%) rotate(-6deg);
+  }
+
+  .is-pair :global(.mz-cover:last-child) {
+    width: 100%;
+    transform: translate(-6%, 6%) rotate(5deg);
+  }
+
+  /* Titles still to come: the photograph sits under a deep turquoise wash. */
+  .is-next::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--accent-on-light) 78%, transparent);
+  }
+
+  .mz-copy {
+    display: grid;
+    gap: var(--space-4);
+    align-content: center;
+    justify-items: start;
+    padding: var(--space-7) var(--page-margin) var(--space-8);
+  }
+
+  .mz-copy > p {
+    max-width: 27rem;
+  }
+
+  .mz-copy h3 {
+    font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.75rem);
+    font-style: italic;
+    line-height: 1.05;
+  }
+
+  .mz-place {
+    color: var(--accent-on-light);
+    font-weight: 600;
+  }
+
+  .mz-date {
+    color: var(--color-heading);
+    font-size: 0.9375rem;
+  }
+
+  .mz-copy .mz-date {
+    margin-top: calc(var(--space-2) * -1);
+  }
+
+  .mz-side {
+    display: grid;
+    gap: var(--space-3);
+    align-content: end;
+    max-width: 32rem;
+  }
+
+  .mz-side h3 {
+    color: var(--accent-on-light);
+    font-size: var(--text-card);
+  }
+
+  .mz-inside {
+    display: grid;
+    gap: var(--space-7);
+    margin-inline: var(--space-2);
+    padding: var(--space-8) var(--space-5);
+    border-radius: var(--mz-round);
+    background: var(--mz-tint);
+  }
+
+  .mz-fan {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 38rem;
+    margin-top: var(--space-7);
+    padding-inline: 3%;
+  }
+
+  .mz-fan :global(picture) {
+    display: block;
+    aspect-ratio: 17 / 22;
+    box-shadow: var(--mz-shadow);
+  }
+
+  .mz-fan :global(picture:nth-child(1)) {
+    transform: translate(6%, 4%) rotate(-6deg) scale(1.08);
+  }
+
+  .mz-fan :global(picture:nth-child(2)) {
+    z-index: 1;
+    transform: scale(1.16);
+  }
+
+  .mz-fan :global(picture:nth-child(3)) {
+    transform: translate(-6%, 4%) rotate(6deg) scale(1.08);
+  }
+
+  .mz-inside dl > div {
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--aqua-400);
+  }
+
+  .mz-inside dl > div:last-child {
+    border-bottom: 1px solid var(--aqua-400);
+  }
+
+  .mz-inside dt {
+    margin-bottom: var(--space-2);
+    color: var(--color-heading);
+    font-family: var(--font-heading);
+    font-size: var(--text-card);
+  }
+
+  .mz-questions {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .mz-questions details {
+    border-bottom: 1px solid color-mix(in srgb, var(--accent-on-light) 35%, transparent);
+  }
+
+  .mz-questions summary {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    min-height: 4rem;
+    color: var(--color-heading);
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .mz-questions summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mz-questions summary::after {
+    content: '+' / '';
+    display: grid;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--mz-tint);
+    color: var(--accent-on-light);
+  }
+
+  .mz-questions details[open] summary::after {
+    content: '−' / '';
+  }
+
+  .mz-questions details p {
+    max-width: 44rem;
+    padding-bottom: var(--space-5);
+  }
+
+  .mz-close {
+    position: relative;
+    display: grid;
+    gap: var(--space-5);
+    justify-items: center;
+    isolation: isolate;
+    overflow: hidden;
+    padding: var(--space-9) var(--page-margin);
+    background: linear-gradient(transparent, var(--mz-tint));
+    text-align: center;
+  }
+
+  /* The brand letter, very large and faint, behind the invitation. */
+  .mz-y {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: -1;
+    transform: translate(-50%, -64%);
+    color: var(--mz-letter);
+    font-family: var(--font-heading);
+    font-size: clamp(18rem, 34vw, 32rem);
+    line-height: 1;
+  }
+
+  .mz-tagline {
+    display: flex;
+    gap: var(--space-5);
+    align-items: center;
+    justify-content: center;
+    width: min(100%, 62rem);
+    font-family: var(--font-heading);
+    font-size: clamp(1.125rem, 1rem + 0.7vw, 1.5rem);
+    font-style: italic;
+  }
+
+  .mz-close .mz-actions {
+    justify-content: center;
+  }
+
+  @media (width >= 48em) {
+    .mz-hero {
+      margin-inline: var(--space-3);
+    }
+
+    .mz-wall {
+      inset: -34% -9% auto 26%;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .mz-hero::after {
+      background:
+        linear-gradient(to top, var(--aqua-400), transparent 46%),
+        linear-gradient(
+          to right,
+          var(--aqua-400) 30%,
+          color-mix(in srgb, var(--aqua-400) 60%, transparent) 50%,
+          transparent 82%
+        );
+    }
+
+    .mz-hero-words {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      padding: var(--space-7) max(var(--page-margin), calc((100% - 84rem) / 2));
+    }
+
+    .mz-head {
+      grid-template-columns: 2fr 1fr;
+      align-items: end;
+    }
+
+    .mz-head > .mz-actions {
+      justify-content: flex-end;
+    }
+
+    .mz-duo {
+      grid-template-columns: 2fr 1fr;
+    }
+
+    .mz-duo :global(picture) {
+      height: 100%;
+      min-height: 30rem;
+      aspect-ratio: auto;
+      contain: size;
+    }
+
+    .mz-title {
+      grid-template-columns: 1fr 1fr;
+      min-height: clamp(30rem, 52vw, 46rem);
+    }
+
+    .mz-title.is-flipped .mz-visual {
+      order: 2;
+    }
+
+    .mz-copy {
+      padding: var(--space-7) clamp(1.5rem, 8vw, 9rem);
+    }
+
+    .mz-tagline::before,
+    .mz-tagline::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--aqua-400);
+    }
+  }
+
+  @media (width >= 64em) {
+    .mz-inside {
+      grid-template-columns: 1.1fr 1fr;
+      gap: var(--space-9);
+      align-items: center;
+      margin-inline: var(--space-3);
+      padding: var(--space-9) max(var(--page-margin), calc((100% - 84rem) / 2));
+    }
+
+    .mz-questions {
+      grid-template-columns: 1fr 1.7fr;
+      gap: var(--space-9);
+    }
+  }
+</style>

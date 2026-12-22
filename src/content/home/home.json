@@ -6,7 +6,7 @@
       "label": "Explore Our Magazines",
       "target": {
         "kind": "internal",
-        "path": "/#hc-mag"
+        "path": "/magazines/"
       }
     },
     "image": {
@@ -142,7 +142,7 @@
         "label": "Explore magazines",
         "target": {
           "kind": "internal",
-          "path": "/#hc-mag"
+          "path": "/magazines/"
         }
       },
       "image": {
@@ -385,7 +385,7 @@
             "label": "Explore Our Magazines",
             "target": {
               "kind": "internal",
-              "path": "/#hc-mag"
+              "path": "/magazines/"
             }
           }
         },
@@ -503,7 +503,7 @@
             "label": "Explore Our Magazines",
             "target": {
               "kind": "internal",
-              "path": "/#hc-mag"
+              "path": "/magazines/"
             }
           }
         },

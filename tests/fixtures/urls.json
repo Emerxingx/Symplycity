@@ -50,6 +50,12 @@
       "indexable": true
     },
     {
+      "path": "/magazines/",
+      "seo": "magazines",
+      "template": "story",
+      "indexable": true
+    },
+    {
       "path": "/about/standards/",
       "cms": "site/about/standards",
       "template": "story",
