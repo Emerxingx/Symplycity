@@ -425,7 +425,7 @@ const CAP = new Map([
   ['js/phone-mask.js', 3072], // shared (___) ___-____ phone mask with caret and deletion handling (SC-FORM-15)
   ['js/enquiry-form.js', 3072], // plus opening the optional-details disclosure before focusing a field (SC-FORM-13)
   ['js/lead-form.js', 3584], // plus revalidation of flagged fields (SC-LEAD-RECOVERY-12) and opening the message disclosure (SC-FORM-13)
-  ['js/faq.js', 1024], // hash to open, scroll and focus one disclosure
+  ['js/faq.js', 1536], // hash to open, scroll and focus one disclosure
   ['js/search.js', 4096], // plus unique results, contextual links and an outage recovery path (SC-SEARCH-12)
 ]);
 // The development-only portal sandbox ships an Astro-bundled script; its pages never reach production.

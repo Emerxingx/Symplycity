@@ -6,15 +6,12 @@ import BlockImage from '../../components/blocks/BlockImage.astro';
 import '../../styles/magazines.css';
 import Base from '../../layouts/Base.astro';
 import { BOOK_HREF, NOMINATE_HREF, STANDARDS_HREF } from '../../lib/nav';
-import { canonical, organization, PAGES, webPage } from '../../lib/seo';
+import { canonical, longDate, organization, PAGES, webPage } from '../../lib/seo';
 import { site } from '../../lib/site';
 
 const page = PAGES.faq;
 // City-specific answers say which city they are about; the date is read from that city's own sales data, never typed here.
-const bookingOpens = new Intl.DateTimeFormat('en-GB', {
-  dateStyle: 'long',
-  timeZone: 'UTC',
-}).format(new Date(`${site.sales.booking_opens}T00:00:00Z`));
+const bookingOpens = longDate(site.sales.booking_opens);
 const hero = {
   src: 'original-photos/maple-ridge-lake-reflection.jpg',
   alt: 'A calm lake reflecting clouds and forested hills in Maple Ridge',
@@ -28,7 +25,7 @@ const groups = [
       [
         'nominate',
         'How do I nominate a family or a business?',
-        `Use the nomination form on the [${site.title} page](${NOMINATE_HREF}). We contact the person first, before anything is published.`,
+        `For ${site.cityName}, follow the [story nomination instructions](${NOMINATE_HREF}) on the magazine page. You can email us or use our contact form.`,
       ],
       [
         'release',
@@ -70,7 +67,7 @@ const groups = [
       [
         'cities',
         `Which cities have a ${site.name} magazine?`,
-        `The [communities page](${PAGES.communities.path}) lists each city that has a magazine, and adds new cities as they launch.`,
+        `The [communities page](${PAGES.communities.path}) shows which cities are taking advertising enquiries and which magazines are open.`,
       ],
       [
         'publish',
