@@ -41,12 +41,11 @@ const cityId = path.startsWith('/maple-meadows/') ? 'maple-meadows' : undefined;
 const corporate = corporateAccounts();
 const local = cityId ? cityAccounts(cityId) : [];
 const year = now().getUTCFullYear();
-// HOME-FOOTER-0613: the live homepage composes its closing and footer as one piece (brand, contact and social first, then three link groups, then a
-// separate legal strip). Every other route keeps the shared footer unchanged.
-const home = path === '/';
+// One footer on every page (owner, Dec 22, 2026): the homepage's navy footer, with brand, contact and social first, then three link groups, then the
+// legal strip. A city page adds only its own independence note and, once verified, its own accounts.
 // "Get involved" = the business actions plus Contact Us and Submit a story, in that order; the labels and links still come from the navigation data.
 const colBy = (h: string) => FOOTER_COLUMNS.find((c) => c.heading === h);
-const homeColumns = [
+const columns = [
   colBy('Explore'),
   {
     heading: 'Get involved',
@@ -60,7 +59,7 @@ const place = site.contact.mailingAddress
   .filter(Boolean);
 ---
 
-<footer class:list={['site-footer', { 'is-home': home }]}>
+<footer class="site-footer">
   {showCtaPair && (
     <div class="cta-band">
       <div class="cta-pair">
@@ -89,32 +88,30 @@ const place = site.contact.mailingAddress
   <div class="main">
     <div class="grid">
       <div class="brand">
-        <BrandLockup href="/" size={home ? 'footer-compact' : 'footer'} />
-        {!home && (
-          <p class="attribution">
-            <BrandY text={site.publisherLine} />
-          </p>
-        )}
-        {home && (
-          <div class="reach">
-            {place.length > 0 && (
-              <address class="mailing-address">
-                {place.map((line, i) => (
-                  <>
-                    {i > 0 && <br />}
-                    {line}
-                  </>
-                ))}
-              </address>
-            )}
-            <a class="mail" href={`mailto:${site.contact.email}`}>
-              {site.contact.email}
-            </a>
-            <FollowUs accounts={corporate} heading="Follow us" corporateIcons inline />
-          </div>
-        )}
+        <BrandLockup href="/" size="footer" />
+        <div class="reach">
+          {place.length > 0 && (
+            <address class="mailing-address">
+              {place.map((line, i) => (
+                <>
+                  {i > 0 && <br />}
+                  {line}
+                </>
+              ))}
+            </address>
+          )}
+          <a class="mail" href={`mailto:${site.contact.email}`}>
+            {site.contact.email}
+          </a>
+          <FollowUs accounts={corporate} heading="Follow us" corporateIcons inline />
+          <FollowUs
+            accounts={local}
+            heading={`Follow ${site.title.replace(/^SymplyCity: /, '')}`}
+            inline
+          />
+        </div>
       </div>
-      {(home ? homeColumns : FOOTER_COLUMNS).map((col) => (
+      {columns.map((col) => (
         <nav aria-label={col.heading}>
           <h2>{col.heading}</h2>
           <ul>
@@ -134,15 +131,6 @@ const place = site.contact.mailingAddress
               </li>
             ))}
           </ul>
-          {!home && col.heading === 'Connect' && (
-            <>
-              <FollowUs accounts={corporate} heading="Follow us" corporateIcons />
-              <FollowUs
-                accounts={local}
-                heading={`Follow ${site.title.replace(/^SymplyCity: /, '')}`}
-              />
-            </>
-          )}
         </nav>
       ))}
     </div>
@@ -156,21 +144,6 @@ const place = site.contact.mailingAddress
       <p>
         © {year} <BrandY text={site.brandName} />, is a trademark of EmerXing Media.
       </p>
-      {!home && (
-        <p>
-          <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
-        </p>
-      )}
-      {!home && site.contact.mailingAddress.length > 0 && (
-        <address class="mailing-address">
-          {site.contact.mailingAddress.map((line, i) => (
-            <>
-              {i > 0 && <br />}
-              {line}
-            </>
-          ))}
-        </address>
-      )}
     </div>
   </div>
 </footer>
@@ -216,15 +189,38 @@ const place = site.contact.mailingAddress
     margin-top: 0;
   }
 
-  /* One light, unified footer (owner directive Dec 17): brand and link columns share a grid, a hairline
-     separates the legal row, and the black brand lettering sits on light ground. */
+  /* One navy footer on every page: it matches the navy header, so the reverse seal, white lettering and light accent are right everywhere.
+     The tokens are re-pointed here only; the light cards above keep the page's own colours. */
   .main {
+    --color-bg: var(--ocean-900);
+    --color-bg-alt: var(--ocean-900);
+    --color-text: var(--white);
+    --color-heading: var(--white);
+    --color-text-muted: color-mix(in srgb, var(--white) 82%, transparent);
+    --color-rule: color-mix(in srgb, var(--white) 24%, transparent);
+    --color-link-hover: var(--aqua-100);
+    --color-focus: var(--white);
+    --lockup-ink: var(--white);
+    --lockup-accent: var(--accent-on-navy);
+    --brand-y: var(--accent-on-navy);
+
+    /* The same face on every route, whichever type family its page uses. */
+    --font-ui: 'Poppins', 'DM Sans', 'DM Sans Fallback', system-ui, sans-serif;
+
     border-top: 1px solid var(--color-rule);
     background: var(--color-bg);
+    color: var(--color-text);
     font-family: var(--font-ui);
     font-size: 0.875rem;
     line-height: 1.4;
-    container-type: inline-size;
+  }
+
+  .main :global(.seal-light) {
+    display: none;
+  }
+
+  .main :global(.seal-dark) {
+    display: block;
   }
 
   .grid,
@@ -235,9 +231,10 @@ const place = site.contact.mailingAddress
     padding-inline: var(--page-margin);
   }
 
+  /* Four balanced columns from 64em, brand over three columns on tablets, fluid groups on phones and with enlarged text. */
   .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5) var(--gutter);
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+    gap: var(--space-6) var(--gutter);
     padding-block: var(--space-6) var(--space-5);
   }
 
@@ -248,21 +245,24 @@ const place = site.contact.mailingAddress
     align-content: start;
   }
 
-  .attribution {
-    margin: 0;
+  .reach {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+  }
+
+  .reach .mailing-address {
     color: var(--color-text-muted);
-    font-size: 0.8125rem;
-    font-weight: 400;
+    font-style: normal;
   }
 
   .main nav h2 {
     margin: 0 0 var(--space-2);
     color: var(--color-heading);
     font-family: var(--font-ui);
-    font-size: 0.8125rem;
+    font-size: 1rem;
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: 0;
   }
 
   ul {
@@ -271,76 +271,7 @@ const place = site.contact.mailingAddress
     list-style: none;
   }
 
-  .main .legal a {
-    color: inherit;
-  }
-
-  .main .grid nav a {
-    overflow-wrap: anywhere;
-    display: inline-flex;
-    align-items: center;
-    min-height: 1.75rem;
-    color: var(--color-text);
-    text-decoration: none;
-  }
-
-  .main .grid nav a:hover {
-    color: var(--color-link-hover);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  .legal {
-    gap: var(--space-1);
-    padding-block: var(--space-4);
-    border-top: 1px solid var(--color-rule);
-    color: var(--color-text-muted);
-    font-size: 0.8125rem;
-  }
-
-  .legal p,
-  .legal address {
-    margin: 0;
-    font-style: normal;
-  }
-
-  /* Enlarged text or a very narrow window (a 320 px phone at normal size is 20rem and is unchanged): the link columns stack, in the same
-     order, so labels never collide or split inside words (SC-TYPE-39-R2-FOOTER-320). */
-  @container (width < 17rem) {
-    .grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  /* Home composition (HOME-FOOTER-1541): compact linked mark, then place, email and a Follow us row; Explore, Get involved and About beside it. Four balanced
-     columns from 64em where they fit, a deliberate 2 x 2 on tablets, fluid groups on phones; the legal strip keeps its own band. */
-  .is-home .grid {
-    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
-    gap: var(--space-6) var(--gutter);
-  }
-
-  .is-home .brand {
-    grid-column: 1 / -1;
-    gap: var(--space-3);
-  }
-
-  .is-home .reach {
-    display: grid;
-    gap: var(--space-2);
-    justify-items: start;
-  }
-
-  .is-home .mailing-address {
-    color: var(--color-text-muted);
-    font-style: normal;
-  }
-
-  .is-home .grid nav h2 {
-    font-size: 1rem;
-    letter-spacing: 0;
-    text-transform: none;
-  }
-
+  .main .grid nav a,
   .main .grid .reach a.mail {
     overflow-wrap: anywhere;
     display: inline-flex;
@@ -350,6 +281,7 @@ const place = site.contact.mailingAddress
     text-decoration: none;
   }
 
+  .main .grid nav a:hover,
   .main .grid .reach a.mail:hover {
     color: var(--color-link-hover);
     text-decoration: underline;
@@ -366,98 +298,93 @@ const place = site.contact.mailingAddress
   }
 
   /* The legal strip: its hairline is inset to the same margins as the columns instead of running edge to edge. */
-  .is-home .legal {
+  .legal {
     position: relative;
-    border-top: 0;
-    background: var(--color-bg-alt);
+    gap: var(--space-1);
+    padding-block: var(--space-4);
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
   }
 
-  .is-home .legal::before {
+  .legal::before {
     content: '';
     position: absolute;
     inset: 0 var(--page-margin) auto;
     border-top: 1px solid var(--color-rule);
   }
 
+  .legal p {
+    margin: 0;
+  }
+
   /* Phones (HOME-0910-MOBILE): the brand is one centred linked unit with city, email and Follow us under it; Explore and Get involved take a track
      each; About spans both with its own two-column list when the room allows, one column on very narrow or enlarged screens. Labels stay left-aligned
      inside their columns, and the margins stay 16 px each side. */
   @media (width < 48em) {
-    .is-home .brand,
-    .is-home .reach {
+    .brand,
+    .reach {
       justify-items: center;
       text-align: center;
     }
 
-    .is-home .reach :global(.follow) {
+    .reach :global(.follow) {
       justify-content: center;
     }
 
-    .is-home .grid nav:last-child {
+    .grid nav:last-child {
       grid-column: 1 / -1;
     }
 
-    .is-home .grid nav:last-child ul {
+    .grid nav:last-child ul {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
       gap: var(--space-1) var(--gutter);
       align-items: center;
     }
 
-    .is-home .grid nav:last-child li + li {
+    .grid nav:last-child li + li {
       margin-top: 0;
     }
 
-    .is-home .legal {
+    .legal {
       text-align: center;
     }
   }
 
   @media (48em <= width < 64em) {
-    .is-home .grid {
+    .grid {
       grid-template-columns: repeat(3, minmax(0, max-content));
       justify-content: space-between;
     }
 
-    .is-home .brand {
+    .brand {
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
     }
 
-    .is-home .reach {
+    .reach {
       justify-items: end;
     }
 
-    .is-home .reach :global(.follow) {
+    .reach :global(.follow) {
       align-items: flex-end;
       margin-top: 0;
     }
 
-    .is-home .reach :global(.follow ul) {
+    .reach :global(.follow ul) {
       margin-inline: 0 calc(var(--space-2) * -1);
     }
   }
 
   @media (width >= 64em) {
-    .is-home .brand {
+    .brand {
       grid-column: auto;
     }
 
-    .is-home .grid {
+    .grid {
       grid-template-columns: repeat(4, minmax(0, max-content));
       justify-content: space-between;
       padding-block: var(--space-6) var(--space-5);
-    }
-  }
-
-  @media (width >= 64em) {
-    .grid {
-      grid-template-columns: 1.4fr repeat(4, 1fr);
-      padding-block: var(--space-7) var(--space-6);
-    }
-
-    .brand {
-      grid-column: auto;
     }
   }
 </style>

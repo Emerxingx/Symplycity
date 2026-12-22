@@ -420,41 +420,7 @@
   }
 }
 
-/* 10 The Home footer is navy and continues the contact photograph: the footer's own tokens are re-pointed, so its structure and links are unchanged. */
-body:has(.home-d) .site-footer {
-  --color-bg: var(--ocean-900);
-  --color-bg-alt: var(--ocean-900);
-  --color-text: var(--white);
-  --color-heading: var(--white);
-  --color-text-muted: color-mix(in srgb, var(--white) 82%, transparent);
-  --color-rule: color-mix(in srgb, var(--white) 24%, transparent);
-  --color-link-hover: var(--aqua-100);
-  --color-focus: var(--white);
-  --lockup-ink: var(--white);
-  --lockup-accent: var(--accent-on-navy);
-  --brand-y: var(--accent-on-navy);
-
-  background: var(--ocean-900);
-  color: var(--white);
-}
-
-body:has(.home-d) .site-footer .seal-light {
-  display: none;
-}
-
-body:has(.home-d) .site-footer .seal-dark {
-  display: block;
-}
-
-body:has(.home-d) .site-footer .follow a {
-  color: var(--white);
-}
-
-body:has(.home-d) .site-footer .follow a:hover {
-  color: var(--aqua-100);
-}
-
-/* BRAND-LINK: the navy footer takes the navy accent; the question above "Y for Your." keeps its capitals (no all-caps kicker). */
+/* BRAND-LINK: the question above "Y for Your." keeps its capitals (no all-caps kicker). */
 .hc-about .hc-about-q {
   letter-spacing: 0;
   text-transform: none;
