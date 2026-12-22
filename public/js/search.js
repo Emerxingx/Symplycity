@@ -93,7 +93,7 @@
   var load = function () {
     return index
       ? Promise.resolve()
-      : fetch('/search-index.json')
+      : fetch(form.getAttribute('data-index') || '/search-index.json')
           .then(function (r) {
             if (!r.ok) throw new Error('index');
             return r.json();

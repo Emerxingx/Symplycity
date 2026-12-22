@@ -152,6 +152,8 @@
     "/magazines/release-candidate/",
     "/communities/release-candidate/",
     "/become-a-publisher/release-candidate/",
+    "/search/release-candidate/",
+    "/search-index-release.json",
     "/portal-preview/",
     "/portal-preview/publisher/",
     "/portal-preview/advertiser/",

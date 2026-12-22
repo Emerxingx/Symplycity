@@ -1,0 +1,12 @@
+---
+// DEV-ONLY (SC-CLOSE-04 P04): the release candidate of /search/ at /search/release-candidate/; it searches /search-index-release.json (release scope only).
+// No static paths in production; tests/fixtures/urls.json lists it under devOnly.
+import SearchPage from '../../../components/search/SearchPage.astro';
+import { devOnly } from '../../../lib/dev-only';
+
+export function getStaticPaths() {
+  return devOnly() ? [{ params: { rc: 'release-candidate' } }] : [];
+}
+---
+
+<SearchPage view="release" />
