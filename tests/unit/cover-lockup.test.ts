@@ -30,7 +30,7 @@ describe('cover lockup generators', () => {
       let max = -1;
       for (let y = 0; y < info.height; y++)
         for (let x = 0; x < info.width; x++)
-          if (data[y * info.width + x] > 200) {
+          if ((data[y * info.width + x] ?? 0) > 200) {
             min = Math.min(min, x);
             max = Math.max(max, x);
           }
@@ -62,7 +62,7 @@ describe('cover lockup generators', () => {
     for (let y = 0; y < info.height; y++)
       for (let x = 0; x < info.width; x++) {
         const i = (y * info.width + x) * info.channels;
-        if (data[i] > 235 && data[i + 1] > 235 && data[i + 2] > 235) {
+        if ((data[i] ?? 0) > 235 && (data[i + 1] ?? 0) > 235 && (data[i + 2] ?? 0) > 235) {
           min = Math.min(min, x + 560);
           max = Math.max(max, x + 560);
         }
