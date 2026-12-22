@@ -429,13 +429,17 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
 
   .hs-people {
     --mp-shade:
-      linear-gradient(to bottom, var(--ocean-900), var(--hs-deep) 13%, transparent 32%),
+      linear-gradient(to bottom, var(--ocean-900) 5rem, var(--hs-deep) 8.5rem, transparent 17rem),
       linear-gradient(to top, var(--ocean-900) 6%, var(--hs-deep) 27%, transparent 48%);
 
     min-height: min(58rem, 100svh);
   }
 
-  /* The headline stands above the people in the photographs and the rest at their feet, so no face is covered. */
+  /* The photographs begin a little below the edge, so the headline stands above the people and the rest at their feet: no face is covered. */
+  .hs-people :global(.mp-scene) {
+    top: 5rem;
+  }
+
   .hs-people-words {
     display: grid;
     gap: clamp(15rem, 42svh, 24rem);
@@ -784,8 +788,12 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
   @media (width >= 48em) {
     .hs-people {
       --mp-shade:
-        linear-gradient(to bottom, var(--ocean-900), transparent 34%),
+        linear-gradient(to bottom, var(--ocean-900) 3rem, transparent 38%),
         linear-gradient(to top, var(--ocean-900) 6%, transparent 46%);
+    }
+
+    .hs-people :global(.mp-scene) {
+      top: 3rem;
     }
 
     .hs-people-words > div {

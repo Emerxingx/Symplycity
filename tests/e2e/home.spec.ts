@@ -12,12 +12,17 @@ for (const [width, height] of [
     await page.goto('/');
     const box = await page.evaluate(() => {
       const rect = (e: Element) => e.getBoundingClientRect();
-      const photos = [...document.querySelectorAll('.hs-band, .hs-title, .hs-stories li')];
+      const photos = [...document.querySelectorAll('.hs-invite, .hs-title, .hs-stories li')];
       return {
         gaps: photos.map((s) => {
           const [outer, img] = [rect(s), rect(s.querySelector('img')!)];
           return [img.width - outer.width, img.height - outer.height, img.top - outer.top];
         }),
+        // The people band's photograph starts a little below its edge, under the headline, and reaches its foot.
+        people: ((band) => {
+          const [outer, img] = [rect(band), rect(band.querySelector('img')!)];
+          return [img.top - outer.top, outer.bottom - img.bottom, img.width - outer.width];
+        })(document.querySelector('.hs-people')!),
         // Words, covers and pages stay inside the screen; the giant y is decoration that may be cut.
         cut: [...document.querySelectorAll('.hs :is(h2, h3, p, a, summary, .hs-cover, .hs-spread)')]
           .filter((e) => rect(e).left < -1 || rect(e).right > window.innerWidth + 1)
@@ -25,8 +30,9 @@ for (const [width, height] of [
         overflow: document.documentElement.scrollWidth - window.innerWidth,
       };
     });
-    expect(box.gaps).toHaveLength(7);
+    expect(box.gaps).toHaveLength(6);
     for (const gap of box.gaps.flat()) expect(Math.abs(gap)).toBeLessThan(1);
+    expect(box.people.map(Math.round)).toEqual([width < 768 ? 80 : 48, 0, 0]);
     expect(box.cut).toEqual([]);
     expect(box.overflow).toBeLessThanOrEqual(0);
   });
