@@ -199,3 +199,57 @@
 .brand-y {
   color: var(--brand-y, var(--accent-on-light));
 }
+
+/* /magazines/ only (SC-MAGAZINES-CTA-AQUA-01): the closing band takes the header Contact tab's aqua (--contact-bg, aqua-400) with navy copy;
+   the primary action is solid navy, the second is outlined navy. Hover, focus and active are distinct from rest and from each other. */
+.mag-cta.is-aqua {
+  --brand-y: var(--ocean-900);
+
+  background: var(--contact-bg, var(--aqua-400));
+}
+
+.mag-cta.is-aqua h2,
+.mag-cta.is-aqua p {
+  color: var(--ocean-900);
+}
+
+.mag-cta.is-aqua .cta {
+  border: 2px solid var(--ocean-900);
+  background: var(--ocean-900);
+  color: var(--white);
+}
+
+.mag-cta.is-aqua .cta:hover {
+  border: 2px solid var(--ocean-700);
+  background: var(--ocean-700);
+  color: var(--white);
+}
+
+.mag-cta.is-aqua .cta:active {
+  border: 2px solid color-mix(in srgb, var(--ocean-900) 82%, var(--aqua-400));
+  background: color-mix(in srgb, var(--ocean-900) 82%, var(--aqua-400));
+  color: var(--white);
+}
+
+.mag-cta.is-aqua .cta.secondary {
+  border: 2px solid var(--ocean-900);
+  background: transparent;
+  color: var(--ocean-900);
+}
+
+.mag-cta.is-aqua .cta.secondary:hover {
+  border: 2px solid var(--ocean-900);
+  background: color-mix(in srgb, var(--ocean-900) 14%, transparent);
+  color: var(--ocean-900);
+}
+
+.mag-cta.is-aqua .cta.secondary:active {
+  border: 2px solid var(--ocean-900);
+  background: color-mix(in srgb, var(--ocean-900) 28%, transparent);
+  color: var(--ocean-900);
+}
+
+.mag-cta.is-aqua .cta:focus-visible {
+  outline: 3px solid var(--ocean-900);
+  outline-offset: 3px;
+}
