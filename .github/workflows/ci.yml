@@ -73,3 +73,28 @@ jobs:
           done
           node "$RUNNER_TEMP/check-cms-scope.mjs" --author "$PR_AUTHOR" \
             --commits "$RUNNER_TEMP/commits.jsonl" --config "$RUNNER_TEMP/cms-scope.json"
+
+  # Issue #114: the PHP behind "Sign in with GitHub" on the CMS admin (cms/auth/). The job name is stable so it can be a required check.
+  # No secrets: the tests mock GitHub and use a throwaway secret in a temporary directory. Uses the runner's own PHP (apt), no third-party action.
+  cms-auth-php:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: PHP and the extensions the sign-in needs (fails closed)
+        run: |
+          if ! command -v php >/dev/null || ! php -r 'exit(extension_loaded("curl") && extension_loaded("mbstring") ? 0 : 1);'; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq php-cli php-curl php-mbstring
+          fi
+          php -v
+          php -m
+          php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || { echo "::error::PHP 8.2 or newer is required (production runs 8.4)"; exit 1; }
+          for ext in curl json hash mbstring; do
+            php -r 'exit(extension_loaded($argv[1]) ? 0 : 1);' "$ext" || { echo "::error::PHP extension $ext is missing"; exit 1; }
+          done
+      - name: Lint every PHP file
+        run: find cms public tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Run the sign-in tests
+        run: php tests/php/run.php
