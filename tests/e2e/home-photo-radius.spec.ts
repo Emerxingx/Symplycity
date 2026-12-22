@@ -17,7 +17,10 @@ for (const w of [390, 768, 1440]) {
         hero: radii('.hv img, .hv video'),
       };
     });
-    expect(r.feature.length + r.story.length, 'four inset photographs (selector, about, two themes)').toBe(4);
+    expect(
+      r.feature.length + r.story.length,
+      'four inset photographs (selector, about, two themes)',
+    ).toBe(4);
     for (const x of [...r.feature, ...r.story]) expect(x).toBe('14px');
     for (const x of [...r.rail, ...r.hero]) expect(parseFloat(x)).toBe(0);
   });

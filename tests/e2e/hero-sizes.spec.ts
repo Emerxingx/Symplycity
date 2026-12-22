@@ -3,13 +3,7 @@
 // device pixel ratio. This pins the selected candidate to at most 1.7x what the displayed size needs.
 import { expect, test } from '@playwright/test';
 
-const ROUTES = [
-  '/albion-life/',
-  '/faq/',
-  '/communities/',
-  '/accessibility/',
-  '/book/',
-];
+const ROUTES = ['/albion-life/', '/faq/', '/communities/', '/accessibility/', '/book/'];
 const CASES: [number, number][] = [
   [320, 1],
   [390, 1],

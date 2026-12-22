@@ -98,9 +98,8 @@ const upcoming = (['linkedin', 'instagram', 'x', 'whatsapp'] as const).filter(
 
   .is-inline {
     display: flex;
-    flex-direction: column;
+    flex-flow: column wrap;
     align-items: flex-start;
-    flex-wrap: wrap;
     gap: var(--space-1) var(--space-2);
     margin-top: var(--space-3);
   }
