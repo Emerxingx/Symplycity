@@ -1,46 +1,598 @@
 ---
+// /about/ (owner, Dec 22, 2026): composed like the owner's reference page (photo opening, centred introduction, a four-across picture band, staggered
+// photo collages on a fine frame, paired columns, closing photo band), in SymplyCity's own colours, words and pictures. Copy: the approved About and
+// Mission texts. No team or publisher is named (owner, Dec 18): the picture band shows the magazines.
+import BlockImage from '../../components/blocks/BlockImage.astro';
 import BrandText from '../../components/BrandText.astro';
+import BrandY from '../../components/BrandY.astro';
 import TaglineText from '../../components/TaglineText.astro';
 import Base from '../../layouts/Base.astro';
+import { home } from '../../lib/home';
+import { ADVERTISE_HREF, STANDARDS_HREF } from '../../lib/nav';
 import { site } from '../../lib/site';
 import { organization, ORG_ID, PAGES, webPage, website } from '../../lib/seo';
 
 const page = PAGES.about;
 const graph = [organization(), website(), webPage(page, 'AboutPage', ORG_ID)];
+
+type Focus = 'centre' | 'top' | 'bottom' | 'left' | 'right' | 'attention';
+const photo = (src: string, alt: string, focus: Focus = 'centre') => ({
+  src,
+  alt,
+  decorative: false,
+  focus,
+});
+
+const magazinesHref = '/#hc-mag';
+const links = [
+  ['Our magazines', magazinesHref],
+  ['Editorial standards', STANDARDS_HREF],
+  ['Advertise & Sponsor', ADVERTISE_HREF],
+  ['Become a Publisher', '/book/#publishing'],
+] as const;
+
+// The published, coming and archive titles from the Home rail, never the preview editions.
+const issues = home.rail.editions.filter((e) => e.cover && !e.preview).slice(0, 4);
+const issueDate = (e: (typeof issues)[number]) => {
+  const [y, m] = (e.month ?? '').split('-').map(Number);
+  if (!y || !m) return '';
+  if (e.edition_type === 'annual') return `Annual City Edition ${y}`;
+  return new Intl.DateTimeFormat('en-CA', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(y, m - 1, 1)));
+};
+
+const community = [
+  photo(
+    'licensed-photos/home-florist-at-work.jpg',
+    'A florist arranging flowers in her shop window',
+  ),
+  photo('licensed-photos/about-open-magazine.jpg', 'Hands turning the pages of an open magazine'),
+  photo(
+    'licensed-photos/about-homes-by-the-pond.jpg',
+    'A row of family homes beside a pond on a bright day',
+  ),
+];
+const places = [
+  photo('original-photos/pitt-meadows-autumn-trees.jpg', 'Autumn trees in Pitt Meadows'),
+  photo(
+    'original-photos/fraser-river-boats-bridge.jpg',
+    'Boats moored on a calm stretch of the Fraser River',
+  ),
+  photo(
+    'original-photos/maple-ridge-lake-reflection.jpg',
+    'A calm lake reflecting clouds and forested hills in Maple Ridge',
+  ),
+];
+
+const promises = [
+  'Every cover and centre story features a local family, person, business or organization, in their own words.',
+  'Paid content is always labelled.',
+  'Everyone we feature signs a story and photo release.',
+  "Children appear only with a parent's or guardian's consent.",
+  'We never print home addresses.',
+];
 ---
 
-<Base page={page} graph={graph}>
-  <h1>
-    About <BrandText text={site.name} />
-  </h1>
-  <p class="lede">
-    <TaglineText />
-  </p>
+<Base page={page} graph={graph} wide>
+  <div class="ab">
+    <section class="ab-photo ab-hero">
+      <BlockImage
+        image={photo(
+          'licensed-photos/home-makers-together.jpg',
+          'Neighbours working together around a table',
+          'bottom',
+        )}
+        sizes="100vw"
+        priority
+      />
+      <div class="ab-over">
+        <h1>
+          About <BrandText text={site.name} firstOnly />
+        </h1>
+        <p class="ab-tagline">
+          <TaglineText />
+        </p>
+        <p class="ab-lead">
+          A family of community magazines published by EmerXing Media, built around the people who
+          live and work in each city.
+        </p>
+        <a class="cta" href={magazinesHref}>
+          Explore our magazines
+        </a>
+      </div>
+    </section>
 
-  <h2>
-    What <BrandText text={site.name} /> is
-  </h2>
-  <p>
-    {site.name} is a series of community city magazines by EmerXing Media. Our first title,
-    <a href={PAGES.city.path}>{site.title}</a>, covers Maple Ridge and Pitt Meadows, BC. It grew out
-    of Albion Life, after neighbouring communities asked to be included.
-  </p>
+    <section class="ab-wrap ab-centre">
+      <p class="kicker">Who we are</p>
+      <h2>A community magazine for every city</h2>
+      <p>
+        Each city has its own title. Residents tell their own stories, alongside practical guides,
+        local heroes and independent businesses.
+      </p>
+    </section>
 
-  <h2>How we tell stories</h2>
-  <ul>
-    <li>
-      Every cover and centre story features a local family, person, business or organization, in
-      their own words.
-    </li>
-    <li>Paid content is always labelled.</li>
-    <li>Everyone we feature signs a story and photo release.</li>
-    <li>Children appear only with a parent's or guardian's consent.</li>
-    <li>We never print home addresses.</li>
-  </ul>
+    <section class="ab-wrap ab-pair">
+      <div>
+        <h2>
+          <BrandY text="Y for Your." capitals />
+        </h2>
+        <p>
+          The Y in <BrandY text={site.name} /> stands for Your. Every issue begins with the people,
+          places and stories that make a city yours.
+        </p>
+      </div>
+      <div>
+        <p>
+          Our first title, <a href={PAGES.city.path}>{site.title}</a>, covers Maple Ridge and Pitt
+          Meadows, BC. It grew out of Albion Life, after neighbouring communities asked to be
+          included.
+        </p>
+        <ul class="ab-links">
+          {links.map(([label, href]) => (
+            <li>
+              <a href={href}>{label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
 
-  <h2>Get in touch</h2>
-  <p>
-    <a href={PAGES.contact.path}>Contact us</a> to share a story, or
-    <a href={PAGES.advertise.path}>advertise in Maple Ridge &amp; Pitt Meadows</a>.
-  </p>
+    <div class="ab-wrap">
+      <hr />
+    </div>
+
+    <section class="ab-issues" aria-labelledby="ab-issues">
+      <div class="ab-wrap ab-centre">
+        <h2 id="ab-issues" class="ab-italic">
+          Our magazines
+        </h2>
+        <p>
+          Each month's edition goes to a different community and carries that community's people,
+          events and businesses.
+        </p>
+      </div>
+      <ul class="ab-covers">
+        {issues.map((e) => (
+          <li>
+            <BlockImage image={e.cover!} sizes="(width < 48em) 50vw, 25vw" />
+            <h3>{e.title}</h3>
+            <p class="ab-date">
+              {issueDate(e)}
+              {e.status === 'upcoming' && <span>Coming soon</span>}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="ab-wrap">
+      <div class="ab-collage">
+        {community.map((image) => (
+          <BlockImage image={image} sizes="(width < 48em) 100vw, 50vw" />
+        ))}
+      </div>
+    </div>
+
+    <section class="ab-wrap ab-pair">
+      <div>
+        <h2>Our mission</h2>
+        <p>
+          We publish local journalism that brings neighbours together. We share residents' stories,
+          introduce local businesses and help readers discover what's happening in their city.
+        </p>
+      </div>
+      <div>
+        <h2>Our vision</h2>
+        <p>
+          We want readers across British Columbia and Canada to know the neighbours, community
+          leaders and local businesses shaping their city.
+        </p>
+      </div>
+    </section>
+
+    <div class="ab-wrap">
+      <div class="ab-collage is-flipped">
+        {places.map((image) => (
+          <BlockImage image={image} sizes="(width < 48em) 100vw, 50vw" />
+        ))}
+      </div>
+    </div>
+
+    <section class="ab-promises" aria-labelledby="ab-promises">
+      <div class="ab-wrap">
+        <div class="ab-centre">
+          <p class="kicker">How we tell stories</p>
+          <h2 id="ab-promises">Stories before sales</h2>
+        </div>
+        <ul>
+          {promises.map((t) => (
+            <li>{t}</li>
+          ))}
+        </ul>
+        <p class="ab-more">
+          <a href={STANDARDS_HREF}>Read our editorial standards</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="ab-photo ab-close" aria-labelledby="ab-close">
+      <BlockImage
+        image={photo(
+          'licensed-photos/about-vancouver-waterfront.jpg',
+          'Boats on False Creek beside the Science World dome in Vancouver',
+        )}
+        sizes="100vw"
+      />
+      <div class="ab-over">
+        <h2 id="ab-close">Take part</h2>
+        <p class="ab-lead">
+          Tell us a story from your community, advertise to your neighbours, or ask about publishing
+          in your own city.
+        </p>
+        <p class="ab-actions">
+          <a class="cta" href={PAGES.contact.path}>
+            Contact Us
+          </a>
+          <a class="cta secondary" href={ADVERTISE_HREF}>
+            Advertise & Sponsor
+          </a>
+        </p>
+      </div>
+    </section>
+  </div>
 </Base>
+
+<style>
+  .ab {
+    --ab-gap: clamp(3rem, 1.5rem + 6vw, 7rem);
+    --brand-y: var(--accent-on-light);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ab-gap);
+  }
+
+  .ab h1,
+  .ab h2,
+  .ab h3,
+  .ab p {
+    margin: 0;
+  }
+
+  .ab-wrap {
+    width: 100%;
+    max-width: 75rem;
+    margin-inline: auto;
+    padding-inline: var(--page-margin);
+  }
+
+  .ab hr {
+    height: 1px;
+    margin: 0;
+    border: 0;
+    background: var(--aqua-400);
+  }
+
+  /* Opening and closing: a full-width photograph under navy, with the words centred on it. */
+  .ab-photo {
+    display: grid;
+    isolation: isolate;
+    background: var(--ocean-900);
+    color: var(--white);
+  }
+
+  .ab-photo > :global(*) {
+    grid-area: 1 / 1;
+  }
+
+  .ab-photo :global(picture) {
+    position: relative;
+    z-index: -1;
+    min-height: 0;
+    contain: size;
+  }
+
+  .ab-photo :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ab-photo :global(picture)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--ocean-900) 76%, transparent);
+  }
+
+  .ab-over {
+    --color-heading: var(--white);
+    --color-focus: var(--white);
+    --brand-y: var(--accent-on-navy);
+    --tagline-y: var(--accent-on-navy);
+
+    display: grid;
+    gap: var(--space-4);
+    align-content: center;
+    justify-items: center;
+    padding: var(--space-8) var(--page-margin);
+    text-align: center;
+  }
+
+  .ab-hero .ab-over {
+    min-height: min(44rem, 78svh);
+  }
+
+  .ab-close .ab-over {
+    min-height: min(32rem, 64svh);
+  }
+
+  .ab-over .ab-lead {
+    max-width: 38rem;
+    text-wrap: balance;
+  }
+
+  .ab-tagline {
+    font-family: var(--font-heading);
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    font-style: italic;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .ab-over .cta {
+    margin-top: var(--space-2);
+    background: var(--aqua-400);
+    color: var(--ocean-900);
+  }
+
+  .ab-over .cta:hover {
+    background: var(--aqua-100);
+    color: var(--ocean-900);
+  }
+
+  .ab-over .cta.secondary {
+    border-color: var(--white);
+    background: transparent;
+    color: var(--white);
+  }
+
+  .ab-over .cta.secondary:hover {
+    background: var(--white);
+    color: var(--ocean-900);
+  }
+
+  .ab-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    justify-content: center;
+  }
+
+  .ab-centre {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .ab-centre > p:not(.kicker) {
+    max-width: 42rem;
+    text-wrap: pretty;
+  }
+
+  .ab-italic {
+    font-style: italic;
+  }
+
+  .ab-pair {
+    display: grid;
+    gap: var(--space-6) var(--space-9);
+  }
+
+  .ab-pair > div {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  .ab-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ab-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+
+  .ab-links a::after {
+    content: '›' / '';
+    margin-inline-start: 0.5em;
+    color: var(--accent-on-light);
+  }
+
+  .ab-links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* The magazines, edge to edge: whole covers, two by two on phones and four across from tablets. */
+  .ab-issues {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .ab-covers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-2);
+    margin: 0;
+    padding: 0 var(--space-2);
+    list-style: none;
+    text-align: center;
+  }
+
+  .ab-covers :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 17 / 22;
+    object-fit: cover;
+  }
+
+  .ab-covers li {
+    margin: 0;
+  }
+
+  .ab-covers h3 {
+    margin-top: var(--space-3);
+    font-size: var(--text-card);
+  }
+
+  .ab-date {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
+
+  .ab-date span {
+    display: block;
+  }
+
+  /* Three photographs, staggered on a fine turquoise frame. */
+  .ab-collage {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .ab-collage :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .ab-collage :global(picture:first-child) {
+    grid-column: 1 / -1;
+  }
+
+  .ab-collage :global(picture:first-child img) {
+    aspect-ratio: 3 / 2;
+  }
+
+  .ab-promises {
+    padding-block: var(--space-9);
+    background: var(--color-bg-alt);
+  }
+
+  .ab-promises ul {
+    display: grid;
+    gap: var(--space-5) var(--space-6);
+    margin: var(--space-6) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ab-promises li {
+    margin: 0;
+    padding-top: var(--space-3);
+    border-top: 2px solid var(--aqua-400);
+  }
+
+  .ab-more {
+    text-align: center;
+  }
+
+  /* The closing photograph meets the promises band and the footer. */
+  .ab-close {
+    margin-top: calc(var(--ab-gap) * -1);
+  }
+
+  @media (width >= 48em) {
+    /* Darkest behind the words, lighter towards the edges so the photograph reads. */
+    .ab-photo :global(picture)::after {
+      background: radial-gradient(
+        ellipse at center,
+        color-mix(in srgb, var(--ocean-900) 76%, transparent) 40%,
+        color-mix(in srgb, var(--ocean-900) 46%, transparent)
+      );
+    }
+
+    .ab-pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ab-covers {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .ab-promises ul {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .ab-promises li {
+      grid-column: span 2;
+    }
+
+    .ab-promises li:nth-child(-n + 2) {
+      grid-column: span 3;
+    }
+
+    .ab-collage {
+      position: relative;
+      isolation: isolate;
+      grid-template: repeat(10, clamp(2.75rem, 5.2vw, 4.75rem)) / repeat(12, minmax(0, 1fr));
+      gap: 0;
+    }
+
+    .ab-collage::before {
+      content: '';
+      grid-area: 2 / 4 / 10 / 10;
+      z-index: -1;
+      border: 1px solid var(--aqua-400);
+    }
+
+    .ab-collage :global(picture) {
+      min-height: 0;
+      contain: size;
+    }
+
+    .ab-collage :global(picture img),
+    .ab-collage :global(picture:first-child img) {
+      aspect-ratio: auto;
+    }
+
+    .ab-collage :global(picture:first-child) {
+      grid-area: 1 / 1 / 6 / 7;
+    }
+
+    .ab-collage :global(picture:nth-child(2)) {
+      grid-area: 3 / 8 / 8 / 13;
+    }
+
+    .ab-collage :global(picture:nth-child(3)) {
+      grid-area: 7 / 2 / 11 / 7;
+    }
+
+    .ab-collage.is-flipped :global(picture:first-child) {
+      grid-area: 1 / 7 / 6 / 13;
+    }
+
+    .ab-collage.is-flipped :global(picture:nth-child(2)) {
+      grid-area: 3 / 1 / 8 / 6;
+    }
+
+    .ab-collage.is-flipped :global(picture:nth-child(3)) {
+      grid-area: 7 / 7 / 11 / 12;
+    }
+  }
+</style>
