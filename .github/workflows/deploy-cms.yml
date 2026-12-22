@@ -1,0 +1,124 @@
+# deploy-cms: build the Sveltia admin (dist-cms/) and upload it to the isolated cms.symplycity.com folder (SC-CMS-HOST-2311, ADR-0004).
+# Manual only. Runs through the "cms" environment (the owner is its required reviewer, main only); the one secret is CMS_FTP_PASSWORD, entered
+# by the owner in that environment and nowhere else. The FTP account deploy@cms.symplycity.com is locked to that folder, so nothing here can
+# write to the parent site. Uploads never delete anything. Before each upload the current files are saved on the same account under .backups/
+# (denied to the web by a generated .htaccess); "restore" copies a chosen backup back over the site. No GitHub artifacts, no third-party actions.
+name: deploy-cms
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: deploy = build main and upload; restore = copy a saved backup back
+        type: choice
+        options: [deploy, restore]
+        default: deploy
+      rollback_sha:
+        description: deploy only - full SHA of an earlier main commit to build and upload (blank = main HEAD)
+        type: string
+        default: ''
+      backup_name:
+        description: restore only - folder name under .backups/ (e.g. 20261221-231500-run123)
+        type: string
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: deploy-cms
+  cancel-in-progress: false
+jobs:
+  cms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: cms
+    env:
+      FTP_HOST: p3plzcpnl507070.prod.phx3.secureserver.net
+      FTP_USER: deploy@cms.symplycity.com
+      ACTION: ${{ inputs.action }}
+      ROLLBACK_SHA: ${{ inputs.rollback_sha }}
+      BACKUP_NAME: ${{ inputs.backup_name }}
+    steps:
+      - name: Main only, and the inputs make sense
+        run: |
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "::error::the CMS deploys from main only"; exit 1; }
+          if [ "$ACTION" = restore ]; then
+            [[ "$BACKUP_NAME" =~ ^[0-9]{8}-[0-9]{6}-run[0-9]+$ ]] || { echo "::error::backup_name must look like 20261221-231500-run123"; exit 1; }
+          fi
+          if [ -n "$ROLLBACK_SHA" ] && ! [[ "$ROLLBACK_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::rollback_sha must be a full 40-character SHA"; exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check out the rollback commit (must be an earlier commit of main)
+        if: env.ACTION == 'deploy' && env.ROLLBACK_SHA != ''
+        run: |
+          # Keep main's workflow-side scripts: an older commit may not have them.
+          git show "$GITHUB_SHA:scripts/smoke-cms.mjs" > "$RUNNER_TEMP/smoke-cms.mjs"
+          git merge-base --is-ancestor "$ROLLBACK_SHA" "$GITHUB_SHA" \
+            || { echo "::error::$ROLLBACK_SHA is not an earlier commit of main"; exit 1; }
+          git checkout --detach "$ROLLBACK_SHA"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          # No dependency cache: a poisoned cache must not reach a deploy.
+      - run: npm ci --ignore-scripts
+        if: env.ACTION == 'deploy'
+      - name: CMS config, scope and drift tests
+        if: env.ACTION == 'deploy'
+        run: npx vitest run tests/unit/cms-config.test.ts tests/unit/cms-scope.test.ts tests/unit/cms-drift.test.ts tests/unit/cms-pages.test.ts tests/unit/cms-workflow.test.ts
+      - name: Build the admin (bundle integrity verified; fails closed)
+        if: env.ACTION == 'deploy'
+        run: |
+          npm run build:cms
+          test -f dist-cms/index.html && test -f dist-cms/config.yml && test -f dist-cms/.htaccess
+          grep -q 'X-Robots-Tag "noindex, nofollow"' dist-cms/.htaccess
+          grep -q 'PassengerEnabled off' dist-cms/.htaccess
+          printf '{"sha":"%s"}\n' "${ROLLBACK_SHA:-$GITHUB_SHA}" > dist-cms/cms-version.json
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Check the secret is present
+        env:
+          LFTP_PASSWORD: ${{ secrets.CMS_FTP_PASSWORD }}
+        run: '[ -n "$LFTP_PASSWORD" ] || { echo "::error::CMS_FTP_PASSWORD is not set in the cms environment"; exit 1; }'
+      - name: Back up the current files on the same account (scoped to this folder)
+        if: env.ACTION == 'deploy'
+        env:
+          LFTP_PASSWORD: ${{ secrets.CMS_FTP_PASSWORD }}
+        run: |
+          stamp="$(date -u +%Y%m%d-%H%M%S)-run${GITHUB_RUN_ID}"
+          echo "BACKUP_STAMP=$stamp" >> "$GITHUB_ENV"
+          mkdir -p "cms-backup/$stamp"
+          lftp -c "set cmd:fail-exit false; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate true; \
+            open -u $FTP_USER --env-password ftp://$FTP_HOST; \
+            mirror --parallel=2 --no-perms --exclude-glob .backups/ --exclude-glob .well-known/ --exclude-glob cgi-bin/ --exclude-glob .ftpquota ./ cms-backup/$stamp/"
+          printf 'Require all denied\n' > cms-backup/.htaccess
+          lftp -c "set cmd:fail-exit true; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate true; \
+            open -u $FTP_USER --env-password ftp://$FTP_HOST; mkdir -p .backups; \
+            mirror --reverse --parallel=2 --no-perms cms-backup/ .backups/"
+          echo "Backup saved as .backups/$stamp (kept until the owner removes it)"
+      - name: Upload over FTPS (certificate verified, NO delete)
+        if: env.ACTION == 'deploy'
+        env:
+          LFTP_PASSWORD: ${{ secrets.CMS_FTP_PASSWORD }}
+        run: |
+          lftp -c "set cmd:fail-exit true; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate true; set net:max-retries 3; \
+            open -u $FTP_USER --env-password ftp://$FTP_HOST; \
+            mirror --reverse --parallel=4 --no-perms dist-cms/ ./"
+      - name: Restore a saved backup over the site (NO delete)
+        if: env.ACTION == 'restore'
+        env:
+          LFTP_PASSWORD: ${{ secrets.CMS_FTP_PASSWORD }}
+        run: |
+          lftp -c "set cmd:fail-exit true; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate true; set net:max-retries 3; \
+            open -u $FTP_USER --env-password ftp://$FTP_HOST; \
+            mirror --parallel=4 --no-perms .backups/$BACKUP_NAME/ ./restore-staging/"
+          lftp -c "set cmd:fail-exit true; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate true; \
+            open -u $FTP_USER --env-password ftp://$FTP_HOST; \
+            mirror --reverse --parallel=4 --no-perms restore-staging/ ./"
+      - name: Smoke check (HTTPS, canonical redirect, noindex, CSP, version)
+        run: |
+          smoke=scripts/smoke-cms.mjs
+          if [ -n "$ROLLBACK_SHA" ]; then smoke="$RUNNER_TEMP/smoke-cms.mjs"; fi
+          if [ "$ACTION" = restore ]; then sha=""; else sha="${ROLLBACK_SHA:-$GITHUB_SHA}"; fi
+          node "$smoke" --origin https://cms.symplycity.com ${sha:+--sha "$sha"}
