@@ -82,8 +82,8 @@ const hero = {
           <a href={STANDARDS_HREF}>{c.how.standards_label}</a>
         </p>
         <p class="mv-actions">
-          <a class="cta" href={PAGES.magazines.path}>
-            Our magazines
+          <a class="cta" href={PAGES.contact.path}>
+            Contact us
           </a>
           <a class="cta secondary" href={PAGES.communities.path}>
             Find your community
@@ -127,10 +127,18 @@ const hero = {
     list-style: none;
   }
 
+  /* Hierarchy: the promise phrase is the heading (kept whole on one line where it fits); its sentence is ordinary body text like .pg-prose, never the heading's size. */
   .mv-cards h3 {
     margin: 0 0 var(--space-2);
     font-size: var(--text-card);
     font-weight: 400;
+    text-wrap: balance;
+  }
+
+  .mv-cards li p {
+    font-size: var(--text-body);
+    line-height: 1.55;
+    color: var(--color-text);
   }
 
   @media (width >= 48em) {
