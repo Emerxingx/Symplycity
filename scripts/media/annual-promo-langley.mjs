@@ -74,7 +74,7 @@ writeFileSync(
 );
 
 const fonts = resolve('src/assets/fonts').replace(/\\/g, '/');
-const seal = resolve('src/assets/brand/symplycity-under-one-roof.svg').replace(/\\/g, '/');
+const seal = resolve('src/assets/brand/symplycity-under-one-roof-reverse.svg').replace(/\\/g, '/');
 const html = `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Serif;src:url('file:///${fonts}/source-serif-4-latin-wght-normal.woff2');font-weight:200 900}
 @font-face{font-family:Serif;font-style:italic;src:url('file:///${fonts}/source-serif-4-latin-wght-italic.woff2');font-weight:200 900}
@@ -84,9 +84,9 @@ body{width:850px;height:1100px;position:relative;overflow:hidden;background:url(
 .grade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#0000 55%,#0004 100%)}
 .top{position:absolute;inset:0 0 auto 0;height:470px;background:linear-gradient(#000c,#000b 66%,#0000)}
 .bottom{position:absolute;inset:auto 0 0 0;height:470px;background:linear-gradient(#0000,#000c 72%)}
-.badge{position:absolute;background:#fff;color:#0f344c;display:flex;align-items:center;gap:14px;padding:12px 26px 12px 14px;border-radius:70px;box-shadow:0 6px 26px #0006}
+.badge{position:absolute;background:none;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:14px;padding:0;text-shadow:0 2px 14px #000b}
 .badge img{width:76px;height:76px}
-.name{font:700 37px/1 Serif;letter-spacing:-.01em}.name i{font-style:normal;color:#007989}
+.name{font:700 37px/1 Serif;letter-spacing:-.01em}.name i{font-style:normal;color:#5ad4dd}
 .tag{font:500 15.5px/1.2 Sans;margin-top:4px}
 .mast{position:absolute;font:italic 300 124px/1 Serif;text-shadow:0 3px 26px #000a}
 .geo{position:absolute;font:600 17px Sans;letter-spacing:.32em;text-transform:uppercase;text-shadow:0 2px 12px #000b}
@@ -95,7 +95,7 @@ body{width:850px;height:1100px;position:relative;overflow:hidden;background:url(
 .soon{position:absolute;background:#bc0000;color:#fff;font:700 27px Sans;letter-spacing:.34em;padding:15px 34px 15px 44px;text-transform:uppercase}
 .center{left:0;right:0;text-align:center}
 </style><div class="grade"></div><div class="top"></div><div class="bottom"></div>
-<div class="badge" style="top:44px;left:50%;transform:translateX(-50%)"><img src="file:///${seal}"><div><div class="name">S<i>y</i>mplyCity</div><div class="tag">Your City. Your Community. Your Story.</div></div></div>
+<div class="badge" style="top:44px;left:50%;transform:translateX(calc(-50% - 0.85px))"><img src="file:///${seal}"><div><div class="name">S<i>y</i>mplyCity</div><div class="tag">Your City. Your Community. Your Story.</div></div></div>
 <div class="mast center" style="top:166px;font-size:118px">Langley</div><div class="geo center" style="top:302px">Langley, BC</div>
 <div class="center" style="position:absolute;bottom:138px"><div class="k">Annual City Edition</div><div class="y">2027</div></div>
 <div class="soon" style="bottom:52px;left:50%;transform:translateX(-50%)">Coming soon</div>`;
