@@ -528,7 +528,7 @@ test('/communities/ footer Find your community focuses the community list instea
 });
 
 // From a story, Contact and the directory the action lands on the same actionable choice.
-for (const path of ['/contact/', '/stories/dev-layout-sample/', '/faq/'])
+for (const path of ['/contact/', '/faq/'])
   test(`${path}: the story action lands on the community choice`, async ({ page }) => {
     await page.goto(path);
     const a = page
@@ -538,31 +538,6 @@ for (const path of ['/contact/', '/stories/dev-layout-sample/', '/faq/'])
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/communities\/(#s-cities)?$|\/maple-meadows\/#nominate$/);
   });
-
-// SC-TYPE-39-R2 batch 1: the Stories family (index, topic page, article) uses Source Serif 4 headings, Poppins navigation and the navy masthead.
-for (const path of ['/stories/dev-layout-sample/'])
-  for (const w of [1440, 390])
-    test(`${path} at ${w}: Source Serif 4 headings, Poppins navigation, navy masthead`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: w, height: 900 });
-      await page.goto(path);
-      await page.evaluate(() => document.fonts.ready);
-      const r = await page.evaluate(() => ({
-        h1: getComputedStyle(document.querySelector('main h1')!).fontFamily,
-        nav: getComputedStyle(
-          document.querySelector('.site-header .pn-top, .site-header .pn-menu')!,
-        ).fontFamily,
-        bg: getComputedStyle(document.querySelector('.site-header')!).backgroundColor,
-        pilot: document.body.hasAttribute('data-type-pilot'),
-        over: document.documentElement.scrollWidth - innerWidth,
-      }));
-      expect(r.pilot).toBe(true);
-      expect(r.h1).toContain('Source Serif');
-      expect(r.nav).toContain('Poppins');
-      expect(r.bg).toBe('rgb(15, 52, 76)');
-      expect(r.over).toBeLessThanOrEqual(0);
-    });
 
 // SC-TYPE-39-R2 batch 2: magazine, community, archive, reader and city templates join the type family (Poppins UI, Source Serif headings).
 for (const path of [

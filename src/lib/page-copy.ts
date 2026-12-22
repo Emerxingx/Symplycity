@@ -154,15 +154,6 @@ export const publisherCopySchema = z
         items: z.array(z.object({ lead: text(60), text: text(240) }).strict()).length(4),
       })
       .strict(),
-    model: z
-      .object({
-        kicker,
-        heading,
-        items: z
-          .array(z.object({ name: text(40), what: text(240), status: text(120) }).strict())
-          .length(4),
-      })
-      .strict(),
     who: z.object({ kicker, heading, items: z.array(text(120)).min(1).max(6) }).strict(),
     support: z
       .object({

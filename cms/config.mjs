@@ -1162,27 +1162,6 @@ const siteDataCollection = () => ({
           ],
         },
         {
-          name: 'model',
-          label: 'The model',
-          widget: 'object',
-          fields: [
-            str('kicker', 'Small line'),
-            str('heading', 'Heading'),
-            {
-              name: 'items',
-              label: 'The four channels (exactly four)',
-              widget: 'list',
-              min: 4,
-              max: 4,
-              fields: [
-                str('name', 'Name'),
-                str('what', 'What it is', { widget: 'text' }),
-                str('status', 'Status line'),
-              ],
-            },
-          ],
-        },
-        {
           name: 'who',
           label: 'Who it is for',
           widget: 'object',

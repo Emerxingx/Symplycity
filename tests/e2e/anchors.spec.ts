@@ -8,7 +8,6 @@ const TARGETS: [string, string][] = [
   ['/advertise/', '#faq-heading'],
   ['/become-a-publisher/', '#enquiry'],
   ['/become-a-publisher/', '#s-does'],
-  ['/become-a-publisher/', '#s-model'],
   ['/become-a-publisher/', '#s-start'],
   ['/albion-life/2026-11/', '#topic-1'],
   ['/albion-life/2026-10/', '#topic-2'],

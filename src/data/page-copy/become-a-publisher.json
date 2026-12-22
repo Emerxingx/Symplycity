@@ -44,32 +44,6 @@
       }
     ]
   },
-  "model": {
-    "kicker": "The model",
-    "heading": "One city, four channels",
-    "items": [
-      {
-        "name": "Print magazines",
-        "what": "Twelve monthly editions to homes, one community each month, and one Annual City Edition kept in public places all year.",
-        "status": "Albion Life is published. The Maple Meadows Annual City Edition is planned for January 2027."
-      },
-      {
-        "name": "Digital publishing",
-        "what": "Every edition and story also lives on this website.",
-        "status": "Live today."
-      },
-      {
-        "name": "Social media",
-        "what": "SymplyCity social pages carry each story further.",
-        "status": "Facebook is live; other platforms follow."
-      },
-      {
-        "name": "Video and podcasts",
-        "what": "A YouTube series for each city.",
-        "status": "Planned, not yet in production."
-      }
-    ]
-  },
   "who": {
     "kicker": "Who it is for",
     "heading": "Someone who knows their community",
@@ -100,7 +74,7 @@
       },
       {
         "title": "We talk it through",
-        "text": "If it looks like a fit, we go through the model, standards and terms together."
+        "text": "If it looks like a fit, we go through the standards and terms together."
       }
     ]
   },

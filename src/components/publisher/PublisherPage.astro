@@ -96,7 +96,6 @@ const fields = [
     max: 2000,
   },
 ] as const;
-const channels = copy.model.items;
 const faq = copy.faq.items;
 ---
 
@@ -177,30 +176,6 @@ const faq = copy.faq.items;
           ))}
         </ul>
       </div>
-    </div>
-  </section>
-
-  <section class="pg-section pg-dark" aria-labelledby="s-model">
-    <div class="pg-wrap">
-      <p class="kicker">{copy.model.kicker}</p>
-      <h2 id="s-model">
-        <BrandY text={copy.model.heading} />
-      </h2>
-      <ul class="pg-channels">
-        {channels.map(({ name, what, status }) => (
-          <li>
-            <h3>
-              <BrandY text={name} />
-            </h3>
-            <p>
-              <BrandY text={what} />
-            </p>
-            <p class="pg-status">
-              <BrandY text={status} />
-            </p>
-          </li>
-        ))}
-      </ul>
     </div>
   </section>
 
