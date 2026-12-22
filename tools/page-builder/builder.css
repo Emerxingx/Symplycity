@@ -1,0 +1,161 @@
+/* Builder chrome only. The preview uses the site's real tokens/base/blocks CSS inside the iframe. */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+  color: #1b1b1b;
+  background: #f4f4f2;
+}
+.banner {
+  background: #b3261e;
+  color: #fff;
+  padding: 6px 12px;
+}
+.banner code {
+  background: rgb(255 255 255 / 20%);
+  padding: 0 4px;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  background: #fff;
+  border-bottom: 1px solid #ccc;
+}
+.bar h1 {
+  font-size: 16px;
+  margin: 0;
+}
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 6px 0;
+}
+.work {
+  display: grid;
+  grid-template-columns: minmax(260px, 20%) minmax(260px, 24%) 1fr;
+  gap: 8px;
+  padding: 8px;
+  align-items: start;
+}
+.pane {
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 8px;
+  min-width: 0;
+}
+.pane h2 {
+  font-size: 14px;
+  margin: 4px 0;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+button,
+select,
+input,
+textarea {
+  font: inherit;
+}
+button {
+  min-height: 32px;
+  padding: 2px 8px;
+}
+button[aria-pressed='true'] {
+  background: #1b1b1b;
+  color: #fff;
+}
+:focus-visible {
+  outline: 3px solid #1a5fd0;
+  outline-offset: 1px;
+}
+#tree,
+#tree ul {
+  list-style: none;
+  margin: 0;
+  padding-left: 14px;
+}
+#tree {
+  padding-left: 0;
+}
+#tree [role='treeitem'] {
+  padding: 3px 6px;
+  border-radius: 4px;
+  cursor: grab;
+  border: 1px solid transparent;
+}
+#tree [role='treeitem'][aria-selected='true'] {
+  background: #dce8ff;
+  border-color: #1a5fd0;
+}
+#tree [role='treeitem'][data-hidden='true'] {
+  opacity: 0.5;
+  font-style: italic;
+}
+#tree .kind {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #555;
+  margin-right: 6px;
+}
+.drop-before {
+  box-shadow: 0 -3px 0 #1a5fd0;
+}
+.drop-after {
+  box-shadow: 0 3px 0 #1a5fd0;
+}
+.drop-inside {
+  outline: 2px dashed #1a5fd0;
+}
+.field {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0;
+}
+.field textarea {
+  min-height: 70px;
+}
+.err {
+  color: #b3261e;
+}
+.hint {
+  color: #555;
+  font-size: 12px;
+}
+.stage {
+  overflow: auto;
+  background: #ddd;
+  border-radius: 4px;
+  height: 78vh;
+}
+#frame {
+  border: 0;
+  background: #fff;
+  display: block;
+  transform-origin: 0 0;
+  height: 2200px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 1100px) {
+  .work {
+    grid-template-columns: 1fr;
+  }
+}

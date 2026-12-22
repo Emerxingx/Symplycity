@@ -46,6 +46,12 @@ export default tseslint.config(
   ...astro.configs.recommended,
   { languageOptions: { globals: { ...globals.node } } },
   { files: ['public/js/**/*.js'], languageOptions: { globals: { ...globals.browser } } },
+  // Local-only page builder (docs/cms/PAGE-BUILDER-SLICE-1.md): browser code, not part of the site.
+  {
+    files: ['tools/page-builder/*.js'],
+    languageOptions: { globals: { ...globals.browser } },
+    rules: { '@typescript-eslint/no-unused-expressions': 'off' },
+  },
   { files: ['src/**/*.{ts,astro,js,mjs}'], rules: noDirectDate },
   { files: ['src/lib/now.ts'], rules: { 'no-restricted-syntax': 'off' } },
 );

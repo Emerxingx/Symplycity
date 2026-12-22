@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Page builder (local draft prototype)</title>
+    <link rel="stylesheet" href="/app/builder.css" />
+  </head>
+  <body>
+    <div class="banner" role="status">
+      <strong>Draft, not published.</strong>
+      <span
+        >Local prototype. Pages are saved only to <code>private-drafts/</code> on this computer and
+        never reach the site.</span
+      >
+    </div>
+    <header class="bar">
+      <h1>Page builder</h1>
+      <form id="open-form" class="inline" aria-label="Open or create a draft">
+        <label
+          >Draft
+          <select id="draft-list"></select
+        ></label>
+        <button type="button" id="open-btn">Open</button>
+        <label>New slug <input id="new-slug" size="16" placeholder="my-page" /></label>
+        <label>Title <input id="new-title" size="18" placeholder="Page title" /></label>
+        <button type="button" id="new-btn">Create draft</button>
+      </form>
+      <span id="save-state" aria-live="off">No draft open</span>
+    </header>
+    <main class="work" id="work" hidden>
+      <section class="pane" aria-labelledby="outline-h">
+        <h2 id="outline-h">Outline</h2>
+        <div class="tools" role="toolbar" aria-label="Add and edit">
+          <button type="button" id="add-section">Add section</button>
+          <button type="button" id="add-columns">Add columns</button>
+          <label
+            >Block
+            <select id="block-type"></select
+          ></label>
+          <button type="button" id="add-block">Add block</button>
+          <button type="button" id="btn-up" title="Alt+Up">Move up</button>
+          <button type="button" id="btn-down" title="Alt+Down">Move down</button>
+          <button type="button" id="btn-dup" title="Ctrl+D">Duplicate</button>
+          <button type="button" id="btn-hide" title="H">Hide/show</button>
+          <button type="button" id="btn-del" title="Delete">Delete</button>
+          <button type="button" id="btn-undo" title="Ctrl+Z">Undo</button>
+          <button type="button" id="btn-redo" title="Ctrl+Shift+Z">Redo</button>
+        </div>
+        <ul
+          role="tree"
+          id="tree"
+          aria-label="Page outline. Arrow keys move, Alt+Up or Alt+Down reorders, Delete removes, Control+D duplicates."
+        ></ul>
+        <p class="hint">
+          Drag an item onto another to move it: top edge = before, bottom edge = after, middle of a
+          container = inside.
+        </p>
+      </section>
+      <section class="pane" aria-labelledby="insp-h">
+        <h2 id="insp-h">Inspector</h2>
+        <div id="inspector"></div>
+        <h2>Page</h2>
+        <div id="page-fields"></div>
+        <h2>Revisions</h2>
+        <div class="inline">
+          <label>Note <input id="rev-note" size="14" /></label>
+          <button type="button" id="rev-save">Save revision</button>
+        </div>
+        <div class="inline">
+          <label
+            >Restore
+            <select id="rev-list"></select
+          ></label>
+          <button type="button" id="rev-restore">Restore as new revision</button>
+        </div>
+      </section>
+      <section class="pane preview" aria-labelledby="prev-h">
+        <h2 id="prev-h">Preview (site CSS)</h2>
+        <div class="tools" role="group" aria-label="Preview width">
+          <button type="button" data-w="1440" aria-pressed="true">1440</button>
+          <button type="button" data-w="820" aria-pressed="false">820</button>
+          <button type="button" data-w="390" aria-pressed="false">390</button>
+        </div>
+        <div id="stage" class="stage">
+          <iframe id="frame" title="Page preview" sandbox="allow-same-origin"></iframe>
+        </div>
+      </section>
+    </main>
+    <p id="live" class="sr" aria-live="polite" role="status"></p>
+    <script type="module" src="/app/builder.js"></script>
+  </body>
+</html>
