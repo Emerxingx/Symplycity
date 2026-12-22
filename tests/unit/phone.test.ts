@@ -113,7 +113,10 @@ describe('the same expression everywhere', () => {
     const lead = readFileSync('src/components/advertise/LeadForm.astro', 'utf8');
     expect(lead).toMatch(/id="phone"[\s\S]*?type="tel"[\s\S]*?autocomplete="tel"[\s\S]*?required/);
     expect(lead).toContain('pattern={PHONE_PATTERN}');
-    for (const f of ['src/pages/become-a-publisher/index.astro', 'src/pages/contact/index.astro']) {
+    for (const f of [
+      'src/components/publisher/PublisherPage.astro',
+      'src/pages/contact/index.astro',
+    ]) {
       const src = readFileSync(f, 'utf8');
       expect(src, f).toMatch(
         /id: 'phone'[\s\S]*?label: 'Phone'[\s\S]*?type: 'tel'[\s\S]*?auto: 'tel'[\s\S]*?required: true/,

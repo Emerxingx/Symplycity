@@ -1,0 +1,12 @@
+---
+// DEV-ONLY (SC-CLOSE-03 P03): the release candidate of /become-a-publisher/ at /become-a-publisher/release-candidate/ (cleared art only).
+// No static paths in production; tests/fixtures/urls.json lists it under devOnly.
+import PublisherPage from '../../../components/publisher/PublisherPage.astro';
+import { devOnly } from '../../../lib/dev-only';
+
+export function getStaticPaths() {
+  return devOnly() ? [{ params: { rc: 'release-candidate' } }] : [];
+}
+---
+
+<PublisherPage view="release" />

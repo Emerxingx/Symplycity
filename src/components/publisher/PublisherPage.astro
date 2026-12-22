@@ -1,0 +1,281 @@
+---
+import BrandY from '../../components/BrandY.astro';
+import BlockImage from '../../components/blocks/BlockImage.astro';
+import EnquiryForm from '../../components/page/EnquiryForm.astro';
+import Figure from '../../components/page/Figure.astro';
+import Base from '../../layouts/Base.astro';
+import { home, railForView } from '../../lib/home';
+import { site } from '../../lib/site';
+import { PHONE_ERROR, PHONE_PATTERN } from '../../lib/phone';
+import { POSTAL_ERROR, POSTAL_EXAMPLE, POSTAL_PATTERN } from '../../lib/postal';
+import { STANDARDS_HREF } from '../../lib/nav';
+import { organization, ORG_ID, PAGES, webPage } from '../../lib/seo';
+import '../../styles/blocks.css';
+import '../../styles/magazines.css';
+import { publisherCopy as copy } from '../../lib/page-copy';
+
+// Page architecture: publisher opportunity page (owner directive Dec 17). Only approved content: the Brief's
+// mission, model and promise. How a new city is set up is an open decision, so it is not described here.
+// No prices, earnings, circulation, territory or licence terms appear here: none are approved. Terms are
+// discussed after an enquiry (owner decision, Dec 16).
+interface Props {
+  /** release = the production candidate: only cleared art (the Maple Meadows 2027 promotional cover) and only routes that ship with it. preview = the owner's full review view. */
+  view?: 'preview' | 'release';
+}
+const { view = 'preview' } = Astro.props;
+const release = view === 'release';
+const page = PAGES.publisher;
+// Release: the cleared promotional cover from the CMS rail (selected by its promo/ source); preview: the three-cover mockup (a preview-only asset).
+const promo = railForView(home.rail, 'release').editions[0]?.cover;
+const art = release && promo ? promo : home.figures.advertise;
+const seeHref = release ? PAGES.city.path : PAGES.magazines.path;
+const seeLabel = release ? 'See Maple Meadows' : 'See our magazines';
+const graph = [organization(), webPage(page, 'WebPage', ORG_ID)];
+const fields = [
+  {
+    id: 'full_name',
+    label: 'Full name',
+    auto: 'name',
+    required: true,
+    error: 'Please enter your name.',
+  },
+  {
+    id: 'email',
+    label: 'Email address',
+    type: 'email',
+    auto: 'email',
+    required: true,
+    max: 254,
+    error: 'Please enter a complete email address, such as name@\u200Bexample.com.',
+    pair: true,
+  },
+  {
+    id: 'phone',
+    label: 'Phone',
+    type: 'tel',
+    auto: 'tel',
+    inputmode: 'tel',
+    required: true,
+    max: 30,
+    pattern: PHONE_PATTERN,
+    error: PHONE_ERROR,
+    placeholder: '(___) ___-____',
+  },
+  {
+    id: 'city',
+    label: 'City or community of interest',
+    auto: 'address-level2',
+    required: true,
+    error: 'Please enter your city or community.',
+    pair: true,
+  },
+  {
+    id: 'postal',
+    label: 'Postal code',
+    auto: 'postal-code',
+    required: true,
+    max: 10,
+    pattern: POSTAL_PATTERN,
+    error: POSTAL_ERROR,
+    placeholder: POSTAL_EXAMPLE,
+  },
+  {
+    id: 'background',
+    label: 'Relevant experience',
+    type: 'textarea',
+    required: false,
+    max: 2000,
+    hint: 'Publishing, sales, community work, media or business: whatever you think is relevant.',
+  },
+  {
+    id: 'additional',
+    label: 'Anything else you would like to share',
+    type: 'textarea',
+    required: false,
+    max: 2000,
+  },
+] as const;
+const channels = copy.model.items;
+const faq = copy.faq.items;
+---
+
+<Base page={page} graph={graph} wide>
+  <section class="pg-section pub-hero" id="enquiry" tabindex="-1" aria-labelledby="page-title">
+    <div class="pg-wrap fh-grid">
+      <div class="fh-head">
+        <p class="kicker">{copy.hero.kicker}</p>
+        <h1 id="page-title">{copy.hero.title}</h1>
+        <p class="lede">
+          <BrandY text={copy.hero.lede} />
+        </p>
+      </div>
+      <figure class="fh-art">
+        <BlockImage image={art} sizes="(width < 64em) 12rem, 16rem" priority />
+        <figcaption>
+          {release
+            ? 'The Maple Meadows Annual City Edition 2027, coming soon: a promotional cover.'
+            : 'What a city title looks like: Albion Life, where it began, and Maple Meadows, the next title.'}
+          <a class="fh-link" href={seeHref}>
+            {seeLabel}
+          </a>
+        </figcaption>
+      </figure>
+      <EnquiryForm
+        kind="publisher"
+        heading="Express your interest"
+        fields={fields as never}
+        consent={`I agree that ${site.name} (EmerXing Media) may use these details to reply to my enquiry.`}
+        returnPath="/become-a-publisher/"
+        line
+      />
+    </div>
+  </section>
+
+  <section class="pg-section" aria-labelledby="s-why">
+    <div class="pg-wrap">
+      <p class="kicker">{copy.why.kicker}</p>
+      <h2 id="s-why">{copy.why.heading}</h2>
+      <ol class="pg-cards pg-cards-3">
+        {copy.why.cards.map((c) => (
+          <li>
+            <h3>{c.title}</h3>
+            <p>
+              <BrandY text={c.text} />
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="pg-section" aria-labelledby="s-does">
+    <div class="pg-wrap pg-split is-flip">
+      <Figure name="community" ratio="3x2" />
+      <div class="pg-prose">
+        <p class="kicker">{copy.role.kicker}</p>
+        <h2 id="s-does">{copy.role.heading}</h2>
+        <ul class="pub-list">
+          {copy.role.items.map((i) => (
+            <li>
+              <strong>{i.lead}</strong> <BrandY text={i.text} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-section pg-dark" aria-labelledby="s-model">
+    <div class="pg-wrap">
+      <p class="kicker">{copy.model.kicker}</p>
+      <h2 id="s-model">{copy.model.heading}</h2>
+      <ul class="pg-channels">
+        {channels.map(({ name, what, status }) => (
+          <li>
+            <h3>{name}</h3>
+            <p>
+              <BrandY text={what} />
+            </p>
+            <p class="pg-status">{status}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="pg-section" aria-labelledby="s-who">
+    <div class="pg-wrap pg-split">
+      <div class="pg-prose">
+        <p class="kicker">{copy.who.kicker}</p>
+        <h2 id="s-who">{copy.who.heading}</h2>
+        <ul class="pub-list">
+          {copy.who.items.map((i) => (
+            <li>{i}</li>
+          ))}
+        </ul>
+      </div>
+      <div class="pg-prose">
+        <p class="kicker">{copy.support.kicker}</p>
+        <h2>{copy.support.heading}</h2>
+        <p>
+          <BrandY text={copy.support.before_link} />{' '}
+          <a href={STANDARDS_HREF}>{copy.support.link_label}</a>
+          <BrandY text={copy.support.after_link} />
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-section" aria-labelledby="s-start">
+    <div class="pg-wrap">
+      <p class="kicker">{copy.start.kicker}</p>
+      <h2 id="s-start">{copy.start.heading}</h2>
+      <ol class="pg-cards pg-cards-3">
+        {copy.start.cards.map((c) => (
+          <li>
+            <h3>{c.title}</h3>
+            <p>
+              <BrandY text={c.text} />
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="block faq" aria-labelledby="faq-heading">
+    <div class="block-inner measure">
+      <h2 id="faq-heading">{copy.faq.heading}</h2>
+      {faq.map(({ q, a }) => (
+        <details name="faq">
+          <summary>{q}</summary>
+          <p>{a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+  <section class="mag-cta" aria-labelledby="pub-cta-h">
+    <div class="mag-wrap">
+      <h2 id="pub-cta-h">Ready to talk about your city?</h2>
+      <p>Send the short form and we will write back by email.</p>
+      <p class="mag-cta-actions">
+        <a class="cta" href="#enquiry">
+          Express your interest
+        </a>
+        <a class="cta secondary" href={PAGES.magazines.path}>
+          See our magazines
+        </a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Hierarchy: the card title is the stronger, larger element; its sentence is ordinary body text (not the same size as the heading). */
+  .pg-cards-3 > li h3 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-h3);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .pg-cards-3 > li p {
+    font-size: var(--text-body);
+    line-height: 1.55;
+    color: var(--color-text);
+  }
+
+  .pub-list {
+    display: grid;
+    gap: var(--space-4);
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (width >= 48em) {
+    .pg-cards-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>
