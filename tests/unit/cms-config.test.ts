@@ -1,5 +1,5 @@
 // ADR-0004 §7a: the CMS field config can't drift from the Zod block schemas, and the admin build stays
-// locked down (pinned bundle, its own CSP, noindex, token sign-in, editorial workflow).
+// locked down (pinned bundle, its own CSP, noindex, GitHub and token sign-in, editorial workflow).
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -122,7 +122,8 @@ describe('CMS workflow and admin build', () => {
   const config = cmsConfig({ cityIds: ['maple-meadows'] });
   it('publishes only through reviewed pull requests with conventional commits', () => {
     expect(config.publish_mode).toEqual({ type: 'editorial_workflow', direct_publish: false });
-    expect(config.backend.auth_methods).toEqual(['token']);
+    // GitHub sign-in through the same-origin PHP client (issue #114), with the token as the fallback.
+    expect(config.backend.auth_methods).toEqual(['oauth', 'token']);
     for (const msg of Object.values(config.backend.commit_messages) as string[])
       expect(msg).toMatch(/^content\(cms\): /);
   });

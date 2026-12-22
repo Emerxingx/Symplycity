@@ -279,9 +279,15 @@ export function cmsConfig({ cityIds = cities(), siteUrl = SITE_URL } = {}) {
       name: 'github',
       repo: REPO,
       branch: 'main',
-      // Local-repository mode (served on 127.0.0.1) needs no sign-in. Once cms.symplycity.com exists, editors
-      // sign in with a token until the OAuth client exists (ADR-0004 build plan PR 8).
-      auth_methods: ['token'],
+      // Local-repository mode (served on 127.0.0.1) needs no sign-in. Editors sign in with GitHub (a same-origin PHP
+      // OAuth client for a private GitHub App, cms/auth/, issue #114) or, as the fallback, a fine-grained token.
+      // Sveltia 5.8.0's GitHub backend has no PKCE of its own: without auth_type it opens base_url/auth_endpoint in a
+      // popup (Netlify/Decap protocol) and POSTs its refresh grant to that same URL. Our endpoint is the file
+      // auth/index.php, not the directory, so a POST is never turned into a GET by a trailing-slash redirect.
+      base_url: 'https://cms.symplycity.com',
+      auth_endpoint: 'auth/index.php',
+      app_id: 'Iv23lig06yFK7iSRVKgP', // the GitHub App's public client ID (sent in the refresh grant)
+      auth_methods: ['oauth', 'token'],
       squash_merges: true,
       commit_messages: {
         create: 'content(cms): create {{collection}} "{{slug}}"',
