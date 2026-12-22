@@ -18,7 +18,7 @@ describe('delivery states are distinguished', () => {
     expect(php).toContain("'Reference: ' . $id");
   });
   it('the saved page says the email to the team did not go out and offers the address', () => {
-    const page = readFileSync('src/pages/enquiry/saved/index.astro', 'utf8');
+    const page = readFileSync('src/pages/enquiry/saved/index.astro', 'utf8').replace(/\s+/g, ' ');
     expect(page).toContain('did not go out');
     expect(page).toContain('site.contact.email');
   });
