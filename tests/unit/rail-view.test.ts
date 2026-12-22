@@ -38,3 +38,29 @@ describe('rail view', () => {
     expect(home.rail.editions).toHaveLength(n);
   });
 });
+
+describe('promoCover', () => {
+  const MM = 'promo/maple-meadows-2027-annual-promo-cover.jpg';
+  it('selects the named promo by source, not by position', async () => {
+    const { promoCover } = await import('../../src/lib/home');
+    expect(promoCover(home.rail, MM)?.src).toBe(MM);
+    const reordered = { ...home.rail, editions: [...home.rail.editions].reverse() };
+    expect(promoCover(reordered, MM)?.src).toBe(MM);
+  });
+  it('is undefined when the promo is missing or only a preview cover remains', async () => {
+    const { promoCover } = await import('../../src/lib/home');
+    const without = {
+      ...home.rail,
+      editions: home.rail.editions.filter((e) => e.cover?.src !== MM),
+    };
+    expect(promoCover(without, MM)).toBeUndefined();
+    const previewOnly = {
+      ...home.rail,
+      editions: home.rail.editions.filter((e) => e.cover?.src.startsWith('magazine-preview/')),
+    };
+    expect(promoCover(previewOnly, MM)).toBeUndefined();
+    expect(
+      promoCover(previewOnly, 'magazine-preview/albion-life-2026-10-cover.jpg'),
+    ).toBeUndefined();
+  });
+});

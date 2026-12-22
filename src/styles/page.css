@@ -839,3 +839,10 @@
   padding: 0;
   list-style: none;
 }
+
+/* A portrait cover is never enlarged past the size its image set is built for (a 20rem column, 2000 px source): it stays whole, uncropped. */
+.fh-art.is-cover picture {
+  flex: none;
+  width: 100%;
+  max-inline-size: 20rem;
+}

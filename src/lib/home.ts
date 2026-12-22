@@ -303,3 +303,14 @@ export function railForView(rail: Home['rail'], view: 'preview' | 'release'): Ho
     ),
   };
 }
+
+/** One named approved promo cover from the release rail, selected by its source file, never by position. Undefined when it is absent, so a caller omits
+ *  the figure instead of falling back to a preview asset. */
+export function promoCover(
+  rail: Home['rail'],
+  src: string,
+): Home['rail']['editions'][number]['cover'] {
+  return railForView(rail, 'release').editions.find((e) => e.cover?.src === src)?.cover;
+}
+
+export const MAPLE_MEADOWS_2027_PROMO = 'promo/maple-meadows-2027-annual-promo-cover.jpg';

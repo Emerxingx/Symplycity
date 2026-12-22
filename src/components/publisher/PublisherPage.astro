@@ -4,7 +4,7 @@ import BlockImage from '../../components/blocks/BlockImage.astro';
 import EnquiryForm from '../../components/page/EnquiryForm.astro';
 import Figure from '../../components/page/Figure.astro';
 import Base from '../../layouts/Base.astro';
-import { home, railForView } from '../../lib/home';
+import { home, MAPLE_MEADOWS_2027_PROMO, promoCover } from '../../lib/home';
 import { site } from '../../lib/site';
 import { PHONE_ERROR, PHONE_PATTERN } from '../../lib/phone';
 import { POSTAL_ERROR, POSTAL_EXAMPLE, POSTAL_PATTERN } from '../../lib/postal';
@@ -25,9 +25,10 @@ interface Props {
 const { view = 'preview' } = Astro.props;
 const release = view === 'release';
 const page = PAGES.publisher;
-// Release: the cleared promotional cover from the CMS rail (selected by its promo/ source); preview: the three-cover mockup (a preview-only asset).
-const promo = railForView(home.rail, 'release').editions[0]?.cover;
-const art = release && promo ? promo : home.figures.advertise;
+// Release: the Maple Meadows 2027 promotional cover, selected by its source file; when it is absent the figure and caption are omitted and the restricted
+// mockup is never used. Preview: the three-cover mockup (a preview-only asset). The release candidate links only routes that ship with it.
+const promo = release ? promoCover(home.rail, MAPLE_MEADOWS_2027_PROMO) : undefined;
+const art = release ? promo : home.figures.advertise;
 const seeHref = release ? PAGES.city.path : PAGES.magazines.path;
 const seeLabel = release ? 'See Maple Meadows' : 'See our magazines';
 const graph = [organization(), webPage(page, 'WebPage', ORG_ID)];
@@ -109,17 +110,25 @@ const faq = copy.faq.items;
           <BrandY text={copy.hero.lede} />
         </p>
       </div>
-      <figure class="fh-art">
-        <BlockImage image={art} sizes="(width < 64em) 12rem, 16rem" priority />
-        <figcaption>
-          {release
-            ? 'The Maple Meadows Annual City Edition 2027, coming soon: a promotional cover.'
-            : 'What a city title looks like: Albion Life, where it began, and Maple Meadows, the next title.'}
-          <a class="fh-link" href={seeHref}>
-            {seeLabel}
-          </a>
-        </figcaption>
-      </figure>
+      {art && (
+        <figure class:list={['fh-art', { 'is-cover': release }]}>
+          <BlockImage
+            image={art}
+            sizes={
+              release ? '(width < 64em) min(100vw, 20rem), 20rem' : '(width < 64em) 18rem, 40rem'
+            }
+            priority
+          />
+          <figcaption>
+            {release
+              ? 'The Maple Meadows Annual City Edition 2027, coming soon: a promotional cover.'
+              : 'What a city title looks like: Albion Life, where it began, and Maple Meadows, the next title.'}
+            <a class="fh-link" href={seeHref}>
+              {seeLabel}
+            </a>
+          </figcaption>
+        </figure>
+      )}
       <EnquiryForm
         kind="publisher"
         heading="Express your interest"
@@ -242,8 +251,8 @@ const faq = copy.faq.items;
         <a class="cta" href="#enquiry">
           Express your interest
         </a>
-        <a class="cta secondary" href={PAGES.magazines.path}>
-          See our magazines
+        <a class="cta secondary" href={seeHref}>
+          {seeLabel}
         </a>
       </p>
     </div>
