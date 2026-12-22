@@ -15,11 +15,6 @@
         {
           "label": "FAQs",
           "href": "/#hc-faq"
-        },
-        {
-          "label": "Media credits",
-          "href": "/media-credits/",
-          "dev_only": true
         }
       ]
     },
@@ -68,11 +63,6 @@
         {
           "label": "Our Magazines",
           "href": "/#hc-mag"
-        },
-        {
-          "label": "Stories & Lifestyle",
-          "href": "/stories/",
-          "dev_only": true
         }
       ]
     },

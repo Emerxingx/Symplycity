@@ -31,7 +31,6 @@ export function nominateHref(path: string): string {
 /** The national Advertise page; in a city's context the header, menu and footer swap in navAdvertiseHref. */
 export const ADVERTISE_HREF = PAGES.advertiseNational.path;
 
-export const STORIES_HREF = '/stories/';
 export const PUBLISHER_HREF = '/become-a-publisher/';
 
 const navItem = z
