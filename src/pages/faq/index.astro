@@ -6,31 +6,38 @@ import BlockImage from '../../components/blocks/BlockImage.astro';
 import '../../styles/magazines.css';
 import Base from '../../layouts/Base.astro';
 import { BOOK_HREF, NOMINATE_HREF, STANDARDS_HREF } from '../../lib/nav';
-import { organization, PAGES, webPage } from '../../lib/seo';
+import { canonical, organization, PAGES, webPage } from '../../lib/seo';
 import { site } from '../../lib/site';
 
 const page = PAGES.faq;
+// City-specific answers say which city they are about; the date is read from that city's own sales data, never typed here.
+const bookingOpens = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+}).format(new Date(`${site.sales.booking_opens}T00:00:00Z`));
 const hero = {
   src: 'original-photos/maple-ridge-lake-reflection.jpg',
   alt: 'A calm lake reflecting clouds and forested hills in Maple Ridge',
   decorative: false,
   focus: 'centre',
 } as const;
-const graph = [organization(), webPage(page)];
 const groups = [
   {
     heading: 'Readers and stories',
     items: [
       [
+        'nominate',
         'How do I nominate a family or a business?',
         `Use the nomination form on the [${site.title} page](${NOMINATE_HREF}). We contact the person first, before anything is published.`,
       ],
       [
+        'release',
         'Does everyone featured agree to it?',
         'Yes. Everyone we feature signs a story and photo release first. Children appear only with a parent’s or guardian’s consent.',
       ],
-      ['Do you print home addresses?', 'Never.'],
+      ['addresses', 'Do you print home addresses?', 'Never.'],
       [
+        'standards',
         'Which standards do you follow?',
         `They are on one page: [our editorial standards](${STANDARDS_HREF}).`,
       ],
@@ -39,16 +46,19 @@ const groups = [
   {
     heading: 'Advertising',
     items: [
-      ['How much does it cost?', 'Ask us. We go through rates with you on your call.'],
+      ['cost', 'How much does it cost?', 'Ask us. We go through rates with you on your call.'],
       [
+        'paid-content',
         'Is paid content labelled?',
         'Yes. Every paid page is labelled, and advertiser-written guides carry a “Partner content” label. Covers and centre stories are told as stories, never as display ads.',
       ],
       [
+        'booking',
         `When can I book in ${site.title}?`,
-        `Founding Partner bookings for ${site.title} open on 4 January 2027. [Book a Meeting](${BOOK_HREF}) to check that your category is open.`,
+        `Founding Partner bookings for ${site.title} open on ${bookingOpens}. [Book a Meeting](${BOOK_HREF}) to check that your category is open.`,
       ],
       [
+        'work-with',
         'Who will I work with?',
         `Our team replies to your enquiry and goes through your city and your options with you.`,
       ],
@@ -58,16 +68,35 @@ const groups = [
     heading: 'Cities and publishing',
     items: [
       [
+        'cities',
         `Which cities have a ${site.name} magazine?`,
         `The [communities page](${PAGES.communities.path}) lists each city that has a magazine, and adds new cities as they launch.`,
       ],
       [
+        'publish',
         'Can I publish a magazine in my city?',
         `Talk to us. [Book a Meeting](${BOOK_HREF}) and tell us about your city.`,
       ],
     ],
   },
 ] as const;
+// Structured data from the same strings the page prints, so the markup always matches the visible questions and answers.
+const plain = (s: string) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+const graph = [
+  organization(),
+  webPage(page),
+  {
+    '@type': 'FAQPage',
+    '@id': `${canonical(page.path)}#faq`,
+    mainEntity: groups.flatMap((g) =>
+      g.items.map(([, q, a]) => ({
+        '@type': 'Question',
+        name: q,
+        acceptedAnswer: { '@type': 'Answer', text: plain(a) },
+      })),
+    ),
+  },
+];
 // Plain brand names in questions and answers carry the teal first y (the strings are static and written here, so set:html is safe).
 const brand = (s: string) => s.replace(/SymplyCity/g, 'S<span class="brand-y">y</span>mplyCity');
 const md = (s: string) => brand(s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>'));
@@ -94,13 +123,47 @@ const md = (s: string) => brand(s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="
     {groups.map((g) => (
       <section class="pg-section faq" aria-label={g.heading}>
         <h2>{g.heading}</h2>
-        {g.items.map(([q, a]) => (
-          <details name="faq">
+        {g.items.map(([id, q, a]) => (
+          <details name="faq" id={id}>
             <summary set:html={brand(q)} />
             <p set:html={md(a)} />
           </details>
         ))}
       </section>
     ))}
+    <section class="pg-section faq-more" aria-labelledby="faq-more-h">
+      <h2 id="faq-more-h">Still have a question?</h2>
+      <p>Send it to us and our team will reply by email.</p>
+      <p>
+        <a class="cta" href={PAGES.contact.path}>
+          Contact us
+        </a>
+      </p>
+    </section>
   </div>
+  <script is:inline src="/js/faq.js" defer></script>
 </Base>
+
+<style>
+  /* Comfortable tap targets and a clear rule between questions (SC-CLOSE-06). */
+  .faq :global(details) {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .faq :global(summary) {
+    min-height: 3rem;
+    padding-block: var(--space-4);
+  }
+
+  .faq :global(details[open] > summary) {
+    padding-bottom: var(--space-2);
+  }
+
+  .faq :global(details > p) {
+    padding-bottom: var(--space-4);
+  }
+
+  .faq-more {
+    padding-top: var(--space-6);
+  }
+</style>

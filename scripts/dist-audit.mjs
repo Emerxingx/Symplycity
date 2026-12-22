@@ -410,6 +410,8 @@ const CLIENT_JS = new Map([
   ['js/js-flag.js', /^\//],
   // Site search (Dec 17): filters /search-index.json in the browser, only on /search/.
   ['js/search.js', /^\/search\/$/],
+  // FAQ deep links: open and focus the question named by the hash (SC-CLOSE-06).
+  ['js/faq.js', /^\/faq\/$/],
 ]);
 // rail.js carries the marquee experiment (Dec 17, owner): 12 kB until the owner decides whether it ships.
 const CAP = new Map([
@@ -423,6 +425,7 @@ const CAP = new Map([
   ['js/phone-mask.js', 3072], // shared (___) ___-____ phone mask with caret and deletion handling (SC-FORM-15)
   ['js/enquiry-form.js', 3072], // plus opening the optional-details disclosure before focusing a field (SC-FORM-13)
   ['js/lead-form.js', 3584], // plus revalidation of flagged fields (SC-LEAD-RECOVERY-12) and opening the message disclosure (SC-FORM-13)
+  ['js/faq.js', 1024], // hash to open, scroll and focus one disclosure
   ['js/search.js', 4096], // plus unique results, contextual links and an outage recovery path (SC-SEARCH-12)
 ]);
 // The development-only portal sandbox ships an Astro-bundled script; its pages never reach production.
