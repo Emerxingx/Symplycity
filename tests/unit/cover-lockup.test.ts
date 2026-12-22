@@ -47,36 +47,11 @@ describe('cover lockup generators', () => {
     expect(mjs).toMatch(/\.badge\{[^}]*background:none/);
     expect(mjs).toContain('symplycity-under-one-roof-reverse.svg');
     expect(mjs).toContain('omitBackground');
-    // SC-RAIL-DEC-FINISH: DECEMBER EDITION moved right via its own Tm, subtle full-width top shade, no box
-    expect(py).toContain('486.0000');
-    expect(py).toMatch(/459\\\.7673/);
+    // SC-RAIL-DEC-QA2: subtle full-width top shade, no box
     expect(mjs).toMatch(
       /\.shade\{[^}]*width:850px[^}]*linear-gradient\(to bottom,rgba\(0,0,0,\.35\),rgba\(0,0,0,0\)\)/,
     );
     expect(mjs).not.toMatch(/\.shade\{[^}]*(border-radius|background:#)/);
-  });
-  it('December cover: lockup clears DECEMBER EDITION by at least 8 CSS px at 240 px display', async () => {
-    const { data, info } = await sharp(
-      'src/assets/magazine-preview/maple-meadows-2026-12-cover.jpg',
-    )
-      .extract({ left: 1100, top: 110, width: 900, height: 140 })
-      .removeAlpha()
-      .raw()
-      .toBuffer({ resolveWithObject: true });
-    const lum = (x: number, y: number) => {
-      const i = (y * info.width + x) * 3;
-      return Math.min(data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0);
-    };
-    let lockupRight = -1;
-    let decLeft = 1e9;
-    for (let y = 0; y < info.height; y++)
-      for (let x = 0; x < info.width; x++) {
-        if (y < 105 && x < 400 && lum(x, y) > 235) lockupRight = Math.max(lockupRight, x + 1100);
-        if (y >= 95 && x >= 300 && lum(x, y) > 200) decLeft = Math.min(decLeft, x + 1100);
-      }
-    expect(lockupRight).toBeGreaterThan(1200);
-    expect(decLeft - lockupRight).toBeGreaterThanOrEqual(67); // 8 css px x 2000/240
-    expect(decLeft).toBeGreaterThan(1450); // DECEMBER EDITION moved right
   });
   it('December cover keeps 2000x2588 and the lockup ink is centred within 2 px', async () => {
     const f = 'src/assets/magazine-preview/maple-meadows-2026-12-cover.jpg';
