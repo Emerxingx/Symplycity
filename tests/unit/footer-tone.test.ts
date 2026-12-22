@@ -55,3 +55,15 @@ describe('footer source', () => {
     expect(src).toMatch(/local\.length > 0/);
   });
 });
+
+describe('footer typography and links (QA1)', () => {
+  const src = readFileSync('src/components/layout/SiteFooter.astro', 'utf8');
+  it('declares Poppins for the footer itself, so it is identical on pilot and non-pilot pages', () => {
+    expect(src).toMatch(/\.site-footer \{[^}]*--font-ui: 'Poppins'/);
+  });
+  it('uses the shared destination for every footer link; only the CTA pair above is contextual', () => {
+    const cols = src.slice(src.indexOf('homeColumns.map'), src.indexOf('<div class="legal">'));
+    expect(cols).not.toContain('advertiseHref');
+    expect(cols).toContain('item.href === BOOK_HREF ? bookHref : item.href');
+  });
+});

@@ -10,7 +10,6 @@ import { cityAccounts, corporateAccounts } from '../../lib/social';
 import { footerTone } from '../../lib/footer-tone';
 import { now } from '../../lib/now';
 import {
-  ADVERTISE_HREF,
   BOOK_HREF,
   FOOTER_COLUMNS,
   headerBookHref,
@@ -122,15 +121,7 @@ const place = site.contact.mailingAddress
           <ul>
             {col.items.map((item) => (
               <li>
-                <a
-                  href={
-                    item.href === BOOK_HREF
-                      ? bookHref
-                      : item.href === ADVERTISE_HREF
-                        ? advertiseHref
-                        : item.href
-                  }
-                >
+                <a href={item.href === BOOK_HREF ? bookHref : item.href}>
                   <BrandY text={item.label} />
                 </a>
               </li>
@@ -154,7 +145,11 @@ const place = site.contact.mailingAddress
 </footer>
 
 <style>
+  /* The footer's type is Home's on every page and theme (Poppins, then the site stack), so its columns sit at the same x on a pilot and a non-pilot page.
+     Declared here, not inherited from the page's type tokens; the font files load because the face is requested. */
   .site-footer {
+    --font-ui: 'Poppins', 'DM Sans', 'DM Sans Fallback', system-ui, sans-serif;
+    --font-body: var(--font-ui);
     --brand-y: var(--accent-on-light);
   }
 
