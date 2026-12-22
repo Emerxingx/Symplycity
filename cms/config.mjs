@@ -296,7 +296,7 @@ export function cmsConfig({ cityIds = cities(), siteUrl = SITE_URL } = {}) {
     site_url: siteUrl,
     // D21: the sign-in screen and header show the SymplyCity mark (copied by scripts/build-cms.mjs).
     app_title: 'SymplyCity.com CMS',
-    logo: { src: './symplycity-mark.svg' },
+    logo: { src: './symplycity-under-one-roof.svg' },
     media_folder: 'src/assets/media',
     public_folder: 'media',
     output: { omit_empty_optional_fields: true, json: { indent_style: 'space', indent_size: 2 } },
