@@ -69,6 +69,8 @@ const bandParts = mb
             : { kind: 't', t },
       )
   : [];
+// The hero statement may carry *italic* runs too (owner, Dec 22: *premium*); they render as <em>.
+const ledeParts = (hero.lede ?? '').split(/(\*[^*]+\*)/).filter(Boolean);
 const heroLead = emph
   ? hero.heading.slice(0, hero.heading.length - emph.length).trimEnd()
   : hero.heading;
@@ -98,7 +100,9 @@ const arrow = ' →';
         </h1>
         {hero.lede && (
           <p class="hc-hero-lede">
-            <BrandY text={hero.lede} />
+            {ledeParts.map((t) =>
+              t.startsWith('*') ? <em>{t.slice(1, -1)}</em> : <BrandY text={t} />,
+            )}
           </p>
         )}
         {hero.cta && (

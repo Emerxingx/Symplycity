@@ -49,23 +49,22 @@
 
   video.preload = 'auto';
   video.load();
-  var started = video.play();
-  if (started && started.then) {
-    started.then(
-      function () {
-        source(true);
-        if (userPaused()) video.pause();
-        setState(!userPaused());
-      },
-      function () {
-        /* autoplay refused: the still stays, no control to show */
-      },
-    );
-  }
+  var play = function () {
+    var started = video.play();
+    // Autoplay refused, or the tab was left while it loaded: the still stays until it does play.
+    if (started && started.catch) started.catch(function () {});
+  };
+  // Every real start shows the video, including one that comes later (a tab opened in the background).
+  video.addEventListener('playing', function () {
+    source(true);
+    if (userPaused() || reduce.matches) video.pause();
+    setState(!video.paused);
+  });
+  play();
 
   document.addEventListener('sc:motion', function () {
     if (userPaused() || reduce.matches) video.pause();
-    else video.play();
+    else play();
     setState(!video.paused);
   });
 
@@ -78,6 +77,6 @@
   });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) video.pause();
-    else if (!userPaused() && !reduce.matches) video.play();
+    else if (!userPaused() && !reduce.matches) play();
   });
 })();
