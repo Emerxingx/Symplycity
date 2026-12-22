@@ -17,7 +17,10 @@ describe('rail view', () => {
   });
   it('release has no preview-only cover and is exactly the two 2027 promos', () => {
     const r = railForView(home.rail, 'release').editions;
-    for (const e of r) if (e.cover) expect(isPlaceholder(e.cover.src)).toBe(false);
+    for (const e of r) {
+      expect(e.cover?.src.startsWith('promo/')).toBe(true);
+      expect(isPlaceholder(e.cover?.src ?? '')).toBe(false);
+    }
     expect(r.map((e) => e.cover?.src)).toEqual([
       'promo/maple-meadows-2027-annual-promo-cover.jpg',
       'promo/langley-2027-annual-promo-cover.jpg',

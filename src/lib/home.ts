@@ -289,12 +289,17 @@ for (const src of used) if (isPlaceholder(src)) assertNotPlaceholderInProduction
 if (home.hero.video && !home.hero.video.approved)
   assertNotPlaceholderInProduction('The hero video (approved is false)');
 
+/** The only source folder the release rail draws from: the owner-authorised 2027 promo covers. Selection is by this source, never by the preview flag. */
+export const APPROVED_PROMO_DIR = 'promo/';
+
 /** The rail for a view (see railView in rail-mode.ts): release drops every edition that needs a preview-only cover. Derived from the data,
  *  never a second list, so a cover cleared later (moved out of the preview folders) joins the release rail on its own. */
 export function railForView(rail: Home['rail'], view: 'preview' | 'release'): Home['rail'] {
   if (view === 'preview') return rail;
   return {
     ...rail,
-    editions: rail.editions.filter((e) => !e.cover || !isPlaceholder(e.cover.src)),
+    editions: rail.editions.filter(
+      (e) => e.cover && e.cover.src.startsWith(APPROVED_PROMO_DIR) && !isPlaceholder(e.cover.src),
+    ),
   };
 }

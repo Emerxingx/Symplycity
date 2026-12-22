@@ -1,0 +1,12 @@
+---
+// DEV-ONLY (SC-CLOSE-01 P01): the release candidate of /magazines/ at /magazines/release-candidate/, viewable on the owner's preview without a restart.
+// It never builds in production (no static paths), like the other dev-only routes; tests/fixtures/urls.json lists it under devOnly.
+import MagazinesPage from '../../../components/magazines/MagazinesPage.astro';
+import { devOnly } from '../../../lib/dev-only';
+
+export function getStaticPaths() {
+  return devOnly() ? [{ params: { rc: 'release-candidate' } }] : [];
+}
+---
+
+<MagazinesPage view="release" />
