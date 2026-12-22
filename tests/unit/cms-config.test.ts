@@ -122,7 +122,11 @@ describe('CMS workflow and admin build', () => {
   const config = cmsConfig({ cityIds: ['maple-meadows'] });
   it('publishes only through reviewed pull requests with conventional commits', () => {
     expect(config.publish_mode).toEqual({ type: 'editorial_workflow', direct_publish: false });
-    expect(config.backend.auth_methods).toEqual(['token']);
+    // #117: no provider UI. The old `auth_methods: ['token']` (token entry) is replaced by same-origin proxy roots and no auth_methods key.
+    expect('auth_methods' in config.backend).toBe(false);
+    expect(config.backend.api_root).toBe('https://cms.symplycity.com/api');
+    expect(config.backend.graphql_api_root).toBe('https://cms.symplycity.com/api/graphql');
+    expect(config.publish_mode.direct_publish).toBe(false);
     for (const msg of Object.values(config.backend.commit_messages) as string[])
       expect(msg).toMatch(/^content\(cms\): /);
   });
@@ -130,16 +134,13 @@ describe('CMS workflow and admin build', () => {
     const text = configYaml(config);
     expect(JSON.parse(text.slice(text.indexOf('\n') + 1))).toEqual(config);
   });
-  it('names no third-party origin: the only other origin is the GitHub API backend', () => {
+  it('names no third-party origin at all: the browser never talks to GitHub (#117)', () => {
     const origins = (s: string) => [...new Set(s.match(/https?:\/\/[^\s;"'<>]+/g) ?? [])];
     expect(origins(INDEX_HTML)).toEqual([]);
-    expect(origins(CMS_CSP)).toEqual(['https://api.github.com']);
-    const directive = CMS_CSP.split('; ').find((d) => d.includes('api.github.com'));
-    expect(directive).toMatch(/^connect-src /);
-    expect(origins(HTACCESS)).toEqual([
-      'https://api.github.com',
-      'https://%{HTTP_HOST}%{REQUEST_URI}',
-    ]);
+    // Was ['https://api.github.com'] while the browser held a GitHub token; the proxy now makes every GitHub call.
+    expect(origins(CMS_CSP)).toEqual([]);
+    expect(CMS_CSP).toContain("connect-src 'self' blob: data:");
+    expect(origins(HTACCESS)).toEqual(['https://%{HTTP_HOST}%{REQUEST_URI}']);
   });
   it('keeps the admin off search engines, off CDNs and in its own CSP', () => {
     expect(INDEX_HTML).toContain('noindex');
@@ -213,7 +214,8 @@ describe('CMS workflow and admin build', () => {
     // The URL parser folds ../ (and %2e%2e) away first, so these stay inside dist-cms/.
     for (const up of ['/../package.json', '/%2e%2e/package.json', '/a/../../../x'])
       expect(resolveCmsUrl(up).file).toMatch(/^dist-cms[\\/]/);
-    expect(resolveCmsUrl('/').file).toMatch(/dist-cms[\\/]index\.html$/);
+    // '/' is the admin shell (app.html) in local-repository mode: index.html is now the PHP-outage stub.
+    expect(resolveCmsUrl('/').file).toMatch(/dist-cms[\\/]app\.html$/);
     expect(resolveCmsUrl('/fonts/dm-sans/x.woff2').file).toMatch(/x\.woff2$/);
   });
   it('fails closed: no network or a bad tarball leaves no dist-cms', async () => {

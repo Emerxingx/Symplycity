@@ -65,7 +65,8 @@ describe('deploy-cms workflow', () => {
 describe('CMS .htaccess is site-specific static handling', () => {
   it('switches Passenger off here, does not inherit parent rewrites, and forces HTTPS on the same host', () => {
     expect(HTACCESS).toContain('PassengerEnabled off');
-    expect(HTACCESS).toContain('DirectoryIndex index.html');
+    // #117: index.php (the front door) first; index.html stays as a static stub so a PHP outage fails closed.
+    expect(HTACCESS).toContain('DirectoryIndex index.php index.html');
     expect(HTACCESS).toContain('RewriteBase /');
     expect(HTACCESS).not.toMatch(/RewriteOptions\s+inherit/i);
     expect(HTACCESS).toContain('RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]');
