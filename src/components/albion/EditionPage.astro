@@ -86,4 +86,9 @@ const others = release ? [] : ALBION_LIFE.editions.filter((e) => e.month !== edi
   :global(.pg-wrap) {
     --brand-y: var(--accent-on-light);
   }
+
+  /* The hero text column is also a .pg-wrap: inside the navy hero it keeps the navy-ground accent (dark teal fails contrast there). */
+  :global(.ph .pg-wrap) {
+    --brand-y: var(--accent-on-navy);
+  }
 </style>
