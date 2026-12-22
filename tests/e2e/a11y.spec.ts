@@ -93,6 +93,12 @@ for (const row of urls.pages) {
   });
 }
 
+test('the launch homepage has no scrolling edition banner', async ({ page }) => {
+  await visit(page, '/');
+  await expect(page.locator('aside.ticker')).toHaveCount(0);
+});
+
+// Exercise the real optional component on the non-production design system page.
 // Banner rules: ux-spec 06 §3 and 07 D10 (the PR #20 behaviour is canonical). The banner moves on
 // phones; checks run at 360 px, where it has to move and still be readable.
 const PHONE = { width: 360, height: 740 };
@@ -105,7 +111,7 @@ const animation = (page: Page) =>
 test('running banner moves, and a visible control stops it (2.2.2)', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await visit(page, '/');
+  await visit(page, '/design-system/');
   expect(await animation(page)).not.toBe('none');
   // The label is the visible control (the checkbox itself may be visually hidden).
   const pause = page.locator('aside[aria-label] label').first();
@@ -118,7 +124,7 @@ test('running banner moves, and a visible control stops it (2.2.2)', async ({ pa
 test('running banner stops on link focus', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await visit(page, '/');
+  await visit(page, '/design-system/');
   await page.locator('aside[aria-label] a').first().focus();
   expect(await animation(page)).toBe('none');
 });
@@ -126,7 +132,7 @@ test('running banner stops on link focus', async ({ page }) => {
 test('running banner pause target is at least 44 px (spec 06 §3)', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await visit(page, '/');
+  await visit(page, '/design-system/');
   const label = page.locator('aside[aria-label] label').first();
   const box = (await label.boundingBox())!;
   expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
@@ -135,7 +141,7 @@ test('running banner pause target is at least 44 px (spec 06 §3)', async ({ pag
 test('running banner text slot is readable on a phone (architect, M3 review)', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await visit(page, '/');
+  await visit(page, '/design-system/');
   const slot = (await page
     .locator('aside[aria-label] a')
     .first()
@@ -148,7 +154,7 @@ test('running banner text slot is readable on a phone (architect, M3 review)', a
 test('running banner never moves under reduced motion; no pause control', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await visit(page, '/');
+  await visit(page, '/design-system/');
   expect(await animation(page)).toBe('none');
   const banner = page.locator('aside[aria-label]').first();
   await expect(banner.locator('input[type="checkbox"]')).toBeHidden();
