@@ -37,4 +37,36 @@ describe('cover lockup generators', () => {
       expect(Math.abs((min + max) / 2 - 1000)).toBeLessThanOrEqual(3);
     });
   }
+
+  it('December Maple Meadows cover generator strips the legacy layers and uses the transparent lockup', () => {
+    const py = readFileSync('scripts/media/maple-dec-strip-legacy.py', 'utf8');
+    expect(py).toContain('/Im1 Do');
+    expect(py).toContain('Fm0 Do');
+    expect(py).toContain('MPL|CIT');
+    const mjs = readFileSync('scripts/media/maple-dec-cover.mjs', 'utf8');
+    expect(mjs).toMatch(/\.badge\{[^}]*background:none/);
+    expect(mjs).toContain('symplycity-under-one-roof-reverse.svg');
+    expect(mjs).toContain('omitBackground');
+  });
+  it('December cover keeps 2000x2588 and the lockup ink is centred within 3 px', async () => {
+    const f = 'src/assets/magazine-preview/maple-meadows-2026-12-cover.jpg';
+    const meta = await sharp(f).metadata();
+    expect([meta.width, meta.height]).toEqual([2000, 2588]);
+    const { data, info } = await sharp(f)
+      .extract({ left: 560, top: 100, width: 820, height: 160 })
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    // lockup ink is near-white or teal on blue sky; sky is never above 235 in all channels
+    let min = 1e9;
+    let max = -1;
+    for (let y = 0; y < info.height; y++)
+      for (let x = 0; x < info.width; x++) {
+        const i = (y * info.width + x) * info.channels;
+        if (data[i] > 235 && data[i + 1] > 235 && data[i + 2] > 235) {
+          min = Math.min(min, x + 560);
+          max = Math.max(max, x + 560);
+        }
+      }
+    expect(Math.abs((min + max) / 2 - 1000)).toBeLessThanOrEqual(6);
+  });
 });

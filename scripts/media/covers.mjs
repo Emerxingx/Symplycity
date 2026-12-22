@@ -69,7 +69,7 @@ if (process.argv[1]?.endsWith('covers.mjs')) {
     ['albion-final-oct31', 'albion-life-2026-10-cover'],
     ['albion-november', 'albion-life-2026-11-cover'],
     // The owner's exported page JPG (publication-assets/MapleMeadows-Dec-2026, page 1) is already the trimmed 8.5x11 page, so no trim.
-    ['maple-meadows-2026-12-page1', 'maple-meadows-2026-12-cover', { trim: false }],
+    // maple-meadows-2026-12-cover is NO LONGER built here (it carried the legacy mark): see maple-dec-cover.mjs.
   ];
   const log = {};
   for (const [src, name, opts] of jobs) {
