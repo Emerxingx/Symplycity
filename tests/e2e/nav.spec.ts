@@ -23,7 +23,6 @@ const SECONDARY: Record<string, [string, string][]> = {
     ['What Publishers Do', '/become-a-publisher/#s-does'],
     ['Publishing Model', '/become-a-publisher/#s-model'],
     ['How to Get Started', '/become-a-publisher/#s-start'],
-    ['Express Interest', '/become-a-publisher/#enquiry'],
   ],
   About: [
     ['Mission and Vision', '/mission-and-vision/'],
