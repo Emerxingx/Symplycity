@@ -5,6 +5,8 @@ import { readdirSync } from 'node:fs';
 
 export const REPO = 'Emerxingx/Symplycity';
 export const SITE_URL = 'https://staging.symplycity.com';
+/** The admin's own origin. Sveltia needs absolute API roots; they point at the same-origin PHP proxy (cms/server, #117), never at GitHub. */
+export const ADMIN_ORIGIN = 'https://cms.symplycity.com';
 
 // --- field helpers --------------------------------------------------------------------------------
 const str = (name, label, o = {}) => ({ name, label, widget: 'string', ...o });
@@ -273,15 +275,22 @@ const bannersCollection = (cityIds) => ({
   ],
 });
 
-export function cmsConfig({ cityIds = cities(), siteUrl = SITE_URL } = {}) {
+export function cmsConfig({
+  cityIds = cities(),
+  siteUrl = SITE_URL,
+  adminOrigin = ADMIN_ORIGIN,
+} = {}) {
   return {
     backend: {
       name: 'github',
       repo: REPO,
       branch: 'main',
-      // Local-repository mode (served on 127.0.0.1) needs no sign-in. Once cms.symplycity.com exists, editors
-      // sign in with a token until the OAuth client exists (ADR-0004 build plan PR 8).
-      auth_methods: ['token'],
+      // #117: the browser never talks to GitHub. Sveltia's REST base becomes <api_root>/v3 (it strips a trailing /api and appends
+      // /api/v3) and its GraphQL base is graphql_api_root as given (it ends in /graphql). Both are the same-origin PHP proxy, which holds
+      // the GitHub App credential. There is no auth_methods key: the sign-in is the PHP login page, and Sveltia's own screen is never shown
+      // (cms/assets/owner-session.js). Local-repository mode (127.0.0.1) uses neither root.
+      api_root: `${adminOrigin}/api`,
+      graphql_api_root: `${adminOrigin}/api/graphql`,
       squash_merges: true,
       commit_messages: {
         create: 'content(cms): create {{collection}} "{{slug}}"',

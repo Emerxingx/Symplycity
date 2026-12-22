@@ -31,7 +31,10 @@ export function resolve(url, root = ROOT) {
   } catch {
     return { status: 400 };
   }
-  const file = normalize(join(root, path.endsWith('/') ? `${path}index.html` : path));
+  // Local-repository mode has no PHP, so "/" serves the admin shell itself (app.html), where the sign-in pre-init does nothing.
+  const file = normalize(
+    join(root, path === '/' ? 'app.html' : path.endsWith('/') ? `${path}index.html` : path),
+  );
   if (!file.startsWith(root + sep) || file.split(sep).some((p) => p.startsWith('.')))
     return { status: 404 };
   return { file };
