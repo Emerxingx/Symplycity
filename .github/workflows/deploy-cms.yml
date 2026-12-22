@@ -75,6 +75,7 @@ jobs:
           test -f dist-cms/index.html && test -f dist-cms/config.yml && test -f dist-cms/.htaccess
           grep -q 'X-Robots-Tag "noindex, nofollow"' dist-cms/.htaccess
           grep -q 'PassengerEnabled off' dist-cms/.htaccess
+          test -f dist-cms/index.php && test -f dist-cms/app.html && test -f dist-cms/lib/_core.php
           printf '{"sha":"%s"}\n' "${ROLLBACK_SHA:-$GITHUB_SHA}" > dist-cms/cms-version.json
       - name: Install lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
