@@ -262,16 +262,16 @@ for (const [path, file] of built) {
   // lockup signature: only the first y), where ● is a wrapped y. A misplaced wrap, a stray wrapped y elsewhere or a name left plain fails.
   for (const h of body.matchAll(/<(h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
     const marked = h[2]
-      .replace(/<span\b[^>]*\bclass="[^"]*\bbrand-y\b[^"]*"[^>]*>y<\/span>/g, '\u0001')
+      .replace(/<span\b[^>]*\bclass="[^"]*\bbrand-y\b[^"]*"[^>]*>y<\/span>/g, '\uE000')
       .replace(/<[^>]+>/g, '');
-    const said = decode(marked.replace(/\u0001/g, 'y'));
+    const said = decode(marked.replace(/\uE000/g, 'y'));
     const names = said.split('SymplyCity').length - 1;
     if (names === 0) continue;
-    const good = (marked.match(/S\u0001mpl\u0001Cit\u0001|S\u0001mplyCity/g) ?? []).length;
-    const stray = (marked.match(/\u0001/g) ?? []).length;
+    const good = (marked.match(/S\uE000mpl\uE000Cit\uE000|S\uE000mplyCity/g) ?? []).length;
+    const stray = (marked.match(/\uE000/g) ?? []).length;
     const accounted =
-      (marked.match(/S\u0001mpl\u0001Cit\u0001/g) ?? []).length * 3 +
-      (marked.match(/S\u0001mplyCity/g) ?? []).length;
+      (marked.match(/S\uE000mpl\uE000Cit\uE000/g) ?? []).length * 3 +
+      (marked.match(/S\uE000mplyCity/g) ?? []).length;
     if (good < names || stray > accounted)
       report(
         'brand-y',
