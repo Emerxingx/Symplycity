@@ -3,6 +3,7 @@
 import PageHero from '../../../components/page/PageHero.astro';
 import Base from '../../../layouts/Base.astro';
 import { NOINDEX_PAGES, PAGES } from '../../../lib/seo';
+import { inReleaseScope } from '../../../lib/release-scope';
 import { site } from '../../../lib/site';
 
 const page = NOINDEX_PAGES.enquiryThanks;
@@ -16,9 +17,14 @@ const page = NOINDEX_PAGES.enquiryThanks;
       please write to <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
     </Fragment>
     <Fragment slot="actions">
-      <a class="cta" href={PAGES.magazines.path}>
-        See our magazines
+      <a class="cta" href="/">
+        Back to Home
       </a>
+      {inReleaseScope(PAGES.magazines.path) && (
+        <a class="cta secondary" href={PAGES.magazines.path}>
+          See our magazines
+        </a>
+      )}
     </Fragment>
   </PageHero>
 </Base>
