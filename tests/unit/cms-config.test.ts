@@ -171,24 +171,29 @@ describe('CMS workflow and admin build', () => {
     expect(lock.url).toBe(`https://registry.npmjs.org/@sveltia/cms/-/cms-${lock.version}.tgz`);
     expect(lock.integrity).toMatch(/^sha512-[A-Za-z0-9+/]{86}==$/);
   });
-  it('brands the admin and its preview from the site tokens, with no colours of its own (D21)', () => {
+  it('brands the admin and its preview from the site tokens; the shell adds only the approved navy and teal (D21, SC-CMS-LOGO-01)', () => {
     const tokens = readFileSync('src/styles/tokens.css', 'utf8');
     const shell = brandCss(tokens);
     const preview = previewCss(tokens);
     for (const css of [shell, preview]) {
       expect(css).toContain(tokens); // whatever theme main has, so no merge-order dependency
       const own = css.replace(tokens, '');
-      expect(own, 'colours come from tokens.css only').not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
+      const hexes = [...own.matchAll(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/gi)].map((m) =>
+        m[0].toLowerCase(),
+      );
+      // The preview takes colours from tokens.css only; the admin shell adds just the approved navy, teal and white.
+      const allowed = css === shell ? ['#0f344c', '#007989', '#0a2536', '#fff'] : [];
+      for (const h of hexes) expect(allowed, 'colour ' + h).toContain(h);
       expect(own).not.toMatch(/https?:\/\//);
       expect(own).toContain("font-family:'Source Serif 4'");
       expect(own).toContain("font-family:'DM Sans'");
     }
     expect(shell).toMatch(
-      /html:root\[data-theme=light\] \{[^}]*--sui-primary-accent-color: var\(--color-action\)/,
+      /html:root\[data-theme=light\] \{[^}]*--sui-primary-accent-color: #0f344c/,
     );
     expect(shell).toContain('--sui-font-family-default: var(--font-ui');
     expect(preview).toMatch(/body \{[^}]*font-family: var\(--font-body\)/);
-    expect(INDEX_HTML).toContain('<link rel="stylesheet" href="./brand.css" />');
+    expect(INDEX_HTML).toContain('<link rel="stylesheet" href="./brand.css?v=__ICON_V__" />');
     expect(INDEX_HTML).toMatch(/sveltia-cms\.js"><\/script>\s*<script src="\.\/brand\.js">/);
     expect(BRAND_JS).toContain("registerPreviewStyle('./preview.css')");
     expect(BRAND_JS).not.toMatch(/https?:\/\//);
@@ -196,8 +201,8 @@ describe('CMS workflow and admin build', () => {
   it('shows the SymplyCity mark and name on sign-in, from its own origin (D21)', () => {
     const config = cmsConfig({ cityIds: ['maple-meadows'] });
     expect(config.app_title).toBe('SymplyCity.com CMS');
-    expect(config.logo).toEqual({ src: './symplycity-mark.svg' });
-    expect(LOGO).toBe('src/assets/brand/symplycity-mark.svg');
+    expect(config.logo).toEqual({ src: './symplycity-under-one-roof.svg' });
+    expect(LOGO).toBe('src/assets/brand/symplycity-under-one-roof.svg');
     expect(INDEX_HTML).toContain('<title>SymplyCity.com CMS</title>');
   });
   it('serves only dist-cms locally: 400 for a URL that does not decode, 404 outside (QA)', () => {
@@ -230,5 +235,30 @@ describe('CMS workflow and admin build', () => {
     expect(readFileSync('.github/workflows/deploy.yml', 'utf8')).not.toMatch(/build:cms|dist-cms/);
     const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
     expect(pkg.scripts.build).not.toMatch(/cms/);
+  });
+});
+
+describe('CMS brand mark (SC-CMS-LOGO-01)', () => {
+  it('uses the approved Under One Roof vectors, not the old red circular mark', async () => {
+    const { readFileSync } = await import('node:fs');
+    expect(LOGO).toContain('under-one-roof');
+    const svg = readFileSync(LOGO, 'utf8');
+    expect(svg).toContain('#0F344C');
+    expect(svg).toContain('#0094A2');
+    expect(svg).not.toMatch(/BC0000|<circle/i);
+    expect(
+      readFileSync('src/assets/brand/symplycity-under-one-roof-reverse.svg', 'utf8'),
+    ).toContain('#5AD4DD');
+  });
+  it('tab icons are linked with a content version so a cached old icon is replaced', () => {
+    expect(INDEX_HTML).toContain('rel="icon"');
+    expect(INDEX_HTML).toContain('favicon.svg?v=__ICON_V__');
+    expect(INDEX_HTML).toContain('brand.css?v=__ICON_V__');
+  });
+  it('the admin shell accents are navy and teal with no red', () => {
+    const css = brandCss('').replace(/@font-face\{[^}]*\}/g, '');
+    expect(css).toContain('--sui-primary-accent-color: #0f344c');
+    expect(css).toContain('--sui-primary-accent-color-text: #007989');
+    expect(css).not.toMatch(/#bc0000|--color-action|--color-link|--red-/i);
   });
 });
