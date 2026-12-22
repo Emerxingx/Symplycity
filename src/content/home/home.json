@@ -621,6 +621,12 @@
               "kind": "internal",
               "path": "/about/"
             }
+          },
+          "image": {
+            "src": "licensed-photos/colour-festival-portrait.jpg",
+            "alt": "A smiling woman with bright powder paint on her face at a colour festival",
+            "decorative": false,
+            "focus": "top"
           }
         }
       ]

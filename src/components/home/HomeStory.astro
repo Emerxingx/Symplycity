@@ -1,0 +1,894 @@
+---
+// The live homepage below the magazine rail (owner, Dec 22, 2026): the same words, set in the cinematic manner of the Magazines page: moving
+// photographs, layered covers and pages, tall photo panels, the turquoise y. All words and links come from src/content/home/home.json.
+import type { ComponentProps } from 'astro/types';
+import { home } from '../../lib/home';
+import { textRuns } from '../../lib/text-runs';
+import BlockImage from '../blocks/BlockImage.astro';
+import TargetLink from '../blocks/TargetLink.astro';
+import BrandY from '../BrandY.astro';
+import MovingPhotos from '../MovingPhotos.astro';
+
+const { intro, mb } = home;
+if (!intro || !mb?.themes) throw new Error('home.json needs its intro, mb and mb.themes sections');
+const { split, features, band, about, faq, themes, contact } = mb;
+
+type Image = ComponentProps<typeof BlockImage>['image'];
+const layer = (src: string): Image => ({ src, alt: '', decorative: true, focus: 'top' });
+const page = (n: string) => layer(`inside/maple-meadows-2026-12-p${n}.jpg`);
+// Each panel shows the newest monthly cover of its own title, from the same edition list as the rail.
+const coverOf = (title: string) =>
+  home.rail.editions.find((e) => e.cover && e.title === title && e.edition_type !== 'annual')?.cover
+    ?.src;
+
+const people = [
+  { src: 'licensed-photos/friends-by-the-sea.jpg', at: '84% 50%' },
+  { src: 'licensed-photos/photo-walk-group.jpg' },
+  { src: 'licensed-photos/friends-on-the-lawn.jpg' },
+];
+const invitation = [
+  { src: contact.image.src },
+  { src: 'licensed-photos/colour-festival-crowd.jpg' },
+  { src: 'original-photos/pitt-meadows-fields-red-trees.jpg' },
+];
+// A heading breaks at "|"; its last line takes the turquoise of the brand y on light grounds.
+const lines = (t: string) => t.split('|').map((x) => x.trim());
+---
+
+<div class="hs">
+  <section class="hs-band hs-people" aria-label="About SymplyCity magazines">
+    <MovingPhotos scenes={people} />
+    <div class="hs-people-words">
+      <h2>
+        {intro.heading} <em>{intro.emphasis}</em>
+      </h2>
+      <div>
+        <p>
+          <BrandY text={intro.text} />
+        </p>
+        <TargetLink target={intro.cta.target} class="cta">
+          <span>
+            <BrandY text={intro.cta.label} />
+          </span>
+        </TargetLink>
+      </div>
+    </div>
+  </section>
+
+  <section class="hs-wrap hs-find" aria-labelledby="hc-sel">
+    <div>
+      <h2 id="hc-sel">
+        {lines(split.heading).map((l) => (
+          <>
+            <span class="ln">
+              <BrandY text={l} />
+            </span>{' '}
+          </>
+        ))}
+      </h2>
+      <p class="hs-lead">
+        <BrandY text={split.text} />
+      </p>
+      <div class="hs-fold hs-choose">
+        {split.choices.map((c, i) => (
+          <details name="hc-choose" open={i === 0}>
+            <summary>{c.label}</summary>
+            <div>
+              <h3>{c.heading}</h3>
+              <p>
+                <BrandY text={c.text} />
+              </p>
+              <TargetLink target={c.cta.target} class="cta">
+                {c.cta.label}
+              </TargetLink>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+    <div class="hs-find-photo">
+      <BlockImage
+        class="hs-ground"
+        image={split.image}
+        sizes="(width >= 90rem) 46rem, (width >= 64em) 52vw, 100vw"
+      />
+      <div class="hs-spread">
+        <BlockImage image={page('06')} sizes="(width < 64em) 42vw, 18vw" />
+        <BlockImage image={page('07')} sizes="(width < 64em) 42vw, 18vw" />
+      </div>
+    </div>
+  </section>
+
+  <section class="hs-titles" id="hc-communities" aria-label="Featured">
+    {features.map((ft) => {
+      const cover = coverOf(ft.heading);
+      return (
+        <article class="hs-title">
+          <BlockImage
+            class="hs-ground"
+            image={ft.image}
+            sizes="(width < 48em) 200vw, (width < 90em) 90vw, 75vw"
+          />
+          {cover && (
+            <BlockImage
+              class="hs-cover"
+              image={layer(cover)}
+              sizes="(width < 48em) 50vw, (width < 90em) 24vw, 22rem"
+            />
+          )}
+          <div class="hs-title-words">
+            <p class="kicker">{ft.kicker}</p>
+            <h2>{ft.heading}</h2>
+            <TargetLink
+              target={ft.cta.target}
+              class="cta"
+              ariaLabel={`${ft.cta.label}: ${ft.heading}`}
+            >
+              {ft.cta.label}
+            </TargetLink>
+          </div>
+        </article>
+      );
+    })}
+  </section>
+
+  <section class="hs-trust" aria-labelledby="hc-band">
+    <h2 id="hc-band">
+      <BrandY text={band.heading.replace('|', ' ')} />
+    </h2>
+    <div>
+      <p>
+        {textRuns(band.text).map(({ kind, t }) =>
+          kind === 'b' ? (
+            <strong>
+              <BrandY text={t} />
+            </strong>
+          ) : kind === 'i' ? (
+            <em>
+              <BrandY text={t} />
+            </em>
+          ) : (
+            <BrandY text={t} />
+          ),
+        )}
+      </p>
+      <TargetLink target={band.cta.target} class="cta secondary">
+        {band.cta.label}
+      </TargetLink>
+    </div>
+  </section>
+
+  <section class="hs-wrap hs-letter" aria-labelledby="hc-about">
+    <div class="hs-letter-photo">
+      <BlockImage
+        class="hs-ground"
+        image={about.image}
+        sizes="(width >= 90rem) 46rem, (width >= 64em) 52vw, 100vw"
+      />
+      <span class="hs-y" aria-hidden="true">
+        y
+      </span>
+    </div>
+    <div class="hs-letter-words">
+      <p class="kicker">
+        <BrandY text={about.kicker} capitals />
+      </p>
+      <h2 id="hc-about">
+        {lines(about.heading).map((l) => (
+          <>
+            <span class="ln">
+              <BrandY text={l} capitals />
+            </span>{' '}
+          </>
+        ))}
+      </h2>
+      <p class="hs-lead">
+        <BrandY text={about.text} capitals />
+      </p>
+      {about.tagline && (
+        <p class="hs-tagline">
+          <BrandY text={about.tagline} capitals />
+        </p>
+      )}
+      <TargetLink target={about.cta.target} class="cta">
+        {about.cta.label}
+      </TargetLink>
+    </div>
+  </section>
+
+  <section class="hs-stories" aria-labelledby="hc-themes">
+    <header>
+      <p class="kicker">
+        <BrandY text={themes.kicker} />
+      </p>
+      <h2 id="hc-themes">
+        {lines(themes.heading).map((l) => (
+          <>
+            <span class="ln">
+              <BrandY text={l} />
+            </span>{' '}
+          </>
+        ))}
+      </h2>
+      <p class="hs-lead">
+        <BrandY text={themes.text} />
+      </p>
+    </header>
+    <ul>
+      {themes.cards.map((c) => (
+        <li>
+          {c.image && (
+            <BlockImage
+              class="hs-ground"
+              image={c.image}
+              sizes="(width < 48em) 200vw, (width < 64em) 110vw, 60vw"
+            />
+          )}
+          <h3>{c.heading}</h3>
+          <p>
+            <BrandY text={c.text} />
+          </p>
+          <TargetLink target={c.cta.target} class="link-editorial">
+            {c.cta.label}
+            <span aria-hidden="true"> →</span>
+          </TargetLink>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="hs-wrap hs-faq" aria-labelledby="hc-faq">
+    <div>
+      <h2 id="hc-faq">
+        {lines(faq.heading).map((l) => (
+          <>
+            <span class="ln">
+              <BrandY text={l} />
+            </span>{' '}
+          </>
+        ))}
+      </h2>
+      {faq.cta && (
+        <p>
+          <TargetLink target={faq.cta.target} class="link-editorial">
+            {faq.cta.label}
+            <span aria-hidden="true"> →</span>
+          </TargetLink>
+        </p>
+      )}
+    </div>
+    <div class="hs-fold">
+      {faq.items.map((q) => (
+        <details name="hc-faq">
+          <summary>
+            <span>
+              <BrandY text={q.q} capitals />
+            </span>
+          </summary>
+          <div>
+            <p>
+              <BrandY text={q.a} />
+            </p>
+            {q.cta && (
+              <TargetLink target={q.cta.target} class="link-editorial">
+                {q.cta.label}
+                <span aria-hidden="true"> →</span>
+              </TargetLink>
+            )}
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="hs-band hs-invite" aria-labelledby="hc-contact">
+    <MovingPhotos scenes={invitation} />
+    <div class="hs-invite-words">
+      <h2 id="hc-contact">
+        {lines(contact.heading).map((l) => (
+          <>
+            <span class="ln">
+              <BrandY text={l} />
+            </span>{' '}
+          </>
+        ))}
+      </h2>
+      <p>
+        <BrandY text={contact.text} />
+      </p>
+      <div class="hs-actions">
+        <TargetLink target={contact.cta.target} class="cta">
+          {contact.cta.label}
+        </TargetLink>
+        {contact.cta2 && (
+          <TargetLink target={contact.cta2.target} class="cta secondary">
+            {contact.cta2.label}
+          </TargetLink>
+        )}
+      </div>
+    </div>
+  </section>
+</div>
+
+<script is:inline src="/js/moving-photos.js" defer></script>
+
+<style>
+  .hs {
+    --hs-gap: clamp(4.5rem, 3rem + 6vw, 8.5rem);
+    --hs-round: clamp(1rem, 0.75rem + 1vw, 1.75rem);
+    --hs-tint: color-mix(in srgb, var(--aqua-400) 13%, var(--white));
+    --hs-shadow: 0 1.5rem 3rem -0.75rem color-mix(in srgb, var(--ocean-900) 60%, transparent);
+    --hs-deep: color-mix(in srgb, var(--ocean-900) 88%, transparent);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--hs-gap);
+  }
+
+  .hs h2,
+  .hs h3,
+  .hs p,
+  .hs ul {
+    margin: 0;
+  }
+
+  .hs h2 {
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 4.25rem);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .hs .ln {
+    display: block;
+  }
+
+  .hs .ln:last-of-type {
+    color: var(--accent-on-light);
+  }
+
+  .hs :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hs :global(.hs-ground) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+  }
+
+  .hs-wrap {
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: var(--page-margin);
+  }
+
+  .hs-lead {
+    max-width: 34rem;
+    font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  }
+
+  .hs .kicker {
+    width: fit-content;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--aqua-400);
+    border-radius: 99rem;
+    color: var(--color-heading);
+    font-size: 0.75rem;
+  }
+
+  .hs :global(.cta) {
+    --brand-y: currentcolor;
+
+    background: var(--aqua-400);
+    color: var(--ocean-900);
+  }
+
+  .hs :global(.cta:hover) {
+    background: var(--aqua-100);
+    color: var(--ocean-900);
+  }
+
+  .hs :global(.cta.secondary) {
+    border-color: var(--white);
+    background: transparent;
+    color: var(--white);
+  }
+
+  .hs :global(.cta.secondary:hover) {
+    background: var(--white);
+    color: var(--ocean-900);
+  }
+
+  /* The two moving bands, and every other dark ground: white words, light ys. */
+  .hs-band,
+  .hs-title,
+  .hs-trust,
+  .hs-stories li {
+    --brand-y: var(--accent-on-navy);
+    --color-heading: var(--white);
+    --color-focus: var(--white);
+
+    position: relative;
+    display: grid;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--ocean-900);
+    color: var(--white);
+  }
+
+  .hs .hs-band .ln {
+    color: var(--white);
+  }
+
+  .hs-people {
+    --mp-shade:
+      linear-gradient(to bottom, var(--ocean-900), var(--hs-deep) 13%, transparent 32%),
+      linear-gradient(to top, var(--ocean-900) 6%, var(--hs-deep) 27%, transparent 48%);
+
+    min-height: min(58rem, 100svh);
+  }
+
+  /* The headline stands above the people in the photographs and the rest at their feet, so no face is covered. */
+  .hs-people-words {
+    display: grid;
+    gap: clamp(15rem, 42svh, 24rem);
+    align-content: space-between;
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding: var(--space-7) var(--page-margin) var(--space-9);
+  }
+
+  .hs-people-words > div {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+  }
+
+  .hs-title h2 {
+    font-style: italic;
+  }
+
+  .hs .hs-people h2 {
+    font-size: clamp(2.625rem, 1.5rem + 3.9vw, 5.25rem);
+    line-height: 1.04;
+  }
+
+  .hs-people-words p {
+    max-width: 44rem;
+    font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3125rem);
+  }
+
+  /* What's possible: open pages lie on the photograph. */
+  .hs-find,
+  .hs-letter,
+  .hs-faq {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+    align-items: center;
+  }
+
+  .hs-find .hs-lead {
+    margin-block: var(--space-4) var(--space-5);
+  }
+
+  .hs-find-photo,
+  .hs-letter-photo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+    aspect-ratio: 1;
+  }
+
+  .hs-find-photo :global(.hs-ground),
+  .hs-letter-photo :global(.hs-ground) {
+    border-radius: var(--hs-round);
+  }
+
+  .hs-spread {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 78%;
+    transform: rotate(-6deg);
+    box-shadow: var(--hs-shadow);
+  }
+
+  .hs-spread :global(picture) {
+    display: block;
+    aspect-ratio: 17 / 22;
+  }
+
+  /* The fold between the two facing pages. */
+  .hs-spread::after {
+    content: '';
+    position: absolute;
+    inset: 0 44%;
+    background: linear-gradient(
+      to right,
+      transparent,
+      color-mix(in srgb, var(--ocean-900) 26%, transparent) 50%,
+      transparent
+    );
+  }
+
+  .hs-fold details {
+    border-bottom: 1px solid color-mix(in srgb, var(--accent-on-light) 35%, transparent);
+  }
+
+  .hs-fold summary {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    min-height: 4rem;
+    color: var(--color-heading);
+    font-family: var(--font-heading);
+    font-size: clamp(1.1875rem, 1.1rem + 0.4vw, 1.4375rem);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .hs-fold summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .hs-fold summary > span {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .hs-fold summary::after {
+    content: '+' / '';
+    display: grid;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--hs-tint);
+    color: var(--accent-on-light);
+    font-family: var(--font-ui);
+    font-size: 1rem;
+  }
+
+  .hs-fold details[open] summary::after {
+    content: '−' / '';
+  }
+
+  .hs-trust > div {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+    font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3125rem);
+  }
+
+  .hs-fold details > div {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    max-width: 44rem;
+    padding-bottom: var(--space-5);
+  }
+
+  .hs-choose h3 {
+    font-size: var(--text-card);
+  }
+
+  .hs-choose :global(.cta) {
+    margin-top: var(--space-2);
+  }
+
+  /* The titles: tall photographs side by side, each with its own cover. */
+  .hs-titles {
+    display: grid;
+    scroll-margin-top: var(--space-8);
+  }
+
+  .hs-title {
+    align-content: space-between;
+    min-height: min(44rem, 92svh);
+    padding: var(--space-7) var(--page-margin);
+  }
+
+  .hs-title::before,
+  .hs-stories li::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to top, var(--ocean-900), var(--hs-deep) 24%, transparent 68%);
+  }
+
+  .hs-title :global(.hs-cover) {
+    display: block;
+    justify-self: center;
+    width: min(56%, 17rem);
+    aspect-ratio: 17 / 22;
+    transform: rotate(-5deg);
+    box-shadow: var(--hs-shadow);
+  }
+
+  .hs-title:nth-child(even) :global(.hs-cover) {
+    transform: rotate(5deg);
+  }
+
+  .hs-title-words {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    margin-top: var(--space-6);
+  }
+
+  .hs-title .kicker,
+  .hs-stories li .kicker {
+    color: var(--white);
+  }
+
+  .hs-trust {
+    --brand-y: currentcolor;
+
+    gap: var(--space-6);
+    align-items: center;
+    margin-inline: var(--space-2);
+    padding: var(--space-8) var(--space-5);
+    border-radius: var(--hs-round);
+    background: var(--accent-on-light);
+  }
+
+  /* One letter: the brand y, very large, steps out of the photograph. */
+  .hs-y {
+    position: absolute;
+    right: -0.04em;
+    bottom: 0.12em;
+    color: var(--aqua-400);
+    font-family: var(--font-heading);
+    font-size: clamp(15rem, 70vw, 26rem);
+    line-height: 0.7;
+    text-shadow: 0 0.04em 0.12em color-mix(in srgb, var(--ocean-900) 45%, transparent);
+  }
+
+  .hs-letter-words {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+  }
+
+  .hs-tagline {
+    color: var(--color-heading);
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 1.1rem + 0.9vw, 1.75rem);
+    font-style: italic;
+  }
+
+  /* Local storytelling: three tall photographs with the words at their feet. */
+  .hs-stories {
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .hs-stories > header {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: center;
+    padding-inline: var(--page-margin);
+    text-align: center;
+  }
+
+  .hs-stories ul {
+    display: grid;
+    gap: var(--space-3);
+    padding: 0 var(--space-2);
+    list-style: none;
+  }
+
+  /* Each tall frame keeps the faces of its wide photograph; BlockImage sets the CMS focus inline, hence !important. */
+  .hs-stories li {
+    --at: 72% 50%;
+
+    gap: var(--space-3);
+    align-content: end;
+    justify-items: start;
+    min-height: 32rem;
+    margin: 0;
+    padding: var(--space-6) var(--space-5);
+    border-radius: var(--hs-round);
+  }
+
+  .hs-stories li:nth-child(2) {
+    --at: 82% 50%;
+  }
+
+  .hs-stories li:nth-child(3) {
+    --at: 0% 0%;
+  }
+
+  .hs-stories li :global(.hs-ground img) {
+    object-position: var(--at) !important;
+  }
+
+  .hs-stories li h3 {
+    font-size: clamp(1.625rem, 1.3rem + 1.1vw, 2.25rem);
+    line-height: 1.15;
+  }
+
+  .hs-invite-words > p {
+    max-width: 38rem;
+    font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+    text-wrap: balance;
+  }
+
+  .hs-stories li p {
+    max-width: 26rem;
+  }
+
+  .hs-stories li :global(a) {
+    display: inline-flex;
+    gap: 0.35em;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--accent-on-navy);
+  }
+
+  .hs-faq {
+    align-items: start;
+  }
+
+  .hs-faq > div:first-child {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .hs-invite {
+    --mp-shade:
+      linear-gradient(to top, var(--ocean-900), transparent 30%),
+      radial-gradient(
+        ellipse at center,
+        color-mix(in srgb, var(--ocean-900) 76%, transparent) 30%,
+        color-mix(in srgb, var(--ocean-900) 40%, transparent)
+      );
+
+    min-height: min(48rem, 90svh);
+  }
+
+  .hs-invite-words {
+    display: grid;
+    gap: var(--space-5);
+    align-content: center;
+    justify-items: center;
+    padding: var(--space-9) var(--page-margin);
+    text-align: center;
+  }
+
+  .hs .hs-invite h2 {
+    font-size: clamp(2.75rem, 1.75rem + 4.5vw, 5.5rem);
+    line-height: 1.05;
+  }
+
+  .hs-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    justify-content: center;
+  }
+
+  @media (width >= 48em) {
+    .hs-people {
+      --mp-shade:
+        linear-gradient(to bottom, var(--ocean-900), transparent 34%),
+        linear-gradient(to top, var(--ocean-900) 6%, transparent 46%);
+    }
+
+    .hs-people-words > div {
+      grid-template-columns: 1fr auto;
+      gap: var(--space-7);
+      align-items: end;
+    }
+
+    .hs-find-photo,
+    .hs-letter-photo {
+      aspect-ratio: 4 / 3;
+    }
+
+    .hs-spread {
+      width: 66%;
+    }
+
+    .hs-titles {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .hs-title {
+      min-height: clamp(38rem, 58vw, 54rem);
+      padding: var(--space-8) clamp(1.5rem, 5vw, 5rem);
+    }
+
+    .hs-title :global(.hs-cover) {
+      justify-self: end;
+      width: min(58%, 21rem);
+    }
+
+    .hs-trust {
+      grid-template-columns: 1fr 1fr;
+      margin-inline: var(--space-3);
+      padding: var(--space-9) max(var(--page-margin), calc((100% - 84rem) / 2));
+    }
+
+    .hs-y {
+      font-size: clamp(22rem, 46vw, 44rem);
+    }
+
+    .hs-stories ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding-inline: var(--space-3);
+    }
+
+    .hs-stories li {
+      min-height: clamp(38rem, 46vw, 46rem);
+    }
+  }
+
+  @media (48em <= width < 64em) {
+    .hs-stories li:first-child {
+      --at: 56% 50%;
+    }
+  }
+
+  @media (width >= 64em) {
+    .hs-find,
+    .hs-letter {
+      grid-template-columns: 1fr 1.2fr;
+      gap: clamp(3rem, 6vw, 7rem);
+    }
+
+    .hs-letter {
+      grid-template-columns: 1.2fr 1fr;
+    }
+
+    .hs-find-photo,
+    .hs-letter-photo {
+      aspect-ratio: 1;
+    }
+
+    .hs-spread {
+      width: 78%;
+    }
+
+    .hs-y {
+      right: -0.14em;
+      font-size: clamp(26rem, 40vw, 40rem);
+    }
+
+    .hs-faq {
+      grid-template-columns: 1fr 1.7fr;
+      gap: clamp(3rem, 6vw, 7rem);
+    }
+  }
+
+  /* Photographs settle slowly into place as they are scrolled past. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .hs :global(.hs-ground img) {
+        animation: hs-settle linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+
+  @keyframes hs-settle {
+    from {
+      transform: scale(1.18);
+    }
+
+    to {
+      transform: scale(1);
+    }
+  }
+</style>

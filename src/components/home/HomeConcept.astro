@@ -9,19 +9,21 @@ import { home } from '../../lib/home';
 import { isPlaceholder } from '../../lib/placeholder';
 import { longDate, PAGES } from '../../lib/seo';
 import { site } from '../../lib/site';
+import { textRuns } from '../../lib/text-runs';
 import '../../styles/home.css';
 import '../../styles/home-mb.css';
 import BrandY from '../BrandY.astro';
 import BlockImage from '../blocks/BlockImage.astro';
 import TargetLink from '../blocks/TargetLink.astro';
 import HeroMedia from './HeroMedia.astro';
+import HomeStory from './HomeStory.astro';
 import MagazineRail from './MagazineRail.astro';
 import { railMode } from '../../lib/rail-mode';
 
 type Variant = 'a' | 'b' | 'c' | 'd';
 interface Props {
   variant: Variant;
-  /** The live homepage (src/pages/index.astro) only: the revised full-bleed rail (HOME-FIRST-02) and the same-cover preview. The design-concepts pages keep the earlier rail. */
+  /** The live homepage (src/pages/index.astro) only: the revised full-bleed rail (HOME-FIRST-02), the same-cover preview, and the cinematic sections of HomeStory.astro below it. The design-concepts pages keep the earlier ones. */
   live?: boolean;
 }
 const { variant, live = false } = Astro.props;
@@ -56,19 +58,7 @@ const emph =
     : hero.heading.split(' ').length > 1
       ? hero.heading.split(' ').pop()!
       : '';
-// HOME-TRUST-1544: the band text may carry **bold** and *italic* runs (CMS plain text); they render as <strong> and <em>, never as literal asterisks.
-const bandParts = mb
-  ? mb.band.text
-      .split(/(\*\*[^*]+\*\*|\*[^*]+\*)/)
-      .filter(Boolean)
-      .map((t) =>
-        t.startsWith('**')
-          ? { kind: 'b', t: t.slice(2, -2) }
-          : t.startsWith('*')
-            ? { kind: 'i', t: t.slice(1, -1) }
-            : { kind: 't', t },
-      )
-  : [];
+const bandParts = mb ? textRuns(mb.band.text) : [];
 // The hero statement may carry *italic* runs too (owner, Dec 22: *premium*); they render as <em>.
 const ledeParts = (hero.lede ?? '').split(/(\*[^*]+\*)/).filter(Boolean);
 const heroLead = emph
@@ -129,7 +119,7 @@ const arrow = ' →';
     )}
   </section>
 
-  {order[variant].map((key) => (
+  {(live ? ['magazines'] : order[variant]).map((key) => (
     <>
       {key === 'magazines' && (
         <MagazineRail rail={home.rail} mode={railMode()} preview={live} home={live} />
@@ -725,4 +715,6 @@ const arrow = ' →';
       )}
     </>
   ))}
+
+  {live && <HomeStory />}
 </div>

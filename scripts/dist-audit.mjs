@@ -404,8 +404,8 @@ const CLIENT_JS = new Map([
   // to confirm this widening of the phase-1 rule before the production release.
   ['js/hero-video.js', /^\/(design-concepts\/[a-d]\/)?$/],
   ['js/rail.js', /^\/(design-concepts\/([a-d]\/)?)?$/],
-  // The About page's moving "Take part" band (owner, Dec 22): starts, rests and registers its CSS sequence.
-  ['js/take-part.js', /^\/about\/$/],
+  // The moving photo bands on Home and About (owner, Dec 22): starts, rests and registers their CSS sequences.
+  ['js/moving-photos.js', /^\/(about\/)?$/],
   ['js/reader.js', /^\/(read|design-concepts\/reader)\/$/],
   // Share bar (Dec 17 social directive): Copy link and device Share, same-origin, no tracking.
   ['js/share.js', /^\/(maple-meadows|albion-life\/\d{4}-\d{2})\/$/],
