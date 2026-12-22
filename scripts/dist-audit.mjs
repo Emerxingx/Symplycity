@@ -391,13 +391,13 @@ if (production) {
   report('sitemap', '/sitemap.xml', 'sitemap outside production');
 }
 // Phase 1 ships no client JS, except the lead form's progressive enhancement (D7 rev., D20): these
-// same-origin files, each at most 2 kB, loaded only by the advertise pages.
+// same-origin files, each at most 2 kB, loaded only by the advertise and contact pages.
 const CLIENT_JS = new Map([
-  ['js/lead-form.js', /^\/([a-z0-9-]+\/)?advertise\/$/],
+  ['js/lead-form.js', /^\/(([a-z0-9-]+\/)?advertise|contact)\/$/],
   // Enquiry forms (Dec 18): error summary, focus, pending and duplicate-submit handling.
   ['js/phone-mask.js', /^\/(([a-z0-9-]+\/)?advertise|contact|become-a-publisher)\/$/],
   ['js/enquiry-form.js', /^\/(contact|become-a-publisher)\/$/],
-  ['js/lead-thanks.js', /^\/([a-z0-9-]+\/)?advertise\/thanks\/$/],
+  ['js/lead-thanks.js', /^\/(([a-z0-9-]+\/)?advertise|contact)\/thanks\/$/],
   ['js/book.js', /^\/([a-z0-9-]+\/)?book\/$/],
   // Owner directive (supplementary §04-05, Dec 2026): hero video, magazine rail and digital reader.
   // Same-origin, no third-party code, no analytics; larger cap (6 kB) than the lead form's. Architect

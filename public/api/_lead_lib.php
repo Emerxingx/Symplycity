@@ -35,10 +35,29 @@ function symply_phone_normalize(string $raw): ?string
     return '+' . $digits;
 }
 
-/** Allow-listed fields: [max length, required]. Anything else is rejected. */
-function lead_fields(): array
+/** The Contact form's subjects (LeadForm.astro posts the same keys; a unit test keeps them identical). */
+const CONTACT_TOPICS = [
+    'general' => 'General question',
+    'story' => 'A local story',
+    'magazine' => 'Magazine and distribution',
+    'advertising' => 'Advertising',
+    'publishing' => 'Becoming a publisher',
+    'other' => 'Something else',
+];
+
+/** True for the general Contact form; every other POST is the advertiser form. */
+function lead_is_contact(array $post): bool
 {
-    return [
+    return ($post['form'] ?? '') === 'contact';
+}
+
+/**
+ * Allow-listed fields: [max length, required]. Anything else is rejected. The Contact form asks for a subject and a
+ * message in place of a business name.
+ */
+function lead_fields(bool $contact = false): array
+{
+    $fields = [
         'name' => [100, true],
         'business' => [150, true],
         'email' => [254, true],
@@ -55,7 +74,15 @@ function lead_fields(): array
         'utm_medium' => [100, false],
         'utm_campaign' => [100, false],
         'utm_content' => [100, false],
+        'form' => [10, false],
+        'topic' => [20, false],
     ];
+    if ($contact) {
+        $fields['business'] = [150, false];
+        $fields['topic'] = [20, true];
+        $fields['message'] = [2000, true];
+    }
+    return $fields;
 }
 
 /** Unknown field names in a POST body (the handler answers 400). */
@@ -90,7 +117,7 @@ function lead_validate(array $post, array $routes): array
 {
     $clean = [];
     $errors = [];
-    foreach (lead_fields() as $field => [$max, $required]) {
+    foreach (lead_fields(lead_is_contact($post)) as $field => [$max, $required]) {
         $v = $post[$field] ?? '';
         $v = is_string($v) ? trim(str_replace("\0", '', $v)) : '';
         if ($v === '') {
@@ -128,6 +155,9 @@ function lead_validate(array $post, array $routes): array
     }
     if ($clean['city'] !== '' && $clean['city'] !== 'other' && !lead_known_city($clean['city'], $routes)) {
         $errors[] = 'city-format';
+    }
+    if (lead_is_contact($post) && $clean['topic'] !== '' && !isset(CONTACT_TOPICS[$clean['topic']])) {
+        $errors[] = 'topic-format';
     }
     $clean['consent'] = $clean['consent'] === 'yes' ? 'yes' : 'no';
     return [$clean, array_values(array_unique($errors))];
@@ -182,7 +212,7 @@ function lead_route(array $clean, array $routes): array
 function lead_tags(array $clean, array $route, int $now): array
 {
     $tags = [];
-    if ($route['slug'] === null && !isset($route['hq_city'])) {
+    if ($route['slug'] === null && !isset($route['hq_city']) && !lead_is_contact($clean)) {
         $tags[] = 'new-market';
     }
     if ($clean['t'] === '' || !ctype_digit($clean['t'])) {
@@ -200,8 +230,11 @@ function lead_header_value(string $v): string
 }
 
 /** Where the visitor goes next. */
-function lead_thanks_path(array $route): string
+function lead_thanks_path(array $route, bool $contact = false): string
 {
+    if ($contact) {
+        return '/contact/thanks/';
+    }
     // An HQ-managed city (no publisher yet) still has its own advertise and thanks pages.
     $slug = $route['slug'] ?? ($route['hq_city'] ?? null);
     return $slug === null ? '/advertise/thanks/' : "/$slug/advertise/thanks/";
@@ -217,8 +250,11 @@ function lead_too_many_links(string $message): bool
  * The form page for an error redirect: the hidden `return` path when it is exactly /advertise/ or
  * /<known city>/advertise/ (never anything else, so no open redirect), else from the chosen city.
  */
-function lead_form_path(string $return, string $city, array $routes): string
+function lead_form_path(string $return, string $city, array $routes, bool $contact = false): string
 {
+    if ($contact) {
+        return '/contact/';
+    }
     if ($return === '/advertise/') {
         return $return;
     }
@@ -250,7 +286,7 @@ function lead_h(string $v): string
  * DM Sans for the interface and Source Serif 4 for headings when the reader has them installed,
  * otherwise Arial and Georgia. Every visitor value is escaped.
  */
-function lead_html(array $rows, string $message, string $where, string $email, string $name, array $meta): string
+function lead_html(array $rows, string $message, string $where, string $email, string $name, array $meta, string $title = 'New advertiser enquiry'): string
 {
     $sans = "'DM Sans', Arial, Helvetica, sans-serif";
     $serif = "'Source Serif 4', Georgia, 'Times New Roman', serif";
@@ -269,13 +305,13 @@ function lead_html(array $rows, string $message, string $where, string $email, s
     }
     $mailto = 'mailto:' . rawurlencode($email);
     return '<!doctype html><html lang="en"><head><meta charset="utf-8">'
-        . '<meta name="viewport" content="width=device-width, initial-scale=1"><title>New advertiser enquiry</title></head>'
+        . '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' . lead_h($title) . '</title></head>'
         . "\n<body style=\"margin:0;padding:0;background:#F5F5F5\">\n"
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F5F5"><tr><td align="center" style="padding:24px 12px">' . "\n"
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border-top:4px solid #BC0000">' . "\n"
         . "<tr><td style=\"padding:20px 24px;border-bottom:1px solid #E2E2E2;font:700 22px/1.2 $sans;color:#000000;letter-spacing:-0.01em\">$mark</td></tr>\n"
         . "<tr><td style=\"padding:24px\">\n"
-        . "<p style=\"margin:0 0 4px;color:#BC0000;font:700 12px/1.4 $sans;letter-spacing:0.08em;text-transform:uppercase\">New advertiser enquiry</p>\n"
+        . "<p style=\"margin:0 0 4px;color:#BC0000;font:700 12px/1.4 $sans;letter-spacing:0.08em;text-transform:uppercase\">" . lead_h($title) . "</p>\n"
         . "<h1 style=\"margin:0 0 16px;color:#000000;font:700 26px/1.15 $serif;letter-spacing:-0.01em\">" . lead_h($name) . "</h1>\n"
         . "<p style=\"margin:0 0 16px;color:#333333;font:16px/1.55 $serif\">City context: " . lead_h($where) . ".</p>\n"
         . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n$cells</table>\n"
@@ -299,14 +335,17 @@ function lead_mail(array $clean, array $route, array $tags, bool $staging, strin
 {
     // Every notification goes to head office, in production and staging alike; the city only adds context (SC-FORM-14C).
     $to = $hq;
-    $newMarket = $route['slug'] === null && !isset($route['hq_city']);
+    $contact = lead_is_contact($clean);
+    $title = $contact ? 'New contact message' : 'New advertiser enquiry';
+    $newMarket = !$contact && $route['slug'] === null && !isset($route['hq_city']);
+    $topic = $contact ? CONTACT_TOPICS[$clean['topic']] : '';
     $where = $newMarket ? 'new market' : $route['name'];
     $subject = ($staging ? '[STAGING] ' : '') . ($newMarket ? '[new market] ' : '')
-        . 'New advertiser enquiry: ' . lead_header_value($clean['business']) . " ($where)";
+        . "$title: " . ($contact ? "$topic, from " . lead_header_value($clean['name']) : lead_header_value($clean['business']) . " ($where)");
     $city = ($clean['city'] === 'other' ? 'Other' : $clean['city']) . " (city context: $where)";
     $rows = [
         'Name' => $clean['name'],
-        'Business' => $clean['business'],
+        ...($contact ? ['About' => $topic] : ['Business' => $clean['business']]),
         'Email' => $clean['email'],
         'Phone' => $clean['phone'],
         'Postal' => $clean['postal'] !== '' ? $clean['postal'] : '(not given)',
@@ -326,7 +365,7 @@ function lead_mail(array $clean, array $route, array $tags, bool $staging, strin
     if ($tags) {
         $meta['Tags'] = implode(', ', $tags);
     }
-    $lines = ['A business asked about advertising with SymplyCity.com.', ''];
+    $lines = [$contact ? 'Someone wrote to SymplyCity.com through the Contact page.' : 'A business asked about advertising with SymplyCity.com.', ''];
     foreach ($rows as $label => $value) {
         $lines[] = str_pad("$label:", 19) . $value;
     }
@@ -336,7 +375,7 @@ function lead_mail(array $clean, array $route, array $tags, bool $staging, strin
     }
     $lines[] = 'Reply to this email to answer them directly.';
     $text = implode("\r\n", $lines) . "\r\n";
-    $html = lead_html($rows, $message, $where, $clean['email'], $clean['name'], $meta);
+    $html = lead_html($rows, $message, $where, $clean['email'], $clean['name'], $meta, $title);
 
     $boundary = 'lead-' . bin2hex(random_bytes(12));
     $part = fn(string $type, string $content) => "--$boundary\r\n"
@@ -357,6 +396,11 @@ function lead_record(array $clean, array $route, array $tags, int $now): array
 {
     $record = $clean;
     // No marketing permission is recorded: the form no longer asks for one (SC-FORM-14B).
+    if (lead_is_contact($clean)) {
+        unset($record['business']);
+    } else {
+        unset($record['form'], $record['topic']);
+    }
     unset($record['company_website'], $record['t'], $record['return'], $record['consent'], $record['consent_v']);
     return ['at' => gmdate('Y-m-d\TH:i:s\Z', $now), 'routed' => $route['slug'] ?? 'hq', 'tags' => $tags] + $record;
 }

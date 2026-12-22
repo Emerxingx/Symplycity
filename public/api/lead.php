@@ -1,5 +1,5 @@
 <?php
-// POST /api/lead.php: the advertiser lead form (D20; lead-form-handler.md §0 v3; runbook §1.5a).
+// POST /api/lead.php: the advertiser lead form and the general Contact form (form=contact) (D20; lead-form-handler.md §0 v3; runbook §1.5a).
 // Store first, then mail the city's publisher through the cPanel server's own mail, then 303.
 // Server-only settings live in ~/symplycity-private/config.php (never in git); without them it answers 500:
 //   <?php return ['salt' => '<40+ random characters>'];
@@ -139,14 +139,15 @@ $data = $staging ? "$dir/staging" : $dir;
 if (lead_unknown_fields($_POST)) {
     lead_exit(400, 'Unexpected field');
 }
+$contact = lead_is_contact($_POST);
 if (trim((string) ($_POST['company_website'] ?? '')) !== '' || lead_too_many_links((string) ($_POST['message'] ?? ''))) {
-    lead_redirect('/advertise/thanks/');
+    lead_redirect($contact ? '/contact/thanks/' : '/advertise/thanks/');
 }
 
 // 3. Validation: every failing field at once, as codes.
 [$clean, $errors] = lead_validate($_POST, $routes);
 if ($errors) {
-    $back = lead_form_path((string) ($_POST['return'] ?? ''), (string) ($_POST['city'] ?? ''), $routes);
+    $back = lead_form_path((string) ($_POST['return'] ?? ''), (string) ($_POST['city'] ?? ''), $routes, $contact);
     lead_redirect($back . '?errors=' . implode(',', $errors) . '#lead-form');
 }
 $route = lead_route($clean, $routes);
@@ -155,7 +156,7 @@ $tags = lead_tags($clean, $route, $now);
 // 4. Rate limit and duplicates: answered like a success, nothing sent.
 @mkdir($data, 0700); // only once a lead has passed validation
 if (lead_throttled($data, $salt, $clean['email'], $clean['message'], $now)) {
-    lead_redirect(lead_thanks_path($route));
+    lead_redirect(lead_thanks_path($route, $contact));
 }
 
 // 5. Store first (one JSON line per lead, mode 0600, kept LEAD_KEEP_MONTHS), then mail.
@@ -183,8 +184,8 @@ if (!$sent) {
     // file and the error log. Only when nothing was kept does the form show the email card (D7).
     error_log('symplycity lead: mail() failed' . ($stored ? ' (lead stored)' : ' (lead NOT stored)'));
     if (!$stored) {
-        $back = lead_form_path($clean['return'], $clean['city'], $routes);
+        $back = lead_form_path($clean['return'], $clean['city'], $routes, $contact);
         lead_redirect($back . '?errors=send#lead-form');
     }
 }
-lead_redirect(lead_thanks_path($route));
+lead_redirect(lead_thanks_path($route, $contact));

@@ -242,12 +242,15 @@ describe('extra cases from review', () => {
       'search/index.html',
       'advertise/thanks/index.html',
       'maple-meadows/advertise/thanks/index.html',
+      'contact/thanks/index.html',
     ])
       expect(run(file), file).toEqual([]);
     for (const file of [
       'advertise/index.html',
       'maple-meadows/advertise/index.html',
       'a/b/advertise/thanks/index.html',
+      'contact/index.html',
+      'maple-meadows/contact/thanks/index.html',
     ])
       expect(
         run(file).map((v) => v.gate),

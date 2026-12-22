@@ -3,7 +3,8 @@
   "files": ["404.html", "links/index.html", "search/index.html"],
   "patterns": [
     "^(?:[a-z0-9-]+/)?advertise/thanks/index\\.html$",
+    "^contact/thanks/index\\.html$",
     "^enquiry/(?:thanks|saved)/index\\.html$"
   ],
-  "patterns_why": "The lead form's thanks pages (D20; copy-deck v3.1): /advertise/thanks/ and /<city>/advertise/thanks/, nothing deeper."
+  "patterns_why": "The lead form's thanks pages (D20; copy-deck v3.1): /advertise/thanks/ and /<city>/advertise/thanks/, and the Contact form's /contact/thanks/, nothing deeper."
 }

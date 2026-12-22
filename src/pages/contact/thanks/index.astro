@@ -1,0 +1,22 @@
+---
+// /contact/thanks/: where the handler sends the general Contact form. noindex everywhere, outside the sitemap. No timing promise.
+import Base from '../../../layouts/Base.astro';
+import { NOINDEX_PAGES, PAGES } from '../../../lib/seo';
+import { site } from '../../../lib/site';
+
+const page = NOINDEX_PAGES.contactThanks;
+---
+
+<Base page={page} graph={[]} noindex>
+  <p class="kicker">Contact</p>
+  <h1>Thanks. We've got your message.</h1>
+  <p class="lede">
+    Your message went to the {site.name} team at EmerXing Media, and we'll reply by email or phone.
+  </p>
+  <p>
+    <a class="cta" href={PAGES.home.path}>
+      Back to the homepage
+    </a>
+  </p>
+  <script is:inline src="/js/lead-thanks.js"></script>
+</Base>
