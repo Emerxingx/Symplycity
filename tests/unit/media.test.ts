@@ -85,7 +85,10 @@ describe('media register', () => {
         if (r.source === 'stock') {
           if (r.file!.includes('/licensed-photos/')) {
             expect(r.status).toBe('active');
-            expect(r.release_refs).toMatch(/SC-LIVE-\d+/);
+            // Named approval, or a dated owner instruction for a page. The latter covers photos without identifiable people only.
+            expect(r.release_refs).toMatch(
+              r.people === 'y' ? /SC-LIVE-\d+/ : /SC-LIVE-\d+|Owner instruction \d{4}-\d{2}-\d{2}/,
+            );
           } else expect(r.file).toMatch(/stock-preview/);
           expect(r.licence_ref).toMatch(/^https:\/\//);
           expect(r.creator).not.toBe('');
