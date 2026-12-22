@@ -1,3 +1,6 @@
 # Reviewed false positives only, one exact fingerprint each (commit:file:rule:line), with the reason.
 # 8e6d88a: a test path ('relative/passwd') passed to buildHtaccess; not a credential. Fixed in the next commit.
 8e6d88a24f79bca7b25c80dc3e10e2cc1de8dc79:tests/unit/htaccess.test.ts:generic-api-key:54
+# 4a1406a (feat/114-cms-github-login): the PUBLIC GitHub App client ID (an identifier, not a secret; the client secret is never in Git), once in the library constant and once in the test that asserts it.
+4a1406ab743a0b57a911d781f52ef52739b406fd:tests/unit/cms-auth.test.ts:generic-api-key:136
+4a1406ab743a0b57a911d781f52ef52739b406fd:cms/auth/_lib.php:generic-api-key:15
