@@ -805,7 +805,7 @@
   margin-top: var(--space-3);
 }
 
-/* --- Channel list (publishing model, advertising formats) ---------------------------------------- */
+/* --- Channel list (advertising formats) ---------------------------------------- */
 .pg-channels {
   display: grid;
   gap: var(--space-6) var(--gutter);
