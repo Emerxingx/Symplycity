@@ -359,7 +359,7 @@
     "emphasis": "is its people.",
     "text": "SymplyCity celebrates the people, places and local businesses that give every community its character, through stories told in their own words.",
     "cta": {
-      "label": "Discover SymplyCity",
+      "label": "About SymplyCity",
       "target": {
         "kind": "internal",
         "path": "/about/"
@@ -367,9 +367,33 @@
     }
   },
   "mb": {
+    "lead": {
+      "kicker": "Cover story",
+      "source": "Albion Life, November 2026",
+      "heading": "One season at the Bell-Irving Hatchery and the Kanaka Creek fish fence",
+      "text": "The November issue put the volunteers of the Bell-Irving Hatchery on the cover and followed one season of salmon on Kanaka Creek, from the fish fence to the hatchery and back to sea.",
+      "image": {
+        "src": "covers/albion-life-2026-11-cover.jpg",
+        "alt": "Cover of Albion Life, November 2026: volunteers of the Bell-Irving Hatchery on the fish fence bridge",
+        "decorative": false,
+        "focus": "top"
+      },
+      "cta": {
+        "label": "About This Edition",
+        "target": {
+          "kind": "internal",
+          "path": "/albion-life/#2026-11"
+        }
+      },
+      "also": {
+        "kicker": "Cover story, October 2026",
+        "heading": "A family-run Albion market and its three generations, in their own words",
+        "href": "/albion-life/#2026-10"
+      }
+    },
     "split": {
       "heading": "Discover what’s possible|with SymplyCity.",
-      "text": "Whether you're discovering your community, growing your business or bringing a magazine to your city, there’s a place for you here.",
+      "text": "Whether you’re discovering your community, growing your business or bringing a magazine to your city, there’s a place for you here.",
       "image": {
         "src": "licensed-photos/home-aerial-neighbourhood.jpg",
         "alt": "An autumn neighbourhood seen from above: tree-lined streets, gardens and rooftops",
@@ -379,7 +403,7 @@
       "choices": [
         {
           "label": "Read",
-          "heading": "Discover the people behind your city.",
+          "heading": "The people behind your city.",
           "text": "Meet the neighbours, explore local places and find practical advice for everyday life.",
           "cta": {
             "label": "Explore Our Magazines",
@@ -420,7 +444,7 @@
         "kicker": "Maple Ridge & Pitt Meadows",
         "heading": "Maple Meadows",
         "cta": {
-          "label": "Discover More",
+          "label": "About Maple Meadows",
           "target": {
             "kind": "internal",
             "path": "/maple-meadows/"
@@ -437,7 +461,7 @@
         "kicker": "Where our story began",
         "heading": "Albion Life",
         "cta": {
-          "label": "Discover More",
+          "label": "About Albion Life",
           "target": {
             "kind": "internal",
             "path": "/albion-life/"
@@ -448,7 +472,8 @@
           "alt": "A fishing boat and a floating boathouse on the Fraser River with a long cable-stayed bridge behind",
           "decorative": false,
           "focus": "centre"
-        }
+        },
+        "edition": "2026-10"
       }
     ],
     "band": {
@@ -460,14 +485,20 @@
           "kind": "internal",
           "path": "/about/standards/"
         }
-      }
+      },
+      "facts": [
+        "Everyone we feature signs a story and photo release before anything is published.",
+        "Children appear only with a parent’s or guardian’s consent.",
+        "We never print home addresses.",
+        "Paid content is always labelled."
+      ]
     },
     "about": {
       "kicker": "The story behind our name",
       "heading": "One letter.|An entire philosophy.",
       "text": "The Y in SymplyCity stands for Your.",
       "cta": {
-        "label": "Discover Our Story",
+        "label": "Read Our Story",
         "target": {
           "kind": "internal",
           "path": "/about/"
@@ -540,21 +571,14 @@
             }
           }
         }
-      ],
-      "cta": {
-        "label": "View All FAQs",
-        "target": {
-          "kind": "internal",
-          "path": "/#hc-faq"
-        }
-      }
+      ]
     },
     "contact": {
       "heading": "Be part of|your city’s story.",
       "text": "Whether you have a story to share, a business to grow or a community to champion, we’d love to hear from you.",
       "image": {
-        "src": "licensed-photos/home-golden-hour-panorama.jpg",
-        "alt": "A town at golden hour, warm light across the rooftops and a wide sky",
+        "src": "original-photos/pitt-meadows-fields-red-trees.jpg",
+        "alt": "Autumn fields with red trees in the Pitt Meadows area",
         "decorative": false,
         "focus": "centre"
       },
@@ -589,10 +613,10 @@
             }
           },
           "image": {
-            "src": "licensed-photos/home-makers-together.jpg",
-            "alt": "Neighbours working together around a table in a shared workspace",
+            "src": "covers/albion-life-2026-11-cover.jpg",
+            "alt": "Cover of Albion Life, November 2026: volunteers of the Bell-Irving Hatchery on the fish fence bridge",
             "decorative": false,
-            "focus": "centre"
+            "focus": "top"
           }
         },
         {
@@ -616,11 +640,17 @@
           "heading": "Connecting Communities",
           "text": "Bringing people, businesses and communities together through meaningful stories.",
           "cta": {
-            "label": "Discover Our Mission",
+            "label": "Our Mission",
             "target": {
               "kind": "internal",
               "path": "/about/"
             }
+          },
+          "image": {
+            "src": "licensed-photos/colour-festival-portrait.jpg",
+            "alt": "A smiling woman with bright powder paint on her face at a colour festival",
+            "decorative": false,
+            "focus": "top"
           }
         }
       ]

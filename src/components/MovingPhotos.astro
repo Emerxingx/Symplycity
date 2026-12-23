@@ -1,0 +1,225 @@
+---
+// Photographs that drift and fade slowly behind a section's words, with a fine turquoise line for each (owner, Dec 22, 2026: the cinematic bands).
+// The parent section is positioned, isolated and clipped. CSS only; /js/moving-photos.js registers the movement with the header's Pause motion
+// utility and rests it off screen. With reduced motion, or without the script, the first photograph stands still. Set --mp-shade for the shade.
+// The page's section component loads that script once, however many bands it has.
+import type { ComponentProps } from 'astro/types';
+import BlockImage from './blocks/BlockImage.astro';
+
+type Focus = ComponentProps<typeof BlockImage>['image']['focus'];
+interface Props {
+  /** Three or five photographs: the fade is timed for these two counts. */
+  scenes: {
+    src: string;
+    focus?: Focus;
+    /** A finer object-position than `focus`, for a photograph whose people a phone's tall frame would cut. */
+    at?: string;
+  }[];
+}
+const { scenes } = Astro.props;
+if (scenes.length !== 3 && scenes.length !== 5)
+  throw new Error('MovingPhotos needs three or five photographs');
+---
+
+<div class:list={['mp', `is-${scenes.length}`]} aria-hidden="true" data-moving-photos>
+  {scenes.map(({ src, focus = 'centre', at }, i) => (
+    <div class:list={['mp-scene', at && 'is-at']} style={`--i: ${i}${at ? `; --at: ${at}` : ''}`}>
+      {/* A tall frame shows a wide photograph magnified, so it needs more pixels than the screen is wide. */}
+      <BlockImage
+        image={{ src, alt: '', decorative: true, focus }}
+        sizes="(width < 48em) 200vw, (width < 64em) 150vw, 100vw"
+      />
+    </div>
+  ))}
+  <div class="mp-lines">
+    {scenes.map((_, i) => (
+      <span style={`--i: ${i}`} />
+    ))}
+  </div>
+</div>
+
+<style>
+  .mp {
+    --scene: 7s; /* each photograph's turn */
+    --turn: calc(var(--scene) * 5);
+    --mp-fade: mp-fade-5;
+    --mp-line: mp-line-5;
+    --mp-zoom: 1.24; /* reached at 42% of the turn; a photograph has faded by 25% of five turns, 41.67% of three */
+
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .mp.is-3 {
+    --turn: calc(var(--scene) * 3);
+    --mp-fade: mp-fade-3;
+    --mp-line: mp-line-3;
+    --mp-zoom: 1.14;
+  }
+
+  .mp::after,
+  .mp-scene {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .mp::after {
+    background: var(--mp-shade, color-mix(in srgb, var(--ocean-900) 60%, transparent));
+  }
+
+  .mp-scene {
+    opacity: 0;
+  }
+
+  .mp-scene:first-child {
+    opacity: 1;
+  }
+
+  .mp-scene :global(picture) {
+    display: block;
+    height: 100%;
+  }
+
+  .mp-scene :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .mp-scene.is-at :global(img) {
+    object-position: var(--at) !important; /* over BlockImage's inline focus */
+  }
+
+  .mp-lines {
+    position: absolute;
+    inset: auto 0 var(--space-6);
+    z-index: 1;
+    display: none;
+    grid-auto-columns: 3.5rem;
+    grid-auto-flow: column;
+    gap: var(--space-2);
+    justify-content: center;
+  }
+
+  .mp-lines span {
+    height: 2px;
+    background: linear-gradient(var(--aqua-400), var(--aqua-400)) no-repeat 0 0 / 0 100%
+      color-mix(in srgb, var(--white) 35%, transparent);
+  }
+
+  /* Runs only when the script has started it, motion is welcome, and nobody has paused it. */
+  @media (prefers-reduced-motion: no-preference) {
+    .mp[data-moving] .mp-lines {
+      display: grid;
+    }
+
+    .mp[data-moving] .mp-scene {
+      animation: var(--mp-fade) var(--turn) linear calc(var(--scene) * (var(--i) - 0.25)) infinite;
+    }
+
+    .mp[data-moving] .mp-scene :global(img) {
+      animation: mp-drift var(--turn) linear calc(var(--scene) * (var(--i) - 0.25)) infinite;
+      transform-origin: 30% 60%;
+    }
+
+    .mp[data-moving] .mp-scene:nth-child(even) :global(img) {
+      animation-name: mp-drift-back;
+      transform-origin: 70% 40%;
+    }
+
+    .mp[data-moving] .mp-lines span {
+      animation: var(--mp-line) var(--turn) linear calc(var(--scene) * var(--i)) infinite;
+    }
+
+    .mp[data-resting] :global(*) {
+      animation-play-state: paused !important;
+    }
+  }
+
+  @keyframes mp-fade-5 {
+    0% {
+      opacity: 0;
+    }
+
+    5%,
+    20% {
+      opacity: 1;
+    }
+
+    25%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes mp-fade-3 {
+    0% {
+      opacity: 0;
+    }
+
+    8.33%,
+    33.33% {
+      opacity: 1;
+    }
+
+    41.67%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes mp-drift {
+    0% {
+      transform: scale(1);
+    }
+
+    42%,
+    100% {
+      transform: scale(var(--mp-zoom));
+    }
+  }
+
+  @keyframes mp-drift-back {
+    0% {
+      transform: scale(var(--mp-zoom));
+    }
+
+    42%,
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes mp-line-5 {
+    0% {
+      background-size: 0 100%;
+    }
+
+    20%,
+    99% {
+      background-size: 100% 100%;
+    }
+
+    100% {
+      background-size: 0 100%;
+    }
+  }
+
+  @keyframes mp-line-3 {
+    0% {
+      background-size: 0 100%;
+    }
+
+    33.33%,
+    99% {
+      background-size: 100% 100%;
+    }
+
+    100% {
+      background-size: 0 100%;
+    }
+  }
+</style>

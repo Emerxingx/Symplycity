@@ -14,7 +14,7 @@ for (const [width, height] of [
 
     const box = await page.evaluate(() => {
       const rect = (e: Element) => e.getBoundingClientRect();
-      const bands = [...document.querySelectorAll('.ab-photo, [data-take-part]')].map((s) => {
+      const bands = [...document.querySelectorAll('.ab-photo, .tp')].map((s) => {
         const band = rect(s);
         const img = rect(s.querySelector('img')!);
         return [
@@ -48,15 +48,15 @@ test('Take part moves slowly through five photographs, and Pause motion stops it
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/about/');
-  const band = page.locator('[data-take-part]');
+  const band = page.locator('.tp [data-moving-photos]');
   await expect(band).toHaveAttribute('data-moving', '');
   await expect(band).toHaveAttribute('data-resting', '');
   await band.scrollIntoViewIfNeeded();
   await expect(band).not.toHaveAttribute('data-resting', '');
-  await expect(band.locator('.tp-scene')).toHaveCount(5);
+  await expect(band.locator('.mp-scene')).toHaveCount(5);
   const states = () =>
     band
-      .locator('.tp-scene')
+      .locator('.mp-scene')
       .evaluateAll((all) => all.map((e) => getComputedStyle(e).animationPlayState));
   expect(new Set(await states())).toEqual(new Set(['running']));
 
@@ -68,10 +68,10 @@ test('Take part moves slowly through five photographs, and Pause motion stops it
 test('Take part stands still on its first photograph with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/about/');
-  const band = page.locator('[data-take-part]');
+  const band = page.locator('.tp [data-moving-photos]');
   await expect(band).not.toHaveAttribute('data-moving', '');
   const shown = await band
-    .locator('.tp-scene')
+    .locator('.mp-scene')
     .evaluateAll((all) => all.map((e) => getComputedStyle(e).opacity));
   expect(shown).toEqual(['1', '0', '0', '0', '0']);
 });

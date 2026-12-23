@@ -473,6 +473,18 @@
   padding-block-start: var(--space-2);
 }
 
+/* Owner, Dec 22, 2026: the footage shows more than it did, still softly. The shade is the logo's navy, light over the picture, firmer under the masthead,
+   and it closes at the foot so that the film runs into the navy of the magazine strip. */
+.home-d .hc-hero-full .hv-scrim {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--ocean-900) 58%, transparent),
+    color-mix(in srgb, var(--ocean-900) 36%, transparent) 24%,
+    color-mix(in srgb, var(--ocean-900) 36%, transparent) 74%,
+    var(--ocean-900)
+  );
+}
+
 /* A soft navy radial behind the hero text group lifts the worst bright frames. It lives on a pseudo-element wider and taller than the group and
    fades to nothing at its own edges, so no rectangle shows and the footage is not boxed. */
 .home-d .hc-hero-full .hc-hero-grid {
@@ -486,10 +498,17 @@
   z-index: -1;
   background: radial-gradient(
     ellipse 50% 50% at 50% 50%,
-    color-mix(in srgb, var(--ocean-900) 76%, transparent) 55%,
+    color-mix(in srgb, var(--ocean-900) 60%, transparent) 42%,
     transparent 100%
   );
   pointer-events: none;
+}
+
+/* On a phone the words fill the column, so the soft shade reaches past both edges of the screen. */
+@media (width < 48em) {
+  .home-d .hc-hero-full .hc-hero-grid::before {
+    inset-inline: -45vw;
+  }
 }
 
 .home-d .hc-hero-full h1 {
@@ -574,23 +593,32 @@
 
 /* Straight from the hero into a full-bleed navy strip of whole covers; the heading stays for assistive technology only. */
 .hc-magazines.is-hm {
-  --hm-card: 15rem; /* one whole cover at rest on a phone: 240 px */
+  --hm-card: 13rem; /* one whole cover at rest on a phone: 208 px */
   --hm-gap: 1.125rem; /* 18 px */
 
   position: relative;
   padding-block: var(--space-5) var(--space-6);
+
+  /* the logo's turquoise as a low light behind the covers */
+  background:
+    radial-gradient(
+      ellipse 60% 62% at 50% 46%,
+      color-mix(in srgb, var(--aqua-400) 34%, transparent),
+      transparent
+    ),
+    var(--ocean-900);
 }
 
 @media (width >= 48em) {
   .hc-magazines.is-hm {
-    --hm-card: 16.5rem; /* 264 px */
+    --hm-card: 14rem; /* 224 px */
     --hm-gap: 1.375rem; /* 22 px */
   }
 }
 
 @media (width >= 64em) {
   .hc-magazines.is-hm {
-    --hm-card: 18rem; /* 288 px */
+    --hm-card: 15rem; /* 240 px: the strip and the next section share a laptop screen */
   }
 }
 
@@ -758,6 +786,7 @@ a.hm-card:hover .hm-title {
 }
 
 .home-d .hc-hero h1 em.hc-sn {
+  color: var(--accent-on-navy);
   font-style: italic;
 }
 
