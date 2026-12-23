@@ -399,6 +399,7 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--hs-gap);
+    overflow-x: clip; /* the edge-to-edge light is 100vw wide, which counts a desktop scrollbar */
   }
 
   .hs h2,
