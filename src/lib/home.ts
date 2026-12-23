@@ -119,6 +119,27 @@ export const homeSchema = z
     /** SC-HOME-MB-01 items 04 to 10: the sections between the cover strip and the footer. Text is approved copy; images are owned photographs. */
     mb: z
       .object({
+        /** Owner, Dec 22, 2026: a published cover story, shown with its whole cover. The words come from the edition's own page. */
+        lead: z
+          .object({
+            kicker: text(30),
+            source: text(60),
+            heading: text(120),
+            text: text(260),
+            image: imageSchema,
+            cta: ctaSchema,
+            /** A second published cover story, as a single linked line. */
+            also: z
+              .object({
+                kicker: text(40),
+                heading: text(120),
+                href: z.string().regex(/^\/[a-z0-9/#-]*$/),
+              })
+              .strict()
+              .optional(),
+          })
+          .strict()
+          .optional(),
         split: z
           .object({
             kicker: text(30).optional(),
@@ -137,11 +158,26 @@ export const homeSchema = z
         features: z
           .array(
             z
-              .object({ kicker: text(40), heading: text(60), cta: ctaSchema, image: imageSchema })
+              .object({
+                kicker: text(40),
+                heading: text(60),
+                cta: ctaSchema,
+                image: imageSchema,
+                /** The month of the edition whose cover is shown; without it, the newest monthly one. */
+                edition: month.optional(),
+              })
               .strict(),
           )
           .length(2),
-        band: z.object({ heading: text(60), text: text(220), cta: ctaSchema }).strict(),
+        band: z
+          .object({
+            heading: text(60),
+            text: text(220),
+            cta: ctaSchema,
+            /** What readers can count on, in the words of the editorial standards. */
+            facts: z.array(text(90)).length(4).optional(),
+          })
+          .strict(),
         about: z
           .object({
             kicker: text(40),
@@ -169,7 +205,7 @@ export const homeSchema = z
               )
               .min(3)
               .max(8),
-            /** "View All FAQs" beside the questions. */
+            /** A link beside the questions. */
             cta: ctaSchema.optional(),
           })
           .strict(),

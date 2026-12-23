@@ -11,15 +11,20 @@ import MovingPhotos from '../MovingPhotos.astro';
 
 const { intro, mb } = home;
 if (!intro || !mb?.themes) throw new Error('home.json needs its intro, mb and mb.themes sections');
-const { split, features, band, about, faq, themes, contact } = mb;
+const { lead, split, features, band, about, faq, themes, contact } = mb;
 
 type Image = ComponentProps<typeof BlockImage>['image'];
 const layer = (src: string): Image => ({ src, alt: '', decorative: true, focus: 'top' });
 const page = (n: string) => layer(`inside/maple-meadows-2026-12-p${n}.jpg`);
-// Each panel shows the newest monthly cover of its own title, from the same edition list as the rail.
-const coverOf = (title: string) =>
-  home.rail.editions.find((e) => e.cover && e.title === title && e.edition_type !== 'annual')?.cover
-    ?.src;
+// Each panel shows a monthly cover of its own title, from the same edition list as the rail: the month it names, else the newest.
+const coverOf = (title: string, month?: string) =>
+  home.rail.editions.find(
+    (e) =>
+      e.cover && e.title === title && e.edition_type !== 'annual' && (!month || e.month === month),
+  )?.cover?.src;
+// A hyphenated name ("Bell-Irving") never breaks across two lines.
+const names = (t: string) => t.split(/([A-Z]\w+-[A-Z]\w+)/);
+const isCover = (src?: string) => !!src?.startsWith('covers/');
 
 const people = [
   { src: 'licensed-photos/friends-by-the-sea.jpg', at: '84% 50%' },
@@ -29,31 +34,68 @@ const people = [
 const invitation = [
   { src: contact.image.src },
   { src: 'licensed-photos/colour-festival-crowd.jpg' },
-  { src: 'original-photos/pitt-meadows-fields-red-trees.jpg' },
+  { src: 'licensed-photos/home-golden-hour-panorama.jpg' },
 ];
 // A heading breaks at "|"; its last line takes the turquoise of the brand y on light grounds.
 const lines = (t: string) => t.split('|').map((x) => x.trim());
 ---
 
 <div class="hs">
-  <section class="hs-band hs-people" aria-label="About SymplyCity magazines">
-    <MovingPhotos scenes={people} />
-    <div class="hs-people-words">
-      <h2>
-        {intro.heading} <em>{intro.emphasis}</em>
-      </h2>
-      <div>
-        <p>
-          <BrandY text={intro.text} />
-        </p>
-        <TargetLink target={intro.cta.target} class="cta">
-          <span>
-            <BrandY text={intro.cta.label} />
-          </span>
-        </TargetLink>
+  {/* The opening runs dark and unbroken from the rail: a real cover story, then the people. */}
+  <div>
+    {lead && (
+      <section class="hs-band hs-cover-story" aria-labelledby="hs-lead">
+        <BlockImage class="hs-glow" image={layer(lead.image.src)} sizes="25vw" />
+        <div class="hs-cover-row">
+          <BlockImage
+            class="hs-big-cover"
+            image={lead.image}
+            sizes="(width < 48em) 80vw, (width < 90em) 38vw, 34rem"
+          />
+          <div class="hs-cover-words">
+            <p class="kicker">{lead.kicker}</p>
+            <h2 id="hs-lead">
+              {names(lead.heading).map((n, i) => (i % 2 ? <span class="hs-name">{n}</span> : n))}
+            </h2>
+            <p class="hs-source">{lead.source}</p>
+            <p class="hs-lead">
+              {names(lead.text).map((n, i) => (i % 2 ? <span class="hs-name">{n}</span> : n))}
+            </p>
+            <TargetLink target={lead.cta.target} class="cta">
+              {lead.cta.label}
+            </TargetLink>
+            {lead.also && (
+              <p class="hs-also">
+                <span>{lead.also.kicker}</span>
+                <a href={lead.also.href}>
+                  {lead.also.heading}
+                  <span aria-hidden="true"> →</span>
+                </a>
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+    )}
+    <section class="hs-band hs-people" aria-label="About SymplyCity magazines">
+      <MovingPhotos scenes={people} />
+      <div class="hs-people-words">
+        <h2>
+          {intro.heading} <em>{intro.emphasis}</em>
+        </h2>
+        <div>
+          <p>
+            <BrandY text={intro.text} />
+          </p>
+          <TargetLink target={intro.cta.target} class="cta">
+            <span>
+              <BrandY text={intro.cta.label} />
+            </span>
+          </TargetLink>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <section class="hs-wrap hs-find" aria-labelledby="hc-sel">
     <div>
@@ -69,22 +111,22 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
       <p class="hs-lead">
         <BrandY text={split.text} />
       </p>
-      <div class="hs-fold hs-choose">
+      {/* All three stand open; the middle one, for businesses, has the tinted panel and the button. */}
+      <ul class="hs-choose">
         {split.choices.map((c, i) => (
-          <details name="hc-choose" open={i === 0}>
-            <summary>{c.label}</summary>
-            <div>
-              <h3>{c.heading}</h3>
-              <p>
-                <BrandY text={c.text} />
-              </p>
-              <TargetLink target={c.cta.target} class="cta">
-                {c.cta.label}
-              </TargetLink>
-            </div>
-          </details>
+          <li class:list={[i === 1 && 'is-business']}>
+            <p class="hs-for">{c.label}</p>
+            <h3>{c.heading}</h3>
+            <p>
+              <BrandY text={c.text} />
+            </p>
+            <TargetLink target={c.cta.target} class={i === 1 ? 'cta' : 'link-editorial'}>
+              {c.cta.label}
+              {i !== 1 && <span aria-hidden="true"> →</span>}
+            </TargetLink>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
     <div class="hs-find-photo">
       <BlockImage
@@ -101,7 +143,7 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
 
   <section class="hs-titles" id="hc-communities" aria-label="Featured">
     {features.map((ft) => {
-      const cover = coverOf(ft.heading);
+      const cover = coverOf(ft.heading, ft.edition);
       return (
         <article class="hs-title">
           <BlockImage
@@ -119,11 +161,7 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
           <div class="hs-title-words">
             <p class="kicker">{ft.kicker}</p>
             <h2>{ft.heading}</h2>
-            <TargetLink
-              target={ft.cta.target}
-              class="cta"
-              ariaLabel={`${ft.cta.label}: ${ft.heading}`}
-            >
+            <TargetLink target={ft.cta.target} class="cta">
               {ft.cta.label}
             </TargetLink>
           </div>
@@ -156,6 +194,13 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
         {band.cta.label}
       </TargetLink>
     </div>
+    {band.facts && (
+      <ul class="hs-facts">
+        {band.facts.map((f) => (
+          <li>{f}</li>
+        ))}
+      </ul>
+    )}
   </section>
 
   <section class="hs-wrap hs-letter" aria-labelledby="hc-about">
@@ -217,12 +262,22 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     <ul>
       {themes.cards.map((c) => (
         <li>
-          {c.image && (
+          {c.image && !isCover(c.image.src) && (
             <BlockImage
               class="hs-ground"
               image={c.image}
               sizes="(width < 48em) 200vw, (width < 64em) 110vw, 60vw"
             />
+          )}
+          {c.image && isCover(c.image.src) && (
+            <>
+              <BlockImage class="hs-glow" image={layer(c.image.src)} sizes="25vw" />
+              <BlockImage
+                class="hs-cover"
+                image={c.image}
+                sizes="(width < 48em) 60vw, (width < 64em) 28vw, 20vw"
+              />
+            </>
           )}
           <h3>{c.heading}</h3>
           <p>
@@ -427,6 +482,117 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     color: var(--white);
   }
 
+  .hs-title h2 {
+    font-style: italic;
+  }
+
+  /* The cover story: the whole cover, lit by its own colours. */
+  .hs :global(.hs-glow) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+  }
+
+  .hs :global(.hs-glow img) {
+    filter: blur(2.5rem) saturate(1.25);
+    transform: scale(1.35);
+  }
+
+  .hs-cover-story::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(
+        to bottom,
+        var(--ocean-900),
+        transparent 22%,
+        transparent 62%,
+        var(--ocean-900) 95%
+      ),
+      linear-gradient(
+        to top,
+        var(--ocean-900) 45%,
+        color-mix(in srgb, var(--ocean-900) 45%, transparent)
+      );
+  }
+
+  .hs-cover-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+    align-items: center;
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding: var(--space-8) var(--page-margin);
+  }
+
+  .hs-cover-row :global(.hs-big-cover) {
+    display: block;
+    justify-self: center;
+    width: min(100%, 24rem);
+    aspect-ratio: 17 / 22;
+    overflow: hidden;
+    box-shadow: var(--hs-shadow);
+  }
+
+  /* The scan keeps the printer's corner marks just inside its edge; this trims them away. */
+  .hs-cover-row :global(.hs-big-cover img) {
+    transform: scale(1.022);
+  }
+
+  .hs-name {
+    white-space: nowrap;
+  }
+
+  .hs-cover-words {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+
+  .hs .hs-cover-words h2 {
+    font-size: clamp(2.125rem, 1.4rem + 2.4vw, 3.75rem);
+  }
+
+  .hs-source {
+    color: var(--accent-on-navy);
+    font-weight: 600;
+  }
+
+  .hs-cover-words :global(.cta) {
+    margin-top: var(--space-2);
+  }
+
+  .hs-also {
+    display: grid;
+    gap: var(--space-1);
+    width: 100%;
+    max-width: 34rem;
+    padding-top: var(--space-5);
+    border-top: 1px solid color-mix(in srgb, var(--white) 30%, transparent);
+  }
+
+  .hs .hs-also {
+    margin-top: var(--space-4);
+  }
+
+  .hs-also > span {
+    font-size: 0.875rem;
+  }
+
+  .hs-also a {
+    color: var(--white);
+    font-family: var(--font-heading);
+    font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+    line-height: 1.35;
+    text-decoration-color: var(--aqua-400);
+    text-underline-offset: 0.2em;
+  }
+
   .hs-people {
     --mp-shade:
       linear-gradient(to bottom, var(--ocean-900) 5rem, var(--hs-deep) 8.5rem, transparent 17rem),
@@ -454,10 +620,6 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     display: grid;
     gap: var(--space-5);
     justify-items: start;
-  }
-
-  .hs-title h2 {
-    font-style: italic;
   }
 
   .hs .hs-people h2 {
@@ -584,12 +746,39 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     padding-bottom: var(--space-5);
   }
 
+  .hs-choose {
+    display: grid;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hs-choose li {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+    margin: 0;
+    padding-block: var(--space-5);
+  }
+
+  .hs-choose .is-business {
+    margin-inline: calc(-1 * var(--space-2));
+    padding: var(--space-5);
+    border-radius: var(--hs-round);
+    background: var(--hs-tint);
+  }
+
   .hs-choose h3 {
     font-size: var(--text-card);
   }
 
   .hs-choose :global(.cta) {
     margin-top: var(--space-2);
+  }
+
+  .hs-for {
+    color: var(--accent-on-light);
+    font-size: 0.875rem;
+    font-weight: 600;
   }
 
   /* The titles: tall photographs side by side, each with its own cover. */
@@ -613,7 +802,8 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     background: linear-gradient(to top, var(--ocean-900), var(--hs-deep) 24%, transparent 68%);
   }
 
-  .hs-title :global(.hs-cover) {
+  .hs-title :global(.hs-cover),
+  .hs-stories li :global(.hs-cover) {
     display: block;
     justify-self: center;
     width: min(56%, 17rem);
@@ -647,6 +837,22 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     padding: var(--space-8) var(--space-5);
     border-radius: var(--hs-round);
     background: var(--accent-on-light);
+  }
+
+  .hs-facts {
+    display: grid;
+    gap: var(--space-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  .hs-facts li {
+    margin: 0;
+    padding-top: var(--space-4);
+    border-top: 1px solid color-mix(in srgb, var(--white) 45%, transparent);
+    font-family: var(--font-heading);
+    font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+    line-height: 1.35;
   }
 
   /* One letter: the brand y, very large, steps out of the photograph. */
@@ -718,6 +924,14 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
 
   .hs-stories li :global(.hs-ground img) {
     object-position: var(--at) !important;
+  }
+
+  /* The card with a real cover: the whole cover stands above its words. */
+  .hs-stories li :global(.hs-cover) {
+    place-self: start center;
+    width: min(72%, 17rem);
+    margin-bottom: var(--space-5);
+    transform: rotate(-4deg);
   }
 
   .hs-stories li h3 {
@@ -802,6 +1016,32 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
       align-items: end;
     }
 
+    .hs-cover-row {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: clamp(2.5rem, 6vw, 7rem);
+      padding-block: var(--space-9);
+    }
+
+    .hs-cover-row :global(.hs-big-cover) {
+      width: min(100%, 32rem);
+    }
+
+    .hs-cover-story::before {
+      background:
+        linear-gradient(
+          to bottom,
+          var(--ocean-900),
+          transparent 22%,
+          transparent 62%,
+          var(--ocean-900) 95%
+        ),
+        linear-gradient(
+          to left,
+          var(--ocean-900) 30%,
+          color-mix(in srgb, var(--ocean-900) 35%, transparent)
+        );
+    }
+
     .hs-find-photo,
     .hs-letter-photo {
       aspect-ratio: 4 / 3;
@@ -829,6 +1069,12 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
       grid-template-columns: 1fr 1fr;
       margin-inline: var(--space-3);
       padding: var(--space-9) max(var(--page-margin), calc((100% - 84rem) / 2));
+    }
+
+    .hs-facts {
+      grid-column: 1 / -1;
+      grid-template-columns: 1fr 1fr;
+      margin-top: var(--space-4);
     }
 
     .hs-y {
@@ -872,8 +1118,12 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     }
 
     .hs-y {
-      right: -0.14em;
+      right: -0.05em;
       font-size: clamp(26rem, 40vw, 40rem);
+    }
+
+    .hs-facts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .hs-faq {

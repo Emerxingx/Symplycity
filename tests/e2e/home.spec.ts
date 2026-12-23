@@ -12,7 +12,9 @@ for (const [width, height] of [
     await page.goto('/');
     const box = await page.evaluate(() => {
       const rect = (e: Element) => e.getBoundingClientRect();
-      const photos = [...document.querySelectorAll('.hs-invite, .hs-title, .hs-stories li')];
+      const photos = [
+        ...document.querySelectorAll('.hs-invite, .hs-title, .hs-stories li:has(.hs-ground)'),
+      ];
       return {
         gaps: photos.map((s) => {
           const [outer, img] = [rect(s), rect(s.querySelector('img')!)];
@@ -24,19 +26,43 @@ for (const [width, height] of [
           return [img.top - outer.top, outer.bottom - img.bottom, img.width - outer.width];
         })(document.querySelector('.hs-people')!),
         // Words, covers and pages stay inside the screen; the giant y is decoration that may be cut.
-        cut: [...document.querySelectorAll('.hs :is(h2, h3, p, a, summary, .hs-cover, .hs-spread)')]
+        cut: [
+          ...document.querySelectorAll(
+            '.hs :is(h2, h3, p, a, summary, .hs-cover, .hs-big-cover, .hs-spread)',
+          ),
+        ]
           .filter((e) => rect(e).left < -1 || rect(e).right > window.innerWidth + 1)
           .map((e) => e.textContent!.trim().slice(0, 40)),
         overflow: document.documentElement.scrollWidth - window.innerWidth,
       };
     });
-    expect(box.gaps).toHaveLength(6);
+    expect(box.gaps).toHaveLength(5);
     for (const gap of box.gaps.flat()) expect(Math.abs(gap)).toBeLessThan(1);
     expect(box.people.map(Math.round)).toEqual([width < 768 ? 80 : 48, 0, 0]);
     expect(box.cut).toEqual([]);
     expect(box.overflow).toBeLessThanOrEqual(0);
   });
 }
+
+test('the page opens on a real cover story, and shows its trust facts and business message', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const story = page.locator('.hs > :first-child > :first-child');
+  await expect(story.getByRole('heading', { level: 2 })).toContainText('Bell-Irving Hatchery');
+  await expect(story.locator('.hs-big-cover img')).toHaveAttribute('alt', /volunteers/);
+  await expect(page.locator('.hs-facts li')).toHaveCount(4);
+  await expect(page.locator('.hs-choose').getByRole('link')).toHaveCount(3);
+  await expect(page.locator('.hs-choose .is-business .cta')).toBeVisible();
+  // Each story link reaches its edition, and no link leads back to its own section.
+  const hrefs = await page
+    .locator('.hs a')
+    .evaluateAll((all) => all.map((a) => a.getAttribute('href')!));
+  expect(hrefs.filter((h) => h.startsWith('/#') || h.startsWith('#'))).toEqual([]);
+  await page.goto('/albion-life/');
+  for (const h of hrefs.filter((x) => x.startsWith('/albion-life/#')))
+    await expect(page.locator(`[id="${h.split('#')[1]}"]`)).toHaveCount(1);
+});
 
 test('both moving bands run on screen, rest off screen, and stop with Pause motion', async ({
   page,
