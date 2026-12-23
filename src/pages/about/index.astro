@@ -10,7 +10,7 @@ import TaglineText from '../../components/TaglineText.astro';
 import Base from '../../layouts/Base.astro';
 import { home } from '../../lib/home';
 import { issueDate } from '../../lib/issue-date';
-import { ADVERTISE_HREF, STANDARDS_HREF } from '../../lib/nav';
+import { ADVERTISE_HREF, PUBLISHER_HREF, STANDARDS_HREF } from '../../lib/nav';
 import { site } from '../../lib/site';
 import { organization, ORG_ID, PAGES, webPage, website } from '../../lib/seo';
 
@@ -30,7 +30,7 @@ const links = [
   ['Our magazines', magazinesHref],
   ['Editorial standards', STANDARDS_HREF],
   ['Advertise & Sponsor', ADVERTISE_HREF],
-  ['Become a Publisher', '/book/#publishing'],
+  ['Become a Publisher', PUBLISHER_HREF],
 ] as const;
 
 // The published, coming and archive titles from the Home rail, never the preview editions.

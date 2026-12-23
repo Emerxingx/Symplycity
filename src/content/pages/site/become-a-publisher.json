@@ -1,16 +1,55 @@
 {
-  "title": "Become a publisher (DRAFT: 4 facts wait on Avi, see copy-deck v5 §4)",
+  "title": "Become a publisher",
   "city": "site",
-  "status": "draft",
+  "status": "published",
   "seo": {
-    "title": "Become a SymplyCity Publisher in Your City | SymplyCity.com",
-    "description": "A SymplyCity publisher runs the magazine in their own city, telling local stories and working with local businesses, with our model, standards and brand."
+    "title": "Become a Publisher | SymplyCity.com",
+    "description": "Interested in publishing a community magazine in your city? See what a SymplyCity publisher does, then tell us about yourself and your community."
   },
   "blocks": [
     {
       "type": "hero",
-      "heading": "Become a SymplyCity publisher",
-      "lede": "A SymplyCity publisher brings SymplyCity to their own city. They find the local people, businesses and community groups whose stories fill each edition, and they work with the local businesses that pay for it. To start, talk to us."
+      "heading": "Publish your city's story",
+      "lede": "SymplyCity is one community magazine for each city. If you know your community and want to explore publishing in it, we would like to hear from you.",
+      "image": {
+        "src": "promo/maple-meadows-2027-annual-promo-cover.jpg",
+        "alt": "Promotional cover, Maple Meadows Annual City Edition 2027, coming soon: autumn trees in Pitt Meadows",
+        "credit": "EmerXing Media",
+        "focus": "top"
+      },
+      "cta": {
+        "label": "Contact Us",
+        "target": {
+          "kind": "internal",
+          "path": "/contact/"
+        }
+      },
+      "cta_secondary": {
+        "label": "Our Magazines",
+        "target": {
+          "kind": "internal",
+          "path": "/magazines/"
+        }
+      }
+    },
+    {
+      "type": "card-grid",
+      "heading": "A voice that belongs to your city",
+      "style": "cards",
+      "cards": [
+        {
+          "title": "Community connection",
+          "text": "Residents get real local stories and practical advice, told by people who live there."
+        },
+        {
+          "title": "Local business relationships",
+          "text": "Local businesses meet the neighbours they serve in a magazine made for their city."
+        },
+        {
+          "title": "Something local that lasts",
+          "text": "A title named for your city, built community by community."
+        }
+      ]
     },
     {
       "type": "card-grid",
@@ -18,40 +57,79 @@
       "style": "cards",
       "cards": [
         {
-          "title": "Finds the stories.",
-          "text": "Gets to know the families, people, businesses and community groups whose stories fill the cover and the centre pages, and makes sure each one is told in their own words."
+          "title": "Knows the community",
+          "text": "Builds relationships with local people, groups and leaders."
         },
         {
-          "title": "Works with local businesses.",
-          "text": "Meets the local businesses that pay for the magazine and helps each one find its place in it, one business per category."
+          "title": "Finds the stories",
+          "text": "Every cover and centre story is a local family, person, business or organization, in their own words."
         },
         {
-          "title": "Knows the community.",
-          "text": "Lives in the city, knows its neighbourhoods and events, and keeps the magazine honest, useful and local."
+          "title": "Works with local businesses",
+          "text": "Introduces the magazine to the businesses that make it free to residents."
+        },
+        {
+          "title": "Brings each edition together",
+          "text": "Works with the SymplyCity team on editorial and publication."
         }
       ]
     },
     {
       "type": "section-heading",
-      "heading": "Who we're looking for"
+      "heading": "Someone who knows their community"
     },
     {
       "type": "rich-text",
-      "body": "People who are rooted in their city and care about telling its stories honestly. You might already know its business owners, community groups and events, or you might be the neighbour everyone asks about what's on. Either way, you'd rather earn trust than make noise."
+      "body": "- Lives in, or knows, the community well.\n- Enjoys meeting people and telling their stories.\n- Wants to build something local that lasts.\n\nYou would work with the SymplyCity team at EmerXing Media, under our [editorial standards](/about/standards/)."
     },
     {
-      "type": "section-heading",
-      "heading": "The standards every title follows"
+      "type": "card-grid",
+      "heading": "How to get started",
+      "style": "numbered",
+      "cards": [
+        {
+          "title": "Tell us about you",
+          "text": "Send us a message from the contact page."
+        },
+        {
+          "title": "We reply by email",
+          "text": "We read it and write back."
+        },
+        {
+          "title": "We talk it through",
+          "text": "If it looks like a fit, we go through the standards and terms together."
+        }
+      ]
     },
     {
-      "type": "rich-text",
-      "body": "Every SymplyCity title follows the same editorial standards: stories before sales, a signed release from everyone featured, a guardian's consent for children, and clear labels on every paid page. [Read our editorial standards](/about/standards/)"
+      "type": "faq",
+      "heading": "Questions",
+      "items": [
+        {
+          "q": "Do you publish fees, earnings or territories?",
+          "a": "No. None are published on this site. Terms are discussed directly, once we know you and your community."
+        },
+        {
+          "q": "Is my city covered yet?",
+          "a": "The [communities page](/communities/) lists every city with a magazine. If yours is not there, tell us: your enquiry helps us decide where to go next."
+        },
+        {
+          "q": "Who will I hear from?",
+          "a": "The SymplyCity team at EmerXing Media, by email."
+        }
+      ]
     },
     {
       "type": "cta-band",
-      "heading": "Talk to us about publishing",
-      "text": "Tell us about your city and why you'd like to publish there.",
-      "cta": { "label": "Contact us", "target": { "kind": "internal", "path": "/contact/" } },
+      "heading": "Ready to talk about your city?",
+      "text": "Send us a message and we will write back by email.",
+      "cta": {
+        "label": "Contact Us",
+        "target": {
+          "kind": "internal",
+          "path": "/contact/"
+        }
+      },
       "tone": "inverse"
     }
   ]

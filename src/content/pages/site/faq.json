@@ -1,0 +1,95 @@
+{
+  "title": "FAQs",
+  "city": "site",
+  "status": "published",
+  "seo": {
+    "title": "Questions and Answers | SymplyCity.com",
+    "description": "Answers about SymplyCity magazines: how to be featured, how paid content is labelled, what we never print, and how to advertise or publish."
+  },
+  "blocks": [
+    {
+      "type": "hero",
+      "heading": "Curious about SymplyCity?",
+      "lede": "What our magazines are, how stories are chosen, how paid pages are labelled and how to get in touch.",
+      "tone": "inverse"
+    },
+    {
+      "type": "faq",
+      "heading": "About our magazines",
+      "items": [
+        {
+          "q": "What is SymplyCity?",
+          "a": "SymplyCity is a family of free community magazines published by EmerXing Media, celebrating the people, places and businesses that shape each community and the city."
+        },
+        {
+          "q": "What makes SymplyCity different?",
+          "a": "One city magazine brings multiple communities together through local stories, practical guides and neighbourhood discoveries."
+        },
+        {
+          "q": "Is SymplyCity free to read?",
+          "a": "Yes. Local businesses support our magazines through advertising, keeping them free for residents."
+        },
+        {
+          "q": "Where can I find SymplyCity magazines?",
+          "a": "Our publications begin in British Columbia with SymplyCity: Maple Meadows, serving Maple Ridge and Pitt Meadows. The [communities page](/communities/) lists every city with a magazine, and [our magazines](/magazines/) shows the editions."
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "heading": "Stories and privacy",
+      "items": [
+        {
+          "q": "How can I share a story or nominate someone?",
+          "a": "Tell us about a person, family, business or community group whose story deserves to be shared. [Contact us](/contact/) and our team will reply by email."
+        },
+        {
+          "q": "Does everyone featured agree to it?",
+          "a": "Yes. Everyone we feature signs a story and photo release first. Children appear only with a parent's or guardian's consent."
+        },
+        {
+          "q": "Do you print home addresses?",
+          "a": "Never."
+        },
+        {
+          "q": "Which standards do you follow?",
+          "a": "They are on one page: [our editorial standards](/about/standards/)."
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "heading": "Advertising and publishing",
+      "items": [
+        {
+          "q": "How can my business advertise with SymplyCity?",
+          "a": "Connect with our team to explore magazine placements and promotional opportunities for the communities you serve. Start on the [advertising page](/advertise/)."
+        },
+        {
+          "q": "How much does it cost?",
+          "a": "Ask us. We go through rates with you on your call."
+        },
+        {
+          "q": "Is paid content labelled?",
+          "a": "Yes. Every paid page is labelled. The cover and the centre story are never a display ad."
+        },
+        {
+          "q": "Can I become a SymplyCity publisher?",
+          "a": "We welcome enquiries from people interested in bringing a SymplyCity magazine to their community. Read about [becoming a publisher](/become-a-publisher/)."
+        }
+      ]
+    },
+    {
+      "type": "cta-band",
+      "heading": "Still have a question?",
+      "text": "Send it to us and our team will reply by email.",
+      "cta": {
+        "label": "Contact Us",
+        "target": {
+          "kind": "internal",
+          "path": "/contact/"
+        }
+      }
+    }
+  ]
+}

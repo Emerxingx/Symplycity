@@ -1,0 +1,81 @@
+{
+  "title": "Mission and Vision",
+  "city": "site",
+  "status": "published",
+  "seo": {
+    "title": "Mission and Vision | SymplyCity.com",
+    "description": "What SymplyCity is for: one magazine for each city, built community by community, and the trusted local voice of every city it serves."
+  },
+  "blocks": [
+    {
+      "type": "hero",
+      "heading": "Mission and vision",
+      "lede": "One magazine for each city, built community by community.",
+      "cta": {
+        "label": "Our Magazines",
+        "target": {
+          "kind": "internal",
+          "path": "/magazines/"
+        }
+      },
+      "tone": "inverse"
+    },
+    {
+      "type": "section-heading",
+      "heading": "Our vision: the trusted local voice of every city we serve",
+      "intro": "We want readers across British Columbia and Canada to know the neighbours, community leaders and local businesses shaping their city."
+    },
+    {
+      "type": "section-heading",
+      "heading": "Our mission: one magazine for each city",
+      "intro": "We publish local journalism that brings neighbours together. We share residents' stories, introduce local businesses and help readers discover what's happening in their city."
+    },
+    {
+      "type": "card-grid",
+      "heading": "What we promise every city",
+      "style": "cards",
+      "cards": [
+        {
+          "title": "Your City.",
+          "text": "Each city has its own magazine, shaped by the people who live there."
+        },
+        {
+          "title": "Your Community.",
+          "text": "Meet the neighbours, groups and businesses behind local events and ideas."
+        },
+        {
+          "title": "Your Story.",
+          "text": "Local people tell their stories in their own words."
+        }
+      ]
+    },
+    {
+      "type": "section-heading",
+      "heading": "Stories before sales",
+      "intro": "The cover and the centre story are never a display ad."
+    },
+    {
+      "type": "rich-text",
+      "body": "- Everyone we feature signs a story and photo release.\n- Children appear only with a parent's or guardian's consent.\n- Paid content is always labelled.\n- We never print home addresses.\n\n[Read our editorial standards](/about/standards/)"
+    },
+    {
+      "type": "cta-band",
+      "heading": "Be part of it",
+      "text": "Find the magazine for your community, or tell us about a story worth sharing.",
+      "cta": {
+        "label": "Contact Us",
+        "target": {
+          "kind": "internal",
+          "path": "/contact/"
+        }
+      },
+      "cta_secondary": {
+        "label": "Find Your Community",
+        "target": {
+          "kind": "internal",
+          "path": "/communities/"
+        }
+      }
+    }
+  ]
+}

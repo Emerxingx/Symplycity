@@ -66,6 +66,30 @@
       "cms": "site/accessibility",
       "template": "story",
       "indexable": true
+    },
+    {
+      "path": "/faq/",
+      "cms": "site/faq",
+      "template": "story",
+      "indexable": true
+    },
+    {
+      "path": "/mission-and-vision/",
+      "cms": "site/mission-and-vision",
+      "template": "story",
+      "indexable": true
+    },
+    {
+      "path": "/communities/",
+      "cms": "site/communities",
+      "template": "story",
+      "indexable": true
+    },
+    {
+      "path": "/become-a-publisher/",
+      "cms": "site/become-a-publisher",
+      "template": "story",
+      "indexable": true
     }
   ],
   "machine": [

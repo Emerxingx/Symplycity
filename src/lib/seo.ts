@@ -66,35 +66,11 @@ const BASE_PAGES = {
     title: `Contact Us | ${site.brandName}`,
     description: `Send ${site.brandName} a question about our magazines, advertising, community stories or publishing. We reply by email.`,
   },
-  publisher: {
-    path: '/become-a-publisher/',
-    title: `Become a Publisher | ${site.brandName}`,
-    description:
-      'Interested in publishing a community magazine in your city? Tell us about yourself and your community, and we will reply by email.',
-  },
   magazines: {
     path: '/magazines/',
     title: `Our Magazines | ${site.brandName}`,
     description:
       'One community magazine for each city, written with the people who live there. Browse our titles and their back issues, or find your city.',
-  },
-  communities: {
-    path: '/communities/',
-    title: `Find Your Community | ${site.brandName}`,
-    description:
-      'Find your city or community and open its SymplyCity magazine. More cities will appear here as their magazines are ready.',
-  },
-  mission: {
-    path: '/mission-and-vision/',
-    title: `Mission and Vision | ${site.brandName}`,
-    description:
-      'What SymplyCity is for: one magazine for each city, built community by community, and the trusted local voice of every city it serves.',
-  },
-  faq: {
-    path: '/faq/',
-    title: `Questions and Answers | ${site.brandName}`,
-    description:
-      'Answers about SymplyCity magazines: how to be featured, how paid content is labelled, what we never print, and how to ask about advertising or publishing.',
   },
   albionLifeNov: {
     path: '/albion-life/2026-11/',

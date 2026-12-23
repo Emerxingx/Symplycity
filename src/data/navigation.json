@@ -10,7 +10,7 @@
         },
         {
           "label": "FAQs",
-          "href": "/#hc-faq"
+          "href": "/faq/"
         }
       ]
     },
@@ -38,7 +38,7 @@
     },
     {
       "label": "Publish",
-      "href": "/book/#publishing"
+      "href": "/become-a-publisher/"
     },
     {
       "label": "Contact",
@@ -56,7 +56,7 @@
         },
         {
           "label": "Communities",
-          "href": "/#hc-communities"
+          "href": "/communities/"
         },
         {
           "label": "Our Magazines",
@@ -73,7 +73,7 @@
         },
         {
           "label": "Become a Publisher",
-          "href": "/book/#publishing"
+          "href": "/become-a-publisher/"
         },
         {
           "label": "Book a Meeting",
@@ -90,7 +90,7 @@
         },
         {
           "label": "Mission and Vision",
-          "href": "/#hc-about"
+          "href": "/mission-and-vision/"
         },
         {
           "label": "Editorial standards",
@@ -98,7 +98,7 @@
         },
         {
           "label": "FAQs",
-          "href": "/#hc-faq"
+          "href": "/faq/"
         },
         {
           "label": "Accessibility",

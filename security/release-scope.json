@@ -1,12 +1,5 @@
 {
   "$comment": "What the live production site is expected to serve (SC-LIVE-92), read by scripts/smoke-live.mjs (deploy and uptime). Also read by src/lib/release-scope.ts, which keeps every deferred path out of the generated sitemap. scope 'limited': the release ships only some of the pages in src/lib/seo.ts PAGES; every path in 'deferred' is in PAGES but has no page yet, is never listed in the sitemap, and production must answer it with a true 404 and the branded 404 page. Every sitemap URL must answer 200 in either scope; smoke-live fails if the live sitemap lists a deferred path. scope 'full': nothing is deferred. tests/unit/release-scope.test.ts keeps this list exact: a page that ships must leave 'deferred' in the same PR, and a PAGES entry without a page must be listed here.",
   "scope": "limited",
-  "deferred": [
-    "/become-a-publisher/",
-    "/communities/",
-    "/mission-and-vision/",
-    "/faq/",
-    "/albion-life/2026-11/",
-    "/albion-life/2026-10/"
-  ]
+  "deferred": ["/albion-life/2026-11/", "/albion-life/2026-10/"]
 }

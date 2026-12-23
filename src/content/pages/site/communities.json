@@ -1,0 +1,46 @@
+{
+  "title": "Communities",
+  "city": "site",
+  "status": "published",
+  "seo": {
+    "title": "Find Your Community | SymplyCity.com",
+    "description": "Find your city or community and open its SymplyCity magazine. More cities will appear here as their magazines are ready."
+  },
+  "blocks": [
+    {
+      "type": "hero",
+      "heading": "Find your community",
+      "lede": "Open a city below to see its magazine and how to take part. More cities will appear here as they are ready.",
+      "image": {
+        "src": "original-photos/pitt-meadows-fields-red-trees.jpg",
+        "alt": "Fields with a row of red autumn trees below the mountains in the Pitt Meadows area",
+        "credit": "SymplyCity and EmerXing Media",
+        "focus": "centre"
+      },
+      "layout": "photo"
+    },
+    {
+      "type": "city-list",
+      "heading": "Communities with a magazine"
+    },
+    {
+      "type": "cta-band",
+      "heading": "Not on the list? Tell us about your city",
+      "text": "SymplyCity launches one city at a time. If you would like a magazine in yours, or would like to publish it, talk to us.",
+      "cta": {
+        "label": "Contact Us",
+        "target": {
+          "kind": "internal",
+          "path": "/contact/"
+        }
+      },
+      "cta_secondary": {
+        "label": "Become a Publisher",
+        "target": {
+          "kind": "internal",
+          "path": "/become-a-publisher/"
+        }
+      }
+    }
+  ]
+}

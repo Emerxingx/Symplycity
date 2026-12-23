@@ -8,7 +8,7 @@ import TaglineText from '../../components/TaglineText.astro';
 import Base from '../../layouts/Base.astro';
 import { home } from '../../lib/home';
 import { issueDate } from '../../lib/issue-date';
-import { ADVERTISE_HREF } from '../../lib/nav';
+import { ADVERTISE_HREF, PUBLISHER_HREF } from '../../lib/nav';
 import { ORG_ID, organization, PAGES, webPage, website } from '../../lib/seo';
 import { site } from '../../lib/site';
 
@@ -409,7 +409,7 @@ const questions = [
         <TaglineText />
       </p>
       <p class="mz-actions">
-        <a class="cta" href="/book/#publishing">
+        <a class="cta" href={PUBLISHER_HREF}>
           Become a Publisher
         </a>
         <a class="cta is-ink" href={PAGES.contact.path}>

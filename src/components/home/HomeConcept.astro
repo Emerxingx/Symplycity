@@ -4,7 +4,7 @@
 // variant sets the hero layout and the order of the sections. Concept D is the recommended homepage.
 // All current imagery is development-only placeholder art (see src/lib/placeholder.ts): a production
 // build fails until it is replaced with cleared photography.
-import { headerBookHref } from '../../lib/nav';
+import { headerBookHref, PUBLISHER_HREF } from '../../lib/nav';
 import { home } from '../../lib/home';
 import { isPlaceholder } from '../../lib/placeholder';
 import { longDate, PAGES } from '../../lib/seo';
@@ -678,7 +678,7 @@ const arrow = ' →';
                 a magazine to your city, we would like to hear from you.
               </p>
               <p>
-                <a class="cta secondary" href={`${PAGES.publisher.path}#enquiry`}>
+                <a class="cta secondary" href={PUBLISHER_HREF}>
                   Talk to us about publishing
                 </a>
               </p>
