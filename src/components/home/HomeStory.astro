@@ -27,7 +27,7 @@ const names = (t: string) => t.split(/([A-Z]\w+-[A-Z]\w+)/);
 const isCover = (src?: string) => !!src?.startsWith('covers/');
 
 const people = [
-  { src: 'licensed-photos/friends-by-the-sea.jpg', at: '84% 50%' },
+  { src: 'licensed-photos/friends-by-the-sea.jpg', at: '84% 22%' },
   { src: 'licensed-photos/photo-walk-group.jpg' },
   { src: 'licensed-photos/friends-on-the-lawn.jpg' },
 ];
@@ -53,11 +53,13 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
             sizes="(width < 48em) 80vw, (width < 90em) 38vw, 34rem"
           />
           <div class="hs-cover-words">
-            <p class="kicker">{lead.kicker}</p>
+            <div class="hs-credit">
+              <p class="kicker">{lead.kicker}</p>
+              <p class="hs-source">{lead.source}</p>
+            </div>
             <h2 id="hs-lead">
               {names(lead.heading).map((n, i) => (i % 2 ? <span class="hs-name">{n}</span> : n))}
             </h2>
-            <p class="hs-source">{lead.source}</p>
             <p class="hs-lead">
               {names(lead.text).map((n, i) => (i % 2 ? <span class="hs-name">{n}</span> : n))}
             </p>
@@ -111,22 +113,6 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
       <p class="hs-lead">
         <BrandY text={split.text} />
       </p>
-      {/* All three stand open; the middle one, for businesses, has the tinted panel and the button. */}
-      <ul class="hs-choose">
-        {split.choices.map((c, i) => (
-          <li class:list={[i === 1 && 'is-business']}>
-            <p class="hs-for">{c.label}</p>
-            <h3>{c.heading}</h3>
-            <p>
-              <BrandY text={c.text} />
-            </p>
-            <TargetLink target={c.cta.target} class={i === 1 ? 'cta' : 'link-editorial'}>
-              {c.cta.label}
-              {i !== 1 && <span aria-hidden="true"> →</span>}
-            </TargetLink>
-          </li>
-        ))}
-      </ul>
     </div>
     <div class="hs-find-photo">
       <BlockImage
@@ -139,6 +125,22 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
         <BlockImage image={page('07')} sizes="(width < 64em) 42vw, 18vw" />
       </div>
     </div>
+    {/* All three stand open; the middle one, for businesses, has the stronger panel and the button. */}
+    <ul class="hs-choose">
+      {split.choices.map((c, i) => (
+        <li class:list={[i === 1 && 'is-business']}>
+          <p class="hs-for">{c.label}</p>
+          <h3>{c.heading}</h3>
+          <p>
+            <BrandY text={c.text} />
+          </p>
+          <TargetLink target={c.cta.target} class={i === 1 ? 'cta' : 'link-editorial'}>
+            {c.cta.label}
+            {i !== 1 && <span aria-hidden="true"> →</span>}
+          </TargetLink>
+        </li>
+      ))}
+    </ul>
   </section>
 
   <section class="hs-titles" id="hc-communities" aria-label="Featured">
@@ -203,41 +205,43 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     )}
   </section>
 
-  <section class="hs-wrap hs-letter" aria-labelledby="hc-about">
-    <div class="hs-letter-photo">
-      <BlockImage
-        class="hs-ground"
-        image={about.image}
-        sizes="(width >= 90rem) 46rem, (width >= 64em) 52vw, 100vw"
-      />
-      <span class="hs-y" aria-hidden="true">
-        y
-      </span>
-    </div>
-    <div class="hs-letter-words">
-      <p class="kicker">
-        <BrandY text={about.kicker} capitals />
-      </p>
-      <h2 id="hc-about">
-        {lines(about.heading).map((l) => (
-          <>
-            <span class="ln">
-              <BrandY text={l} capitals />
-            </span>{' '}
-          </>
-        ))}
-      </h2>
-      <p class="hs-lead">
-        <BrandY text={about.text} capitals />
-      </p>
-      {about.tagline && (
-        <p class="hs-tagline">
-          <BrandY text={about.tagline} capitals />
+  <section class="hs-letter" aria-labelledby="hc-about">
+    <div class="hs-wrap hs-letter-row">
+      <div class="hs-letter-photo">
+        <BlockImage
+          class="hs-ground"
+          image={about.image}
+          sizes="(width >= 90rem) 46rem, (width >= 64em) 52vw, 100vw"
+        />
+        <span class="hs-y" aria-hidden="true">
+          y
+        </span>
+      </div>
+      <div class="hs-letter-words">
+        <p class="kicker">
+          <BrandY text={about.kicker} capitals />
         </p>
-      )}
-      <TargetLink target={about.cta.target} class="cta">
-        {about.cta.label}
-      </TargetLink>
+        <h2 id="hc-about">
+          {lines(about.heading).map((l) => (
+            <>
+              <span class="ln">
+                <BrandY text={l} capitals />
+              </span>{' '}
+            </>
+          ))}
+        </h2>
+        <p class="hs-lead">
+          <BrandY text={about.text} capitals />
+        </p>
+        {about.tagline && (
+          <p class="hs-tagline">
+            <BrandY text={about.tagline} capitals />
+          </p>
+        )}
+        <TargetLink target={about.cta.target} class="cta">
+          {about.cta.label}
+        </TargetLink>
+      </div>
     </div>
   </section>
 
@@ -371,11 +375,26 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
 
 <style>
   .hs {
-    --hs-gap: clamp(4.5rem, 3rem + 6vw, 8.5rem);
-    --hs-round: clamp(1rem, 0.75rem + 1vw, 1.75rem);
+    --hs-gap: clamp(3rem, 2.25rem + 2.5vw, 5rem);
+    --hs-round: clamp(0.875rem, 0.75rem + 0.5vw, 1.25rem);
     --hs-tint: color-mix(in srgb, var(--aqua-400) 13%, var(--white));
     --hs-shadow: 0 1.5rem 3rem -0.75rem color-mix(in srgb, var(--ocean-900) 60%, transparent);
     --hs-deep: color-mix(in srgb, var(--ocean-900) 88%, transparent);
+
+    /* The logo's colours as light: its navy at night, its turquoise falling across it. */
+    --hs-night:
+      radial-gradient(
+        46rem 26rem at 92% 0%,
+        color-mix(in srgb, var(--aqua-400) 36%, transparent),
+        transparent 74%
+      ),
+      radial-gradient(
+        44rem 28rem at 0% 100%,
+        color-mix(in srgb, var(--accent-on-light) 62%, transparent),
+        transparent 74%
+      ),
+      var(--ocean-900);
+    --hs-beam: linear-gradient(to right, transparent, var(--aqua-400) 50%, transparent);
 
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -390,8 +409,8 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
   }
 
   .hs h2 {
-    font-size: clamp(2.25rem, 1.5rem + 3vw, 4.25rem);
-    line-height: 1.08;
+    font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.75rem);
+    line-height: 1.12;
     text-wrap: balance;
   }
 
@@ -419,14 +438,14 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
 
   .hs-wrap {
     width: 100%;
-    max-width: 90rem;
+    max-width: 77rem;
     margin-inline: auto;
     padding-inline: var(--page-margin);
   }
 
   .hs-lead {
     max-width: 34rem;
-    font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
   }
 
   .hs .kicker {
@@ -465,6 +484,8 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
   .hs-band,
   .hs-title,
   .hs-trust,
+  .hs-letter,
+  .hs-choose .is-business,
   .hs-stories li {
     --brand-y: var(--accent-on-navy);
     --color-heading: var(--white);
@@ -480,6 +501,59 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
 
   .hs .hs-band .ln {
     color: var(--white);
+  }
+
+  .hs .hs-letter .ln:last-of-type {
+    color: var(--accent-on-navy);
+  }
+
+  /* A pale turquoise light lies across the white grounds, edge to edge. */
+  .hs-find,
+  .hs-faq {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .hs-find::before,
+  .hs-faq::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--hs-gap) * -1) calc(50% - 50vw);
+    z-index: -1;
+    background:
+      radial-gradient(
+        48rem 28rem at 88% 6%,
+        color-mix(in srgb, var(--aqua-400) 30%, transparent),
+        transparent 74%
+      ),
+      radial-gradient(
+        44rem 26rem at 4% 100%,
+        color-mix(in srgb, var(--aqua-400) 24%, transparent),
+        transparent 74%
+      );
+  }
+
+  .hs-faq::before {
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in srgb, var(--aqua-400) 30%, transparent)
+    );
+  }
+
+  /* The scenery takes the logo's turquoise in its light and the navy in its shade; photographs of people keep their own colours. */
+  .hs :is(.hs-find-photo, .hs-title, .hs-letter-photo) :global(.hs-ground)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom right,
+      var(--aqua-400),
+      transparent 45%,
+      var(--ocean-900)
+    );
+    opacity: 0.5;
+    mix-blend-mode: soft-light;
   }
 
   .hs-title h2 {
@@ -525,15 +599,15 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     gap: var(--space-7);
     align-items: center;
     width: 100%;
-    max-width: 90rem;
+    max-width: 77rem;
     margin-inline: auto;
-    padding: var(--space-8) var(--page-margin);
+    padding: var(--space-7) var(--page-margin);
   }
 
   .hs-cover-row :global(.hs-big-cover) {
     display: block;
     justify-self: center;
-    width: min(100%, 24rem);
+    width: min(72%, 16rem);
     aspect-ratio: 17 / 22;
     overflow: hidden;
     box-shadow: var(--hs-shadow);
@@ -550,12 +624,19 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
 
   .hs-cover-words {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--space-3);
     justify-items: start;
   }
 
+  .hs-credit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    align-items: center;
+  }
+
   .hs .hs-cover-words h2 {
-    font-size: clamp(2.125rem, 1.4rem + 2.4vw, 3.75rem);
+    font-size: clamp(1.625rem, 1.3rem + 1.1vw, 2.375rem);
   }
 
   .hs-source {
@@ -571,13 +652,12 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     display: grid;
     gap: var(--space-1);
     width: 100%;
-    max-width: 34rem;
-    padding-top: var(--space-5);
+    padding-top: var(--space-4);
     border-top: 1px solid color-mix(in srgb, var(--white) 30%, transparent);
   }
 
   .hs .hs-also {
-    margin-top: var(--space-4);
+    margin-top: var(--space-2);
   }
 
   .hs-also > span {
@@ -587,18 +667,19 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
   .hs-also a {
     color: var(--white);
     font-family: var(--font-heading);
-    font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+    font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
     line-height: 1.35;
     text-decoration-color: var(--aqua-400);
     text-underline-offset: 0.2em;
+    text-wrap: balance;
   }
 
   .hs-people {
     --mp-shade:
       linear-gradient(to bottom, var(--ocean-900) 5rem, var(--hs-deep) 8.5rem, transparent 17rem),
-      linear-gradient(to top, var(--ocean-900) 6%, var(--hs-deep) 27%, transparent 48%);
+      linear-gradient(to top, var(--ocean-900) 6%, var(--hs-deep) 36%, transparent 56%);
 
-    min-height: min(58rem, 100svh);
+    min-height: min(36rem, 84svh);
   }
 
   /* The photographs begin a little below the edge, so the headline stands above the people and the rest at their feet: no face is covered. */
@@ -608,12 +689,12 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
 
   .hs-people-words {
     display: grid;
-    gap: clamp(15rem, 42svh, 24rem);
+    gap: clamp(12rem, 34svh, 18rem);
     align-content: space-between;
     width: 100%;
-    max-width: 90rem;
+    max-width: 77rem;
     margin-inline: auto;
-    padding: var(--space-7) var(--page-margin) var(--space-9);
+    padding: var(--space-7) var(--page-margin) 4.5rem;
   }
 
   .hs-people-words > div {
@@ -623,18 +704,18 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
   }
 
   .hs .hs-people h2 {
-    font-size: clamp(2.625rem, 1.5rem + 3.9vw, 5.25rem);
-    line-height: 1.04;
+    font-size: clamp(1.875rem, 1.4rem + 1.9vw, 3rem);
+    line-height: 1.08;
   }
 
   .hs-people-words p {
-    max-width: 44rem;
-    font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3125rem);
+    max-width: 40rem;
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
   }
 
   /* What's possible: open pages lie on the photograph. */
   .hs-find,
-  .hs-letter,
+  .hs-letter-row,
   .hs-faq {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -642,8 +723,12 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     align-items: center;
   }
 
+  .hs-find {
+    row-gap: var(--space-5);
+  }
+
   .hs-find .hs-lead {
-    margin-block: var(--space-4) var(--space-5);
+    margin-top: var(--space-4);
   }
 
   .hs-find-photo,
@@ -696,10 +781,10 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     gap: var(--space-4);
     align-items: center;
     justify-content: space-between;
-    min-height: 4rem;
+    min-height: 3.25rem;
     color: var(--color-heading);
     font-family: var(--font-heading);
-    font-size: clamp(1.1875rem, 1.1rem + 0.4vw, 1.4375rem);
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
     list-style: none;
     cursor: pointer;
   }
@@ -721,7 +806,7 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     height: 2rem;
     place-items: center;
     border-radius: 50%;
-    background: var(--hs-tint);
+    background: var(--white);
     color: var(--accent-on-light);
     font-family: var(--font-ui);
     font-size: 1rem;
@@ -735,7 +820,7 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     display: grid;
     gap: var(--space-5);
     justify-items: start;
-    font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3125rem);
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
   }
 
   .hs-fold details > div {
@@ -748,6 +833,7 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
 
   .hs-choose {
     display: grid;
+    gap: var(--space-3);
     padding: 0;
     list-style: none;
   }
@@ -755,16 +841,27 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
   .hs-choose li {
     display: grid;
     gap: var(--space-2);
+    align-content: start;
     justify-items: start;
     margin: 0;
-    padding-block: var(--space-5);
+    padding: 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--accent-on-light) 30%, transparent);
+    border-radius: var(--hs-round);
+    background: var(--white);
   }
 
   .hs-choose .is-business {
-    margin-inline: calc(-1 * var(--space-2));
-    padding: var(--space-5);
-    border-radius: var(--hs-round);
-    background: var(--hs-tint);
+    --hs-label: var(--accent-on-navy);
+
+    border-color: transparent;
+    background:
+      radial-gradient(
+        22rem 14rem at 100% 0%,
+        color-mix(in srgb, var(--aqua-400) 42%, transparent),
+        transparent 76%
+      ),
+      var(--ocean-900);
+    box-shadow: var(--hs-shadow);
   }
 
   .hs-choose h3 {
@@ -776,7 +873,7 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
   }
 
   .hs-for {
-    color: var(--accent-on-light);
+    color: var(--hs-label, var(--accent-on-light));
     font-size: 0.875rem;
     font-weight: 600;
   }
@@ -789,7 +886,7 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
 
   .hs-title {
     align-content: space-between;
-    min-height: min(44rem, 92svh);
+    min-height: min(30rem, 84svh);
     padding: var(--space-7) var(--page-margin);
   }
 
@@ -806,7 +903,7 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
   .hs-stories li :global(.hs-cover) {
     display: block;
     justify-self: center;
-    width: min(56%, 17rem);
+    width: 10.5rem;
     aspect-ratio: 17 / 22;
     transform: rotate(-5deg);
     box-shadow: var(--hs-shadow);
@@ -834,9 +931,15 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     gap: var(--space-6);
     align-items: center;
     margin-inline: var(--space-2);
-    padding: var(--space-8) var(--space-5);
+    padding: var(--space-7) var(--space-5);
     border-radius: var(--hs-round);
-    background: var(--accent-on-light);
+    background:
+      radial-gradient(
+        40rem 22rem at 100% 0%,
+        color-mix(in srgb, var(--aqua-400) 38%, transparent),
+        transparent 74%
+      ),
+      linear-gradient(105deg, var(--accent-on-light), var(--ocean-900) 82%);
   }
 
   .hs-facts {
@@ -847,24 +950,52 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
   }
 
   .hs-facts li {
+    position: relative;
     margin: 0;
     padding-top: var(--space-4);
     border-top: 1px solid color-mix(in srgb, var(--white) 45%, transparent);
     font-family: var(--font-heading);
-    font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+    font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
     line-height: 1.35;
   }
 
-  /* One letter: the brand y, very large, steps out of the photograph. */
+  /* Four promises, four lit windows: the panes under the logo's roof. */
+  .hs-facts li::before {
+    content: '';
+    position: absolute;
+    top: -0.375rem;
+    left: 0;
+    width: 0.75rem;
+    height: 0.75rem;
+    background: var(--accent-on-navy);
+    box-shadow: 0 0 1rem 0.125rem color-mix(in srgb, var(--accent-on-navy) 60%, transparent);
+  }
+
+  .hs-letter {
+    padding-block: var(--space-8);
+    background: var(--hs-night);
+  }
+
+  .hs-letter::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--hs-beam);
+  }
+
+  /* One letter: the brand y, very large, steps out of the photograph and lights the navy around it. */
   .hs-y {
     position: absolute;
     right: -0.04em;
     bottom: 0.12em;
     color: var(--aqua-400);
     font-family: var(--font-heading);
-    font-size: clamp(15rem, 70vw, 26rem);
+    font-size: clamp(11rem, 48vw, 20rem);
     line-height: 0.7;
-    text-shadow: 0 0.04em 0.12em color-mix(in srgb, var(--ocean-900) 45%, transparent);
+    text-shadow:
+      0 0.04em 0.12em color-mix(in srgb, var(--ocean-900) 55%, transparent),
+      0 0 0.35em color-mix(in srgb, var(--aqua-400) 55%, transparent);
   }
 
   .hs-letter-words {
@@ -876,14 +1007,14 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
   .hs-tagline {
     color: var(--color-heading);
     font-family: var(--font-heading);
-    font-size: clamp(1.25rem, 1.1rem + 0.9vw, 1.75rem);
+    font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
     font-style: italic;
   }
 
   /* Local storytelling: three tall photographs with the words at their feet. */
   .hs-stories {
     display: grid;
-    gap: var(--space-7);
+    gap: var(--space-5);
   }
 
   .hs-stories > header {
@@ -908,9 +1039,9 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     gap: var(--space-3);
     align-content: end;
     justify-items: start;
-    min-height: 32rem;
+    min-height: 25rem;
     margin: 0;
-    padding: var(--space-6) var(--space-5);
+    padding: var(--space-5);
     border-radius: var(--hs-round);
   }
 
@@ -929,19 +1060,19 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
   /* The card with a real cover: the whole cover stands above its words. */
   .hs-stories li :global(.hs-cover) {
     place-self: start center;
-    width: min(72%, 17rem);
-    margin-bottom: var(--space-5);
+    width: 10.5rem;
+    margin-bottom: var(--space-4);
     transform: rotate(-4deg);
   }
 
   .hs-stories li h3 {
-    font-size: clamp(1.625rem, 1.3rem + 1.1vw, 2.25rem);
+    font-size: clamp(1.375rem, 1.25rem + 0.4vw, 1.625rem);
     line-height: 1.15;
   }
 
   .hs-invite-words > p {
-    max-width: 38rem;
-    font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+    max-width: 36rem;
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
     text-wrap: balance;
   }
 
@@ -972,10 +1103,15 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
       radial-gradient(
         ellipse at center,
         color-mix(in srgb, var(--ocean-900) 76%, transparent) 30%,
-        color-mix(in srgb, var(--ocean-900) 40%, transparent)
+        color-mix(in srgb, var(--ocean-900) 34%, transparent)
+      ),
+      radial-gradient(
+        ellipse 70% 80% at 100% 100%,
+        color-mix(in srgb, var(--aqua-400) 46%, transparent),
+        transparent
       );
 
-    min-height: min(48rem, 90svh);
+    min-height: min(30rem, 74svh);
   }
 
   .hs-invite-words {
@@ -983,13 +1119,13 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     gap: var(--space-5);
     align-content: center;
     justify-items: center;
-    padding: var(--space-9) var(--page-margin);
+    padding: var(--space-8) var(--page-margin);
     text-align: center;
   }
 
   .hs .hs-invite h2 {
-    font-size: clamp(2.75rem, 1.75rem + 4.5vw, 5.5rem);
-    line-height: 1.05;
+    font-size: clamp(1.875rem, 1.4rem + 1.9vw, 3rem);
+    line-height: 1.08;
   }
 
   .hs-actions {
@@ -1003,11 +1139,22 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     .hs-people {
       --mp-shade:
         linear-gradient(to bottom, var(--ocean-900) 3rem, transparent 38%),
-        linear-gradient(to top, var(--ocean-900) 6%, transparent 46%);
+        linear-gradient(to right, var(--hs-deep) 6%, transparent 40%),
+        radial-gradient(
+          ellipse 60% 70% at 100% 0%,
+          color-mix(in srgb, var(--aqua-400) 26%, transparent),
+          transparent
+        ),
+        linear-gradient(to top, var(--ocean-900) 6%, transparent 40%);
     }
 
     .hs-people :global(.mp-scene) {
       top: 3rem;
+    }
+
+    /* The words keep to the quiet left of the photograph, clear of the faces. */
+    .hs-people-words p {
+      max-width: 21rem;
     }
 
     .hs-people-words > div {
@@ -1017,17 +1164,22 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     }
 
     .hs-cover-row {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-      gap: clamp(2.5rem, 6vw, 7rem);
-      padding-block: var(--space-9);
+      grid-template-columns: auto minmax(0, 40rem);
+      gap: clamp(2rem, 5vw, 5rem);
+      justify-content: center;
     }
 
     .hs-cover-row :global(.hs-big-cover) {
-      width: min(100%, 32rem);
+      width: clamp(15rem, 25vw, 20rem);
     }
 
     .hs-cover-story::before {
       background:
+        radial-gradient(
+          ellipse 46% 42% at 100% 48%,
+          color-mix(in srgb, var(--aqua-400) 30%, transparent),
+          transparent
+        ),
         linear-gradient(
           to bottom,
           var(--ocean-900),
@@ -1042,13 +1194,18 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
         );
     }
 
+    .hs-choose {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
     .hs-find-photo,
     .hs-letter-photo {
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 3 / 2;
     }
 
     .hs-spread {
-      width: 66%;
+      width: 60%;
     }
 
     .hs-titles {
@@ -1056,19 +1213,14 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
     }
 
     .hs-title {
-      min-height: clamp(38rem, 58vw, 54rem);
-      padding: var(--space-8) clamp(1.5rem, 5vw, 5rem);
-    }
-
-    .hs-title :global(.hs-cover) {
-      justify-self: end;
-      width: min(58%, 21rem);
+      min-height: clamp(26rem, 34vw, 32rem);
+      padding: var(--space-6) clamp(1.5rem, 3.5vw, 3.5rem);
     }
 
     .hs-trust {
       grid-template-columns: 1fr 1fr;
       margin-inline: var(--space-3);
-      padding: var(--space-9) max(var(--page-margin), calc((100% - 84rem) / 2));
+      padding: 3.5rem max(var(--page-margin), calc((100% - 72rem) / 2));
     }
 
     .hs-facts {
@@ -1077,17 +1229,16 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
       margin-top: var(--space-4);
     }
 
-    .hs-y {
-      font-size: clamp(22rem, 46vw, 44rem);
-    }
-
     .hs-stories ul {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      padding-inline: var(--space-3);
+      width: 100%;
+      max-width: 77rem;
+      margin-inline: auto;
+      padding-inline: var(--page-margin);
     }
 
     .hs-stories li {
-      min-height: clamp(38rem, 46vw, 46rem);
+      min-height: 24.5rem;
     }
   }
 
@@ -1098,28 +1249,51 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
   }
 
   @media (width >= 64em) {
+    /* One line each: the cards come up onto the same screen. */
+    .hs-stories .ln {
+      display: inline;
+    }
+
+    .hs-stories > header .hs-lead {
+      max-width: none;
+    }
+
+    .hs-stories li :global(.hs-cover) {
+      width: 8.25rem;
+      margin-bottom: var(--space-3);
+    }
+
     .hs-find,
-    .hs-letter {
-      grid-template-columns: 1fr 1.2fr;
-      gap: clamp(3rem, 6vw, 7rem);
+    .hs-letter-row {
+      grid-template-columns: 1fr 1fr;
+      column-gap: clamp(3rem, 5vw, 5rem);
     }
 
-    .hs-letter {
-      grid-template-columns: 1.2fr 1fr;
-    }
-
-    .hs-find-photo,
-    .hs-letter-photo {
-      aspect-ratio: 1;
+    .hs-find-photo {
+      aspect-ratio: 9 / 4;
     }
 
     .hs-spread {
-      width: 78%;
+      width: 47%;
     }
 
     .hs-y {
       right: -0.05em;
-      font-size: clamp(26rem, 40vw, 40rem);
+      font-size: clamp(18rem, 26vw, 24rem);
+    }
+
+    /* Wide enough for the words and the cover side by side. */
+    .hs-title {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-5);
+      align-content: end;
+      align-items: end;
+    }
+
+    .hs-title :global(.hs-cover) {
+      order: 1;
+      align-self: center;
+      width: clamp(10.5rem, 17vw, 15rem);
     }
 
     .hs-facts {
@@ -1128,7 +1302,7 @@ const lines = (t: string) => t.split('|').map((x) => x.trim());
 
     .hs-faq {
       grid-template-columns: 1fr 1.7fr;
-      gap: clamp(3rem, 6vw, 7rem);
+      gap: clamp(3rem, 5vw, 5rem);
     }
   }
 
