@@ -15,9 +15,15 @@ const page = (blocks: object[], extra: object = {}) => ({
 const ok = (v: unknown) => pageSchema.safeParse(v).success;
 
 describe('page blocks', () => {
-  it('has the 13 R1 block types (UX spec 08)', () => {
-    expect(BLOCK_TYPES).toHaveLength(13);
-    expect(new Set(BLOCK_TYPES).size).toBe(13);
+  it('has the 13 R1 block types (UX spec 08) and city-list', () => {
+    expect(BLOCK_TYPES).toHaveLength(14);
+    expect(new Set(BLOCK_TYPES).size).toBe(14);
+  });
+  it('a photo hero needs an image', () => {
+    const image = { src: 'original-photos/x.jpg', alt: 'Fields below the mountains' };
+    expect(ok(page([{ ...hero, layout: 'photo' }]))).toBe(false);
+    expect(ok(page([{ ...hero, layout: 'photo', image }]))).toBe(true);
+    expect(ok(page([hero]))).toBe(true); // split is the default and needs none
   });
   it('takes an optional noindex flag, and only a boolean (R1 /links/)', () => {
     expect(ok(page([hero]))).toBe(true); // absent = indexable

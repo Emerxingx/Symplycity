@@ -1,0 +1,78 @@
+---
+// city-list: every city that takes advertising (selling or live), read from src/content/cities, so a new
+// city appears here with no page edit. The status line says only what the city record says.
+import { advertisingCities, citiesByRegion } from '../../lib/cities';
+import type { BlockOf } from '../../lib/blocks';
+import type { City } from '../../lib/schemas';
+import BrandText from '../BrandText.astro';
+
+interface Props {
+  block: BlockOf<'city-list'>;
+  where: string;
+}
+const { block, where } = Astro.props;
+if (!advertisingCities.length) throw new Error(`${where}: no city is selling or live yet.`);
+const places = citiesByRegion().flatMap((g) =>
+  g.regions.flatMap((r) => r.cities.map((city) => ({ city, region: r.region }))),
+);
+const status = (c: City) =>
+  c.status === 'live' ? 'Open now.' : 'Taking advertising enquiries now.';
+---
+
+<section class="block block-city-list">
+  <div class="block-inner">
+    <h2>{block.heading ?? 'Communities with a magazine'}</h2>
+    {block.intro && <p class="lede">{block.intro}</p>}
+    <ul role="list">
+      {places.map(({ city, region }) => (
+        <li>
+          <p class="kicker">{city.seo_place_label}</p>
+          <h3>
+            <BrandText text={city.display_title} firstOnly />
+          </h3>
+          <p>
+            The community magazine for {city.seo_place_label}, {region}. Local people and
+            businesses, in their own words.
+          </p>
+          <p>{status(city)}</p>
+          <a class="cta" href={`/${city.id}/`}>
+            Explore {city.title_name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  ul {
+    display: grid;
+    gap: var(--space-7);
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    max-width: 42rem;
+    margin: 0;
+    padding-top: var(--space-5);
+    border-top: 2px solid var(--aqua-400);
+  }
+
+  li > p {
+    margin: 0;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: var(--text-h3);
+  }
+
+  .cta {
+    margin-top: var(--space-2);
+  }
+</style>

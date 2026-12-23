@@ -36,9 +36,11 @@ const page: PageSeo = {
   noindex={entry.data.noindex === true}
   wide
 >
-  <BlockRenderer
-    blocks={entry.data.blocks}
-    file={`src/content/pages/${entry.id}.json`}
-    city={entry.id.split('/')[0] === 'site' ? undefined : entry.id.split('/')[0]}
-  />
+  <div class="cms-page">
+    <BlockRenderer
+      blocks={entry.data.blocks}
+      file={`src/content/pages/${entry.id}.json`}
+      city={entry.id.split('/')[0] === 'site' ? undefined : entry.id.split('/')[0]}
+    />
+  </div>
 </Base>

@@ -19,7 +19,11 @@ const { block, where } = Astro.props;
     </h2>
     {block.items.map((item, i) => (
       <details name="faq">
-        <summary>{item.q}</summary>
+        <summary>
+          <span>
+            <BrandText text={item.q} firstOnly />
+          </span>
+        </summary>
         <Markdown source={item.a} where={`${where}, item ${i + 1}`} class="prose" />
       </details>
     ))}

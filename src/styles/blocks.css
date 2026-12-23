@@ -8,6 +8,11 @@
   padding-top: 0;
 }
 
+/* A band with its own background needs air before the next block's heading. */
+.block:is(.tone-inverse, .block-cta-band) + .block {
+  padding-top: var(--section-y);
+}
+
 .block-inner {
   max-width: var(--container);
   margin-inline: auto;
@@ -16,6 +21,16 @@
 
 .block-inner.measure {
   max-width: calc(var(--measure) + 2 * var(--page-margin));
+}
+
+/* CMS pages mix text blocks with full-width ones: text starts on the same left edge as the hero and the
+   cards, and keeps the reading measure. */
+.cms-page .block-inner.measure {
+  max-width: var(--container);
+}
+
+.cms-page .block-inner.measure > * {
+  max-width: var(--measure);
 }
 
 .block h2 {
@@ -119,6 +134,24 @@
   color: var(--color-heading);
   font-weight: 700;
   cursor: pointer;
+}
+
+.cms-page .faq summary {
+  gap: var(--space-4);
+  justify-content: space-between;
+}
+
+/* The mark shows a question opens; it is silent to screen readers, which announce the state. */
+.cms-page .faq summary::after {
+  content: '+' / '';
+  flex: none;
+  font-size: var(--text-h3);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.cms-page .faq details[open] summary::after {
+  content: '−' / '';
 }
 
 .faq details p {

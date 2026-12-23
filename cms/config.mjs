@@ -106,6 +106,10 @@ export const BLOCK_FIELDS = {
     opt(image('image_mobile', 'Phone crop (4:5)')),
     opt(cta()),
     opt(cta('cta_secondary', 'Second button')),
+    select('layout', 'Layout', ['split', 'photo'], {
+      default: 'split',
+      hint: 'photo = the image fills the band behind white text (needs an image)',
+    }),
     tone(),
   ],
   'section-heading': [str('heading', 'Heading'), opt(str('intro', 'Intro'))],
@@ -159,6 +163,10 @@ export const BLOCK_FIELDS = {
     opt(str('heading', 'Heading')),
     opt(str('text', 'Text', { hint: '50 words or fewer' })),
     bool('show_pdf_link', 'Link to the PDF', { default: true }),
+  ],
+  'city-list': [
+    opt(str('heading', 'Heading')),
+    opt(str('intro', 'Intro', { hint: 'The cities come from the city records, not from here.' })),
   ],
   'key-dates': [],
   'rates-ask-us': [

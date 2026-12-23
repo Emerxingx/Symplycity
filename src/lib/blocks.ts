@@ -113,7 +113,7 @@ const tone = z.enum(['default', 'inverse']).default('default');
 const block = <T extends string, S extends z.ZodRawShape>(type: T, shape: S) =>
   z.object({ type: z.literal(type), ...shape }).strict();
 
-/** R1: the 13 blocks the launch pages need (UX spec 08 §1). R2 blocks come with their collections. */
+/** R1: the 13 blocks the launch pages need (UX spec 08 §1), and city-list. R2 blocks come with their collections. */
 export const BLOCKS = [
   block('hero', {
     heading: text(90),
@@ -122,6 +122,8 @@ export const BLOCKS = [
     image_mobile: imageSchema.optional(), // the 4:5 crop; without it the main image is cropped at `focus`
     cta: ctaSchema.optional(),
     cta_secondary: ctaSchema.optional(),
+    /** photo = the image fills the band behind centred white type; split = text beside the image. */
+    layout: z.enum(['split', 'photo']).default('split'),
     tone,
   }),
   block('section-heading', { heading: text(90), intro: text(280).optional() }),
@@ -170,6 +172,8 @@ export const BLOCKS = [
     text: words(50).optional(),
     show_pdf_link: z.boolean().default(true),
   }),
+  /** Every city that takes advertising, read from src/content/cities: a new city needs no page edit. */
+  block('city-list', { heading: text(90).optional(), intro: text(280).optional() }),
   block('key-dates', {}),
   block('rates-ask-us', { heading: text(90).optional(), text: text(280).optional() }),
   block('team-list', {}),
@@ -206,6 +210,13 @@ export const blocksSchema = z
         code: 'custom',
         message: 'a page has exactly one hero block, and it is first',
       });
+    for (const [i, b] of blocks.entries())
+      if (b.type === 'hero' && b.layout === 'photo' && !b.image)
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'image'],
+          message: 'a photo hero needs an image',
+        });
   });
 
 export const pageSchema = z

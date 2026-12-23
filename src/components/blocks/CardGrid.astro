@@ -20,7 +20,7 @@ const List = style === 'numbered' ? 'ol' : 'ul';
         <BrandText text={heading} />
       </h2>
     )}
-    <List class:list={['cards', `style-${style}`]}>
+    <List class:list={['cards', `style-${style}`, { pairs: cards.length % 3 === 1 }]}>
       {cards.map((card) => (
         <li class:list={['card', { linked: card.target }]}>
           {card.image && style === 'cards' && (
@@ -98,8 +98,9 @@ const List = style === 'numbered' ? 'ol' : 'ul';
     }
   }
 
+  /* Four cards sit two by two, so none is left alone on a second row. */
   @media (width >= 64em) {
-    .cards {
+    .cards:not(.pairs) {
       grid-template-columns: repeat(3, 1fr);
     }
   }

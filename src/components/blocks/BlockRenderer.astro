@@ -8,6 +8,7 @@ import Faq from './Faq.astro';
 import KeyDates from './KeyDates.astro';
 import RatesAskUs from './RatesAskUs.astro';
 import CardGrid from './CardGrid.astro';
+import CityList from './CityList.astro';
 import CtaBand from './CtaBand.astro';
 import Hero from './Hero.astro';
 import Image from './Image.astro';
@@ -40,6 +41,7 @@ const COMPONENTS: Partial<Record<BlockType, unknown>> = {
   faq: Faq,
   'rates-ask-us': RatesAskUs,
   'key-dates': KeyDates,
+  'city-list': CityList,
 };
 
 const rendered = blocks.map((block, i) => {

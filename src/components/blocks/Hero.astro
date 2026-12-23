@@ -1,6 +1,7 @@
 ---
 // hero (ux-spec 08): the page's only h1, first block. Answer-first lede, up to two CTAs, optional
 // image (the LCP element: eager, high priority) with a 4:5 mobile crop. tone: default | inverse.
+// layout: split (text beside the image) | photo (the image fills the band behind centred white type).
 import BrandText from '../BrandText.astro';
 import type { BlockOf } from '../../lib/blocks';
 import BlockImage from './BlockImage.astro';
@@ -9,10 +10,18 @@ import TargetLink from './TargetLink.astro';
 interface Props {
   block: BlockOf<'hero'>;
 }
-const { heading, lede, image, image_mobile, cta, cta_secondary, tone } = Astro.props.block;
+const { heading, lede, image, image_mobile, cta, cta_secondary, layout, tone } = Astro.props.block;
+const photo = layout === 'photo' && !!image;
 ---
 
-<section class:list={['block', 'block-hero', `tone-${tone}`, { 'has-image': image }]}>
+<section
+  class:list={[
+    'block',
+    'block-hero',
+    `tone-${photo ? 'inverse' : tone}`,
+    { 'has-image': image && !photo, 'is-photo': photo },
+  ]}
+>
   <div class="block-inner hero-grid">
     <div class="hero-text">
       <h1>
@@ -39,7 +48,7 @@ const { heading, lede, image, image_mobile, cta, cta_secondary, tone } = Astro.p
         <BlockImage
           image={image}
           mobile={image_mobile}
-          sizes="(width >= 64em) 50vw, 100vw"
+          sizes={photo ? '100vw' : '(width >= 64em) 50vw, 100vw'}
           priority
         />
         {image.credit && <figcaption class="credit">Photo: {image.credit}</figcaption>}
@@ -65,9 +74,85 @@ const { heading, lede, image, image_mobile, cta, cta_secondary, tone } = Astro.p
     margin: 0;
   }
 
+  /* The photograph fills the band; a navy veil keeps white type readable on any picture. */
+  .is-photo {
+    display: grid;
+    padding-block: 0;
+  }
+
+  .is-photo .hero-grid {
+    display: grid;
+    width: 100%;
+    max-width: none;
+    min-height: min(36rem, 70svh);
+    padding-inline: 0;
+  }
+
+  .is-photo .hero-text,
+  .is-photo .hero-media {
+    grid-area: 1 / 1;
+  }
+
+  .is-photo .hero-text {
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    padding: var(--space-8) var(--page-margin);
+    text-align: center;
+  }
+
+  .is-photo .hero-text .lede {
+    max-width: 38rem;
+    text-wrap: balance;
+  }
+
+  .is-photo .hero-media {
+    position: relative;
+    align-self: stretch;
+    min-height: 0;
+  }
+
+  .is-photo .hero-media :global(picture) {
+    position: absolute;
+    inset: 0;
+  }
+
+  .is-photo .hero-media :global(img) {
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+  }
+
+  .is-photo .hero-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--ocean-900) 66%, transparent);
+  }
+
+  .is-photo .credit {
+    position: absolute;
+    right: var(--space-3);
+    bottom: var(--space-2);
+    z-index: 1;
+    margin: 0;
+    color: var(--white);
+  }
+
   @media (width >= 64em) {
     .has-image .hero-grid {
       grid-template-columns: 1fr 1fr;
+    }
+
+    /* A portrait picture, such as a cover, fits on the first screen. */
+    .has-image .hero-media {
+      justify-self: center;
+    }
+
+    .has-image .hero-media :global(picture img) {
+      width: auto;
+      max-width: 100%;
+      max-height: min(36rem, 76svh);
     }
   }
 </style>
