@@ -38,6 +38,18 @@
       "indexable": true
     },
     {
+      "path": "/albion-life/2026-11/",
+      "seo": "albionLifeNov",
+      "template": "story",
+      "indexable": true
+    },
+    {
+      "path": "/albion-life/2026-10/",
+      "seo": "albionLifeOct",
+      "template": "story",
+      "indexable": true
+    },
+    {
       "path": "/about/",
       "seo": "about",
       "template": "story",

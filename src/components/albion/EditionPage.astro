@@ -1,0 +1,130 @@
+---
+// /albion-life/2026-11/ and /albion-life/2026-10/: one page per printed Albion Life edition. The words come
+// from past-editions.ts and the cover from the home rail record, so neither is written twice. Topic ids
+// (#topic-1 …) are link targets: keep the order of a published edition's topics.
+import '../../styles/blocks.css';
+import { home } from '../../lib/home';
+import { ALBION_LIFE, monthLabel, type PastEdition } from '../../lib/past-editions';
+import { ALBION_LIFE_ID, albionLifePeriodical, organization, PAGES, webPage } from '../../lib/seo';
+import Base from '../../layouts/Base.astro';
+import BlockImage from '../blocks/BlockImage.astro';
+
+interface Props {
+  month: (typeof ALBION_LIFE.editions)[number]['month'];
+}
+const { month } = Astro.props;
+const editions: readonly PastEdition[] = ALBION_LIFE.editions;
+const edition = editions.find((e) => e.month === month);
+const cover = home.rail.editions.find(
+  (e) => e.title === ALBION_LIFE.name && e.month === month,
+)?.cover;
+if (!edition || !cover) throw new Error(`Albion Life ${month}: no edition text or no cover.`);
+const others = editions.filter((e) => e.month !== month);
+const page = Object.values(PAGES).find((p) => p.path === `${PAGES.albionLife.path}${month}/`);
+if (!page) throw new Error(`Albion Life ${month}: no entry in PAGES (seo.ts).`);
+const graph = [organization(), albionLifePeriodical(), webPage(page, 'WebPage', ALBION_LIFE_ID)];
+---
+
+<Base page={page} graph={graph} wide>
+  <article>
+    <section class="block">
+      <div class="block-inner edition">
+        <div>
+          <p class="kicker">Published {monthLabel(edition.month)}</p>
+          <h1>{edition.name}</h1>
+          <p class="lede">
+            {ALBION_LIFE.name} is a community magazine {ALBION_LIFE.publisher} published for{' '}
+            {ALBION_LIFE.area}.
+          </p>
+          <p>{edition.summary}</p>
+        </div>
+        <figure>
+          <BlockImage image={cover} sizes="(width >= 48em) 24rem, 90vw" priority />
+          <figcaption class="credit">Cover: {ALBION_LIFE.publisher}</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="inside">
+      <div class="block-inner">
+        <h2 id="inside">Inside this edition</h2>
+        <ul class="topics" role="list">
+          {edition.topics.map((topic, i) => (
+            <li id={`topic-${i + 1}`}>{topic}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </article>
+
+  <section class="block" aria-labelledby="more">
+    <div class="block-inner">
+      <h2 id="more">More {ALBION_LIFE.name}</h2>
+      <div class="cta-row">
+        {others.map((e) => (
+          <a class="cta" href={`${PAGES.albionLife.path}${e.month}/`}>
+            {monthLabel(e.month)} edition
+          </a>
+        ))}
+        <a class="cta secondary" href={PAGES.albionLife.path}>
+          About {ALBION_LIFE.name}
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .edition {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .edition > div > p {
+    max-width: var(--measure);
+  }
+
+  h1 {
+    margin-top: 0;
+  }
+
+  figure {
+    max-width: 24rem;
+    margin: 0;
+  }
+
+  figure :global(img) {
+    border-radius: var(--radius-md);
+  }
+
+  .topics {
+    display: grid;
+    gap: 0 var(--gutter);
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .topics li {
+    margin: 0;
+    padding-block: var(--space-4);
+    border-top: var(--rule-width) solid var(--color-rule);
+    scroll-margin-top: 8rem;
+  }
+
+  .topics li:target {
+    border-top-color: var(--accent-on-light);
+    font-weight: 600;
+  }
+
+  @media (width >= 48em) {
+    .edition {
+      grid-template-columns: 1fr minmax(16rem, 24rem);
+      align-items: start;
+    }
+
+    .topics {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
