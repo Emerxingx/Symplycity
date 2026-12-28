@@ -33,7 +33,7 @@
     "cms:local": "node scripts/build-cms.mjs && node scripts/serve-cms.mjs"
   },
   "dependencies": {
-    "astro": "7.5.1"
+    "astro": "7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
@@ -43,14 +43,14 @@
     "@eslint/js": "10.0.1",
     "@fontsource-variable/dm-sans": "5.3.1",
     "@fontsource-variable/source-serif-4": "5.3.2",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@types/node": "22.20.8",
     "astro-eslint-parser": "3.2.0",
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
     "globals": "17.15.0",
     "husky": "9.1.7",
-    "lint-staged": "17.7.0",
+    "lint-staged": "17.7.1",
     "lockfile-lint": "5.1.1",
     "postcss-html": "2.0.1",
     "prettier": "3.10.3",
@@ -60,7 +60,7 @@
     "stylelint-config-standard": "41.1.0",
     "stylelint-declaration-strict-value": "1.13.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0",
+    "typescript-eslint": "8.76.0",
     "vitest": "5.1.2"
   }
 }
